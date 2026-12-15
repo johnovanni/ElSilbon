@@ -39,7 +39,7 @@ public partial class SceneView : Node3D
             },
         });
         var sheet = new ColorRect { Material = _finish, MouseFilter = Control.MouseFilterEnum.Ignore };
-        sheet.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _finishLayer.AddChild(sheet);
         AddChild(_finishLayer);
         if (GetViewport() is not Window window)

@@ -1,3 +1,4 @@
+using ElSilbon.Game.Hud;
 using ElSilbon.Game.Views;
 using Godot;
 
@@ -28,6 +29,9 @@ public static class Snapshots
         var view = new NightView(shown.World, shown.Jungle);
         room.AddChild(view);
         view.Show(shown, 1, settled: true);
+        var hud = new HudView();
+        room.AddChild(hud);
+        hud.Show(shown, 1, settled: true);
     }
 
     /// <summary>The same stretching as the game window: laid out for at least 1920 by 1080.</summary>

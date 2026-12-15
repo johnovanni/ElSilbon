@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using ElSilbon.Core;
+using ElSilbon.Game.Hud;
 using ElSilbon.Game.Views;
 using Godot;
 
@@ -11,6 +12,7 @@ public partial class SpeedTest : Node
 {
     private readonly List<double> _frames = [];
     private readonly Stopwatch _watch = Stopwatch.StartNew();
+    private readonly HudView _hud = new();
     private NightView _view = null!;
     private Shown _moment = null!;
     private RoadPath _road = null!;
@@ -31,6 +33,7 @@ public partial class SpeedTest : Node
         _road = _moment.World.Stretches[0].Main;
         _view = new NightView(_moment.World, _moment.Jungle);
         AddChild(_view);
+        AddChild(_hud);
         _view.Scene.SetBlur(Options.Blur == 1, Options.Blur == 2 ? 1.6f : 0, Options.Blur == 2 ? 1 : 0);
     }
 
@@ -46,7 +49,9 @@ public partial class SpeedTest : Node
         // Running along the road with slow looks to either side, and him always in front.
         double along = 100 + now * 7 % (_road.Length - 200);
         double heading = _road.HeadingAt(along) + 0.5 * Math.Sin(now * 0.4);
-        _view.Show(_moment with { Player = _road.PointAt(along), Heading = heading, Silbon = _road.PointAt(along + 50) }, delta);
+        Shown moment = _moment with { Player = _road.PointAt(along), Heading = heading, Silbon = _road.PointAt(along + 50) };
+        _view.Show(moment, delta);
+        _hud.Show(moment, delta);
 
         if (now >= Options.SpeedTestSeconds && _warmUp < 0)
         {

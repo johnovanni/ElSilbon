@@ -1,0 +1,75 @@
+using System.Globalization;
+using ElSilbon.Core;
+using ElSilbon.Game.Views;
+using Godot;
+
+namespace ElSilbon.Game.Hud;
+
+/// <summary>All the words and signs over the scene. They stay sharp whatever happens to the scene.</summary>
+public partial class HudView : CanvasLayer
+{
+    private readonly CaptionView _caption = new();
+    private readonly DangerBandView _band = new();
+    private readonly WhistleNotesView _notes = new();
+    private readonly Label _home = Style.Text("", 38, Style.White);
+    private readonly Label _time = Style.Text("", 28, Style.Pale, false);
+    private readonly Label _breathWord = Style.Text("BREATH", 28, Style.White);
+    private readonly ProgressBar _breath = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
+    private readonly ArrowView _arrow = new() { CustomMinimumSize = new Vector2(64, 64) };
+    private readonly PanelContainer _hidden = Style.Box(40, 6);
+
+    public HudView() => Layer = 2;
+
+    public override void _Ready()
+    {
+        var all = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        all.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(all);
+        all.AddChild(_band);
+        all.AddChild(_notes);
+
+        _home.HorizontalAlignment = _time.HorizontalAlignment = HorizontalAlignment.Left;
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 20);
+        line.AddChild(_arrow);
+        line.AddChild(Style.Column(0, _home, _time));
+        PanelContainer left = Style.Box(), right = Style.Box();
+        left.AddChild(line);
+        right.AddChild(Style.Column(6, _breathWord, _breath));
+        _breath.AddThemeStyleboxOverride("fill", Bar(Style.Green));
+        _breath.AddThemeStyleboxOverride("background", Bar(new Color("#26345a")));
+        _hidden.AddChild(Style.Text("HIDDEN", 44, Style.Green));
+        all.AddChild(left);
+        all.AddChild(right);
+        all.AddChild(_hidden);
+        all.AddChild(_caption);
+        Style.Pin(left, Control.LayoutPreset.TopLeft, 44);
+        Style.Pin(right, Control.LayoutPreset.TopRight, 44);
+        Style.Pin(_hidden, Control.LayoutPreset.CenterTop, 44);
+    }
+
+    private static StyleBoxFlat Bar(Color color)
+    {
+        var bar = new StyleBoxFlat { BgColor = color };
+        bar.SetCornerRadiusAll(8);
+        return bar;
+    }
+
+    public void Hear(WhistleNote note) => _notes.Add(note);
+
+    public void Show(Shown now, double dt, bool settled = false)
+    {
+        _home.Text = string.Create(CultureInfo.InvariantCulture, $"HOME {now.MetersHome / 1000:0.0} km");
+        _time.Text = $"{now.Time}     Dawn 5:30 AM";
+        _arrow.Turn((float)now.ArrowHome);
+        _breath.Value = now.Breath;
+        _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
+        _hidden.Visible = now.IsHidden;
+        _caption.Say(now.Caption);
+        _band.Show(now.Whistle, dt, settled);
+        if (settled)
+            _notes.AddAll(now.Whistle);
+        else
+            _notes.Pass(dt);
+    }
+}
