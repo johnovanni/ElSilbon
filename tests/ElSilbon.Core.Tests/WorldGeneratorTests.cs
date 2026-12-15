@@ -132,4 +132,21 @@ public class WorldGeneratorTests
         Assert.True(world.Places[^1].IsHome);
         Assert.False(world.Places[0].IsHome);
     }
+
+    [Fact]
+    public void QuickLookupAgreesWithMeasuringEveryWay()
+    {
+        World world = WorldGenerator.Create(12, 5);
+        var random = new SeededRandom(3);
+        for (int i = 0; i < 4000; i++)
+        {
+            Stretch s = random.Pick(world.Stretches);
+            Vec2 p = s.Main.PointAt(random.Range(0, 1400)) + new Vec2(random.Range(-1, 1), random.Range(-1, 1)) * random.Range(0, 450);
+            double main = world.Stretches.Min(x => x.Main.Nearest(p).Distance), trail = world.Stretches.Min(x => x.Trail.Nearest(p).Distance);
+            Assert.InRange(world.NearestWay(p).Distance, Math.Min(main, trail), Math.Min(main, trail + 0.5) + 1e-9);
+            Terrain expected = world.VillageAt(p) is not null ? Terrain.Village : main <= 4 ? Terrain.Road : trail <= 1.5 ? Terrain.Trail
+                : Math.Min(main, trail) > 300 ? Terrain.ThickJungle : Terrain.Jungle;
+            Assert.Equal(expected, world.TerrainAt(p));
+        }
+    }
 }

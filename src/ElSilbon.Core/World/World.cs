@@ -6,6 +6,12 @@ public enum Terrain { Road, Trail, Jungle, Village, ThickJungle }
 public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, GameBalance balance)
 {
     private const double LookAhead = 60;
+    private const double SquareSize = 24;
+    private static readonly double s_reach = SquareSize / Math.Sqrt(2);
+
+    // For each square of the map: the ways that can be the nearest from anywhere in it, and how near at best.
+    // It saves measuring every road at every step.
+    private readonly Dictionary<(int X, int Y), ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast)> _squares = [];
 
     public ulong Seed => seed;
 
@@ -20,16 +26,18 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         foreach (Place place in places)
             if (place.Position.DistanceTo(p) <= balance.LampReach)
                 return Terrain.Village;
+        ((Stretch Stretch, bool IsMain)[] ways, double atLeast) = WaysNear(p);
+        if (atLeast > balance.RoadHalfWidth && atLeast + 4 * s_reach < balance.WorldHalfWidth)
+            return Terrain.Jungle;
         double nearest = double.MaxValue;
         bool onTrail = false;
-        foreach (Stretch stretch in stretches)
+        foreach ((Stretch stretch, bool isMain) in ways)
         {
-            double main = stretch.Main.Nearest(p).Distance;
-            if (main <= balance.RoadHalfWidth)
+            double distance = (isMain ? stretch.Main : stretch.Trail).Nearest(p).Distance;
+            if (isMain && distance <= balance.RoadHalfWidth)
                 return Terrain.Road;
-            double trail = stretch.Trail.Nearest(p).Distance;
-            onTrail |= trail <= balance.TrailHalfWidth;
-            nearest = Math.Min(nearest, Math.Min(main, trail));
+            onTrail |= !isMain && distance <= balance.TrailHalfWidth;
+            nearest = Math.Min(nearest, distance);
         }
 
         return onTrail ? Terrain.Trail : nearest > balance.WorldHalfWidth ? Terrain.ThickJungle : Terrain.Jungle;
@@ -39,14 +47,11 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
     public (Stretch Stretch, bool IsMain, double Distance, double Along) NearestWay(Vec2 p)
     {
         (Stretch Stretch, bool IsMain, double Distance, double Along) best = (stretches[0], true, double.MaxValue, 0);
-        foreach (Stretch stretch in stretches)
+        foreach ((Stretch stretch, bool isMain) in WaysNear(p).Ways)
         {
-            (double distance, double along) = stretch.Main.Nearest(p);
-            if (distance < best.Distance)
-                best = (stretch, true, distance, along);
-            (distance, along) = stretch.Trail.Nearest(p);
-            if (distance < best.Distance - 0.5)
-                best = (stretch, false, distance, along);
+            (double distance, double along) = (isMain ? stretch.Main : stretch.Trail).Nearest(p);
+            if (distance < best.Distance - (isMain ? 0 : 0.5))
+                best = (stretch, isMain, distance, along);
         }
 
         return best;
@@ -70,5 +75,18 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         if (ahead > way.Length && stretch.Index + 1 < stretches.Count)
             return p.HeadingTo(stretches[stretch.Index + 1].Main.PointAt(ahead - way.Length));
         return p.HeadingTo(way.PointAt(ahead));
+    }
+
+    private ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast) WaysNear(Vec2 p)
+    {
+        (int, int) square = ((int)Math.Floor(p.X / SquareSize), (int)Math.Floor(p.Y / SquareSize));
+        if (_squares.TryGetValue(square, out var known))
+            return known;
+        var middle = new Vec2((square.Item1 + 0.5) * SquareSize, (square.Item2 + 0.5) * SquareSize);
+        var all = stretches.SelectMany(s => new[] { (Stretch: s, IsMain: true), (Stretch: s, IsMain: false) })
+            .Select(w => (Way: w, (w.IsMain ? w.Stretch.Main : w.Stretch.Trail).Nearest(middle).Distance)).ToArray();
+        double nearest = all.Min(w => w.Distance);
+        return _squares[square] =
+            ([.. all.Where(w => w.Distance <= nearest + 2 * s_reach + 1).Select(w => w.Way)], nearest - s_reach);
     }
 }
