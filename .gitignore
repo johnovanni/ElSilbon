@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+.godot/
+tools/godot/
+snapshots/
+private/
+.superpowers/

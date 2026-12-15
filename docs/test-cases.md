@@ -1,0 +1,329 @@
+# El Silbón: test cases
+
+Date: 2026-12-14. Each case names the [requirements](requirements.md) it checks. Nothing has been run yet.
+
+| How | Meaning |
+|---|---|
+| Auto | An automated test in `ElSilbon.Core.Tests`. The case number is in the test's name, such as `T_WHI_1` |
+| Engine | An automatic check that runs Godot itself |
+| Picture | R. Claude makes a picture with `--snapshot` and looks at it |
+| Read | R. Claude checks the code, files or text by reading |
+| Owner | Only the owner can judge it, by playing |
+
+Unless a case says otherwise, it uses Normal difficulty.
+
+## Stage 1: the night road
+
+| No. | Checks | How | What is done | What must happen |
+|---|---|---|---|---|
+| T-GEN-1 | GEN-4 | Auto | Play 10 minutes twice with seed 1234 and the same recorded keys | Player, El Silbón, clock and events are identical at every step |
+| T-GEN-2 | GEN-4, JRN-1 | Auto | Make maps from seeds 1 and 2 | They differ; making seed 1 again gives the same map |
+| T-GEN-3 | GEN-2, GEN-3, GEN-5 | Auto | Look at which libraries `ElSilbon.Core` uses | None is Godot's |
+| T-GEN-4 | GEN-1 | Picture | Snapshot `road` | The view is from Juan's eyes, on the road |
+| T-GEN-5 | GEN-6, CTL-4 | Auto | Walk the road to home with El Silbón turned off | The game ends as Home |
+| T-JRN-1 | JRN-3 | Auto | Make 200 maps | Every main road is 1,300–1,500 m and every trail 900–1,100 m; both join the same two places |
+| T-JRN-2 | JRN-3 | Picture | Snapshot `fork` | A sign names the main road and the dark trail, with lengths |
+| T-JRN-3 | JRN-4 | Auto | Enter a stretch by road, then by trail | El Silbón starts 450 m and 300 m away; view distance is 250 m and 120 m |
+| T-JRN-4 | JRN-5, JRN-6 | Auto | Walk from the road into jungle; walk into a trunk; walk into deep water | Allowed at jungle speed; stopped by trunk and water, sliding along and never stuck |
+| T-JRN-5 | JRN-7 | Auto | Count bushes within 12 m of the road on 50 maps | At least one on each side in every 20 m, except on a long straight |
+| T-JRN-6 | JRN-9, DIF-2 | Auto | Run the clock for 35 minutes (Easy 45, Hard 30) from 7:00 PM | It reads 5:30 AM |
+| T-JRN-7 | JRN-9 | Auto | Pause, and open the map, for 60 seconds each | The clock doesn't move |
+| T-JRN-8 | JRN-10 | Auto | Stand in a village until dawn | The game ends as Dawn with "He reached your house first." |
+| T-JRN-9 | JRN-11 | Auto | Face home, then turn right by a quarter turn | The arrow points ahead, then left; the distance is along the main road |
+| T-JRN-10 | JRN-12 | Picture | Snapshot `map` | Roads, trails, village, home and the player are shown; El Silbón isn't |
+| T-JRN-11 | JRN-13 | Auto | Walk in a straight line away from the road for 10 minutes, in 36 directions | The player stops at the thick jungle, can turn back, and nothing fails |
+| T-MOV-1 | MOV-1, MOV-2 | Auto | Walk and run 1 second on road and in jungle | 4, 2.5, 7 and 5.5 m |
+| T-MOV-2 | MOV-2 | Auto | Hold Run for 20 seconds, walk 15, hold Run again | Running stops at 15 seconds and works again after the rest |
+| T-MOV-3 | MOV-4 | Auto | Walk along a bending road with no turn key held | The player is still on the road after 300 m; holding a turn key overrides the help |
+| T-SIL-1 | SIL-1, SIL-2, SIL-3 | Auto | Put him 600 m and then 300 m from a still player, in the open | He comes nearer in both; at 300 m his speed is 3.5 |
+| T-SIL-2 | SIL-4, DIF-1 | Auto | Start a hunt at 119 m on each difficulty | His speed matches DIF-1 at the start, after 10 seconds, and at its highest; in jungle it is 80% |
+| T-SIL-3 | SIL-4, SIL-9 | Auto | Alternate running and walking on a road from 120 m | He catches the player in 60–85 seconds |
+| T-SIL-4 | SIL-6, SIL-7 | Auto | Stand in jungle 100 m from him, then 50; stand still in bushes 30 m away, then 24 | No hunt at 100; hunt at 50; hidden and safe at 30; found at 24 |
+| T-SIL-5 | SIL-8 | Auto | Hide during a hunt with him 60 m away | 10 seconds of searching, then back to 180–220 m, no hunt for 30 seconds, and the next hunt starts at 5 m/s |
+| T-SIL-6 | SIL-9 | Auto | During a hunt get to 190 m, then 201 m | Still hunting at 190; stalking at 201 |
+| T-SIL-7 | SIL-10 | Auto | Leave him over 400 m behind, 500 times | Each time he appears ahead he is 300–400 m away and beyond the view distance |
+| T-SIL-8 | SIL-11, ENC-2 | Auto | Leave a village with him at 100 m | No hunt and no encounter for 60 seconds |
+| T-SIL-9 | SIL-12, WHI-2 | Auto | Play 300 whole games by computer and list the whistle steps | Loud, medium, faint and silent are never skipped on the way in |
+| T-SIL-10 | SIL-13 | Auto | Stand in a village for 10 minutes with him hunting | He never comes nearer than 60 m to the lamps |
+| T-SIL-11 | SIL-14 | Auto | Let him reach 3 m | The game ends as Captured (stage 1 only) |
+| T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, sack with bones, plain black |
+| T-WHI-1 | WHI-1, WHI-2 | Auto | Read the whistle at 401, 400, 251, 250, 121, 120, 40 and 39 m | None, loud, loud, medium, medium, faint, faint, silent; loudness only falls as he nears |
+| T-WHI-2 | WHI-5 | Auto | Put him ahead, right, behind and left, at several headings | The caption has the right word each time |
+| T-WHI-3 | WHI-5, WHI-6 | Auto | Bring him from 50 m to 39 m behind the player | The caption changes to the exact words of WHI-6, with "Last heard: behind you." |
+| T-WHI-4 | WHI-11 | Auto | Read each caption on Easy, Normal and Hard | Only Easy has the explanation |
+| T-WHI-5 | WHI-4, WHI-7, WHI-8 | Picture | Snapshots `whistle-loud`, `-medium`, `-faint`, `-silent`, `-behind` | Notes, band and color match WHI-4, WHI-7 and WHI-8 |
+| T-WHI-6 | WHI-9, WHI-10 | Picture | The same five snapshots | "Quiet means close" is in every one; caption words are equally large and bright in all |
+| T-WHI-7 | WHI-3, SND-1 | Auto | Measure the pitch of each note in the whistle file | Seven rising notes, each within 1% of a C major scale |
+| T-ENC-1 | ENC-3 | Auto | Start "he stands in the road" | He is 300–340 m ahead on the road, so the whistle starts loud. He comes into view at 250 m and doesn't move until the player is within 120 m, takes the jungle round him, or 90 seconds pass |
+| T-ENC-2 | ENC-4, JRN-7 | Auto | Make 200 maps with "the long straight" | 200 m of straight road without bushes within 25 m; he starts 260–400 m behind |
+| T-SND-1 | SND-2 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m | It falls each time; the engine's distance setting is off |
+| T-SND-2 | SND-1, SND-7 | Engine | Put a test WAV in the sounds folder | It is used in place of ours; a broken one is ignored and ours is played |
+| T-SEE-1 | SEE-1, SEE-2 | Auto | List every sound the game can ask for | Each has a caption or a picture sign |
+| T-SEE-2 | SEE-3 | Engine | Measure every text on every screen | None is under 24 px; contrast is at least 4.5 to 1 |
+| T-SEE-3 | SEE-4, CTL-1, CTL-3 | Picture | All snapshots of play, map and pause | The working keys are listed on each |
+| T-SEE-4 | SEE-5 | Read | Check every effect that changes brightness | None goes faster than three times a second |
+| T-SEE-5 | SEE-6 | Read | Check every Spanish word in the game's text | English is beside it, except names |
+| T-CTL-1 | CTL-1, CTL-3 | Engine | Send each key, and mouse movement | Each does what the list on screen says |
+| T-CTL-2 | CTL-6 | Engine | Hold W, switch window, let go, come back | The game paused itself, and Juan stands still after Resume |
+| T-CTL-3 | CTL-7 | Picture | Snapshots at 1280×720, 1920×1080, 2560×1080 and 1200×1600 | No text is cut off or covered |
+| T-CTL-4 | JRN-1 | Auto | Type these seeds: empty, "0", "-5", "jungle", 60 digits, "ñ" | Each starts a game; the same text always gives the same map; empty gives a random one |
+| T-HOM-1 | HOM-7 | Picture | Snapshot `home` | The hour and the route on the map are shown (points come in stage 3) |
+| T-ART-1 | ART-1, ART-2, ART-3, GEN-1 | Picture | Snapshots `road`, `trail`, `jungle` | They match the approved sample in mood; patterned plants, blue brushed sky, mist, fireflies |
+| T-TEC-1 | TEC-1 | Engine | Speed test for 60 seconds on the directly connected screen and on a USB screen | Average at least 60 (or the screen's own limit), slowest 1% at least 30 |
+| T-TEC-2 | TEC-2, TEC-3 | Engine | Windowless run through every screen | It ends without an error |
+| T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and one who hides | The walker is usually caught; the hider usually gets home. The exact rates are reported |
+| T-TEC-4 | TEC-5 | Auto | Give one step of 2 hours, as after the PC sleeps | The game moves at most 0.1 seconds |
+| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? |
+| T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? |
+| T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? |
+| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? |
+
+## Stage 2: fighting back
+
+| No. | Checks | How | What is done | What must happen |
+|---|---|---|---|---|
+| T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10 seconds (Easy 14.3, Hard 8.3); hurt courage returns at 2 per second |
+| T-FIG-2 | FIG-4, FIG-9 | Auto | Press Space 10 times in one second | One struggle counts |
+| T-FIG-3 | FIG-5 | Auto | Strike with the whip off and on the ring | −6/−7, then −12/−14; at most one per 1.5 seconds |
+| T-FIG-4 | FIG-6 | Auto | Strike 9 times with the cat-o'-nine-tails | Eight count at −9/−14; then it is worn out |
+| T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; use one with none left | Five are carried; using none does nothing and says so |
+| T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m | Works, doesn't, works, doesn't |
+| T-FIG-7 | FIG-10 | Auto | 400 fights: struggle only; whip with 0, 25, 50% timed | 0% wins; 0–5%; 45–65%; at least 90% |
+| T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes |
+| T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshot `fight` | Two labeled bars with numbers, the ring, and the keys |
+| T-FIG-10 | SIL-17, GEN-7 | Picture | Snapshots of the capture scene | Silhouettes and bones; no blood |
+| T-DOG-1 | DOG-1 | Auto | Feed four dogs | Three follow; each costs one arepa; the fourth is refused with a reason |
+| T-DOG-2 | DOG-2 | Auto | Bring him to 201, then 199 m | Nothing, then growl, point and caption |
+| T-DOG-3 | DOG-3, DOG-8 | Auto | Press F at 41 m and 39 m; let him grab | Not sent, sent, and attack by themselves; he stands still while bitten |
+| T-DOG-4 | DOG-4 | Auto | Let one dog attack | −2 grip and −5 courage per second for 6–12 seconds |
+| T-DOG-5 | DOG-5 | Auto | 10,000 orders with 1, 2 and 3 dogs | Attacks are about 65%, 75% and 85% |
+| T-DOG-6 | DOG-6, DOG-7 | Auto | Let one run off and one attack | The first is back in 1–2 minutes; the second is TIRED until the next village |
+| T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; −4/−10 per second; tires |
+| T-DOG-8 | GEN-7 | Read | Check all dog and horse states and pictures | None is hurt |
+| T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road |
+| T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? |
+
+## Stage 3: villages and rides
+
+| No. | Checks | How | What is done | What must happen |
+|---|---|---|---|---|
+| T-JRN-12 | JRN-2 | Auto | Make 200 full maps | 5 villages and home; main roads total 6.5–7.5 km |
+| T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village | He never enters |
+| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale |
+| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused |
+| T-VIL-4 | VIL-5 | Auto | Dance twice | 40 minutes and up to 300 points once; then refused |
+| T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason |
+| T-VIL-6 | VIL-8 | Auto | Carry 750 points to the next village; be captured; meet dawn; open the home door | Kept, lost, lost, kept |
+| T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshot `village` | Large labels, costs, and what a drink would lead to |
+| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 |
+| T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots at 0, 40, 60 and 80 | Clear, far blur, soft with halos, double; all words sharp |
+| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds |
+| T-MOV-4 | MOV-5, MOV-6 | Auto | Ride a horse past him at 240 m and 24 m | Ears point at him; rider thrown and horse safe at the next village |
+| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends | About 2 km; refused in jungle; hunting distance is wider |
+| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step | Sound, notes, caption and band are all hidden together |
+| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch, 200 times | Never caught while moving; never on the last stretch; at most one breakdown |
+| T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs | Always allowed; no dog is lost |
+| T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 |
+
+## Stage 4: the whole tale
+
+| No. | Checks | How | What is done | What must happen |
+|---|---|---|---|---|
+| T-JRN-13 | JRN-8 | Auto | Make 200 maps | Two rivers, each crossed by a road bridge and a log bridge |
+| T-ENC-4 | ENC-1, ENC-11 | Auto | Deal 1,000 games | Five different encounters, gentle first, hard last |
+| T-ENC-5 | ENC-5, ENC-6, ENC-7, ENC-8, ENC-9, ENC-10 | Auto | Play each encounter by computer 100 times | Each ends properly and does what its requirement says |
+| T-FIG-11 | FIG-11 | Auto | Dance, then be captured twice | Saved once with all points and no weapons; captured the second time |
+| T-HOM-2 | HOM-1, HOM-2, DIF-4 | Auto | Win before and after the count on each difficulty | 3,000, then 1,500 |
+| T-HOM-3 | HOM-3, HOM-4, HOM-5, HOM-6 | Auto | Struggle only, 200 times on each difficulty | Always won; he stays at the door; chili is by the fence |
+| T-VIL-8 | VIL-10 | Auto | 500 games each by a computer player who takes three drinks, and one who takes four | Average points are within 10% of each other |
+| T-GEN-6 | GEN-8 | Auto | 500 games by a computer player who gets home | The middle half take 20–30 real minutes, villages counted at 30 seconds a choice |
+| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m; every one captioned |
+| T-SND-4 | SND-6, SND-7 | Read | List all sound files | Each feature's sound is there |
+| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village | The game continues exactly the same |
+| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue | 1,500 points at arrival; the save made on leaving is gone |
+| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty and nonsense files | Set aside, and a fresh start |
+| T-PTS-2 | PTS-3 | Auto | Add 11 scores | The ten best remain, for that difficulty only |
+| T-SEE-6 | SEE-7, CTL-5 | Picture | Snapshots of settings, scores and About | All settings are there; each works |
+| T-ART-2 | ART-5 | Read | Read the About page | Artists, sources, what is invented, Godot's license |
+| T-OWN-6 | GEN-8, HOM-1 | Owner | Play three whole games | Is it fun, the right length, and is the ending tense? |
+
+## Stage 5: extras
+
+| No. | Checks | How | What is done | What must happen |
+|---|---|---|---|---|
+| T-EXT-1 | EXT-1 | Auto | Throw well, badly, and twice | 15 bolívares, less, then refused |
+| T-EXT-2 | EXT-2 | Auto | Insult the fireball | It flees, +100 |
+| T-EXT-3 | EXT-3 | Auto | Pick up a can | 1 km more |
+| T-EXT-4 | EXT-4 | Auto | Run 500 nights | At most one jaguar call each, always captioned |
+| T-EXT-5 | EXT-5 | Auto | Cross a river at a ford | Allowed, at jungle speed |
+
+## Which tests cover each requirement
+
+Every requirement has at least one test.
+
+| Requirement | Stage | Tests |
+|---|---|---|
+| GEN-1 | 1 | T-GEN-4, T-ART-1 |
+| GEN-2 | 1 | T-GEN-3 |
+| GEN-3 | 1 | T-GEN-3 |
+| GEN-4 | 1 | T-GEN-1, T-GEN-2 |
+| GEN-5 | 1 | T-GEN-3 |
+| GEN-6 | 1 | T-GEN-5 |
+| GEN-7 | 2 | T-FIG-10, T-DOG-8 |
+| GEN-8 | 4 | T-GEN-6, T-OWN-6 |
+| JRN-1 | 1 | T-GEN-2, T-CTL-4 |
+| JRN-2 | 3 | T-JRN-12 |
+| JRN-3 | 1 | T-JRN-1, T-JRN-2 |
+| JRN-4 | 1 | T-JRN-3 |
+| JRN-5 | 1 | T-JRN-4 |
+| JRN-6 | 1 | T-JRN-4 |
+| JRN-7 | 1 | T-JRN-5, T-ENC-2 |
+| JRN-8 | 4 | T-JRN-13 |
+| JRN-9 | 1 | T-JRN-6, T-JRN-7 |
+| JRN-10 | 1 | T-JRN-8 |
+| JRN-11 | 1 | T-JRN-9 |
+| JRN-12 | 1 | T-JRN-10 |
+| JRN-13 | 1 | T-JRN-11 |
+| MOV-1 | 1 | T-MOV-1 |
+| MOV-2 | 1 | T-MOV-1, T-MOV-2 |
+| MOV-3 | 3 | T-DRK-3 |
+| MOV-4 | 1 | T-MOV-3, T-OWN-3 |
+| MOV-5 | 3 | T-MOV-4 |
+| MOV-6 | 3 | T-MOV-4 |
+| MOV-7 | 3 | T-MOV-5 |
+| MOV-8 | 3 | T-MOV-6 |
+| MOV-9 | 3 | T-MOV-5 |
+| MOV-10 | 3 | T-MOV-7 |
+| MOV-11 | 3 | T-MOV-7 |
+| MOV-12 | 3 | T-MOV-8 |
+| SIL-1 | 1 | T-SIL-1, T-OWN-1 |
+| SIL-2 | 1 | T-SIL-1 |
+| SIL-3 | 1 | T-SIL-1 |
+| SIL-4 | 1 | T-SIL-2, T-SIL-3 |
+| SIL-5 | 3 | T-DRK-3 |
+| SIL-6 | 1 | T-SIL-4 |
+| SIL-7 | 1 | T-SIL-4 |
+| SIL-8 | 1 | T-SIL-5 |
+| SIL-9 | 1 | T-SIL-3, T-SIL-6 |
+| SIL-10 | 1 | T-SIL-7 |
+| SIL-11 | 1 | T-SIL-8 |
+| SIL-12 | 1 | T-SIL-9 |
+| SIL-13 | 1 | T-SIL-10, T-VIL-1 |
+| SIL-14 | 1 | T-SIL-11 |
+| SIL-15 | 2 | T-FIG-8 |
+| SIL-16 | 1 | T-SIL-12 |
+| SIL-17 | 2 | T-FIG-10 |
+| WHI-1 | 1 | T-WHI-1, T-OWN-1 |
+| WHI-2 | 1 | T-SIL-9, T-WHI-1 |
+| WHI-3 | 1 | T-WHI-7, T-OWN-4 |
+| WHI-4 | 1 | T-WHI-5 |
+| WHI-5 | 1 | T-WHI-2, T-WHI-3 |
+| WHI-6 | 1 | T-WHI-3 |
+| WHI-7 | 1 | T-WHI-5 |
+| WHI-8 | 1 | T-WHI-5 |
+| WHI-9 | 1 | T-WHI-6 |
+| WHI-10 | 1 | T-WHI-6 |
+| WHI-11 | 1 | T-WHI-4 |
+| FIG-1 | 2 | T-FIG-9 |
+| FIG-2 | 2 | T-FIG-1 |
+| FIG-3 | 2 | T-FIG-1 |
+| FIG-4 | 2 | T-FIG-2 |
+| FIG-5 | 2 | T-FIG-3, T-OWN-5 |
+| FIG-6 | 2 | T-FIG-4 |
+| FIG-7 | 2 | T-FIG-5 |
+| FIG-8 | 2 | T-FIG-6 |
+| FIG-9 | 2 | T-FIG-2 |
+| FIG-10 | 2 | T-FIG-7 |
+| FIG-11 | 4 | T-FIG-11 |
+| DOG-1 | 2 | T-DOG-1 |
+| DOG-2 | 2 | T-DOG-2 |
+| DOG-3 | 2 | T-DOG-3, T-OWN-5 |
+| DOG-4 | 2 | T-DOG-4 |
+| DOG-5 | 2 | T-DOG-5 |
+| DOG-6 | 2 | T-DOG-6 |
+| DOG-7 | 2 | T-DOG-6 |
+| DOG-8 | 2 | T-DOG-3 |
+| DOG-9 | 2 | T-DOG-7 |
+| DOG-10 | 3 | T-MOV-8 |
+| VIL-1 | 3 | T-VIL-1 |
+| VIL-2 | 3 | T-VIL-7 |
+| VIL-3 | 3 | T-VIL-2 |
+| VIL-4 | 3 | T-VIL-3 |
+| VIL-5 | 3 | T-VIL-4 |
+| VIL-6 | 3 | T-VIL-5 |
+| VIL-7 | 3 | T-VIL-5 |
+| VIL-8 | 3 | T-VIL-6 |
+| VIL-9 | 3 | T-VIL-7 |
+| VIL-10 | 4 | T-VIL-8 |
+| DRK-1 | 3 | T-DRK-1 |
+| DRK-2 | 3 | T-DRK-2 |
+| DRK-3 | 3 | T-DRK-2 |
+| DRK-4 | 3 | T-DRK-2 |
+| DRK-5 | 3 | T-DRK-1 |
+| ENC-1 | 4 | T-ENC-4 |
+| ENC-2 | 1 | T-SIL-8 |
+| ENC-3 | 1 | T-ENC-1 |
+| ENC-4 | 1 | T-ENC-2 |
+| ENC-5 | 4 | T-ENC-5 |
+| ENC-6 | 4 | T-ENC-5 |
+| ENC-7 | 4 | T-ENC-5 |
+| ENC-8 | 4 | T-ENC-5 |
+| ENC-9 | 4 | T-ENC-5 |
+| ENC-10 | 4 | T-ENC-5 |
+| ENC-11 | 4 | T-ENC-4 |
+| ENC-12 | 2 | T-ENC-3 |
+| HOM-1 | 4 | T-HOM-2, T-OWN-6 |
+| HOM-2 | 4 | T-HOM-2 |
+| HOM-3 | 4 | T-HOM-3 |
+| HOM-4 | 4 | T-HOM-3 |
+| HOM-5 | 4 | T-HOM-3 |
+| HOM-6 | 4 | T-HOM-3 |
+| HOM-7 | 1 | T-HOM-1 |
+| PTS-1 | 3 | T-PTS-1 |
+| PTS-2 | 3 | T-PTS-1 |
+| PTS-3 | 4 | T-PTS-2 |
+| SND-1 | 1 | T-WHI-7, T-SND-2 |
+| SND-2 | 1 | T-SND-1, T-OWN-4 |
+| SND-3 | 4 | T-SND-3 |
+| SND-4 | 4 | T-SND-3 |
+| SND-5 | 4 | T-SND-3 |
+| SND-6 | 4 | T-SND-4 |
+| SND-7 | 1–4 | T-SND-2, T-SND-4 |
+| SEE-1 | 1 | T-SEE-1 |
+| SEE-2 | 1 | T-SEE-1, T-OWN-2 |
+| SEE-3 | 1 | T-SEE-2, T-OWN-2 |
+| SEE-4 | 1 | T-SEE-3, T-FIG-9 |
+| SEE-5 | 1 | T-SEE-4 |
+| SEE-6 | 1 | T-SEE-5 |
+| SEE-7 | 4 | T-SEE-6 |
+| CTL-1 | 1 | T-SEE-3, T-CTL-1, T-OWN-3 |
+| CTL-2 | 2 | T-FIG-9 |
+| CTL-3 | 1 | T-SEE-3, T-CTL-1 |
+| CTL-4 | 1 | T-GEN-5 |
+| CTL-5 | 4 | T-VIL-7, T-SEE-6 |
+| CTL-6 | 1 | T-CTL-2 |
+| CTL-7 | 1 | T-CTL-3 |
+| SAV-1 | 4 | T-SAV-1 |
+| SAV-2 | 4 | T-SAV-2 |
+| SAV-3 | 4 | T-SAV-2 |
+| SAV-4 | 4 | T-SAV-3 |
+| SAV-5 | 4 | T-SAV-1 |
+| DIF-1 | 1 | T-SIL-2 |
+| DIF-2 | 1 | T-JRN-6 |
+| DIF-3 | 2 | T-FIG-1 |
+| DIF-4 | 4 | T-HOM-2 |
+| ART-1 | 1 | T-ART-1 |
+| ART-2 | 1 | T-ART-1 |
+| ART-3 | 1 | T-ART-1 |
+| ART-4 | 1 | T-SIL-12 |
+| ART-5 | 4 | T-ART-2 |
+| TEC-1 | 1 | T-TEC-1 |
+| TEC-2 | 1 | T-TEC-2 |
+| TEC-3 | 1 | T-TEC-2 |
+| TEC-4 | 1 | T-TEC-3 |
+| TEC-5 | 1 | T-TEC-4 |
+| EXT-1 | 5 | T-EXT-1 |
+| EXT-2 | 5 | T-EXT-2 |
+| EXT-3 | 5 | T-EXT-3 |
+| EXT-4 | 5 | T-EXT-4 |
+| EXT-5 | 5 | T-EXT-5 |
