@@ -232,6 +232,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | CTL-6 | If the player switches to another window, the game pauses and forgets any key held down. | 1 |
 | CTL-7 | Text and panels stay readable and on screen at any window size from 1280×720 up. | 1 |
 | CTL-8 | One click is enough. If the next scene takes time to make, the screen says so at once, and clicks made meanwhile do nothing. **[Owner, 2026-12-15]** | 1 |
+| CTL-9 | Pressing Shift again and again, or holding it, never calls up Sticky Keys or Filter Keys while the player is in the game. Outside the game's window, and after it closes, those shortcuts are as the player had them. Someone who uses either help keeps it. **[Owner, 2026-12-15]** | 1 |
 
 ## SAV: saving
 

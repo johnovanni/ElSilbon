@@ -70,6 +70,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-CTL-2 | CTL-6 | Engine | Hold W, switch window, let go, come back | The game paused itself, and Juan stands still after Resume | Pass, with a simulated switch |
 | T-CTL-3 | CTL-7 | Picture | Snapshots at 1280×720, 1920×1080, 2560×1080 and 1200×1600 | No text is cut off or covered | Pass (pictures) |
 | T-CTL-4 | JRN-1 | Auto | Type these seeds: empty, "0", "-5", "jungle", 60 digits, "ñ" | Each starts a game; the same text always gives the same map; empty gives a random one | Pass |
+| T-CTL-5 | CTL-9 | Engine | Read both shortcuts while in the game, in another window, back again, and after closing; also with a help in use or a shortcut already off | Off only while in the game; afterwards exactly as before | Pass, with a simulated switch of windows. In the real game, seen for Filter Keys: off on opening, back on closing |
 | T-HOM-1 | HOM-7 | Picture | Snapshot `home` | The hour and the route on the map are shown (points come in stage 3) | Pass (picture) |
 | T-ART-1 | ART-1, ART-2, ART-3, GEN-1 | Picture | Snapshots `road`, `trail`, `jungle` | They match the approved sample in mood; patterned plants, blue brushed sky, mist, fireflies | Pass (pictures) |
 | T-TEC-1 | TEC-1 | Engine | Speed test for 60 seconds on the directly connected screen and on a USB screen | Average at least 60 (or the screen's own limit), slowest 1% at least 30 | Pass on all three screens: averages 79–139, slowest 1% 32–43. At the thick edge: 63–86 and 32–39 |
@@ -310,6 +311,7 @@ Every requirement has at least one test.
 | CTL-6 | 1 | T-CTL-2 |
 | CTL-7 | 1 | T-CTL-3 |
 | CTL-8 | 1 | T-CTL-1 |
+| CTL-9 | 1 | T-CTL-5 |
 | SAV-1 | 4 | T-SAV-1 |
 | SAV-2 | 4 | T-SAV-2 |
 | SAV-3 | 4 | T-SAV-2 |

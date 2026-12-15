@@ -111,6 +111,11 @@ The faint whistle may now be too soft for you to hear. The notes, stripes and wo
 
 Esc closes the map if it is open, and pauses the game if it isn't. Going to another window still pauses.
 
+**D20. The Shift key and Windows (2026-12-15).** Five quick presses of Shift make Windows ask about Sticky Keys, and holding the right Shift for 8 seconds makes it
+ask about Filter Keys. I kept Shift for running, because you like it. Instead, the game turns those two shortcuts off while you are in its window. It puts them back when you
+go to another window or close the game. Nothing is saved in Windows, so if the game were ever cut off, the shortcuts would be back the next time you sign in.
+If you use Sticky Keys or Filter Keys, the game leaves that one alone.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.

@@ -24,6 +24,7 @@ public partial class SmokeTest : Node
             await CheckCapture();
             await CheckKeys();
             await CheckMapStopsNothing();
+            CheckShiftShortcuts();
             await CheckSwitchingWindows();
             CheckSounds();
             CheckWholeNights();
@@ -417,6 +418,66 @@ public partial class SmokeTest : Node
             Check(word != "1" || night.Game.Status == GameStatus.Home, "nobody hunted, and still Juan didn't get home");
             night.QueueFree();
         }
+    }
+
+    private sealed class MadeUpKeyHelp(uint sticky, uint filter) : IKeyHelpSettings
+    {
+        public Dictionary<KeyHelp, uint> Flags { get; } = new() { [KeyHelp.StickyKeys] = sticky, [KeyHelp.FilterKeys] = filter };
+
+        public uint? Read(KeyHelp help) => Flags[help];
+
+        public bool Write(KeyHelp help, uint flags)
+        {
+            Flags[help] = flags;
+            return true;
+        }
+    }
+
+    /// <summary>T-CTL-5: in the game's window Shift calls up nothing from Windows. Outside it everything is as the player had it.</summary>
+    private void CheckShiftShortcuts()
+    {
+        // 510 and 126 are what Windows starts with. 4 is the shortcut, 8 the question, and 1 means that the help itself is in use.
+        var windows = new MadeUpKeyHelp(510, 126);
+        var shift = new ShiftShortcuts(windows);
+        AddChild(shift);
+        Check(windows.Flags[KeyHelp.StickyKeys] == 498, "five presses of Shift still call up Sticky Keys");
+        Check(windows.Flags[KeyHelp.FilterKeys] == 114, "holding Shift still calls up Filter Keys");
+        shift.Notification((int)NotificationWMWindowFocusOut);
+        Check(windows.Flags[KeyHelp.StickyKeys] == 510 && windows.Flags[KeyHelp.FilterKeys] == 126, "going to another window doesn't put the shortcuts back");
+        shift.Notification((int)NotificationWMWindowFocusIn);
+        Check(windows.Flags[KeyHelp.StickyKeys] == 498 && windows.Flags[KeyHelp.FilterKeys] == 114, "coming back doesn't turn the shortcuts off again");
+        shift.TurnOff();
+        windows.Flags[KeyHelp.StickyKeys] |= 512;
+        RemoveChild(shift);
+        shift.Free();
+        Check(windows.Flags[KeyHelp.StickyKeys] == 1022 && windows.Flags[KeyHelp.FilterKeys] == 126, "leaving the game doesn't put back the shortcuts, and only those");
+
+        // Someone who uses Sticky Keys, or has turned the shortcut off, keeps it so.
+        foreach (uint flags in new uint[] { 511, 506 })
+        {
+            windows = new MadeUpKeyHelp(flags, flags);
+            shift = new ShiftShortcuts(windows);
+            AddChild(shift);
+            Check(windows.Flags[KeyHelp.StickyKeys] is var during && (flags == 511 ? during == 511 : (during & 4) == 0), $"{flags} became {during}");
+            RemoveChild(shift);
+            shift.Free();
+            Check(windows.Flags.Values.All(f => f == flags), $"{flags} was not kept");
+        }
+
+        // The real ones, for an instant.
+        var real = new WindowsKeyHelpSettings();
+        if (!OperatingSystem.IsWindows())
+            return;
+        (uint? sticky, uint? filter) = (real.Read(KeyHelp.StickyKeys), real.Read(KeyHelp.FilterKeys));
+        Check(sticky is not null && filter is not null, "Windows doesn't tell its settings");
+        Check(sticky is { } same && real.Write(KeyHelp.StickyKeys, same), "Windows doesn't take the Sticky Keys setting");
+        shift = new ShiftShortcuts(real);
+        AddChild(shift);
+        foreach (KeyHelp help in Enum.GetValues<KeyHelp>())
+            Check(real.Read(help) is { } now && ((now & 1) != 0 || (now & 4) == 0), $"Windows still has the {help} shortcut on");
+        RemoveChild(shift);
+        shift.Free();
+        Check(real.Read(KeyHelp.StickyKeys) == sticky && real.Read(KeyHelp.FilterKeys) == filter, "Windows didn't get its settings back");
     }
 
     /// <summary>T-CTL-2: hold W, go to another window, come back.</summary>
