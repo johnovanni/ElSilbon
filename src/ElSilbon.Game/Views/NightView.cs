@@ -40,6 +40,9 @@ public partial class NightView : Node
         Scene.AddChild(_silbon);
     }
 
+    /// <summary>Gets the pictures of the dogs of this night.</summary>
+    public void Prepare(IEnumerable<int> looks) => _figures.Prepare(looks);
+
     /// <param name="settled">For a sample picture: everything is at once as it would be after a while.</param>
     public void Show(Shown now, double dt, bool settled = false)
     {

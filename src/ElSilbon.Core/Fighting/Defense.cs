@@ -8,13 +8,16 @@ public abstract class Defense
     public abstract DefenseKind Kind { get; }
 
     /// <summary>In the open, until Juan can do the next thing. In a fight his hands set the pace.</summary>
-    public abstract double Seconds { get; }
+    public virtual double Seconds => 0;
 
     /// <summary>What it takes from his grip.</summary>
     public abstract double Grip { get; }
 
     /// <summary>What it takes from his courage.</summary>
     public abstract double Courage { get; }
+
+    /// <summary>The same, when it is used from a distance.</summary>
+    public virtual double OpenCourage => Courage;
 
     /// <summary>How far away it works, in meters. Null: only while he holds Juan.</summary>
     public virtual double? Reach => null;
@@ -31,8 +34,6 @@ public sealed class Struggle(GameBalance b) : Defense
 {
     public override DefenseKind Kind => DefenseKind.Struggle;
 
-    public override double Seconds => b.StruggleSeconds;
-
     public override double Grip => b.StruggleGrip;
 
     public override double Courage => b.StruggleCourage;
@@ -48,14 +49,14 @@ public sealed class Whip(GameBalance b) : Defense
 
     public override double Courage => b.WhipCourage;
 
+    public override double OpenCourage => b.WhipOpenCourage;
+
     public override double? Reach => b.WhipReach;
 }
 
 public sealed class CatONineTails(GameBalance b) : Defense
 {
     public override DefenseKind Kind => DefenseKind.CatONineTails;
-
-    public override double Seconds => b.CatSeconds;
 
     public override double Grip => b.CatGrip;
 

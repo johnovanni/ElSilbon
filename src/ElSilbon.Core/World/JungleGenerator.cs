@@ -106,7 +106,7 @@ public sealed class JungleGenerator
 
     private bool HasRoom(Plant plant)
     {
-        if (_world.Places.Any(v => v.Position.DistanceTo(plant.Position) < _balance.LampReach - 4))
+        if (_world.Places.Any(v => v.Position.DistanceTo(plant.Position) < _balance.LampReach - 2.5))
             return false;
         if (_world.NearestWay(plant.Position).Distance > BareDistance)
             return true;

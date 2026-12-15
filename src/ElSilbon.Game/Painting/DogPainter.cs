@@ -36,7 +36,9 @@ public static class DogPainter
     {
         if (pose == DogPose.Lunge)
             return (NameOf(look, pose, 0), turned < 0);
-        return (NameOf(look, pose, (int)Math.Round(Math.Abs(turned) / Math.PI * (Views - 1))), turned < 0);
+        int view = (int)Math.Round(Math.Abs(turned) / Math.PI * (Views - 1));
+        // Straight from behind or before there is no left or right, and a hair's breadth must not turn the picture over.
+        return (NameOf(look, pose, view), turned < 0 && view is > 0 and < Views - 1);
     }
 
     public static string NameOf(int look, DogPose pose, int view = 0) =>

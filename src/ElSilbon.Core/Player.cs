@@ -62,6 +62,9 @@ public sealed class Player(Vec2 position, double heading)
         (_still, Cover) = (0, Cover.None);
     }
 
+    /// <summary>He has done something that shows where he is, and must be still again to hide.</summary>
+    public void GiveAway() => (_still, Cover) = (0, Cover == Cover.Hidden ? Cover.Bushes : Cover);
+
     private void Turn(PlayerInput input, double forward, Terrain terrain, World world, GameBalance balance, double dt)
     {
         Heading = Vec2.WrapAngle(Heading + Math.Clamp(input.Turn, -1, 1) * balance.TurnSpeed * dt + input.MouseTurn);

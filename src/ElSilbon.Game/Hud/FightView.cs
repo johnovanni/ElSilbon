@@ -22,6 +22,8 @@ public partial class FightView : Control
     private readonly Label _where = Style.Loose("", 72, Style.Whistle);
     private readonly Label _blow = Style.Loose("", 72, Style.Whistle);
     private readonly Label[] _names = [.. Enumerable.Range(0, 3).Select(_ => Style.Loose("", 32, Style.Green))];
+    // Kept, so that they are there at once when he takes hold.
+    private Texture2D[] _pictures = [];
     private Shown? _shown;
     private double _sinceBlow = 99, _time;
     private GameEvent? _last;
@@ -37,6 +39,7 @@ public partial class FightView : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _pictures = [.. new[] { "silbon-bust", "silbon-arm", "silbon-hand", "silbon-hand-light", "silbon-reaching", "silbon-sitting" }.Select(Space.Picture)];
         var bars = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bars.AddThemeConstantOverride("separation", 60);
         bars.AddChild(_grip);

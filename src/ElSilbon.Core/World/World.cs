@@ -32,6 +32,23 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         return p;
     }
 
+    /// <summary>Whether one can walk straight between these places, and stand at the second.</summary>
+    public bool IsFree(Vec2 from, Vec2 to, double around) =>
+        (VillageAt(from) is null && VillageAt(to) is null) || !Houses.Any(h => h.Contains(to, around) || h.Blocks(from, to, 0));
+
+    /// <summary>Where to go first on the way from one place to another: there, or to the corner of a house that stands between.</summary>
+    public Vec2 WayRoundHouses(Vec2 from, Vec2 to, double around)
+    {
+        if (VillageAt(from) is null && VillageAt(to) is null)
+            return to;
+        House? between = Houses.Where(h => h.Blocks(from, to, around)).MinBy(h => h.Door.DistanceTo(from));
+        if (between is null)
+            return to;
+        // A little farther out than it has to be, so that a corner once reached no longer stands in the way.
+        double Length(Vec2 corner) => from.DistanceTo(corner) + corner.DistanceTo(to) + (between.Blocks(from, corner, around) ? 100 : 0) + (between.Blocks(corner, to, around) ? 10 : 0);
+        return between.Corners(around + 0.25).MinBy(Length);
+    }
+
     public Place? VillageAt(Vec2 p) => places.FirstOrDefault(v => v.Position.DistanceTo(p) <= balance.LampReach);
 
     public Terrain TerrainAt(Vec2 p)

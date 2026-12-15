@@ -121,10 +121,10 @@ If you use Sticky Keys or Filter Keys, the game leaves that one alone.
 **D21. What Juan has until there are shops.** The design lets him buy a whip in the first village. Shops come in stage 3, so for now a friend gives him a whip and 3 arepas
 (corn cakes) at the start, and the village on the way gives 2 more. Coins would be of no use yet, so they wait for the shops.
 
-**D22. The ring.** His sack swings once every 1.6 seconds and is in the ring for half a second of that, at the end of the swing, where it is slowest. The ring turns green and
+**D22. The ring.** *(Replaced by D29.)* His sack swings once every 1.6 seconds and is in the ring for half a second of that, at the end of the swing, where it is slowest. The ring turns green and
 says NOW! only when a strike would really count double. Nobody has to be quicker than about a quarter of a second.
 
-**D23. How hard the fight is.** The design guessed that a quarter of the strikes in the ring would win half the fights. Measured with players who aim at every swing and
+**D23. How hard the fight is.** *(Replaced by D30.)* The design guessed that a quarter of the strikes in the ring would win half the fights. Measured with players who aim at every swing and
 sometimes miss, it turns at about one strike in three on Normal, and three in five on Hard. Easy is won without the ring. Whole nights, 50 on Normal and 20 on the others, by a player who
 never hides:
 

@@ -61,6 +61,9 @@ public sealed class Silbon
     /// <summary>Something hurts him, or frightens him.</summary>
     public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
 
+    /// <summary>Something went well for him.</summary>
+    public void TakeHeart(double by) => Courage = Math.Min(CourageMost, Courage + by);
+
     /// <summary>A dog holds on to him during this step.</summary>
     internal void BeBitten() => _bitten = true;
 

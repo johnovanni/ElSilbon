@@ -48,7 +48,7 @@ public static class Studio
                 for (int v = 0; v < DogPainter.ViewsOf(pose); v++)
                 {
                     (int which, int view) = (look, v);
-                    await Save(host, DogPainter.NameOf(look, pose, v), DogPainter.Size, c => DogPainter.Paint(c, which, pose, view));
+                    await Save(host, DogPainter.NameOf(look, pose, v), DogPainter.Size, c => DogPainter.Paint(c, which, pose, view), pose == DogPose.Lunge ? 1 : 0.625f);
                 }
 
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
@@ -69,16 +69,17 @@ public static class Studio
         });
     }
 
-    private static async Task Save(Node host, string name, Vector2I size, Action<Canvas> paint)
+    /// <param name="scale">Smaller than 1 for pictures that are never seen large. There are many of those.</param>
+    private static async Task Save(Node host, string name, Vector2I size, Action<Canvas> paint, float scale = 1)
     {
         var room = new SubViewport
         {
-            Size = size,
+            Size = (Vector2I)((Vector2)size * scale),
             TransparentBg = true,
             Msaa2D = Viewport.Msaa.Msaa8X,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
         };
-        room.AddChild(new Canvas { Paint = paint });
+        room.AddChild(new Canvas { Paint = paint, Scale = new Vector2(scale, scale) });
         host.AddChild(room);
         for (int i = 0; i < 3; i++)
             await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

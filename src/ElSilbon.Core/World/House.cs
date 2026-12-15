@@ -31,6 +31,39 @@ public sealed record House(Vec2 Door, double Facing, int Look, double Height)
         return p + (least == before ? ahead * before : least == behind ? ahead * -behind : least == onRight ? right * onRight : right * -onLeft);
     }
 
+    /// <summary>The corners, this far out from the walls.</summary>
+    public IEnumerable<Vec2> Corners(double around)
+    {
+        Vec2 ahead = Vec2.FromHeading(Facing), right = Vec2.FromHeading(Facing + Math.PI / 2);
+        foreach (double along in new[] { around, -Depth - around })
+            foreach (double aside in new[] { -HalfWidth - around, HalfWidth + around })
+                yield return Door + ahead * along + right * aside;
+    }
+
+    /// <summary>Whether the house stands between these two places.</summary>
+    public bool Blocks(Vec2 a, Vec2 b, double around)
+    {
+        Vec2 ahead = Vec2.FromHeading(Facing), right = Vec2.FromHeading(Facing + Math.PI / 2), from = a - Door, way = b - a;
+        double enter = 0, leave = 1;
+        foreach ((double at, double by, double least, double most) in new[]
+                 {
+                     (from.Dot(ahead), way.Dot(ahead), -Depth - around, around), (from.Dot(right), way.Dot(right), -HalfWidth - around, HalfWidth + around),
+                 })
+        {
+            if (Math.Abs(by) < 1e-9)
+            {
+                if (at <= least || at >= most)
+                    return false;
+                continue;
+            }
+
+            (double first, double second) = ((least - at) / by, (most - at) / by);
+            (enter, leave) = (Math.Max(enter, Math.Min(first, second)), Math.Min(leave, Math.Max(first, second)));
+        }
+
+        return leave - enter > 1e-6;
+    }
+
     /// <summary>A ring of houses round each village, with gaps where the roads go, and one house at home.</summary>
     public static IReadOnlyList<House> Around(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places)
     {

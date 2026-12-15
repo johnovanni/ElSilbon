@@ -83,7 +83,8 @@ Inspired by these, never copied from a particular work. The in-game page credits
 - **El Silbón** is the one thing with no pattern: a plain black shape with pale bones in his sack.
 - **Left out on purpose:** the Dancing Devils masks of Yare (a religious tradition from another region) and Ye'kuana
   basket designs (an indigenous people's own designs, not ours to reuse without knowing their meaning).
-- **How it becomes 3D:** plants, people and houses are flat paintings standing up in a real 3D scene, like a paper theater.
+- **How it becomes 3D:** plants and people are flat paintings standing up in a real 3D scene, like a paper theater. Houses are solid, and dogs are painted from nine directions
+  **[Owner, 2026-12-15]**.
   The ground, road and rivers are real surfaces. Mist drifts between the plants, and fireflies and lamps glow.
 - All artwork is painted by our own code and saved as picture files in the project. No downloaded images.
 - The sample picture above was drawn before the move to Godot. It shows the look to aim for, not what Godot has produced.
@@ -176,19 +177,29 @@ The player can get off anywhere. Steering on a road gently helps to keep to it.
 
 ### The fight
 
-He takes hold and the view fills with him. Two large bars show **his grip** and **his courage**. Grip rises 10
-per second from 0. At 100 Juan is captured. When courage falls from 100 to 0, he is driven off. Juan does one thing
-at a time. Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds.
+*(Changed on 2026-12-15 after the owner's first fights: his hands replace the swinging sack. See the plan `2026-12-15-stage-2b-hands-dogs-houses.md`.)*
+
+He takes hold and the view fills with him. Two large bars show **his grip** and **his courage**. Grip rises slowly by itself. At 100 Juan is captured. When courage falls from
+100 to 0, he is driven off. Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds.
+
+**His hands** reach for Juan, one at a time, from the left or the right. The hand lights up and grows as it comes. Strike that side before it closes. The wrong side, or too late,
+and his grip tightens. The more frightened he is, the faster he reaches.
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| A hand takes | 1.6 s, later 1.2 | 1.3 s, later 1.0 | 1.0 s, later 0.77 |
+| A hand that closes | +16 grip | +17 | +26 |
+| Grip by itself | +2 per s | +3 | +5 |
 
 | Defense | Grip | Courage | Limits |
 |---|---|---|---|
-| Struggle (always available) | −3 | −2 | Once per second; buys a few seconds but can't win alone |
-| Whip **[Owner]** | −6 | −7 | Once per 1.5 s; both numbers double if struck as the sack swings into the marked ring. Measured in stage 2: Easy is won without timing; Normal from about one strike in three in the ring; Hard from about three in five |
-| Cat-o'-nine-tails **[Owner]** | −9 | −14 | Once per 2 s; no timing needed; wears out after 8 strikes; rare, found off the road. On Hard it needs help from a dog or chili |
-| Chili | −30 | −30 | One use each; carry up to 5 |
-| Each attacking dog **[Owner]** | −2 per s | −5 per s | Until it stops or runs off |
+| Bare hands (always available) | −1 | −1 | Win time but not the fight |
+| Whip **[Owner]** | −7 | −9 | For each hand struck away |
+| Cat-o'-nine-tails **[Owner]** | −10 | −17 | Wears out after 8 strikes; rare, found off the road |
+| Chili | −20 | −3 | Blinds him for 4 s: his hands are slow. One use each; carry up to 5 |
+| Each attacking dog **[Owner]** | −2 per s | −3 per s | Until it stops or runs off. The first to bite holds one arm, which can't reach then |
 
-The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. A hit takes the same courage.
+The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. Blinded in the open, he stands still.
 While a dog is attacking him in the open he stands still and fights it, so Juan can get away.
 
 **Capture:** El Silbón kills Juan and puts his bones in his sack **[Owner]**. It is told with a dark silhouette scene
@@ -199,7 +210,7 @@ wakes at the roadside with all his points, but his whip, cat-o'-nine-tails and c
 ### Dogs **[Owner]**
 
 - Found along the roads and in villages. Feeding one an arepa makes it a friend. Up to three follow.
-- **They warn:** within 200 m they growl and point at him, shown by their pose and a caption.
+- **They warn:** within 200 m they growl, stop in front of Juan and point at him with their noses. While he walks they run ahead and point again. A caption says it too.
 - **They attack and can drive him off:** by themselves when he grabs, or sent with one key when he is within 40 m.
   Sent early, they can drive him off before he reaches Juan.
 - **Sometimes they run off:** each dog has a courage from 40% to 90%. When told or needing to attack, it either attacks
@@ -244,7 +255,7 @@ El Silbón can't enter **[Owner]**. The village is a painted scene with large la
   | Over 70 | Double vision: a second, faint picture drifts slowly beside the first |
 
   Only the scene blurs. Captions, notes, danger band, bars, buttons and the map always stay sharp, and so do El Silbón
-  and the marked ring during a fight.
+  and his lit hands during a fight.
 
 ## 8. What happens on the road
 

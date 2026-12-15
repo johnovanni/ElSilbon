@@ -52,6 +52,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
                 events.Add(new Struck(way.Kind, him.Courage, at));
                 break;
             case Blow.WrongSide:
+                him.TakeHeart(balance.ClosedCourage);
                 events.Add(new HandClosed(hand!.Value, true));
                 break;
             case Blow.TooSoon:
@@ -74,7 +75,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
         }
 
         fight?.Loosen(way.Grip);
-        him.Frighten(way.Courage);
+        him.Frighten(way.OpenCourage);
         if (way.Blinds > 0)
             him.BlindFor(way.Blinds);
         _busy = way.Seconds;

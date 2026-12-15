@@ -9,10 +9,12 @@ public partial class HouseView : Node3D
 {
     // Each side has its own light, as if from the moon. That is what makes it look solid.
     private const float FrontLight = 1, RightLight = 0.82f, LeftLight = 0.66f, BackLight = 0.56f;
-    private static readonly Dictionary<string, ShaderMaterial> s_paints = [];
+    private readonly Dictionary<string, ShaderMaterial> _paints;
 
-    public HouseView(House house)
+    /// <param name="paints">Those already made. All houses share them.</param>
+    public HouseView(House house, Dictionary<string, ShaderMaterial> paints)
     {
+        _paints = paints;
         Position = Space.ToGodot(house.Door, 0);
         Rotation = new Vector3(0, Mathf.Pi - (float)house.Facing, 0);
         // The painted pictures' own measure.
@@ -51,8 +53,8 @@ public partial class HouseView : Node3D
                 surface.AddVertex(p);
             }
 
-        if (!s_paints.TryGetValue(picture, out ShaderMaterial? paint))
-            s_paints[picture] = paint = Space.Material("house", ("picture", Space.Picture(picture)));
+        if (!_paints.TryGetValue(picture, out ShaderMaterial? paint))
+            _paints[picture] = paint = Space.Material("house", ("picture", Space.Picture(picture)));
         AddChild(new MeshInstance3D { Mesh = surface.Commit(), MaterialOverride = paint });
     }
 }

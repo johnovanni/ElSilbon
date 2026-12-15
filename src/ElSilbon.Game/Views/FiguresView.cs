@@ -56,6 +56,15 @@ public partial class FiguresView : Node3D
         }
     }
 
+    /// <summary>Gets every picture of these dogs, so that none has to be fetched while the player walks.</summary>
+    public void Prepare(IEnumerable<int> looks)
+    {
+        foreach (int look in looks.Distinct())
+            foreach (DogPose pose in Enum.GetValues<DogPose>())
+                for (int view = 0; view < DogPainter.ViewsOf(pose); view++)
+                    Picture(DogPainter.NameOf(look, pose, view));
+    }
+
     /// <summary>What is shown of this dog: its picture, and whether it is mirrored.</summary>
     public (string Name, bool Mirrored) PictureOf(int dog)
     {

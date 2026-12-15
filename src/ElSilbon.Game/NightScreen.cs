@@ -37,6 +37,7 @@ public partial class NightScreen(GameOptions options) : Node
     public override void _Ready()
     {
         _view = new NightView(Game.World, Game.Jungle);
+        _view.Prepare(Game.Dogs.All.Select(d => d.Look));
         AddChild(_view);
         AddChild(_hud);
         _view.Scene.AddChild(_sounds);

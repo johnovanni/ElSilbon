@@ -86,29 +86,35 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 | No. | Checks | How | What is done | What must happen | Result |
 |---|---|---|---|---|---|
-| T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10 seconds (Easy 14.3, Hard 8.3); hurt courage returns at 2 per second after 2.5 seconds; once grip reached 100 no dog can save him | Pass |
-| T-FIG-2 | FIG-4, FIG-9 | Auto | Press Space 10 times in one second | One struggle counts | Pass |
-| T-FIG-3 | FIG-5 | Auto | Strike with the whip off and on the ring | −6/−7, then −12/−14; at most one per 1.5 seconds | Pass |
-| T-FIG-4 | FIG-6 | Auto | Strike 9 times with the cat-o'-nine-tails | Eight count at −9/−14; then it is worn out | Pass |
-| T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; use one with none left | Five are carried; using none does nothing and says so | Pass |
+| T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10–18 seconds on Easy, 8–14 on Normal, 4.5–10 on Hard; hurt courage returns at 2 per second after 2.5 seconds; once grip reached 100 no dog can save him | Pass |
+| T-FIG-2 | FIG-4 | Auto | Push a hand away with bare hands | −1 grip and −1 courage | Pass |
+| T-FIG-3 | FIG-5, FIG-9, FIG-12, FIG-13 | Auto | Strike the right side, the wrong side, both, too late, too soon, and just as he takes hold; watch 2,000 seconds of hands on each level | −7/−9; the hand closes; it closes; it closes; +7 grip; nothing. No hand takes less than 0.7 seconds, half come from each side, and never four running from one | Pass: the quickest is 0.77 seconds, on Hard |
+| T-FIG-4 | FIG-6 | Auto | Strike 8 times with the cat-o'-nine-tails | −10/−17; then it is worn out, also by a blow on the wrong side | Pass |
+| T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; throw one in a fight and one in the open; use one with none left | Five are carried; −20/−3; his hands are slow, or he stands still, for 4 seconds; using none does nothing and says so | Pass |
 | T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m | Works, doesn't, works, doesn't | Pass |
-| T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many strikes hit the ring; 400 with struggling only | Struggling: never won. Normal: under a fifth in the ring at most 5% won, two fifths or more at least 95% | Pass. Easy is always won; Normal turns at about one strike in three; Hard at about three in five |
+| T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many hands they struck away; also by one who hammers the keys, one with bare hands, and one who only lets chili and dogs fight | It turns at about 65%, 70% and 80%; hammering wins under 5%; bare hands never; two chilies and three dogs under 10%; help does help a player who is nearly good enough | Pass: see D30 |
 | T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes | Pass |
-| T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshot `fight` | Two labeled bars with numbers, the ring, and the keys | Pass (pictures) |
-| T-FIG-11 | FIG-5, FIG-9, FIG-11, FIG-12, CTL-2 | Engine | Play a whole fight by Space and a click, hold Space down, and pause in it | Each press counts once; NOW is said only when a strike counts double; nothing goes on in the pause; he is driven off | Pass |
+| T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshots `fight`, `fight-left`, `fight-right`, `fight-cat` | Two labeled bars with numbers, the lit hand, its side and the keys | Pass (pictures) |
+| T-FIG-13 | FIG-5, FIG-9, FIG-12, FIG-13, CTL-2 | Engine | Play a whole fight by arrows, letters and clicks, hold a key down, strike the wrong side and at nothing, and pause in it | Each press counts once; the side on screen is always the side of the hand; nothing goes on in the pause; the pointer is there only in the fight; he is driven off | Pass |
 | T-SEE-8 | SEE-8 | Engine | Give five messages at once; pause for 10 seconds; win fights with dogs in them | None is lost but the oldest; "YOU DROVE HIM OFF!" is first | Pass |
 | T-FIG-10 | SIL-17, GEN-7 | Picture | Snapshots of the capture scene | Silhouettes and bones; no blood | Pass (pictures) |
 | T-DOG-1 | DOG-1 | Auto | Feed four dogs | Three follow; each costs one arepa; the fourth is refused with a reason | Pass |
 | T-DOG-2 | DOG-2 | Auto | Bring him to 201, then 199 m | Nothing, then growl, point and caption | Pass |
 | T-DOG-3 | DOG-3, DOG-8 | Auto | Press F at 41 m and 39 m; let him grab | Not sent, sent, and attack by themselves; he stands still while bitten | Pass |
-| T-DOG-4 | DOG-4 | Auto | Let one dog attack | −2 grip and −5 courage per second for 6–12 seconds | Pass |
+| T-DOG-4 | DOG-4 | Auto | Let one dog attack, then three brave ones a hundred times | −2 grip and −3 courage per second for 6–12 seconds; three win sometimes, at most one fight in five | Pass |
 | T-DOG-5 | DOG-5 | Auto | 10,000 orders with 1, 2 and 3 dogs | Attacks are about 65%, 75% and 85% | Pass |
 | T-DOG-6 | DOG-6, DOG-7 | Auto | Let one run off and one attack | The first is back in 1–2 minutes; the second is TIRED until the next village | Pass |
-| T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; −4/−10 per second; tires | Pass |
+| T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; −4/−6 per second; tires | Pass |
 | T-DOG-8 | GEN-7 | Read | Check all dog and horse states and pictures | None is hurt | Pass. Also read by the reviewer |
+| T-DOG-11 | DOG-4 | Auto | Let three dogs attack | The first to bite holds the arm on its own side; that arm never reaches; then the next one holds | Pass |
+| T-DOG-12 | DOG-2 | Auto, Engine, Picture | Stand, walk and run with him at the side and ahead; turn round; look at a dog from 48 directions | They stop in front of the player and point straight at him; a running dog looks where it runs; the picture is never more than 12 degrees off | Pass |
+| T-HOU-1 | MOV-13 | Auto | Walk at every house of a village, straight and at a slant, with dogs | Nobody is ever inside; at a slant one slides along the wall | Pass |
+| T-HOU-2 | MOV-13 | Auto | Make 60 maps | No road, dog or thing to find is in a house | Pass |
 | T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road | Pass |
 | T-ENC-8 | ENC-14 | Auto | Start, and reach a village twice | A whip and 3 arepas; 2 more arepas, once | Pass |
-| T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? | To be played |
+| T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? | 2026-12-15: Easy far too easy, won without one blow; the swinging sack is a poor target; the dogs seemed only to say that they point; dogs and houses look flat (D29–D32) |
+| T-ART-6 | ART-6 | Picture | Snapshots `village`, `village-side`, `home`, `dogs`, `dogs-behind`, `dogs-left` | Houses have sides and a roof; each dog looks the way it should | Pass (pictures) |
+| T-OWN-6 | FIG-13, DOG-2, ART-6 | Owner | Play five fights against his hands, and walk through a village | Is there time enough? Is Easy still too easy? Can you see where the dogs point? | To be played |
 
 ## Stage 3: villages and rides
 
@@ -204,6 +210,7 @@ Every requirement has at least one test.
 | MOV-10 | 3 | T-MOV-7 |
 | MOV-11 | 3 | T-MOV-7 |
 | MOV-12 | 3 | T-MOV-8 |
+| MOV-13 | 2 | T-HOU-1, T-HOU-2 |
 | SIL-1 | 1 | T-SIL-1, T-OWN-1 |
 | SIL-2 | 1 | T-SIL-1 |
 | SIL-3 | 1 | T-SIL-1 |
@@ -242,15 +249,15 @@ Every requirement has at least one test.
 | FIG-6 | 2 | T-FIG-4 |
 | FIG-7 | 2 | T-FIG-5 |
 | FIG-8 | 2 | T-FIG-6 |
-| FIG-9 | 2 | T-FIG-2 |
+| FIG-9 | 2 | T-FIG-3, T-FIG-13 |
 | FIG-10 | 2 | T-FIG-7 |
-| FIG-11 | 2 | T-FIG-11 |
-| FIG-12 | 2 | T-FIG-6, T-FIG-11 |
+| FIG-12 | 2 | T-FIG-3, T-FIG-13 |
+| FIG-13 | 2 | T-FIG-3, T-FIG-13, T-OWN-6 |
 | FIG-11 | 4 | T-FIG-11 |
 | DOG-1 | 2 | T-DOG-1 |
-| DOG-2 | 2 | T-DOG-2 |
+| DOG-2 | 2 | T-DOG-2, T-DOG-12, T-OWN-6 |
 | DOG-3 | 2 | T-DOG-3, T-OWN-5 |
-| DOG-4 | 2 | T-DOG-4 |
+| DOG-4 | 2 | T-DOG-4, T-DOG-11 |
 | DOG-5 | 2 | T-DOG-5 |
 | DOG-6 | 2 | T-DOG-6 |
 | DOG-7 | 2 | T-DOG-6 |
@@ -335,6 +342,7 @@ Every requirement has at least one test.
 | ART-3 | 1 | T-ART-1 |
 | ART-4 | 1 | T-SIL-12 |
 | ART-5 | 4 | T-ART-2 |
+| ART-6 | 2 | T-ART-6, T-OWN-6 |
 | TEC-1 | 1 | T-TEC-1 |
 | TEC-2 | 1 | T-TEC-2 |
 | TEC-3 | 1 | T-TEC-2 |

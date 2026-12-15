@@ -147,8 +147,8 @@ public class DogTests
     }
 
     [Theory]
-    [InlineData(false, 2, 3)]
-    [InlineData(true, 4, 6)]
+    [InlineData(false, 2, 2)]
+    [InlineData(true, 4, 4)]
     public void T_DOG_4_WhatABiteDoes(bool tureco, double grip, double courage)
     {
         for (ulong seed = 0; seed < 20; seed++)
@@ -307,9 +307,12 @@ public class DogTests
     {
         int won = Enumerable.Range(0, 100).Count(i =>
         {
-            var scene = new Scene(3, 2, (ulong)i, 1) { Fight = new Fight(B, new SeededRandom(2)) };
-            scene.Go(14, () => scene.Fight = scene.Him.Courage <= 0 || scene.Fight is { IsLost: true } ? null : scene.Fight);
-            return scene.Him.Courage <= 0 || scene.Pack.Friends.Count == 0;
+            // Sent early, before he has taken hold.
+            var scene = new Scene(3, 30, (ulong)i, 1);
+            scene.Pack.Send(scene.Him, 30);
+            bool gone = false;
+            scene.Go(16, () => gone |= scene.Him.Courage <= 0);
+            return gone;
         });
         Assert.InRange(won, 1, 20);
     }
@@ -413,5 +416,27 @@ public class DogTests
         scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
         scene.Go(0.1);
         Assert.DoesNotContain(scene.Pack.Friends, d => d.IsPointing);
+    }
+
+    [Theory]
+    [InlineData(0.2)]
+    [InlineData(0.4)]
+    [InlineData(-0.8)]
+    [InlineData(1.6)]
+    public void T_DOG_12d_TheyDontDitherWhenThePlayerTurnsSlowly(double turning)
+    {
+        var scene = new Scene(3, 100);
+        scene.Go(3);
+        int changes = 0;
+        bool[] before = [.. scene.Pack.Friends.Select(d => d.IsPointing)];
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            scene.Pack.Step(scene.Player, i * Dt * turning, scene.Him, null, Dt);
+            bool[] now = [.. scene.Pack.Friends.Select(d => d.IsPointing)];
+            changes += now.Zip(before).Count(b => b.First != b.Second);
+            before = now;
+        }
+
+        Assert.True(changes <= 60, $"Value: {changes} changes in 20 seconds");
     }
 }

@@ -51,6 +51,9 @@ public sealed record GameBalance
     // The fight
     public double GripPerSecond { get; init; } = 3;
     public double ClosedGrip { get; init; } = 17;
+
+    /// <summary>What he takes heart by when a hand of his closes.</summary>
+    public double ClosedCourage { get; init; } = 8;
     public double ReachSeconds { get; init; } = 1.3;
 
     /// <summary>What is left of that time when his courage is gone.</summary>
@@ -65,16 +68,17 @@ public sealed record GameBalance
     public double CourageBackPerSecond { get; init; } = 2;
     public double CalmAfterSeconds { get; init; } = 2.5;
     public double HeldTurnSpeed { get; init; } = 7;
-    public double StruggleSeconds { get; init; } = 1;
     public double StruggleGrip { get; init; } = 1;
     public double StruggleCourage { get; init; } = 1;
     public double WhipSeconds { get; init; } = 1.5;
     public double WhipGrip { get; init; } = 7;
-    public double WhipCourage { get; init; } = 9;
+    public double WhipCourage { get; init; } = 10;
+
+    /// <summary>Before he takes hold he is out of good reach, and a lash only stings.</summary>
+    public double WhipOpenCourage { get; init; } = 3;
     public double WhipReach { get; init; } = 5;
-    public double CatSeconds { get; init; } = 2;
     public double CatGrip { get; init; } = 10;
-    public double CatCourage { get; init; } = 17;
+    public double CatCourage { get; init; } = 18;
     public int CatStrikes { get; init; } = 8;
     public double ChiliSeconds { get; init; } = 1;
     public double ChiliGrip { get; init; } = 20;
@@ -95,6 +99,9 @@ public sealed record GameBalance
     public double DogAttackSpeed { get; init; } = 14;
     public double DogGrip { get; init; } = 2;
     public double DogCourage { get; init; } = 3;
+
+    /// <summary>While he holds Juan he is bolder.</summary>
+    public double DogFightCourage { get; init; } = 2;
     public double DogBiteShortest { get; init; } = 6;
     public double DogBiteLongest { get; init; } = 12;
     public double DogBraveryLeast { get; init; } = 0.4;

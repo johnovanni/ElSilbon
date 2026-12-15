@@ -68,4 +68,36 @@ public class HouseTests
             Assert.All(pack.All, d => Assert.DoesNotContain(world.Houses, h => h.Contains(d.Position, 0.4)));
         }
     }
+
+    [Fact]
+    public void T_HOU_4_DogsFindTheWayRoundAndNeverRunOnTheSpot()
+    {
+        GameBalance b = GameBalance.For(Difficulty.Normal);
+        for (ulong seed = 1; seed < 6; seed++)
+        {
+            World world = WorldGenerator.Create(seed, 2, b);
+            Vec2 village = world.Places[1].Position;
+            foreach (House house in world.Houses.Where(h => h.Door.DistanceTo(village) < 30))
+            {
+                // Behind this house, while the player stands before it and looks at the door.
+                Vec2 behind = house.Door - Vec2.FromHeading(house.Facing) * (house.Depth + 2), player = house.Door + Vec2.FromHeading(house.Facing) * 4;
+                var pack = new DogPack(Enumerable.Range(0, 3).Select(i => new Dog($"D{i}", "", behind, 1, false, 0)), b, new SeededRandom(1), world);
+                foreach (Dog dog in pack.All)
+                    pack.Befriend(dog);
+                for (int i = 0; i < 60 * 12; i++)
+                {
+                    Vec2[] was = [.. pack.All.Select(d => d.Position)];
+                    pack.Step(player, house.Facing + Math.PI, null, null, Dt);
+                    for (int k = 0; k < 3; k++)
+                        Assert.Equal(was[k].DistanceTo(pack.All[k].Position) / Dt, pack.All[k].Speed, 3);
+                }
+
+                Assert.All(pack.All, d =>
+                {
+                    Assert.True(d.Position.DistanceTo(player) < 9, $"Value: {d.Position.DistanceTo(player):0} m away on map {seed}");
+                    Assert.True(d.Speed < 0.6, $"Value: still running at {d.Speed:0.0}");
+                });
+            }
+        }
+    }
 }

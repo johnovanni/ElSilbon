@@ -9,7 +9,11 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
 
     // While the player walks, a dog that points must first be far enough ahead, and runs on before it is passed.
     private const double RunsAheadBy = 6;
-    private const double PassedAt = 4;
+    private const double EnoughInFront = 4;
+    private const double PassedAt = 3;
+
+    // How far a dog stays from the walls of houses.
+    private const double WallRoom = 0.6;
 
     // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
@@ -149,8 +153,18 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         Vec2 ahead = Vec2.FromHeading(heading), from = dog.Position - player;
         double inFront = from.X * ahead.X + from.Y * ahead.Y;
         double onward = IsGrowling && _isPlayerMoving ? RunsAheadBy : 0;
-        Vec2 to = player + ahead * (place.Ahead + onward) + Vec2.FromHeading(heading + Math.PI / 2) * place.Right;
-        bool mayStart = dog.Position.DistanceTo(to) < 3 || (inFront > PassedAt && !_wasGrowling);
+        Vec2 aside = Vec2.FromHeading(heading + Math.PI / 2) * place.Right, to = player + ahead * (place.Ahead + onward) + aside;
+        if (world?.IsFree(player, to, WallRoom) == false)
+        {
+            // The player stands before a house. The dogs stay on this side of it, or behind him if there is no room.
+            double room = place.Ahead + onward;
+            while (room > 2 && !world.IsFree(player, player + ahead * room + aside, WallRoom))
+                room -= 0.5;
+            to = player + ahead * (room > 2 ? room : -2) + aside;
+        }
+
+        // It starts where it is when it notices him, and later when it has reached its place. Between starting and stopping there is some room, so that it doesn't dither.
+        bool mayStart = inFront > EnoughInFront && (!_wasGrowling || dog.Position.DistanceTo(to) < (_isPlayerMoving ? 3 : 0.8));
         dog.IsPointing = IsGrowling && inFront > PassedAt && from.Length < 18 && (dog.IsPointing || mayStart);
         if (dog.IsPointing)
             dog.Heading = dog.Position.HeadingTo(him!.Position);
@@ -171,7 +185,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         if (!dog.IsBiting)
             return null;
         double times = (dog.IsTureco ? balance.TurecoTimes : 1) * dt;
-        him.Frighten(balance.DogCourage * times);
+        him.Frighten((fight is null ? balance.DogCourage : balance.DogFightCourage) * times);
         him.BeBitten();
         fight?.Loosen(balance.DogGrip * times);
         dog.TimeLeft -= dt;
@@ -187,16 +201,20 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
 
     private void Run(Dog dog, Vec2 to, double speed, double dt)
     {
-        Vec2 way = to - dog.Position;
-        // It trots the last bit, and sprints when it is far behind.
-        double wanted = Math.Min(way.Length > 15 ? Math.Max(speed, way.Length) : speed, way.Length * 3), step = Math.Min(wanted * dt, way.Length);
-        if (way.Length < 0.05)
+        if (world is not null)
+            to = world.OutsideHouses(to, WallRoom);
+        double left = dog.Position.DistanceTo(to);
+        if (left < 0.05)
             return;
-        dog.Position += way.Normalized() * step;
-        dog.Position = world?.OutsideHouses(dog.Position, 0.6) ?? dog.Position;
-        dog.Speed = step / dt;
+        // It trots the last bit, and sprints when it is far behind.
+        double wanted = Math.Min(left > 15 ? Math.Max(speed, left) : speed, left * 3);
+        Vec2 before = dog.Position, way = (world?.WayRoundHouses(before, to, WallRoom) ?? to) - before;
+        Vec2 after = before + way.Normalized() * Math.Min(wanted * dt, way.Length);
+        dog.Position = world?.OutsideHouses(after, WallRoom) ?? after;
+        // Against a wall it isn't running, whatever it wants.
+        dog.Speed = before.DistanceTo(dog.Position) / dt;
         if (dog.Speed > 0.5)
-            dog.Heading = Vec2.WrapAngle(Math.Atan2(way.X, way.Y));
+            dog.Heading = before.HeadingTo(dog.Position);
     }
 
     private void Warn(Vec2 player, Silbon? him, List<GameEvent> events)

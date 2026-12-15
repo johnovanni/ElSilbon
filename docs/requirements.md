@@ -61,6 +61,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds. **[Owner]** | 3 |
 | MOV-11 | El Silbón can't catch the bus while it moves. | 3 |
 | MOV-12 | The player can get off a ride anywhere. | 3 |
+| MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall. | 2 |
 
 ## SIL: El Silbón
 
@@ -107,17 +108,17 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | FIG-1 | Two large bars show his grip, from 0 to 100, and his courage, from 100 to 0. | 2 |
-| FIG-2 | Grip rises 10 per second. At 100 the player is captured. At courage 0 he is driven off. | 2 |
+| FIG-2 | Grip rises by itself, 3 per second on Normal (Easy 2, Hard 5), and by 17 (16, 26) each time one of his hands closes. At 100 the player is captured. At courage 0 he is driven off. | 2 |
 | FIG-3 | Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds. | 2 |
-| FIG-4 | Struggle: always available, once per second, grip −3, courage −2. | 2 |
-| FIG-5 | Whip: once per 1.5 seconds, grip −6, courage −7. Both double if struck as the sack swings into the marked ring. **[Owner]** | 2 |
-| FIG-6 | Cat-o'-nine-tails: once per 2 seconds, grip −9, courage −14. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
-| FIG-7 | Chili: grip −30, courage −30, one use each, at most 5 carried. | 2 |
-| FIG-8 | The whip reaches 5 m and chili 12 m before he takes hold, with the same effect on courage. | 2 |
-| FIG-9 | The player does one thing at a time. | 2 |
-| FIG-10 | Struggling alone can't win away from home. On Normal, the whip wins from about one strike in three in the ring, and nearly always with two in five. On Easy it wins without timing. On Hard it takes about three in five. | 2 |
-| FIG-11 | The sack swings once in 1.6 seconds and is in the ring for half a second. The ring then turns green and says NOW. | 2 |
-| FIG-12 | Space or a click uses what is in hand, or struggles with bare hands. Out of reach it costs nothing, and the screen says why. | 2 |
+| FIG-4 | Bare hands: pushing his hand away costs him 1 grip and 1 courage. It only wins time. | 2 |
+| FIG-5 | Whip: each hand struck away in time costs him 7 grip and 9 courage. **[Owner]** | 2 |
+| FIG-6 | Cat-o'-nine-tails: 10 grip and 17 courage. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
+| FIG-7 | Chili: grip −20, courage −3, and he is blind for 4 seconds: his hands are slow in a fight, and in the open he stands still. One use each, at most 5 carried. | 2 |
+| FIG-8 | The whip (Space) reaches 5 m and chili 12 m before he takes hold, with the same effect on courage. | 2 |
+| FIG-9 | One press is one blow, however long the key is held. Keys pressed for walking just as he takes hold do nothing. | 2 |
+| FIG-10 | Skill decides the fight, not help alone **[Owner, 2026-12-15]**. With the whip only, Easy turns at about 6 or 7 hands in 10 struck away, Normal at 7 and Hard at 8. Hammering the keys, or bare hands, hardly ever wins. Two chilies and three dogs without one blow win less than one fight in ten on every level. | 2 |
+| FIG-13 | His hands reach one at a time, from the left or the right, never more than three times running from the same side. The hand lights up, grows as it comes, and the screen names the side and the keys. It takes 1.3 seconds on Normal (Easy 1.6, Hard 1), down to three quarters of that as his courage fails. **[Owner, 2026-12-15]** | 2 |
+| FIG-12 | ← or A, → or D, or a click on that side strikes at that hand. The wrong side, or too late, and the hand closes. A blow when no hand comes costs 7 grip. Each is said in words. | 2 |
 | FIG-11 | One rescue: if the player has danced that night, musicians arrive the first time he would be captured. He keeps his points and loses whip, cat-o'-nine-tails and chili. | 4 |
 
 ## DOG: dogs
@@ -125,9 +126,9 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | DOG-1 | Dogs are found along the way and in villages. An arepa makes one a friend. Up to three follow. **[Owner]** | 2 |
-| DOG-2 | Within 200 m of him they growl and point at him, with a caption. | 2 |
+| DOG-2 | Within 200 m of him they growl, with a caption, stop in front of the player and point at him with their noses. While the player walks they run ahead and point again. The picture shows the true direction from any side. | 2 |
 | DOG-3 | They attack by themselves when he takes hold, and when sent with F within 40 m. **[Owner]** | 2 |
-| DOG-4 | Each attacking dog takes 2 grip and 5 courage per second, for 6–12 seconds. Enough dogs can drive him off. **[Owner]** | 2 |
+| DOG-4 | Each attacking dog takes 2 grip and 3 courage per second, for 6–12 seconds. The first to bite holds one of his arms, which can't reach then. Three brave dogs can drive him off alone, but rarely. **[Owner]** | 2 |
 | DOG-5 | Sometimes a dog runs off instead. Its courage is 40–90%, plus 10% for each other dog. **[Owner]** | 2 |
 | DOG-6 | A dog that runs off comes back in 1–2 minutes or waits at the next village. | 2 |
 | DOG-7 | A dog that has attacked won't attack again until the next village. The screen shows each as READY or TIRED. | 2 |
@@ -157,7 +158,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | DRK-1 | Drunkenness runs from 0 to 100 and wears off 1 point every 5 seconds while traveling. | 3 |
 | DRK-2 | It sways the view slowly. | 3 |
 | DRK-3 | It blurs the view **[Owner]**: 30–50 distant things soft, 50–70 the whole scene soft with halos, over 70 double vision. It changes gradually. | 3 |
-| DRK-4 | Captions, notes, danger band, bars, buttons, map, and El Silbón and the marked ring in a fight always stay sharp. | 3 |
+| DRK-4 | Captions, notes, danger band, bars, buttons, map, and El Silbón and his lit hands in a fight always stay sharp. | 3 |
 | DRK-5 | At 100 the player falls asleep: 90 minutes are lost and drunkenness returns to 50. | 3 |
 
 ## ENC: encounters
@@ -230,7 +231,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | CTL-1 | Arrow keys or WASD move and turn. The mouse also turns. Shift runs. | 1 |
-| CTL-2 | E does the thing named on screen. Space strikes or struggles. 1 whip, 2 cat-o'-nine-tails, 3 chili. F sends the dogs. | 2 |
+| CTL-2 | E does the thing named on screen. Space strikes in the open; in a fight the left and right keys or a click do, and the mouse pointer is shown. 1 whip, 2 cat-o'-nine-tails, 3 chili. F sends the dogs. | 2 |
 | CTL-3 | M opens and closes the map. Esc closes an open map; otherwise it pauses. | 1 |
 | CTL-4 | Screens: title, how to play, difficulty, play, map, pause, captured and home. | 1 |
 | CTL-5 | Screens: village, fight, settings, scores, and "About the legend and the art". | 4 |
@@ -267,6 +268,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ART-3 | All artwork is painted by our own code. | 1 |
 | ART-4 | Yare devil masks and Ye'kuana basket designs are not used. | 1 |
 | ART-5 | "About the legend and the art" credits the artists, lists the sources, says which parts are invented, and shows Godot's license. | 4 |
+| ART-6 | Houses are solid, with a light side and darker sides. Dogs are painted from nine directions and have a shadow. **[Owner, 2026-12-15]** | 2 |
 
 ## TEC: speed and checking
 

@@ -17,8 +17,9 @@ public partial class PlacesView : Node3D
             AddForkSign(stretch);
         for (int i = 0; i < World.Places.Count; i++)
             AddPlace(i);
+        var paints = new Dictionary<string, ShaderMaterial>();
         foreach (House house in World.Houses)
-            AddChild(new HouseView(house));
+            AddChild(new HouseView(house, paints));
     }
 
     private void AddPlace(int index)

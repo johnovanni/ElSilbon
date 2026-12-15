@@ -32,7 +32,7 @@ public sealed class Game
     private readonly SeededRandom _hands;
     private Find? _findHere;
     private Dog? _dogHere;
-    private (bool Hidden, bool Reaching, int Biting) _lastMoment;
+    private (bool Hidden, bool Reaching, int Biting, bool Blinded) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
@@ -206,12 +206,25 @@ public sealed class Game
         }
 
         if (Fight?.Step(dt, Silbon.Courage, Silbon.IsBlinded, Dogs.HeldArm) is { } closed)
+        {
+            Silbon.TakeHeart(Balance.ClosedCourage);
             _events.Add(new HandClosed(closed, false));
+        }
+
         double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
         if (pressed.HasFlag(PlayerActions.SendDogs))
             _events.AddRange(Dogs.Send(Silbon, distance));
-        if (pressed != PlayerActions.None)
-            _events.AddRange(_defending.Press(pressed, Silbon, Fight, distance));
+        if (pressed == PlayerActions.None)
+            return;
+        IReadOnlyList<GameEvent> did = _defending.Press(pressed, Silbon, Fight, distance);
+        // Chili may come out of the dark (D25), but a whip leads back to the hand that holds it.
+        bool seen = Player.IsHidden && did.Any(e => e is Struck { Kind: DefenseKind.Whip, IsFight: false });
+        _events.AddRange(did);
+        if (!seen)
+            return;
+        Player.GiveAway();
+        _events.Add(new HiddenChanged(false));
+        _events.Add(new Told("HE HAS SEEN YOUR WHIP. HE KNOWS WHERE YOU ARE!"));
     }
 
     private void Notice(Terrain on)
@@ -369,11 +382,12 @@ public sealed class Game
         }
 
         _cameNearer |= Whistle.Level > before.Level;
-        (bool, bool, int) momentBefore = _lastMoment;
-        _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance, Fight is null && Silbon.IsBitten ? Dogs.Friends.Count(d => d.IsBiting) : 0);
+        (bool, bool, int, bool) momentBefore = _lastMoment;
+        _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance, Fight is null && Silbon.IsBitten ? Dogs.Friends.Count(d => d.IsBiting) : 0,
+            Fight is null && Silbon.IsBlinded && Silbon.State != SilbonStateKind.DrivenOff);
         if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
             || _lastMoment != momentBefore)
-            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting);
+            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
     }

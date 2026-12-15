@@ -456,6 +456,8 @@ public partial class SmokeTest : Node
     private void CheckDogPictures()
     {
         var player = new Vec2(0, 0);
+        var view = new FiguresView();
+        AddChild(view);
         foreach (DogPose pose in new[] { DogPose.Sit, DogPose.Run, DogPose.Point })
             for (int i = 0; i < 48; i++)
             {
@@ -467,13 +469,12 @@ public partial class SmokeTest : Node
                 Check(Math.Abs(Vec2.WrapAngle(painted - turned)) < 0.2, $"a dog turned {turned:0.0} is painted turned {painted:0.0}");
                 Check(ResourceLoader.Exists($"res://art/{name}.png"), $"there is no picture {name}");
 
-                var view = new FiguresView();
-                AddChild(view);
                 view.Show([new DogShown("", 1, DogState.Following, dog, bearing + turned, pose == DogPose.Run ? 5 : 0, IsPointing: pose == DogPose.Point)], [], player, 0.1);
                 if (pose != DogPose.Sit)
                     Check(view.PictureOf(0) == (name, mirrored), $"the road shows {view.PictureOf(0)}, not {name} {mirrored}");
-                view.QueueFree();
             }
+
+        view.QueueFree();
     }
 
     /// <summary>T-SEE-8: no message is lost because another comes at the same moment, or because the game is paused.</summary>

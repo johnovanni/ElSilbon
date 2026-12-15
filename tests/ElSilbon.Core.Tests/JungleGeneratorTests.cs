@@ -50,7 +50,7 @@ public class JungleGeneratorTests
                     for (double s = 0; s < path.Length; s += 5)
                         Assert.DoesNotContain(jungle.Near(path.PointAt(s), half + 0.5), _ => true);
             foreach (Place place in world.Places)
-                Assert.DoesNotContain(jungle.Near(place.Position, 25), _ => true);
+                Assert.DoesNotContain(jungle.Near(place.Position, 27), _ => true);
         }
     }
 

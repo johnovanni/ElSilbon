@@ -16,7 +16,7 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 | E | Do what the screen names: pick something up, or give a dog an arepa |
 | Space, or a click | Strike with what is in hand |
 | 1, 2 | Take the whip, or the cat-o'-nine-tails, in hand |
-| 3 | Throw chili |
+| 3 | Throw chili in his eyes |
 | F | Send the dogs at him, within 40 meters |
 | M | Map |
 | Esc | Pause |
@@ -24,7 +24,8 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 
 To hide, step off the road among the bushes and stand still until the screen says HIDDEN. Then he can't find you. Don't walk until he has gone.
 
-If he takes hold of you, strike with the whip while his swinging sack is in the ring: it counts double. When his courage reaches 0 he runs, and stays away for two minutes.
+If he takes hold of you, his hands reach for you, one at a time. Strike the hand that lights up before it closes: ← or A for the left, → or D for the right, or click on that side.
+When his courage reaches 0 he runs, and stays away for two minutes.
 When his grip reaches 100 he has you. Dogs warn you, and attack him by themselves when he takes hold.
 
 ## What is here

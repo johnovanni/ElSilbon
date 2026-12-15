@@ -102,7 +102,8 @@ public sealed class Fight(GameBalance balance, SeededRandom random)
             : _running >= MostFromOneSide ? Opposite(_last)
             : random.NextDouble() < 0.5 ? Side.Left : Side.Right;
         _running = side == _last ? _running + 1 : 1;
-        (_last, Reaching, Reach, _hasBegun) = (side, side, 0, true);
+        // Whatever Juan's arm was doing, it is ready for this hand.
+        (_last, Reaching, Reach, _hasBegun, _armOut) = (side, side, 0, true, 0);
     }
 
     private void Close()
