@@ -30,3 +30,23 @@ folder removes it.
 
 **D9. Stage 1 starts from a file to double-click, `Play El Silbon.cmd`.** Making an ordinary .exe needs a further 1.2 GB download,
 so that waits until the game is worth it.
+
+## While building stage 1
+
+**D10. Speed: it passes on your PC (2026-12-14).** Sixty-second runs on a full jungle road with about 4,300 plants in view, with mist and
+fireflies. The goal was an average of 60 frames per second, with the slowest 1% at 30 or more.
+
+| Screen | View | Average | Slowest 1% |
+|---|---|---|---|
+| Directly connected (60 Hz) | Clear | 135 | 66 |
+| Directly connected | Double vision | 109 | 53 |
+| USB (75 Hz) | Clear | 82 | 38 |
+| USB | Double vision | 68 | 34 |
+
+On the USB screens the jungle is drawn at three quarters of full sharpness, which is the design's second fallback. Words stay fully sharp. The
+directly connected screen needs no fallback. **Play on the directly connected screen if you can: it is smoother.**
+
+The blur of distant things alone is the slowest effect: 66 average in an earlier 20-second run on the direct screen, and 46 on a USB screen at
+1080 lines. It needs another look in stage 3, when drinking is built.
+
+**D11. Godot runs our C# on .NET 11,** the newest on your PC, though our projects ask for .NET 10. It works without errors.

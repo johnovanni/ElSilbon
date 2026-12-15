@@ -1,0 +1,97 @@
+using ElSilbon.Core;
+using Godot;
+
+namespace ElSilbon.Game.Views;
+
+/// <summary>Everything seen through Juan's eyes, without any words on it.</summary>
+public partial class SceneView : Node3D
+{
+    private readonly ShaderMaterial _finish = Space.Material("drunk");
+    private readonly CanvasLayer _finishLayer = new() { Layer = 1, Visible = false };
+    private float _soft;
+    private float _ghost;
+    private float _colorLeft = 1;
+
+    /// <summary>Most lines the scene is drawn with. Fewer is faster and softer. Null chooses by screen.</summary>
+    public static int? MostLines { get; set; }
+
+    public JungleView Jungle { get; } = new();
+    public GroundView Ground { get; } = new();
+    public SkyView Sky { get; } = new();
+    public MistView Mist { get; } = new();
+    public Camera3D Eye { get; } = new() { Fov = 55, Near = 0.1f, Far = 2000 };
+
+    public override void _Ready()
+    {
+        foreach (Node3D part in new Node3D[] { Sky, Ground, Jungle, Mist, Eye })
+            AddChild(part);
+        Eye.Attributes = new CameraAttributesPractical { DofBlurFarDistance = 18, DofBlurFarTransition = 25, DofBlurAmount = 0.12f };
+        AddChild(new WorldEnvironment
+        {
+            Environment = new Godot.Environment
+            {
+                BackgroundMode = Godot.Environment.BGMode.Color,
+                BackgroundColor = new Color("#0a143a"),
+                GlowEnabled = true,
+                GlowIntensity = 0.5f,
+                GlowBloom = 0.02f,
+                GlowHdrThreshold = 0.95f,
+            },
+        });
+        var sheet = new ColorRect { Material = _finish, MouseFilter = Control.MouseFilterEnum.Ignore };
+        sheet.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _finishLayer.AddChild(sheet);
+        AddChild(_finishLayer);
+        GetViewport().SizeChanged += LimitPixels;
+        LimitPixels();
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= LimitPixels;
+
+    /// <summary>
+    /// Draws the scene with at most 1080 lines, or 810 on a screen reported as larger than that: on the owner's PC
+    /// those are the USB screens, which are slower. Words are drawn separately, at full size.
+    /// </summary>
+    private void LimitPixels()
+    {
+        float lines = GetWindow().Size.Y;
+        int most = MostLines ?? (lines > 1080 ? 810 : 1080);
+        GetViewport().Scaling3DScale = Math.Clamp(most / Math.Max(1, lines), 0.25f, 1);
+    }
+
+    /// <param name="heading">Core's heading: 0 is north, growing clockwise.</param>
+    public void LookFrom(Vec2 player, double heading, double eyeHeight = 1.65)
+    {
+        Eye.Position = Space.ToGodot(player, eyeHeight);
+        Eye.Rotation = new Vector3(0.02f, -(float)heading, 0);
+        Sky.Follow(player);
+        Ground.Follow(player);
+        Mist.Follow(player);
+    }
+
+    public void SetBlur(bool farSoft, float soft, float ghost)
+    {
+        ((CameraAttributesPractical)Eye.Attributes).DofBlurFarEnabled = farSoft;
+        (_soft, _ghost) = (soft, ghost);
+        UpdateFinish();
+    }
+
+    /// <summary>1 is full color, 0 is gray.</summary>
+    public void SetColorLeft(float amount)
+    {
+        _colorLeft = amount;
+        UpdateFinish();
+    }
+
+    /// <summary>The finishing layer costs time, so it is there only when it changes something.</summary>
+    private void UpdateFinish()
+    {
+        _finish.SetShaderParameter("soft", _soft);
+        _finish.SetShaderParameter("ghost", _ghost);
+        _finish.SetShaderParameter("color_left", _colorLeft);
+        _finishLayer.Visible = _soft > 0 || _ghost > 0 || _colorLeft < 1;
+    }
+
+    public static void SetViewDistance(double meters) =>
+        RenderingServer.GlobalShaderParameterSet("view_distance", (float)meters);
+}

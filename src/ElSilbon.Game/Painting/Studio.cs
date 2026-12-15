@@ -1,0 +1,75 @@
+using Godot;
+
+namespace ElSilbon.Game.Painting;
+
+/// <summary>Paints every picture the game uses and saves them as PNG files in res://art.</summary>
+public static class Studio
+{
+    public static async Task PaintAll(Node host)
+    {
+        for (int p = 0; p < PlantPainter.PaletteCount; p++)
+        {
+            int palette = p;
+            for (int v = 0; v < 3; v++)
+            {
+                int variant = v;
+                await Save(host, $"bush-{p}-{v}", PlantPainter.BushSize, c => PlantPainter.Bush(c, palette, variant));
+            }
+
+            for (int v = 0; v < 2; v++)
+            {
+                int variant = v;
+                await Save(host, $"palm-{p}-{v}", PlantPainter.PalmSize, c => PlantPainter.Palm(c, palette, variant));
+            }
+        }
+
+        for (int v = 0; v < 4; v++)
+        {
+            int variant = v;
+            await Save(host, $"flower-{v}", PlantPainter.FlowerSize, c => PlantPainter.FlowerPatch(c, variant));
+        }
+
+        await Save(host, "sky", SkyPainter.SkySize, SkyPainter.Sky);
+        await Save(host, "moon", SkyPainter.MoonSize, SkyPainter.Moon);
+        await Save(host, "road", SkyPainter.TileSize, SkyPainter.Road);
+        await Save(host, "ground", SkyPainter.TileSize, SkyPainter.Ground);
+        await Save(host, "silbon", SilbonPainter.Size, SilbonPainter.Paint);
+    }
+
+    private static async Task Save(Node host, string name, Vector2I size, Action<Canvas> paint)
+    {
+        var room = new SubViewport
+        {
+            Size = size,
+            TransparentBg = true,
+            Msaa2D = Viewport.Msaa.Msaa8X,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        };
+        room.AddChild(new Canvas { Paint = paint });
+        host.AddChild(room);
+        for (int i = 0; i < 3; i++)
+            await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Image image = room.GetTexture().GetImage();
+        image.Convert(Image.Format.Rgba8);
+        ClearEdges(image);
+        Error error = image.SavePng($"res://art/{name}.png");
+        GD.Print($"painted {name} {error}");
+        room.QueueFree();
+    }
+
+    /// <summary>Soft edges come out mixed with black. This takes the black out again.</summary>
+    private static void ClearEdges(Image image)
+    {
+        byte[] data = image.GetData();
+        for (int i = 0; i < data.Length; i += 4)
+        {
+            int a = data[i + 3];
+            if (a is 0 or 255)
+                continue;
+            for (int k = 0; k < 3; k++)
+                data[i + k] = (byte)Math.Min(255, data[i + k] * 255 / a);
+        }
+
+        image.SetData(image.GetWidth(), image.GetHeight(), false, Image.Format.Rgba8, data);
+    }
+}
