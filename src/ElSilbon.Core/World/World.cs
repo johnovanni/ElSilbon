@@ -71,10 +71,22 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         RoadPath way = isMain ? stretch.Main : stretch.Trail;
         if (distance > balance.RoadHalfWidth + 2)
             return p.HeadingTo(way.PointAt(along));
-        double ahead = along + LookAhead;
-        if (ahead > way.Length && stretch.Index + 1 < stretches.Count)
-            return p.HeadingTo(stretches[stretch.Index + 1].Main.PointAt(ahead - way.Length));
-        return p.HeadingTo(way.PointAt(ahead));
+        return p.HeadingTo(Ahead(p, LookAhead).Place);
+    }
+
+    /// <summary>The place this many meters farther along the way home, and the heading of the way there.</summary>
+    public (Vec2 Place, double Heading) Ahead(Vec2 p, double meters)
+    {
+        (Stretch stretch, bool isMain, _, double along) = NearestWay(p);
+        RoadPath way = isMain ? stretch.Main : stretch.Trail;
+        double at = along + meters;
+        for (int next = stretch.Index + 1; at > way.Length && next < stretches.Count; next++)
+        {
+            at -= way.Length;
+            way = stretches[next].Main;
+        }
+
+        return (way.PointAt(at), way.HeadingAt(at));
     }
 
     private ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast) WaysNear(Vec2 p)

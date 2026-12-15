@@ -1,0 +1,91 @@
+namespace ElSilbon.Core;
+
+/// <summary>El Silbón, the Whistler. His behavior is in his states; what they share is here.</summary>
+public sealed class Silbon
+{
+    private SilbonState _state = new Stalking();
+    private double _noHuntFor;
+
+    public Silbon(Vec2 position, World world, GameBalance balance, SeededRandom random)
+    {
+        (Position, World, Balance, Random) = (position, world, balance, random);
+    }
+
+    public Vec2 Position { get; private set; }
+
+    public SilbonStateKind State => _state.Kind;
+
+    /// <summary>How fast he moved in the last step.</summary>
+    public double Speed { get; private set; }
+
+    public bool HasCaught { get; private set; }
+
+    internal World World { get; }
+
+    internal GameBalance Balance { get; }
+
+    internal SeededRandom Random { get; }
+
+    public void Step(SilbonSenses senses, double dt)
+    {
+        Speed = 0;
+        _noHuntFor -= dt;
+        _state = _state.Step(this, senses, dt);
+        HasCaught |= !senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance;
+    }
+
+    /// <summary>Moves him out of the player's sight to another place out of sight.</summary>
+    public void PlaceAt(Vec2 place, Vec2 player)
+    {
+        if (place.DistanceTo(player) < Balance.AppearNearest || Position.DistanceTo(player) < Balance.MoveHimOnlyBeyond)
+            throw new InvalidOperationException("He may only be moved where the player can't see it.");
+        Position = place;
+    }
+
+    /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
+    public void StandStill(double seconds) => _state = new Standing(seconds);
+
+    /// <summary>Lets him go on as usual after standing.</summary>
+    public void StopStanding()
+    {
+        if (State == SilbonStateKind.Standing)
+            _state = new Stalking();
+    }
+
+    internal double DistanceTo(SilbonSenses senses) => Position.DistanceTo(senses.Player);
+
+    /// <summary>How near the player must be for a hunt to start.</summary>
+    internal double HuntDistance(SilbonSenses senses) =>
+        senses.Hidden ? Balance.HiddenHuntDistance : Balance.HuntDistance * (senses.InJungle ? Balance.JungleHuntFactor : 1);
+
+    /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
+    internal bool MayHunt(SilbonSenses senses) =>
+        !senses.InVillage && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
+
+    internal bool StartsHunt(SilbonSenses senses) => MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);
+
+    internal void NoHuntFor(double seconds) => _noHuntFor = seconds;
+
+    internal void Appear(Vec2 place) => Position = place;
+
+    /// <summary>Goes toward a place, or away from it with a negative speed, but never in among a village's lamps.</summary>
+    internal void Go(Vec2 place, double speed, double dt)
+    {
+        Vec2 way = place - Position;
+        double step = speed > 0 ? Math.Min(speed * dt, way.Length) : speed * dt;
+        Position += way.Normalized() * step;
+        Speed = Math.Abs(step) / dt;
+        Position = OutsideVillages(Position);
+    }
+
+    internal bool IsOutsideVillages(Vec2 p) => OutsideVillages(p) == p;
+
+    private Vec2 OutsideVillages(Vec2 p)
+    {
+        double limit = Balance.LampReach + Balance.VillageLimit;
+        foreach (Place place in World.Places)
+            if (place.Position.DistanceTo(p) < limit)
+                return place.Position + (p - place.Position).Normalized() * limit;
+        return p;
+    }
+}
