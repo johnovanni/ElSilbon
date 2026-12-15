@@ -1,6 +1,7 @@
 using ElSilbon.Core;
 using ElSilbon.Game.Hud;
 using ElSilbon.Game.Screens;
+using ElSilbon.Game.Sound;
 using ElSilbon.Game.Views;
 using Godot;
 
@@ -21,6 +22,7 @@ public partial class SmokeTest : Node
             await CheckJourney();
             await CheckKeys();
             await CheckSwitchingWindows();
+            CheckSounds();
         }
         catch (Exception e)
         {
@@ -179,6 +181,37 @@ public partial class SmokeTest : Node
         await Frames(20);
         Check(Vec2.WrapAngle(turned.Game.Player.Heading - before) > 0.3, "moving the mouse right doesn't turn right");
         turned.QueueFree();
+    }
+
+    /// <summary>T-SND-1: quieter as he nears, by our rules only. T-SND-2: the player's own WAV files.</summary>
+    private void CheckSounds()
+    {
+        string folder = Directory.CreateTempSubdirectory("elsilbon").FullName;
+        string ours = ProjectSettings.GlobalizePath("res://sounds");
+        File.Copy(Path.Combine(ours, "step-road-1.wav"), Path.Combine(folder, "whistle-1.wav"));
+        File.WriteAllText(Path.Combine(folder, "whistle-2.wav"), new string('x', 500));
+        File.WriteAllBytes(Path.Combine(folder, "whistle-3.wav"), []);
+        var sounds = new SoundPlayer(folder);
+        AddChild(sounds);
+        GameBalance b = GameBalance.For(Difficulty.Normal);
+        float last = 1;
+        foreach (double distance in new[] { 300.0, 200, 60 })
+        {
+            WhistleReading heard = WhistleModel.Read(new Vec2(distance, 0), new Vec2(0, 0), 0, b);
+            sounds.Play(new WhistleNote(0, heard.Loudness, heard.Bearing), new Vec2(0, 0), 0);
+            AudioStreamPlayer3D whistle = sounds.LastWhistle!;
+            Check(whistle.VolumeDb < last, $"the whistle isn't quieter at {distance} m");
+            Check(whistle.Position.X > 9, "the whistle doesn't come from his side");
+            Check(whistle.AttenuationModel == AudioStreamPlayer3D.AttenuationModelEnum.Disabled, "Godot changes the loudness by distance");
+            last = whistle.VolumeDb;
+        }
+
+        double LengthOf(string name) => sounds.SoundCalled(name).GetLength();
+        Check(Math.Abs(LengthOf("whistle-1") - 0.13) < 0.02, "the player's own WAV isn't used");
+        Check(Math.Abs(LengthOf("whistle-2") - 0.45) < 0.02, "a broken WAV isn't passed over");
+        Check(Math.Abs(LengthOf("whistle-3") - 0.45) < 0.02, "an empty WAV isn't passed over");
+        sounds.QueueFree();
+        Directory.Delete(folder, true);
     }
 
     /// <summary>T-CTL-2: hold W, go to another window, come back.</summary>

@@ -1,5 +1,6 @@
 using ElSilbon.Core;
 using ElSilbon.Game.Hud;
+using ElSilbon.Game.Sound;
 using ElSilbon.Game.Views;
 using Godot;
 
@@ -9,6 +10,7 @@ namespace ElSilbon.Game;
 public partial class NightScreen(GameOptions options) : Node
 {
     private readonly HudView _hud = new();
+    private readonly SoundPlayer _sounds = new();
     private NightView _view = null!;
     private bool _ended;
 
@@ -27,6 +29,7 @@ public partial class NightScreen(GameOptions options) : Node
         _view = new NightView(Game.World, Game.Jungle);
         AddChild(_view);
         AddChild(_hud);
+        _view.Scene.AddChild(_sounds);
         GoOn();
     }
 
@@ -72,8 +75,12 @@ public partial class NightScreen(GameOptions options) : Node
     {
         Game.Advance(delta, Keys.Read());
         foreach (GameEvent e in Game.TakeEvents())
+        {
+            _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
+        }
+
         Shown now = Shown.From(Game);
         _view.Show(now, delta);
         _hud.Show(now, delta);
