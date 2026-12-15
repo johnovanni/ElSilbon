@@ -5,33 +5,82 @@ using Godot;
 
 namespace ElSilbon.Game;
 
-/// <summary>Plays one night.</summary>
+/// <summary>Plays one night. It knows nothing about menus: it only says when one is wanted.</summary>
 public partial class NightScreen(GameOptions options) : Node
 {
-    private readonly PlayerKeys _keys = new();
     private readonly HudView _hud = new();
     private NightView _view = null!;
+    private bool _ended;
 
     public Core.Game Game { get; } = new(options);
+
+    public PlayerKeys Keys { get; } = new();
+
+    public event Action<string>? PauseWanted;
+
+    public event Action? MapWanted;
+
+    public event Action? Ended;
 
     public override void _Ready()
     {
         _view = new NightView(Game.World, Game.Jungle);
         AddChild(_view);
         AddChild(_hud);
+        GoOn();
+    }
+
+    /// <summary>Stops the night. Any key held down is let go.</summary>
+    public void Stop()
+    {
+        Game.Paused = true;
+        Keys.Forget();
+        _hud.Visible = false;
+    }
+
+    public void GoOn()
+    {
+        Keys.Forget();
+        Game.Paused = false;
+        _hud.Visible = true;
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 
-    public override void _Input(InputEvent e) => _keys.Notice(e);
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (Game.Paused || _ended)
+            return;
+        Keys.Notice(e);
+        if (e is not InputEventKey { Pressed: true, Echo: false } key)
+            return;
+        if (key.PhysicalKeycode == Key.Escape)
+            PauseWanted?.Invoke("");
+        else if (key.PhysicalKeycode == Key.M)
+            MapWanted?.Invoke();
+        else
+            return;
+        GetViewport().SetInputAsHandled();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMWindowFocusOut && !Game.Paused && !_ended)
+            PauseWanted?.Invoke("You went to another window, so the night waited for you.");
+    }
 
     public override void _Process(double delta)
     {
-        Game.Advance(delta, _keys.Read());
+        Game.Advance(delta, Keys.Read());
         foreach (GameEvent e in Game.TakeEvents())
             if (e is WhistleNote note)
                 _hud.Hear(note);
         Shown now = Shown.From(Game);
         _view.Show(now, delta);
         _hud.Show(now, delta);
+        if (Game.Status == GameStatus.Playing || _ended)
+            return;
+        _ended = true;
+        Stop();
+        Ended?.Invoke();
     }
 }

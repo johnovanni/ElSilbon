@@ -10,6 +10,7 @@ public static class Style
 
     public static readonly Color Panel = new(0.024f, 0.04f, 0.095f, 0.86f);
     public static readonly Color Edge = new("#f2b63c");
+    public static readonly Color Dark = new("#070b1c");
     public static readonly Color White = new("#ffffff");
     public static readonly Color Pale = new("#cfe0ff");
     public static readonly Color Whistle = new("#ffe9a8");
@@ -25,6 +26,15 @@ public static class Style
         label.AddThemeFontOverride("font", strong ? Strong : Regular);
         label.AddThemeFontSizeOverride("font_size", Math.Max(size, SmallestText));
         label.AddThemeColorOverride("font_color", color);
+        return label;
+    }
+
+    /// <summary>Words that stand on the scene itself, with a dark edge so they can be read on anything.</summary>
+    public static Label Loose(string text, int size, Color color, bool strong = true)
+    {
+        Label label = Text(text, size, color, strong);
+        label.AddThemeConstantOverride("outline_size", Math.Max(12, size / 5));
+        label.AddThemeColorOverride("font_outline_color", Dark);
         return label;
     }
 

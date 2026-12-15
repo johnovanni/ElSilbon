@@ -1,0 +1,95 @@
+using ElSilbon.Game.Hud;
+using Godot;
+
+namespace ElSilbon.Game.Screens;
+
+/// <summary>A screen of large choices. Arrow keys and Enter work, and so does the mouse.</summary>
+public abstract partial class Menu : CanvasLayer
+{
+    private readonly List<Button> _buttons = [];
+
+    public IReadOnlyList<Button> Buttons => _buttons;
+
+    protected Menu() => Layer = 3;
+
+    /// <summary>What Esc does.</summary>
+    public Action? Back { get; init; }
+
+    protected VBoxContainer Column { get; } = Style.Column(18);
+
+    /// <summary>How dark the scene behind becomes.</summary>
+    protected virtual float Shade => 0.55f;
+
+    public override void _Ready()
+    {
+        var all = new Control();
+        all.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(all);
+        var shade = new ColorRect { Color = new Color(0.015f, 0.025f, 0.07f, Shade), MouseFilter = Control.MouseFilterEnum.Stop };
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        all.AddChild(shade);
+        Fill();
+        all.AddChild(Column);
+        Style.Pin(Column, Control.LayoutPreset.Center, 0);
+        // A little above the middle, clear of the line of keys.
+        Column.OffsetTop -= 34;
+        Column.OffsetBottom -= 34;
+
+        PanelContainer keys = Style.Box(30, 6);
+        keys.AddChild(Style.Text("↑ ↓ choose     Enter select" + (Back is null ? "" : "     Esc back"), 26, Style.Pale, false));
+        all.AddChild(keys);
+        Style.Pin(keys, Control.LayoutPreset.CenterBottom, 24);
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        _buttons.FirstOrDefault()?.GrabFocus();
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (Back is null || !e.IsActionPressed("ui_cancel"))
+            return;
+        GetViewport().SetInputAsHandled();
+        Back();
+    }
+
+    /// <summary>Puts the contents into <see cref="Column"/>.</summary>
+    protected abstract void Fill();
+
+    protected void Add(Control part)
+    {
+        part.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        Column.AddChild(part);
+    }
+
+    protected Button Choice(string text, Action chosen, string? detail = null)
+    {
+        var button = new Button
+        {
+            Text = detail is null ? text : $"{text}\n{detail}",
+            CustomMinimumSize = new Vector2(560, 0),
+            FocusMode = Control.FocusModeEnum.All,
+        };
+        button.AddThemeFontSizeOverride("font_size", 34);
+        button.AddThemeColorOverride("font_color", Style.White);
+        button.AddThemeColorOverride("font_hover_color", Style.Whistle);
+        button.AddThemeColorOverride("font_focus_color", Style.Whistle);
+        button.AddThemeColorOverride("font_hover_pressed_color", Style.Whistle);
+        button.AddThemeColorOverride("font_pressed_color", Style.Whistle);
+        foreach ((string state, Color back, Color edge, int width) in new[]
+                 {
+                     ("normal", Style.Panel, new Color(Style.Edge, 0.5f), 2), ("hover", new Color("#1c2c5a"), Style.Edge, 4),
+                     ("pressed", new Color("#2a3f7a"), Style.Edge, 4), ("focus", new Color(0, 0, 0, 0), Style.Edge, 5),
+                 })
+        {
+            var box = new StyleBoxFlat { BgColor = back, BorderColor = edge, ContentMarginTop = 12, ContentMarginBottom = 12, ContentMarginLeft = 30, ContentMarginRight = 30 };
+            box.SetBorderWidthAll(width);
+            box.SetCornerRadiusAll(12);
+            button.AddThemeStyleboxOverride(state, box);
+        }
+
+        button.Pressed += chosen;
+        button.MouseEntered += () => button.GrabFocus();
+        _buttons.Add(button);
+        Add(button);
+        return button;
+    }
+}

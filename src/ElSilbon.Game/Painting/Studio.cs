@@ -40,6 +40,13 @@ public static class Studio
         }
 
         await Save(host, "silbon", SilbonPainter.Size, SilbonPainter.Paint);
+        await Save(host, "silbon-pale", SilbonPainter.Size, c =>
+        {
+            // For the dark last page: the same figure before the moon.
+            c.Dot(512, 640, 500, new Color("#b9c6e6"));
+            c.Dot(512, 640, 440, new Color("#f3f1dc"));
+            SilbonPainter.Paint(c);
+        });
     }
 
     private static async Task Save(Node host, string name, Vector2I size, Action<Canvas> paint)

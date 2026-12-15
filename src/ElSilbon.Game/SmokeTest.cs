@@ -1,0 +1,210 @@
+using ElSilbon.Core;
+using ElSilbon.Game.Hud;
+using ElSilbon.Game.Screens;
+using ElSilbon.Game.Views;
+using Godot;
+
+namespace ElSilbon.Game;
+
+/// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
+public partial class SmokeTest : Node
+{
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "pause", "map", "end-home", "end-captured", "end-dawn"];
+    private readonly List<string> _failures = [];
+    private int _checks;
+
+    public override async void _Ready()
+    {
+        try
+        {
+            await CheckWords();
+            await CheckJourney();
+            await CheckKeys();
+            await CheckSwitchingWindows();
+        }
+        catch (Exception e)
+        {
+            _failures.Add(e.ToString());
+        }
+
+        foreach (string failure in _failures)
+            GD.Print($"SMOKE FAILED: {failure}");
+        GD.Print($"SMOKE {(_failures.Count == 0 ? "OK" : "FAILED")}: {_checks} checks, {_failures.Count} failed, .NET {System.Environment.Version}");
+        GetTree().Quit(_failures.Count == 0 ? 0 : 1);
+    }
+
+    private void Check(bool good, string what)
+    {
+        _checks++;
+        if (!good)
+            _failures.Add(what);
+    }
+
+    private async Task Frames(int count)
+    {
+        for (int i = 0; i < count; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+    }
+
+    /// <summary>T-SEE-2: size, contrast and place of all words on all screens.</summary>
+    private async Task CheckWords()
+    {
+        // Without a window Godot's own screen is square, so the words get a room of the right shape.
+        var room = new SubViewport { Size = new Vector2I(1920, 1080) };
+        AddChild(room);
+        foreach (string name in Menus)
+        {
+            Menu menu = Samples.MakeMenu(name)!;
+            room.AddChild(menu);
+            await Frames(3);
+            CheckWordsIn(menu, name);
+            Check(menu.Buttons.Count > 0 && menu.Buttons[0].HasFocus(), $"{name}: the first choice is not ready for Enter");
+            menu.QueueFree();
+        }
+
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden" })
+        {
+            var hud = new HudView();
+            room.AddChild(hud);
+            hud.Show(Samples.Make(name)!, 1, settled: true);
+            await Frames(3);
+            CheckWordsIn(hud, name);
+            hud.QueueFree();
+        }
+
+        room.QueueFree();
+    }
+
+    private void CheckWordsIn(Node screen, string name)
+    {
+        Rect2 window = screen.GetViewport().GetVisibleRect();
+        foreach (Control words in screen.FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c is Label or Button or LineEdit && c.IsVisibleInTree()))
+        {
+            string text = words is Label l ? l.Text : words is Button b ? b.Text : ((LineEdit)words).PlaceholderText;
+            int size = words.GetThemeFontSize("font_size");
+            Check(size >= Style.SmallestText, $"{name}: \"{text}\" is {size} pixels high");
+            Check(window.Grow(0.5f).Encloses(words.GetGlobalRect()), $"{name}: \"{text}\" is at {words.GetGlobalRect()}, outside {window.Size}");
+            Color color = words.GetThemeColor(words is LineEdit ? "font_placeholder_color" : "font_color");
+            double contrast = Contrast(color, Behind(words));
+            Check(contrast >= 4.5, $"{name}: \"{text}\" has a contrast of only {contrast:0.0}");
+        }
+    }
+
+    /// <summary>The lightest the background can be: a panel with the moon behind it, or the dark edge of the letters.</summary>
+    private static Color Behind(Control words)
+    {
+        if (words is Label && words.GetThemeConstant("outline_size") >= 10)
+            return words.GetThemeColor("font_outline_color");
+        for (Node? at = words; at is not null; at = at.GetParent())
+            if (at is Button || at is PanelContainer)
+                return Colors.White.Lerp(new Color(Style.Panel, 1), Style.Panel.A);
+        return Colors.White;
+    }
+
+    private static double Contrast(Color a, Color b)
+    {
+        double la = a.SrgbToLinear().Luminance, lb = b.SrgbToLinear().Luminance;
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
+
+    private async Task Press(Key key, bool down = true)
+    {
+        Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+        Input.FlushBufferedEvents();
+        await Frames(2);
+    }
+
+    private async Task Tap(Key key)
+    {
+        await Press(key);
+        await Press(key, false);
+    }
+
+    /// <summary>T-CTL-1 and T-TEC-2: title, difficulty, night, map, pause and back, by keys alone.</summary>
+    private async Task CheckJourney()
+    {
+        var journey = new Journey();
+        AddChild(journey);
+        await Frames(3);
+        Check(journey.CurrentMenu is TitleScreen, "the game doesn't begin with the title");
+        await Tap(Key.Down);
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is HowToPlayScreen, "How to play doesn't open by keys");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is TitleScreen, "Esc doesn't lead back to the title");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is DifficultyScreen, "Start doesn't ask for the difficulty");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "the night doesn't start");
+        await Tap(Key.M);
+        Check(journey.CurrentMenu is MapScreen && journey.Night!.Game.Paused, "M doesn't open the map and stop the clock");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "Esc doesn't close the map");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is PauseScreen && journey.Night!.Game.Paused, "Esc doesn't pause");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "Go on doesn't go on");
+        journey.QueueFree();
+        await Frames(2);
+    }
+
+    /// <summary>T-CTL-1: each key and the mouse do what the list on screen says.</summary>
+    private async Task CheckKeys()
+    {
+        foreach ((Key key, Func<PlayerInput, bool> does, string what) in new (Key, Func<PlayerInput, bool>, string)[]
+                 {
+                     (Key.W, i => i.Forward == 1, "W walks"), (Key.Up, i => i.Forward == 1, "Up walks"),
+                     (Key.S, i => i.Forward == -1, "S goes back"), (Key.Down, i => i.Forward == -1, "Down goes back"),
+                     (Key.A, i => i.Turn == -1, "A turns left"), (Key.Left, i => i.Turn == -1, "Left turns left"),
+                     (Key.D, i => i.Turn == 1, "D turns right"), (Key.Right, i => i.Turn == 1, "Right turns right"),
+                     (Key.Shift, i => i.Run, "Shift runs"),
+                 })
+        {
+            var night = new NightScreen(new GameOptions("1", Difficulty.Normal));
+            AddChild(night);
+            await Frames(1);
+            await Press(key);
+            Check(does(night.Keys.Read()), $"not so: {what}");
+            await Press(key, false);
+            Check(night.Keys.Read() == default, $"{key} stays down");
+            night.QueueFree();
+        }
+
+        var turned = new NightScreen(new GameOptions("1", Difficulty.Normal));
+        AddChild(turned);
+        await Frames(1);
+        double before = turned.Game.Player.Heading;
+        Input.ParseInputEvent(new InputEventMouseMotion { Relative = new Vector2(200, 0) });
+        Input.FlushBufferedEvents();
+        await Frames(20);
+        Check(Vec2.WrapAngle(turned.Game.Player.Heading - before) > 0.3, "moving the mouse right doesn't turn right");
+        turned.QueueFree();
+    }
+
+    /// <summary>T-CTL-2: hold W, go to another window, come back.</summary>
+    private async Task CheckSwitchingWindows()
+    {
+        var journey = new Journey();
+        AddChild(journey);
+        await Frames(2);
+        journey.AskDifficulty("1");
+        journey.StartNight();
+        await Frames(2);
+        NightScreen night = journey.Night!;
+        Vec2 start = night.Game.Player.Position;
+        await Press(Key.W);
+        await Frames(10);
+        Check(night.Game.Player.Position != start, "W doesn't walk");
+        night.Notification((int)NotificationWMWindowFocusOut);
+        await Frames(2);
+        Check(journey.CurrentMenu is PauseScreen && night.Game.Paused, "switching windows doesn't pause");
+        journey.GoOn();
+        Vec2 stopped = night.Game.Player.Position;
+        await Frames(30);
+        Check(night.Game.Player.Position == stopped, "Juan walks on by himself after coming back");
+        Check(!night.Game.Paused, "the night doesn't go on");
+        await Press(Key.W, false);
+        journey.QueueFree();
+        await Frames(2);
+    }
+}

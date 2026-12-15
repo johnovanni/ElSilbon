@@ -1,4 +1,5 @@
 using ElSilbon.Core;
+using ElSilbon.Game.Screens;
 using ElSilbon.Game.Views;
 
 namespace ElSilbon.Game;
@@ -39,6 +40,7 @@ public static class Samples
 
         return scene switch
         {
+            "title" => At(main, onRoad, his: 10, hisBearing: 0.42) with { Whistle = default, Caption = CaptionText.None },
             "road" => At(main, onRoad),
             "trail" => At(trail, trail.Length / 2, view: 120),
             "jungle" => At(main, 500, turn: 0.4, side: 45),
@@ -55,6 +57,54 @@ public static class Samples
             "hidden" => At(main, 500, turn: -1.4, side: 9, his: 60, hisBearing: 0.4) with { IsHidden = true },
             _ => null,
         };
+    }
+
+    /// <summary>A night that has come to this end, by playing it.</summary>
+    public static Core.Game Ended(GameStatus status)
+    {
+        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, StartMinute: status == GameStatus.Dawn ? 600 : 360, SilbonOn: status != GameStatus.Home));
+        while (game.Status == GameStatus.Playing)
+        {
+            Vec2 here = game.Player.Position;
+            double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 14).Place) - game.Player.Heading);
+            game.Advance(0.05, new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+        }
+
+        return game;
+    }
+
+    /// <summary>The menus, filled with sample contents.</summary>
+    public static Menu? MakeMenu(string name)
+    {
+        static void Nothing()
+        {
+        }
+
+        return name switch
+        {
+            "title" => new TitleScreen("", _ => { }, Nothing, Nothing),
+            "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
+            "howto" => new HowToPlayScreen(Nothing) { Back = Nothing },
+            "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
+            "map" => new MapScreen(Halfway(), Nothing) { Back = Nothing },
+            "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
+            "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),
+            "end-dawn" => new EndScreen(Ended(GameStatus.Dawn), Seed, Nothing, Nothing, Nothing),
+            _ => null,
+        };
+    }
+
+    private static Core.Game Halfway()
+    {
+        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, SilbonOn: false));
+        for (int i = 0; i < 20 * 300; i++)
+        {
+            Vec2 here = game.Player.Position;
+            double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 14).Place) - game.Player.Heading);
+            game.Advance(0.05, new PlayerInput(1, 0, Math.Clamp(off, -0.1, 0.1), false));
+        }
+
+        return game;
     }
 
     private static double StraightestPiece(RoadPath way, double length) =>

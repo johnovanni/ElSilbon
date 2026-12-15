@@ -45,7 +45,7 @@ public partial class WhistleNotesView : Control
             float tall = note.Loudness > 0.58 ? 64 : note.Loudness > 0.31 ? 44 : 28;
             float t = (float)(age / Life);
             Vector2 at = StartOf(note.Bearing) + RiseOf(note.Bearing) * ((note.Note - 3) * tall) - new Vector2(0, 70 * t);
-            DrawNote(at, tall, Math.Min(1, (1 - t) * 2.5f));
+            DrawNote(this, at, tall, Math.Min(1, (1 - t) * 2.5f));
         }
     }
 
@@ -64,18 +64,18 @@ public partial class WhistleNotesView : Control
     private static Vector2 RiseOf(double bearing) =>
         Math.Abs(bearing) is > 0.75 and < 3 * Math.PI / 4 ? new Vector2(bearing > 0 ? -0.35f : 0.35f, -0.95f) : new Vector2(0.95f, -0.42f);
 
-    private void DrawNote(Vector2 at, float tall, float alpha)
+    public static void DrawNote(CanvasItem on, Vector2 at, float tall, float alpha)
     {
         // Dark first, a little larger, so the note stands out on leaves and on the moon.
         foreach ((Color color, float grow) in new[] { (new Color(0.02f, 0.03f, 0.08f, 0.85f * alpha), 5f), (new Color(Style.Whistle, alpha), 0f) })
         {
             float k = tall / 44;
-            DrawSetTransform(at, -0.35f, new Vector2(1.35f, 1));
-            DrawCircle(Vector2.Zero, 8 * k + grow * 0.6f, color);
-            DrawSetTransform(Vector2.Zero);
+            on.DrawSetTransform(at, -0.35f, new Vector2(1.35f, 1));
+            on.DrawCircle(Vector2.Zero, 8 * k + grow * 0.6f, color);
+            on.DrawSetTransform(Vector2.Zero);
             Vector2 stem = at + new Vector2(9.5f * k, -2 * k), top = stem + new Vector2(0, -34 * k);
-            DrawLine(stem, top, color, 3.6f * k + grow, true);
-            DrawPolyline(Curve(top, top + new Vector2(13 * k, 8 * k), top + new Vector2(11 * k, 21 * k)), color, 3.6f * k + grow, true);
+            on.DrawLine(stem, top, color, 3.6f * k + grow, true);
+            on.DrawPolyline(Curve(top, top + new Vector2(13 * k, 8 * k), top + new Vector2(11 * k, 21 * k)), color, 3.6f * k + grow, true);
         }
     }
 

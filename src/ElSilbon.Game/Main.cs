@@ -12,8 +12,7 @@ public partial class Main : Node
         CommandLine options = CommandLine.Parse(OS.GetCmdlineUserArgs());
         if (options.Smoke)
         {
-            GD.Print($"SMOKE OK {System.Environment.Version} {new Vec2(1, 2)}");
-            GetTree().Quit(0);
+            AddChild(new SmokeTest());
         }
         else if (options.Paint)
         {
@@ -31,7 +30,9 @@ public partial class Main : Node
         }
         else
         {
-            AddChild(new NightScreen(new GameOptions(Samples.Seed, Difficulty.Normal)));
+            if (DisplayServer.GetName() != "headless")
+                DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
+            AddChild(new Journey());
         }
     }
 
@@ -39,7 +40,13 @@ public partial class Main : Node
     private async Task TakePictures(string[] scenes, string file, Vector2I size)
     {
         foreach (string scene in scenes)
-            if (Samples.Make(scene) is { } shown)
+            if (Samples.MakeMenu(scene) is { } menu)
+                await Snapshots.Make(this, file.Replace("*", scene), size, room =>
+                {
+                    room.AddChild(new StillScene("title"));
+                    room.AddChild(menu);
+                });
+            else if (Samples.Make(scene) is { } shown)
                 await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown));
             else
                 GD.PrintErr($"error: there is no sample called {scene}");
