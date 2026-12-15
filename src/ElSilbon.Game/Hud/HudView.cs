@@ -21,6 +21,7 @@ public partial class HudView : CanvasLayer
     private readonly Label _hiddenWords = Style.Text("", 44, Style.Green);
     private readonly PanelContainer _notice = Style.Box(40, 10);
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
+    private readonly MapPanel _map = new() { Visible = false };
     private double _noticeLeft;
 
     public HudView() => Layer = 2;
@@ -30,6 +31,8 @@ public partial class HudView : CanvasLayer
         var all = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         all.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(all);
+        // Under everything else, so that no sign of him is ever covered.
+        all.AddChild(_map);
         all.AddChild(_band);
         all.AddChild(_notes);
 
@@ -66,6 +69,12 @@ public partial class HudView : CanvasLayer
 
     public void Hear(WhistleNote note) => _notes.Add(note);
 
+    public bool IsMapOpen
+    {
+        get => _map.Visible;
+        set => _map.Visible = value;
+    }
+
     /// <summary>The message on screen now, if there is one.</summary>
     public string Notice => _notice.Visible ? _noticeWords.Text : "";
 
@@ -86,6 +95,8 @@ public partial class HudView : CanvasLayer
         _hiddenWords.AddThemeColorOverride("font_color", now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
         _noticeLeft -= dt;
         _notice.Visible = _noticeLeft > 0;
+        if (IsMapOpen)
+            _map.Show(now);
         _caption.Say(now.Caption);
         _band.Show(now.Whistle, dt, settled);
         if (settled)

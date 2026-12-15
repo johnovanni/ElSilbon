@@ -39,10 +39,10 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | JRN-6 | Tree trunks stop the player. Bushes slow them to jungle speed. Deep water stops them too, once there are rivers (stage 4). | 1 |
 | JRN-7 | Bushes grow along both sides of the road. **[Owner]** | 1 |
 | JRN-8 | Two rivers cross the map, each with a road bridge and a log bridge on the trail. | 4 |
-| JRN-9 | The night runs from 7:00 PM to 5:30 AM in about 35 real minutes. The clock stops on pause, map and shop screens. | 1 |
+| JRN-9 | The night runs from 7:00 PM to 5:30 AM in about 35 real minutes. The clock stops on pause and shop screens, but not while the map is open. | 1 |
 | JRN-10 | If dawn comes before home, the journey fails with "He reached your house first." | 1 |
 | JRN-11 | The distance home and an arrow toward it are always on screen. | 1 |
-| JRN-12 | The map shows roads, trails, villages and home, but not El Silbón. | 1 |
+| JRN-12 | The map shows roads, trails, villages and home, but not El Silbón. It stops nothing: he comes on, whistles and is seen through it, and the player can walk. **[Owner, 2026-12-15]** | 1 |
 | JRN-13 | The player can't walk off the edge of the world. Jungle too thick to enter closes it off, and the screen says so. | 1 |
 
 ## MOV: walking, running and rides
@@ -206,7 +206,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SND-5 | Animals fall silent within 150 m of El Silbón, with the caption "The frogs have gone quiet." | 4 |
 | SND-6 | Villages have a simple original harp tune. | 4 |
 | SND-7 | Footsteps, hooves, engine, bus, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
-| SND-8 | The whistle is moderate at its loudest, and footsteps are soft. **[Owner, 2026-12-15]** | 1 |
+| SND-8 | The whistle is soft even at its loudest. Loud, medium and faint are clearly different: each at least 6.5 decibels below the one before. Footsteps are softer than his faintest whistle. **[Owner, 2026-12-15]** | 1 |
 
 ## SEE: playing without hearing
 
@@ -226,7 +226,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | CTL-1 | Arrow keys or WASD move and turn. The mouse also turns. Shift runs. | 1 |
 | CTL-2 | E does the thing named on screen. Space strikes or struggles. 1 whip, 2 cat-o'-nine-tails, 3 chili. F sends the dogs. | 2 |
-| CTL-3 | M opens the map. Esc pauses. | 1 |
+| CTL-3 | M opens and closes the map. Esc closes an open map; otherwise it pauses. | 1 |
 | CTL-4 | Screens: title, how to play, difficulty, play, map, pause, captured and home. | 1 |
 | CTL-5 | Screens: village, fight, settings, scores, and "About the legend and the art". | 4 |
 | CTL-6 | If the player switches to another window, the game pauses and forgets any key held down. | 1 |

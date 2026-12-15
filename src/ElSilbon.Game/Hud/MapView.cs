@@ -10,37 +10,45 @@ public partial class MapView : Control
     private static readonly Font Letters = new SystemFont { FontNames = ["Segoe UI", "Arial"], FontWeight = 700 };
     private Vec2 _low, _high;
 
-    public required World World { get; init; }
+    private World? _world;
+    private Vec2 _player;
+    private double? _heading;
+    private IReadOnlyList<Vec2> _route = [];
 
-    public required Vec2 Player { get; init; }
+    /// <summary>How much the map hides what is behind it, from 0 to 1.</summary>
+    public float Ground { get; init; } = 1;
 
-    /// <summary>Null when the journey is over.</summary>
-    public required double? Heading { get; init; }
-
-    public required IReadOnlyList<Vec2> Route { get; init; }
+    /// <param name="heading">Null when the journey is over.</param>
+    public void Follow(World world, Vec2 player, double? heading, IReadOnlyList<Vec2> route)
+    {
+        (_world, _player, _heading, _route) = (world, player, heading, route);
+        QueueRedraw();
+    }
 
     public override void _Draw()
     {
-        IEnumerable<Vec2> all = World.Stretches.SelectMany(s => s.Main.Points.Concat(s.Trail.Points));
+        if (_world is null)
+            return;
+        IEnumerable<Vec2> all = _world.Stretches.SelectMany(s => s.Main.Points.Concat(s.Trail.Points));
         _low = new Vec2(all.Min(p => p.X), all.Min(p => p.Y));
         _high = new Vec2(all.Max(p => p.X), all.Max(p => p.Y));
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color("#0b1c2c"));
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color(new Color("#0b1c2c"), Ground));
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(Style.Edge, 0.6f), false, 3);
-        foreach (Stretch stretch in World.Stretches)
+        foreach (Stretch stretch in _world.Stretches)
         {
             DrawPolyline([.. stretch.Trail.Points.Select(Place)], new Color("#5f86a8"), 4, true);
             DrawPolyline([.. stretch.Main.Points.Select(Place)], new Color("#c3c6dc"), 9, true);
         }
 
-        foreach (Vec2 step in Route)
+        foreach (Vec2 step in _route)
             DrawCircle(Place(step), 3.5f, new Color("#e4572e"));
-        foreach (Place place in World.Places)
+        foreach (Place place in _world.Places)
             DrawPlace(place);
-        if (Heading is not { } heading)
+        if (_heading is not { } heading)
             return;
 
         // The route runs left to right, so the arrow is turned with the map.
-        DrawSetTransform(Place(Player), (float)heading + Turned);
+        DrawSetTransform(Place(_player), (float)heading + Turned);
         DrawColoredPolygon([new(0, -24), new(15, 16), new(0, 8), new(-15, 16)], new Color("#a7e08a"));
         DrawSetTransform(Vector2.Zero);
     }

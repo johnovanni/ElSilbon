@@ -10,7 +10,7 @@ namespace ElSilbon.Game;
 /// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
 public partial class SmokeTest : Node
 {
-    private static readonly string[] Menus = ["title", "difficulty", "howto", "pause", "map", "end-home", "end-captured", "end-dawn"];
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "pause", "end-home", "end-captured", "end-dawn"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -23,6 +23,7 @@ public partial class SmokeTest : Node
             await CheckMouse();
             await CheckCapture();
             await CheckKeys();
+            await CheckMapStopsNothing();
             await CheckSwitchingWindows();
             CheckSounds();
             CheckWholeNights();
@@ -67,10 +68,11 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near" })
         {
             var hud = new HudView();
             room.AddChild(hud);
+            hud.IsMapOpen = name.StartsWith("map", StringComparison.Ordinal);
             hud.Show(Samples.Make(name)!, 1, settled: true);
             await Frames(3);
             CheckWordsIn(hud, name);
@@ -164,12 +166,19 @@ public partial class SmokeTest : Node
         await Settle(journey);
         Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "the night doesn't start");
         await Tap(Key.M);
-        Check(journey.CurrentMenu is MapScreen && journey.Night!.Game.Paused, "M doesn't open the map and stop the clock");
+        Core.Game game = journey.Night!.Game;
+        (double minutes, Vec2 place) = (game.Clock.Minutes, game.Player.Position);
+        await Press(Key.W);
+        await Frames(20);
+        await Press(Key.W, false);
+        Check(journey.Night.Hud.IsMapOpen, "M doesn't open the map");
+        Check(journey.CurrentMenu is null && !game.Paused && game.Clock.Minutes > minutes, "the map stops the night");
+        Check(game.Player.Position != place, "Juan can't walk while the map is open");
         await Tap(Key.M);
-        Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "M doesn't close the map");
+        Check(!journey.Night.Hud.IsMapOpen && !game.Paused, "M doesn't close the map");
         await Tap(Key.M);
         await Tap(Key.Escape);
-        Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "Esc doesn't close the map");
+        Check(journey.CurrentMenu is null && !journey.Night.Hud.IsMapOpen && !game.Paused, "Esc doesn't close the map");
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is PauseScreen && journey.Night!.Game.Paused, "Esc doesn't pause");
         await Tap(Key.Enter);
@@ -194,6 +203,41 @@ public partial class SmokeTest : Node
         Check(journey.Word == "luna", $"the typed map word was lost: \"{journey.Word}\"");
         journey.QueueFree();
         await Frames(2);
+    }
+
+    /// <summary>T-JRN-13: the same night twice, once with the map open all the time. He comes, whistles and catches just the same.</summary>
+    private async Task CheckMapStopsNothing()
+    {
+        var ends = new List<(double Minutes, Vec2 Player, Vec2 Silbon, int Notes)>();
+        foreach (bool map in new[] { false, true })
+        {
+            var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+            AddChild(night);
+            night.SetProcess(false);
+            if (map)
+                await Tap(Key.M);
+            Check(night.Hud.IsMapOpen == map, "the map isn't as asked");
+            int notes = 0;
+            AudioStreamPlayer3D? last = null;
+            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+            for (int i = 0; i < 12_000 && night.Game.Status == GameStatus.Playing; i++)
+            {
+                Vec2 here = night.Game.Player.Position;
+                double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
+                night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+                night._Process(0.1);
+                if (night.Sounds.LastWhistle != last)
+                    notes++;
+                last = night.Sounds.LastWhistle;
+            }
+
+            ends.Add((night.Game.Clock.Minutes, night.Game.Player.Position, night.Game.Silbon.Position, notes));
+            night.QueueFree();
+            await Frames(2);
+        }
+
+        Check(ends[0].Notes > 20, $"only {ends[0].Notes} notes were whistled");
+        Check(ends[0] == ends[1], $"the map changes the night: {ends[0]} without it, {ends[1]} with it");
     }
 
     private async Task Click(Button button, bool moveFirst)
@@ -323,21 +367,22 @@ public partial class SmokeTest : Node
         var sounds = new SoundPlayer(folder);
         AddChild(sounds);
         GameBalance b = GameBalance.For(Difficulty.Normal);
-        float last = 1;
-        foreach (double distance in new[] { 300.0, 200, 60 })
+        // Seven decibels is a step that anyone notices. The first game had three.
+        float last = -12;
+        foreach (double distance in new[] { 325.0, 185, 80 })
         {
             WhistleReading heard = WhistleModel.Read(new Vec2(distance, 0), new Vec2(0, 0), 0, b);
             sounds.Play(new WhistleNote(0, heard.Level, heard.Loudness, heard.Bearing), new Vec2(0, 0), 0);
             AudioStreamPlayer3D whistle = sounds.LastWhistle!;
-            Check(whistle.VolumeDb is < -9 and > -24, $"the whistle's volume at {distance} m is {whistle.VolumeDb:0} dB");
-            Check(whistle.VolumeDb < last, $"the whistle isn't quieter at {distance} m");
+            Check(whistle.VolumeDb is < -19 and > -42, $"the whistle's volume at {distance} m is {whistle.VolumeDb:0} dB");
+            Check(whistle.VolumeDb <= last - 6.5, $"the whistle at {distance} m is only {last - whistle.VolumeDb:0.0} dB softer than the step before");
             Check(whistle.Position.X > 9, "the whistle doesn't come from his side");
             Check(whistle.AttenuationModel == AudioStreamPlayer3D.AttenuationModelEnum.Disabled, "Godot changes the loudness by distance");
             last = whistle.VolumeDb;
         }
 
         sounds.Play(new Footstep(Terrain.Road), new Vec2(0, 0), 0);
-        Check(sounds.LastStep!.VolumeDb < -17, $"footsteps are loud: {sounds.LastStep.VolumeDb:0} dB");
+        Check(sounds.LastStep!.VolumeDb < -22, $"footsteps are loud: {sounds.LastStep.VolumeDb:0} dB");
 
         double LengthOf(string name) => sounds.SoundCalled(name).GetLength();
         Check(Math.Abs(LengthOf("whistle-1") - 0.13) < 0.02, "the player's own WAV isn't used");

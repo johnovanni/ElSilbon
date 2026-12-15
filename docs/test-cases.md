@@ -28,10 +28,11 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-JRN-4 | JRN-5, JRN-6 | Auto | Walk from the road into jungle; walk into a trunk (deep water from stage 4) | Allowed at jungle speed; stopped by the trunk, sliding along and never stuck | Pass |
 | T-JRN-5 | JRN-7 | Auto | Count bushes within 12 m of the road on 50 maps | At least one on each side in every 20 m, except on a long straight | Pass |
 | T-JRN-6 | JRN-9, DIF-2 | Auto | Run the clock for 35 minutes (Easy 45, Hard 30) from 7:00 PM | It reads 5:30 AM | Pass |
-| T-JRN-7 | JRN-9 | Auto | Pause, and open the map, for 60 seconds each | The clock doesn't move | Pass |
+| T-JRN-7 | JRN-9 | Auto | Pause for 60 seconds | The clock doesn't move | Pass |
 | T-JRN-8 | JRN-10 | Auto | Stand in a village until dawn | The game ends as Dawn with "He reached your house first." | Pass |
 | T-JRN-9 | JRN-11 | Auto | Face home, then turn right by a quarter turn | The arrow points ahead, then left; the distance is along the main road | Pass |
-| T-JRN-10 | JRN-12 | Picture | Snapshot `map` | Roads, trails, village, home and the player are shown; El Silbón isn't | Pass (picture) |
+| T-JRN-10 | JRN-12 | Picture | Snapshots `map` and `map-near` | Roads, trails, village, home and the player are shown on the map; El Silbón isn't, but he can be seen behind it, and no warning is covered | Pass (pictures) |
+| T-JRN-13 | JRN-9, JRN-12 | Engine | Walk the same night twice, once with the map open all the time | Both nights are the same: clock, places and number of whistled notes | Pass |
 | T-JRN-11 | JRN-13 | Auto | Walk in a straight line away from the road for 10 minutes, in 36 directions | The player stops at visibly thick jungle, the screen says so, they can turn back, and nothing fails | Pass |
 | T-MOV-1 | MOV-1, MOV-2 | Auto | Walk and run 1 second on road and in jungle | 4, 2.5, 7 and 5.5 m | Pass |
 | T-MOV-2 | MOV-2 | Auto | Hold Run for 20 seconds, walk 15, hold Run again | Running stops at 15 seconds and works again after the rest | Pass |
@@ -58,7 +59,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-WHI-8 | WHI-12 | Auto | Read the timing at every distance; time the tunes in 80 games | As WHI-12, always with a rest between two tunes | Pass: on average every 36 seconds when loud, 20 when medium and 6 when faint |
 | T-ENC-1 | ENC-3 | Auto | Start "he stands in the road" | He is 300–340 m ahead on the road, so the whistle starts loud. He comes into view at 250 m and doesn't move until the player is within 120 m, takes the jungle round him, or 90 seconds pass | Pass |
 | T-ENC-2 | ENC-4, JRN-7 | Auto | Make 200 maps with "the long straight" | 200 m of straight road without bushes within 25 m; he starts 260–400 m behind | Pass |
-| T-SND-1 | SND-2, SND-8 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m, and that of a footstep | It falls each time, from no more than −9 dB; footsteps are under −17 dB; the engine's distance setting is off | Pass |
+| T-SND-1 | SND-2, SND-8 | Engine | Read the whistle player's volume with him at 325, 185 and 80 m, and that of a footstep | It starts under −19 dB and falls by at least 6.5 dB each time; footsteps are under −22 dB; the engine's distance setting is off | Pass |
 | T-SND-2 | SND-1, SND-7 | Engine | Put a test WAV in the sounds folder | It is used in place of ours; a broken one is ignored and ours is played | Pass |
 | T-SEE-1 | SEE-1, SEE-2 | Auto | List every sound the game can ask for; play a night through the real screens | Each has a caption or a picture sign, and the messages really appear | Pass |
 | T-SEE-2 | SEE-3 | Engine | Measure every text on every screen | None is under 24 px; contrast is at least 4.5 to 1 | Pass: 8 menus and 3 play screens |
@@ -75,10 +76,10 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-TEC-2 | TEC-2, TEC-3 | Engine | Windowless run through every screen | It ends without an error | Pass |
 | T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and by ones who hide, on the road, the trail and in the jungle | The walker is usually caught; the hiders usually get home, whichever way they go. The exact rates are reported | Pass: on Normal the walker is always caught; hiders get home 100% by road, 96% by trail, 95% by jungle |
 | T-TEC-4 | TEC-5 | Auto | Give one step of 2 hours, as after the PC sleeps | The game moves at most 0.1 seconds | Pass |
-| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? | First game, 2026-12-15: a little spooky; knowing when he is near is "very, very clear". Spoiled by a sudden ending, never seeing him, and hiding that did no good (D18). To be played again |
+| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? | First game, 2026-12-15: a little spooky; knowing when he is near is "very, very clear". Spoiled by a sudden ending, never seeing him, and hiding that did no good (D18). Second game: being able to see him makes it spookier |
 | T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? | 2026-12-15: all text was fine |
 | T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? | 2026-12-15: keys were fine. Menus needed several clicks (D18) |
-| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? | 2026-12-15: heard easily; too loud, too often; footsteps very loud (D18). To be judged again |
+| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? | 2026-12-15: heard easily; too loud, too often; footsteps very loud (D18). Second game: still too loud, and too little difference between the levels (D19). To be judged again |
 
 ## Stage 2: fighting back
 
@@ -181,10 +182,10 @@ Every requirement has at least one test.
 | JRN-6 | 1 | T-JRN-4 |
 | JRN-7 | 1 | T-JRN-5, T-ENC-2 |
 | JRN-8 | 4 | T-JRN-13 |
-| JRN-9 | 1 | T-JRN-6, T-JRN-7 |
+| JRN-9 | 1 | T-JRN-6, T-JRN-7, T-JRN-13 |
 | JRN-10 | 1 | T-JRN-8 |
 | JRN-11 | 1 | T-JRN-9 |
-| JRN-12 | 1 | T-JRN-10 |
+| JRN-12 | 1 | T-JRN-10, T-JRN-13 |
 | JRN-13 | 1 | T-JRN-11 |
 | MOV-1 | 1 | T-MOV-1 |
 | MOV-2 | 1 | T-MOV-1, T-MOV-2 |

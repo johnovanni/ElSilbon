@@ -121,36 +121,13 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 CustomMinimumSize = new Vector2(280, 370),
             });
-        row.AddChild(new MapView { World = game.World, Player = game.Player.Position, Heading = null, Route = game.Route, CustomMinimumSize = new Vector2(720, 370) });
+        var map = new MapView { CustomMinimumSize = new Vector2(720, 370) };
+        map.Follow(game.World, game.Player.Position, null, game.Route);
+        row.AddChild(map);
         Add(row);
         Choice("Same road again", same);
         Choice("A new road", another);
         Choice("Back to the title", title);
         Add(Style.Loose($"Map word: {word}", 28, Style.Pale, false));
-    }
-}
-
-public sealed partial class MapScreen(Core.Game game, Action close) : Menu
-{
-    protected override string BackKeys => "M or Esc";
-
-    public override void _UnhandledInput(InputEvent e)
-    {
-        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.M })
-        {
-            GetViewport().SetInputAsHandled();
-            close();
-            return;
-        }
-
-        base._UnhandledInput(e);
-    }
-
-    protected override void Fill()
-    {
-        Add(Style.Loose("The map", 48, Style.Whistle));
-        Add(new MapView { World = game.World, Player = game.Player.Position, Heading = game.Player.Heading, Route = game.Route, CustomMinimumSize = new Vector2(1500, 660) });
-        Add(Style.Loose("Wide line: road.   Thin line: dark trail.   Dots: where you have been.   He is not on any map.", 28, Style.Pale, false));
-        Choice("Back", close);
     }
 }

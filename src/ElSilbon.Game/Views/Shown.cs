@@ -12,6 +12,9 @@ public sealed record Shown(
     /// <summary>How far the eyes are raised, in radians.</summary>
     public double Lift { get; init; } = 0.02;
 
+    /// <summary>Where the player has been, for the map.</summary>
+    public IReadOnlyList<Vec2> Route { get; init; } = [];
+
     public double MetersHome => World.DistanceHome(Player);
 
     public double ArrowHome => Vec2.WrapAngle(World.DirectionHome(Player) - Heading);
@@ -22,5 +25,8 @@ public sealed record Shown(
 
     public static Shown From(Core.Game game) => new(
         game.World, game.Jungle, game.Player.Position, game.Player.Heading, game.Silbon.Position, game.ViewDistance,
-        game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text);
+        game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
+    {
+        Route = game.Route,
+    };
 }

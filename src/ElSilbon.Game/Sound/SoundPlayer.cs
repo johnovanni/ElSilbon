@@ -11,9 +11,10 @@ namespace ElSilbon.Game.Sound;
 public partial class SoundPlayer(string? customFolder = null) : Node3D
 {
     private const float WhistleDistance = 10;
-    // The owner found the whistle too loud at 1 and the footsteps far too loud at 0.5 (2026-12-15).
-    private const double WhistleLoudest = 0.32;
-    private const double StepLoudness = 0.12;
+    // In decibels, where 10 less sounds about half as loud. The owner found -10 to -20 too loud and too much alike (2026-12-15).
+    private const float WhistleLoudest = -17, WhistleLeast = -43;
+    // The files are 15 dB softer than the whistle's, so this is no stronger than his faintest.
+    private const float StepLoudness = -24;
     private const double FadeSeconds = 0.05;
     private readonly string _customFolder = customFolder ?? ProjectSettings.GlobalizePath("res://sounds/custom");
     private readonly Dictionary<string, AudioStream> _sounds = [];
@@ -55,20 +56,17 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
                     CreateTween().TweenProperty(before, "volume_db", -60, FadeSeconds);
                 LastWhistle = _whistles[_nextWhistle++ % _whistles.Length];
                 LastWhistle.Position = Space.ToGodot(player + Vec2.FromHeading(heading + note.Bearing) * WhistleDistance, 1.65);
-                LastWhistle.VolumeDb = (float)Mathf.LinearToDb(WhistleVolume(note.Loudness));
+                LastWhistle.VolumeDb = Mathf.Lerp(WhistleLeast, WhistleLoudest, (float)note.Loudness);
                 Start(LastWhistle, $"whistle-{note.Note + 1}");
                 break;
             case Footstep step:
                 AudioStreamPlayer foot = LastStep = _steps[_nextStep++ % _steps.Length];
-                foot.VolumeDb = (float)Mathf.LinearToDb(StepLoudness);
+                foot.VolumeDb = StepLoudness;
                 foot.Stream = _sounds[$"step-{(step.On == Terrain.Jungle ? "leaves" : "road")}-{_stepSound++ % 4 + 1}"];
                 foot.Play();
                 break;
         }
     }
-
-    /// <summary>Quieter as he nears, but not so much that the quick tunes are lost.</summary>
-    private static double WhistleVolume(double loudness) => WhistleLoudest * Math.Pow(loudness, 0.55);
 
     private void Start(AudioStreamPlayer3D player, string name)
     {

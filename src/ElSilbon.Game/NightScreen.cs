@@ -19,14 +19,14 @@ public partial class NightScreen(GameOptions options) : Node
 
     public HudView Hud => _hud;
 
+    public SoundPlayer Sounds => _sounds;
+
     /// <summary>The scene of his catching Juan, once that has happened.</summary>
     public CaptureScene? Capture => _capture;
 
     public PlayerKeys Keys { get; } = new();
 
     public event Action<string>? PauseWanted;
-
-    public event Action? MapWanted;
 
     public event Action? Ended;
 
@@ -62,10 +62,11 @@ public partial class NightScreen(GameOptions options) : Node
         Keys.Notice(e);
         if (e is not InputEventKey { Pressed: true, Echo: false } key)
             return;
-        if (key.PhysicalKeycode == Key.Escape)
+        // The map stops nothing: he comes on while Juan looks at it.
+        if (key.PhysicalKeycode == Key.M || (key.PhysicalKeycode == Key.Escape && _hud.IsMapOpen))
+            _hud.IsMapOpen = !_hud.IsMapOpen;
+        else if (key.PhysicalKeycode == Key.Escape)
             PauseWanted?.Invoke("");
-        else if (key.PhysicalKeycode == Key.M)
-            MapWanted?.Invoke();
         else
             return;
         GetViewport().SetInputAsHandled();

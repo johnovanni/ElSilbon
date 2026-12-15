@@ -37,7 +37,7 @@ public static class Snapshots
         view.Show(scene.Pass(seconds), 1, settled: true);
     }
 
-    public static void BuildScene(Node room, Shown shown, string? message = null)
+    public static void BuildScene(Node room, Shown shown, string? message = null, bool showMap = false)
     {
         var view = new NightView(shown.World, shown.Jungle);
         room.AddChild(view);
@@ -46,6 +46,7 @@ public static class Snapshots
         room.AddChild(hud);
         if (message is not null)
             hud.Tell(message);
+        hud.IsMapOpen = showMap;
         hud.Show(shown, 1, settled: true);
     }
 

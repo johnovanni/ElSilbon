@@ -99,6 +99,18 @@ I can't hear, so the two loudness levels are guesses again. The closer he is the
 
 After he has looked for you he now leaves you alone for 50 seconds instead of 30, because hiding takes longer. With 30, he was back almost at once.
 
+**D19. What you found in your second game (2026-12-15).**
+
+| You said | Why it happened | What I changed |
+|---|---|---|
+| Still too loud, and too little difference between the levels | Loud, medium and faint were only 2 to 4 decibels apart, which is hard for anyone to notice | Now 7 to 9 apart: about −22 for loud, −31 for medium and −37 for faint. They were −11, −13 and −17. Ten decibels less sounds about half as loud |
+| Opening the map stopped the whistle | I had made the map a separate screen that stopped the whole night | The map is a sheet you can see through. You can walk, and he goes on hunting and whistling |
+
+I took "too loud" to mean the whistle. I also made the footsteps softer (−24, from −18), so that they don't cover his faint whistle.
+The faint whistle may now be too soft for you to hear. The notes, stripes and words on screen are as clear as before.
+
+Esc closes the map if it is open, and pauses the game if it isn't. Going to another window still pauses.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.

@@ -62,6 +62,8 @@ public static class Samples
             {
                 Cover = Cover.Hidden, Caption = Captions.Whistle(new(WhistleLevel.Silent, Direction.Ahead, 0.2, 0), Direction.Behind, false, Difficulty.Normal, hidden: true),
             },
+            "map" => Shown.From(Halfway()),
+            "map-near" => AheadOnRoad(14),
             _ => null,
         };
     }
@@ -93,7 +95,6 @@ public static class Samples
             "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
             "howto" => new HowToPlayScreen(Nothing) { Back = Nothing },
             "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
-            "map" => new MapScreen(Halfway(), Nothing) { Back = Nothing },
             "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
             "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),
             "end-dawn" => new EndScreen(Ended(GameStatus.Dawn), Seed, Nothing, Nothing, Nothing),

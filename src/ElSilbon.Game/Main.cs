@@ -56,7 +56,7 @@ public partial class Main : Node
             else if (scene.StartsWith("caught-", StringComparison.Ordinal))
                 await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildCapture(room, double.Parse(scene[7..], System.Globalization.CultureInfo.InvariantCulture) / 10));
             else if (Samples.Make(scene) is { } shown)
-                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown, MessageFor(scene, shown)));
+                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown, MessageFor(scene, shown), scene.StartsWith("map", StringComparison.Ordinal)));
             else
                 GD.PrintErr($"error: there is no sample called {scene}");
     }

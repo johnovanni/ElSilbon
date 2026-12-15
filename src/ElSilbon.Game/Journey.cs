@@ -73,11 +73,6 @@ public partial class Journey : Node
     {
         var night = new NightScreen(new GameOptions(_word, _difficulty));
         night.PauseWanted += Pause;
-        night.MapWanted += () =>
-        {
-            night.Stop();
-            Open(new MapScreen(night.Game, GoOn) { Back = GoOn });
-        };
         night.Ended += () => Open(new EndScreen(night.Game, _word, StartNight, () =>
         {
             (_typed, _word) = ("", NewWord());

@@ -106,7 +106,7 @@ Inspired by these, never copied from a particular work. The in-game page credits
 - **The jungle is open:** the player can leave the road anywhere and walk between the plants **[Owner]**. Tree trunks
   and deep water block; bushes slow.
 - **Night:** 7:00 PM to 5:30 AM, about 35 real minutes. The clock also runs in villages; each activity there costs a
-  stated number of minutes. It stops on pause, map and shop screens.
+  stated number of minutes. It stops on pause and shop screens, but not while the map is open.
 - **Dawn before home:** the journey fails. "He reached your house first." The score is halved. Waiting in a village
   until morning is therefore not a way to win.
 - **Finding the way:** "HOME 6.2 km" and an arrow are always on screen. The map shows road, trails and villages, not
