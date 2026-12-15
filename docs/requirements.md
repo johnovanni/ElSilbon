@@ -94,7 +94,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | WHI-3 | The whistle is the seven notes do, re, mi, fa, sol, la, si, rising. | 1 |
 | WHI-4 | Seven notes are drawn rising from his direction: large when loud, medium, then small when faint. If he is behind, they appear at the bottom edge. | 1 |
 | WHI-5 | A caption gives loudness and direction in words, such as "WHISTLE: faint, behind you". | 1 |
-| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you.", which stays true when the player turns. In stage 1 it says "RUN OR HIDE!" To a hidden player it says "HE IS LOOKING FOR YOU. DON'T MOVE!" and where he is. | 1 |
+| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you.", which stays true when the player turns. To a hidden player it says "HE IS LOOKING FOR YOU. DON'T MOVE!" and where he is. | 1 |
 | WHI-7 | The danger band is wide and bright when he is far, thin and dim as he nears, dark and still under 40 m, and absent over 400 m. It is strongest on his side. | 1 |
 | WHI-8 | Under 40 m the picture loses most of its color. | 1 |
 | WHI-9 | "Quiet means close" is on screen all night. | 1 |
@@ -126,12 +126,12 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | DOG-1 | Dogs are found along the way and in villages. An arepa makes one a friend. Up to three follow. **[Owner]** | 2 |
 | DOG-2 | Within 200 m of him they growl and point at him, with a caption. | 2 |
-| DOG-3 | They attack by themselves when he takes hold, or when sent with F within 40 m. **[Owner]** | 2 |
+| DOG-3 | They attack by themselves when he takes hold, and when sent with F within 40 m. **[Owner]** | 2 |
 | DOG-4 | Each attacking dog takes 2 grip and 5 courage per second, for 6–12 seconds. Enough dogs can drive him off. **[Owner]** | 2 |
 | DOG-5 | Sometimes a dog runs off instead. Its courage is 40–90%, plus 10% for each other dog. **[Owner]** | 2 |
 | DOG-6 | A dog that runs off comes back in 1–2 minutes or waits at the next village. | 2 |
 | DOG-7 | A dog that has attacked won't attack again until the next village. The screen shows each as READY or TIRED. | 2 |
-| DOG-8 | While a dog attacks him in the open he stands still. | 2 |
+| DOG-8 | While a dog attacks him in the open he stands still, and the caption says "A DOG HOLDS HIM! RUN OR HIDE!" | 2 |
 | DOG-9 | Tureco, a rare black dog, never runs off and counts double. He tires like the others. | 2 |
 | DOG-10 | Dogs run beside a horse and ride on the bus. One fits on the motorcycle. The others wait at the next village. | 3 |
 
@@ -223,6 +223,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SEE-5 | Nothing flashes more than three times a second. | 1 |
 | SEE-6 | Spanish words always have English beside them. | 1 |
 | SEE-7 | Settings: sound volumes, same sound in both ears, lower whistle pitch, less sway, less blur, no lightning, caption size. | 4 |
+| SEE-8 | Messages that come together stand under one another, up to three. None replaces "YOU DROVE HIM OFF!", and a pause doesn't use up their time. | 2 |
 
 ## CTL: controls and screens
 

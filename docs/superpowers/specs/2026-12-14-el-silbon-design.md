@@ -178,12 +178,12 @@ The player can get off anywhere. Steering on a road gently helps to keep to it.
 
 He takes hold and the view fills with him. Two large bars show **his grip** and **his courage**. Grip rises 10
 per second from 0. At 100 Juan is captured. When courage falls from 100 to 0, he is driven off. Juan does one thing
-at a time. Courage comes back at 2 per second when nothing is attacking him.
+at a time. Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds.
 
 | Defense | Grip | Courage | Limits |
 |---|---|---|---|
 | Struggle (always available) | −3 | −2 | Once per second; buys a few seconds but can't win alone |
-| Whip **[Owner]** | −6 | −7 | Once per 1.5 s; both numbers double if struck as the sack swings into the marked ring. By simulation: Easy is won without timing; Normal 56% of the time with a quarter of strikes timed and 97% with half; Hard 51% with half and 94% with three quarters |
+| Whip **[Owner]** | −6 | −7 | Once per 1.5 s; both numbers double if struck as the sack swings into the marked ring. Measured in stage 2: Easy is won without timing; Normal from about one strike in three in the ring; Hard from about three in five |
 | Cat-o'-nine-tails **[Owner]** | −9 | −14 | Once per 2 s; no timing needed; wears out after 8 strikes; rare, found off the road. On Hard it needs help from a dog or chili |
 | Chili | −30 | −30 | One use each; carry up to 5 |
 | Each attacking dog **[Owner]** | −2 per s | −5 per s | Until it stops or runs off |

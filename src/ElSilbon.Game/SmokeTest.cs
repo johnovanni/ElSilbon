@@ -329,7 +329,7 @@ public partial class SmokeTest : Node
         night.Keys.Forget();
     }
 
-    /// <summary>T-FIG-9c: a whole fight by the keys and a click, with a pause in it, and what the screen says meanwhile.</summary>
+    /// <summary>T-FIG-11: a whole fight by the keys and a click, with a pause in it, and what the screen says meanwhile.</summary>
     private async Task CheckFight()
     {
         var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
@@ -411,7 +411,7 @@ public partial class SmokeTest : Node
         await Frames(2);
     }
 
-    /// <summary>T-SEE-7: no message is lost because another comes at the same moment, or because the game is paused.</summary>
+    /// <summary>T-SEE-8: no message is lost because another comes at the same moment, or because the game is paused.</summary>
     private async Task CheckNotices()
     {
         var room = new SubViewport { Size = new Vector2I(1920, 1080) };

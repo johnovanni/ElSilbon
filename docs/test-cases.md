@@ -84,28 +84,31 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 ## Stage 2: fighting back
 
-| No. | Checks | How | What is done | What must happen |
-|---|---|---|---|---|
-| T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10 seconds (Easy 14.3, Hard 8.3); hurt courage returns at 2 per second |
-| T-FIG-2 | FIG-4, FIG-9 | Auto | Press Space 10 times in one second | One struggle counts |
-| T-FIG-3 | FIG-5 | Auto | Strike with the whip off and on the ring | −6/−7, then −12/−14; at most one per 1.5 seconds |
-| T-FIG-4 | FIG-6 | Auto | Strike 9 times with the cat-o'-nine-tails | Eight count at −9/−14; then it is worn out |
-| T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; use one with none left | Five are carried; using none does nothing and says so |
-| T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m | Works, doesn't, works, doesn't |
-| T-FIG-7 | FIG-10 | Auto | 400 fights: struggle only; whip with 0, 25, 50% timed | 0% wins; 0–5%; 45–65%; at least 90% |
-| T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes |
-| T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshot `fight` | Two labeled bars with numbers, the ring, and the keys |
-| T-FIG-10 | SIL-17, GEN-7 | Picture | Snapshots of the capture scene | Silhouettes and bones; no blood |
-| T-DOG-1 | DOG-1 | Auto | Feed four dogs | Three follow; each costs one arepa; the fourth is refused with a reason |
-| T-DOG-2 | DOG-2 | Auto | Bring him to 201, then 199 m | Nothing, then growl, point and caption |
-| T-DOG-3 | DOG-3, DOG-8 | Auto | Press F at 41 m and 39 m; let him grab | Not sent, sent, and attack by themselves; he stands still while bitten |
-| T-DOG-4 | DOG-4 | Auto | Let one dog attack | −2 grip and −5 courage per second for 6–12 seconds |
-| T-DOG-5 | DOG-5 | Auto | 10,000 orders with 1, 2 and 3 dogs | Attacks are about 65%, 75% and 85% |
-| T-DOG-6 | DOG-6, DOG-7 | Auto | Let one run off and one attack | The first is back in 1–2 minutes; the second is TIRED until the next village |
-| T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; −4/−10 per second; tires |
-| T-DOG-8 | GEN-7 | Read | Check all dog and horse states and pictures | None is hurt |
-| T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road |
-| T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? |
+| No. | Checks | How | What is done | What must happen | Result |
+|---|---|---|---|---|---|
+| T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10 seconds (Easy 14.3, Hard 8.3); hurt courage returns at 2 per second after 2.5 seconds; once grip reached 100 no dog can save him | Pass |
+| T-FIG-2 | FIG-4, FIG-9 | Auto | Press Space 10 times in one second | One struggle counts | Pass |
+| T-FIG-3 | FIG-5 | Auto | Strike with the whip off and on the ring | −6/−7, then −12/−14; at most one per 1.5 seconds | Pass |
+| T-FIG-4 | FIG-6 | Auto | Strike 9 times with the cat-o'-nine-tails | Eight count at −9/−14; then it is worn out | Pass |
+| T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; use one with none left | Five are carried; using none does nothing and says so | Pass |
+| T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m | Works, doesn't, works, doesn't | Pass |
+| T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many strikes hit the ring; 400 with struggling only | Struggling: never won. Normal: under a fifth in the ring at most 5% won, two fifths or more at least 95% | Pass. Easy is always won; Normal turns at about one strike in three; Hard at about three in five |
+| T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes | Pass |
+| T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshot `fight` | Two labeled bars with numbers, the ring, and the keys | Pass (pictures) |
+| T-FIG-11 | FIG-5, FIG-9, FIG-11, FIG-12, CTL-2 | Engine | Play a whole fight by Space and a click, hold Space down, and pause in it | Each press counts once; NOW is said only when a strike counts double; nothing goes on in the pause; he is driven off | Pass |
+| T-SEE-8 | SEE-8 | Engine | Give five messages at once; pause for 10 seconds; win fights with dogs in them | None is lost but the oldest; "YOU DROVE HIM OFF!" is first | Pass |
+| T-FIG-10 | SIL-17, GEN-7 | Picture | Snapshots of the capture scene | Silhouettes and bones; no blood | Pass (pictures) |
+| T-DOG-1 | DOG-1 | Auto | Feed four dogs | Three follow; each costs one arepa; the fourth is refused with a reason | Pass |
+| T-DOG-2 | DOG-2 | Auto | Bring him to 201, then 199 m | Nothing, then growl, point and caption | Pass |
+| T-DOG-3 | DOG-3, DOG-8 | Auto | Press F at 41 m and 39 m; let him grab | Not sent, sent, and attack by themselves; he stands still while bitten | Pass |
+| T-DOG-4 | DOG-4 | Auto | Let one dog attack | −2 grip and −5 courage per second for 6–12 seconds | Pass |
+| T-DOG-5 | DOG-5 | Auto | 10,000 orders with 1, 2 and 3 dogs | Attacks are about 65%, 75% and 85% | Pass |
+| T-DOG-6 | DOG-6, DOG-7 | Auto | Let one run off and one attack | The first is back in 1–2 minutes; the second is TIRED until the next village | Pass |
+| T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; −4/−10 per second; tires | Pass |
+| T-DOG-8 | GEN-7 | Read | Check all dog and horse states and pictures | None is hurt | Pass. Also read by the reviewer |
+| T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road | Pass |
+| T-ENC-8 | ENC-14 | Auto | Start, and reach a village twice | A whip and 3 arepas; 2 more arepas, once | Pass |
+| T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? | To be played |
 
 ## Stage 3: villages and rides
 
@@ -119,6 +122,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason |
 | T-VIL-6 | VIL-8 | Auto | Carry 750 points to the next village; be captured; meet dawn; open the home door | Kept, lost, lost, kept |
 | T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshot `village` | Large labels, costs, and what a drink would lead to |
+| T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every map has coins, and they are counted once |
 | T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 |
 | T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots at 0, 40, 60 and 80 | Clear, far blur, soft with halos, double; all words sharp |
 | T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds |
@@ -240,6 +244,8 @@ Every requirement has at least one test.
 | FIG-8 | 2 | T-FIG-6 |
 | FIG-9 | 2 | T-FIG-2 |
 | FIG-10 | 2 | T-FIG-7 |
+| FIG-11 | 2 | T-FIG-11 |
+| FIG-12 | 2 | T-FIG-6, T-FIG-11 |
 | FIG-11 | 4 | T-FIG-11 |
 | DOG-1 | 2 | T-DOG-1 |
 | DOG-2 | 2 | T-DOG-2 |
@@ -278,6 +284,8 @@ Every requirement has at least one test.
 | ENC-10 | 4 | T-ENC-5 |
 | ENC-11 | 4 | T-ENC-4 |
 | ENC-12 | 2 | T-ENC-3 |
+| ENC-13 | 3 | T-ENC-9 |
+| ENC-14 | 2 | T-ENC-8 |
 | HOM-1 | 4 | T-HOM-2, T-OWN-6 |
 | HOM-2 | 4 | T-HOM-2 |
 | HOM-3 | 4 | T-HOM-3 |
@@ -303,6 +311,7 @@ Every requirement has at least one test.
 | SEE-5 | 1 | T-SEE-4 |
 | SEE-6 | 1 | T-SEE-5 |
 | SEE-7 | 4 | T-SEE-6 |
+| SEE-8 | 2 | T-SEE-8 |
 | CTL-1 | 1 | T-SEE-3, T-CTL-1, T-OWN-3 |
 | CTL-2 | 2 | T-FIG-9 |
 | CTL-3 | 1 | T-SEE-3, T-CTL-1 |

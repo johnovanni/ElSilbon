@@ -116,9 +116,43 @@ ask about Filter Keys. I kept Shift for running, because you like it. Instead, t
 go to another window or close the game. Nothing is saved in Windows, so if the game were ever cut off, the shortcuts would be back the next time you sign in.
 If you use Sticky Keys or Filter Keys, the game leaves that one alone.
 
+## Stage 2: fighting back (2026-12-15)
+
+**D21. What Juan has until there are shops.** The design lets him buy a whip in the first village. Shops come in stage 3, so for now a friend gives him a whip and 3 arepas
+(corn cakes) at the start, and the village on the way gives 2 more. Coins would be of no use yet, so they wait for the shops.
+
+**D22. The ring.** His sack swings once every 1.6 seconds and is in the ring for half a second of that, at the end of the swing, where it is slowest. The ring turns green and
+says NOW! only when a strike would really count double. Nobody has to be quicker than about a quarter of a second.
+
+**D23. How hard the fight is.** The design guessed that a quarter of the strikes in the ring would win half the fights. Measured with players who aim at every swing and
+sometimes miss, it turns at about one strike in three on Normal, and three in five on Hard. Easy is won without the ring. Whole nights, 50 on Normal and 20 on the others, by a player who
+never hides:
+
+| Player who walks on and fights | Easy | Normal | Hard |
+|---|---|---|---|
+| Never hits the ring, with dogs and chili | 100% get home | 36% | 25% |
+| A quarter in the ring, with dogs and chili | 100% | 66% | 30% |
+| Half in the ring, with dogs and chili | 100% | 88% | 60% |
+| Half in the ring, whip only | 100% | 84% | 15% |
+
+Hiding at once is still the safest: 100% by the road on every level. **On Easy, anyone who keeps pressing Space wins every fight.** If that is too easy, tell me.
+
+**D24. Dogs run in front of you,** not behind, so that you see when they growl and point. One dog always waits beside the road before the first fork, so nobody misses it.
+In about one map in seven one of the dogs is Tureco. A cat-o'-nine-tails hangs beside a dark trail in about half the maps.
+
+**D25. You can throw chili or send the dogs while you hide,** and it doesn't give you away. The story might say otherwise, but HIDDEN must keep its promise (D18).
+
+**D26. The capture scene.** He looms larger, it grows dark, and then he sits before the moon and counts your bones into his sack, from uno (one) to diez (ten). Only dark shapes; Juan's
+hat lies on the ground. After the first second, Space goes on.
+
+**D27. What the review of stage 2 found.** A fresh reviewer read everything. Nothing was critical, and all 11 points are fixed, each with a check. The ones you would have noticed: hitting him before
+he took hold was only heard and not shown; "YOU DROVE HIM OFF!" was replaced at once by a message about a dog; a dog sent just before a village stayed tired for the whole next
+stretch; NOW! appeared when a strike couldn't work; and Space pressed once too often skipped the bones and started a new night.
+
+**D28. Speed with the fight on screen:** average 90 on the directly connected screen and 66 on a USB screen, with the slowest moments at 38 and 34. The goal is 60 and 30.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.
 - The ground just outside a village's lamps is safe too, because he stays 60 m away from them.
-- The scene of capture is short. The one with your bones and his sack comes in stage 2.
 - At the very edge of the world on a USB screen, double vision would fall just short of the speed goal (55 on average, 28 in the slowest moments). Nobody is drunk before stage 3, when it will be measured again.
