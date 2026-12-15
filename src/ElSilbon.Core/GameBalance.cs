@@ -1,0 +1,69 @@
+namespace ElSilbon.Core;
+
+/// <summary>Every number in the rules. Meters, seconds and meters per second unless the name says otherwise.</summary>
+public sealed record GameBalance
+{
+    // Juan
+    public double WalkSpeed { get; init; } = 4;
+    public double WalkJungle { get; init; } = 2.5;
+    public double RunSpeed { get; init; } = 7;
+    public double RunJungle { get; init; } = 5.5;
+    public double RunSeconds { get; init; } = 15;
+    public double RecoverSeconds { get; init; } = 15;
+    public double BackwardFactor { get; init; } = 0.5;
+    public double TurnSpeed { get; init; } = 1.6;
+    public double RoadHelpTurnSpeed { get; init; } = 0.35;
+    public double RoadHelpWait { get; init; } = 0.3;
+    public double StandStillSecondsToHide { get; init; } = 1;
+    public double HideDistance { get; init; } = 2.5;
+
+    // El Silbón
+    public double HuntDistance { get; init; } = 120;
+    public double JungleHuntFactor { get; init; } = 0.5;
+    public double HiddenHuntDistance { get; init; } = 25;
+    public double GiveUpExtra { get; init; } = 80;
+    public double StalkSpeed { get; init; } = 3.5;
+    public double WanderDistance { get; init; } = 400;
+    public double JungleSpeedFactor { get; init; } = 0.8;
+    public double HuntStart { get; init; } = 5;
+    public double HuntGain { get; init; } = 0.1;
+    public double HuntMost { get; init; } = 8;
+    public double GrabDistance { get; init; } = 3;
+    public double SearchSeconds { get; init; } = 10;
+    public double WithdrawSpeed { get; init; } = 6;
+    public double WithdrawDistance { get; init; } = 200;
+    public double NoHuntSeconds { get; init; } = 30;
+    public double VillageGraceSeconds { get; init; } = 60;
+    public double AppearAfterSeconds { get; init; } = 20;
+    public double AppearNearest { get; init; } = 300;
+    public double AppearFarthest { get; init; } = 400;
+    public double MoveHimOnlyBeyond { get; init; } = 250;
+    public double StartDistanceRoad { get; init; } = 450;
+    public double StartDistanceTrail { get; init; } = 300;
+
+    // The whistle
+    public double LoudFrom { get; init; } = 400;
+    public double MediumFrom { get; init; } = 250;
+    public double FaintFrom { get; init; } = 120;
+    public double SilentFrom { get; init; } = 40;
+
+    // The world
+    public double ViewRoad { get; init; } = 250;
+    public double ViewTrail { get; init; } = 120;
+    public double RoadHalfWidth { get; init; } = 4;
+    public double TrailHalfWidth { get; init; } = 1.5;
+    public double WorldHalfWidth { get; init; } = 300;
+    public double LampReach { get; init; } = 30;
+    public double VillageLimit { get; init; } = 60;
+
+    // The night
+    public double NightMinutes { get; init; } = 630;
+    public double NightRealMinutes { get; init; } = 35;
+
+    public static GameBalance For(Difficulty difficulty) => difficulty switch
+    {
+        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, NightRealMinutes = 45 },
+        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, NightRealMinutes = 30 },
+        _ => new(),
+    };
+}
