@@ -23,6 +23,7 @@ public partial class SmokeTest : Node
             await CheckKeys();
             await CheckSwitchingWindows();
             CheckSounds();
+            CheckWholeNights();
         }
         catch (Exception e)
         {
@@ -212,6 +213,30 @@ public partial class SmokeTest : Node
         Check(Math.Abs(LengthOf("whistle-3") - 0.45) < 0.02, "an empty WAV isn't passed over");
         sounds.QueueFree();
         Directory.Delete(folder, true);
+    }
+
+    /// <summary>Walks whole nights through the real screens, as fast as they go, to find anything that breaks on the way.</summary>
+    private void CheckWholeNights()
+    {
+        foreach ((string word, Difficulty difficulty) in new[] { ("1", Difficulty.Easy), ("jungle", Difficulty.Normal), ("ñ", Difficulty.Hard) })
+        {
+            var night = new NightScreen(new GameOptions(word, difficulty, SilbonOn: word != "1"));
+            bool ended = false;
+            night.Ended += () => ended = true;
+            AddChild(night);
+            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+            for (int i = 0; i < 20_000 && !ended; i++)
+            {
+                Vec2 here = night.Game.Player.Position;
+                double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
+                night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+                night._Process(0.05);
+            }
+
+            Check(ended, $"the night \"{word}\" never ended");
+            Check(word != "1" || night.Game.Status == GameStatus.Home, "nobody hunted, and still Juan didn't get home");
+            night.QueueFree();
+        }
     }
 
     /// <summary>T-CTL-2: hold W, go to another window, come back.</summary>
