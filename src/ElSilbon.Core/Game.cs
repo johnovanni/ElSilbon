@@ -29,6 +29,8 @@ public sealed class Game
     private bool _cameNearer;
     private PlayerActions _pressed;
     private readonly Defending _defending;
+    private Find? _findHere;
+    private Dog? _dogHere;
     private (bool Hidden, bool Reaching) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
@@ -54,6 +56,9 @@ public sealed class Game
         _distanceBefore = Balance.StartDistanceRoad;
         Belongings = new Belongings(Balance);
         _defending = new Defending(Belongings, Balance);
+        (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
+        Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"));
+        _events.Add(new Told($"A friend gave you a whip, and {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
         _route.Add(Player.Position);
         Listen();
     }
@@ -71,6 +76,13 @@ public sealed class Game
     public GameClock Clock { get; }
 
     public Belongings Belongings { get; }
+
+    public DogPack Dogs { get; }
+
+    public IReadOnlyList<Find> Finds { get; }
+
+    /// <summary>What the E key does here, if it does anything.</summary>
+    public string? Prompt { get; private set; }
 
     /// <summary>Not null while he holds Juan, and after he has won.</summary>
     public Fight? Fight { get; private set; }
@@ -147,6 +159,8 @@ public sealed class Game
         }
 
         Defend(input.Pressed, dt);
+        _events.AddRange(Dogs.Step(Player.Position, Player.Heading, _options.SilbonOn ? Silbon : null, Fight, dt));
+        LookAround(input.Pressed);
         Listen();
         Sing(dt);
         if (Fight is { IsLost: true })
@@ -190,6 +204,8 @@ public sealed class Game
 
         Fight?.Step(dt);
         double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
+        if (pressed.HasFlag(PlayerActions.SendDogs))
+            _events.AddRange(Dogs.Send(Silbon, distance));
         if (pressed != PlayerActions.None)
             _events.AddRange(_defending.Press(pressed, Silbon, Fight, distance));
     }
@@ -219,7 +235,69 @@ public sealed class Game
         if (village.IsHome)
             End(GameStatus.Home);
         else
-            _events.Add(new VillageReached(village));
+            Welcome(village);
+    }
+
+    private void Welcome(Place village)
+    {
+        // Until there are shops, the people give some.
+        Belongings.AddArepas(Balance.VillageArepas);
+        _events.AddRange(Dogs.Rest(Player.Position));
+        _events.Add(new VillageReached(village, Balance.VillageArepas));
+    }
+
+    /// <summary>Finds what is within reach, and takes it if the player asks.</summary>
+    private void LookAround(PlayerActions pressed)
+    {
+        double Away(Vec2 place) => place.DistanceTo(Player.Position);
+        _findHere = Fight is not null ? null : Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).MinBy(f => Away(f.Position));
+        _dogHere = Fight is not null ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
+        if (pressed.HasFlag(PlayerActions.Use))
+        {
+            if (_dogHere is not null)
+                Feed(_dogHere);
+            else if (_findHere is not null)
+                Take(_findHere);
+            (_dogHere, _findHere) = (_dogHere is { State: DogState.Lost } ? _dogHere : null, _findHere is { IsTaken: false } ? _findHere : null);
+        }
+
+        Prompt = _dogHere is not null ? $"E   GIVE THE DOG AN AREPA (YOU HAVE {Belongings.Arepas})"
+            : _findHere is null ? null
+            : _findHere.Kind == FindKind.Chili ? $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})" : "E   TAKE THE CAT-O'-NINE-TAILS";
+    }
+
+    private void Feed(Dog dog)
+    {
+        if (Belongings.Arepas == 0)
+        {
+            _events.Add(new Refused("YOU HAVE NO AREPA TO GIVE"));
+            return;
+        }
+
+        GameEvent answer = Dogs.Befriend(dog);
+        if (answer is DogDid)
+            Belongings.SpendArepa();
+        _events.Add(answer);
+    }
+
+    private void Take(Find find)
+    {
+        if (find.Kind == FindKind.CatONineTails)
+        {
+            Belongings.TakeCatONineTails();
+            _events.Add(new Told($"A CAT-O'-NINE-TAILS! It hits hard, but only {Balance.CatStrikes} times."));
+        }
+        else if (Belongings.AddChili(find.Count) is var taken && taken > 0)
+        {
+            _events.Add(new Told($"{taken} CHILI! Throw it at him with 3, when he is near."));
+        }
+        else
+        {
+            _events.Add(new Refused($"YOU CAN'T CARRY MORE THAN {Balance.ChiliMost} CHILI"));
+            return;
+        }
+
+        find.IsTaken = true;
     }
 
     /// <summary>On the dark trail he begins nearer.</summary>

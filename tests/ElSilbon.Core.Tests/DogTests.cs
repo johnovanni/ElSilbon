@@ -1,0 +1,268 @@
+namespace ElSilbon.Core.Tests;
+
+public class DogTests
+{
+    private const double Dt = Game.StepSeconds;
+    private static readonly GameBalance B = GameBalance.For(Difficulty.Normal);
+    private static readonly World W = WorldGenerator.Create(5, 2, B);
+
+    private sealed class Scene
+    {
+        public readonly DogPack Pack;
+        public readonly Silbon Him;
+        public readonly List<GameEvent> Events = [];
+        public Vec2 Player;
+        public Fight? Fight;
+
+        /// <param name="distance">From the player to him.</param>
+        public Scene(int dogs, double distance, ulong seed = 1, double bravery = 0.65, bool tureco = false)
+        {
+            Player = W.Stretches[0].Main.PointAt(600);
+            Him = new Silbon(Player + new Vec2(distance, 0), W, B, new SeededRandom(1));
+            Pack = new DogPack(Enumerable.Range(0, dogs).Select(i => new Dog($"Dog{i}", "Dog", Player, bravery, tureco, 0)), B, new SeededRandom(seed));
+            foreach (Dog dog in Pack.All)
+                Pack.Befriend(dog);
+        }
+
+        public Dog First => Pack.All[0];
+
+        public void Go(double seconds, Action? each = null)
+        {
+            for (int i = 0; i < Math.Round(seconds / Dt); i++)
+            {
+                Fight?.Step(Dt);
+                Events.AddRange(Pack.Step(Player, 0, Him, Fight, Dt));
+                each?.Invoke();
+            }
+        }
+
+        public IEnumerable<DogDeed> Deeds => Events.OfType<DogDid>().Select(e => e.Deed);
+    }
+
+    [Fact]
+    public void T_DOG_1_ThreeFollowForAnArepaEach()
+    {
+        Game game = new(new GameOptions("dogs", Difficulty.Normal, SilbonOn: false));
+        var lost = new Queue<Dog>(game.Dogs.All.Where(d => d.State == DogState.Lost).Take(4));
+        Assert.Equal(4, lost.Count);
+        for (int i = 1; i <= 4; i++)
+        {
+            Dog dog = lost.Dequeue();
+            Goer.Go(game, dog.Position);
+            game.Advance(Dt, default);
+            Assert.Contains("AREPA", game.Prompt);
+            game.TakeEvents();
+            int arepas = game.Belongings.Arepas;
+            Assert.True(arepas > 0);
+            game.Advance(Dt, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+            Assert.Equal((Math.Min(i, 3), i < 4 ? arepas - 1 : arepas), (game.Dogs.Friends.Count, game.Belongings.Arepas));
+            Assert.Equal(i < 4 ? DogState.Following : DogState.Lost, dog.State);
+            if (i == 4)
+                Assert.Contains(game.TakeEvents(), e => e.Caption == "THREE DOGS ALREADY FOLLOW YOU");
+            else
+                Assert.Contains(game.TakeEvents(), e => e is DogDid { Deed: DogDeed.Joined } d && d.Dog == dog && d.Caption!.Contains(dog.Meaning));
+        }
+    }
+
+    [Fact]
+    public void T_DOG_1b_NoArepaNoFriend()
+    {
+        Game game = new(new GameOptions("dogs", Difficulty.Normal, SilbonOn: false));
+        while (game.Belongings.Arepas > 0)
+            game.Belongings.SpendArepa();
+        Goer.Go(game, game.Dogs.All[0].Position);
+        game.Advance(Dt, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+        Assert.Contains(game.TakeEvents(), e => e.Caption == "YOU HAVE NO AREPA TO GIVE");
+        Assert.Empty(game.Dogs.Friends);
+    }
+
+    [Fact]
+    public void T_DOG_1c_TheyKeepUpWithARunner()
+    {
+        var scene = new Scene(3, 5000);
+        RoadPath road = W.Stretches[0].Main;
+        double along = 600;
+        scene.Go(20, () =>
+        {
+            along += B.RunSpeed * Dt;
+            scene.Player = road.PointAt(along);
+        });
+        Assert.All(scene.Pack.Friends, d => Assert.InRange(d.Position.DistanceTo(scene.Player), 1.5, 14));
+        // Not in one another's place.
+        Assert.True(scene.Pack.Friends[0].Position.DistanceTo(scene.Pack.Friends[1].Position) > 1.5);
+    }
+
+    [Fact]
+    public void T_DOG_2_TheyWarn()
+    {
+        var scene = new Scene(2, 201);
+        scene.Go(0.5);
+        Assert.False(scene.Pack.IsGrowling);
+        Assert.DoesNotContain(scene.Events, e => e is DogsGrowl);
+        scene = new Scene(2, 199);
+        scene.Go(0.5);
+        Assert.True(scene.Pack.IsGrowling);
+        Assert.Equal("YOUR DOGS GROWL. HE IS TO YOUR RIGHT.", Assert.Single(scene.Events.OfType<DogsGrowl>()).Caption);
+        Assert.All(scene.Pack.Friends, d => Assert.Equal(0, Vec2.WrapAngle(d.Heading - d.Position.HeadingTo(scene.Him.Position)), 2));
+    }
+
+    [Fact]
+    public void T_DOG_3_SentWithinFortyMeters()
+    {
+        var far = new Scene(1, 41, bravery: 1);
+        far.Events.AddRange(far.Pack.Send(far.Him, 41));
+        Assert.Equal("HE IS TOO FAR AWAY FOR THE DOGS", far.Events.OfType<Refused>().Single().Caption);
+        Assert.Equal(DogState.Following, far.First.State);
+
+        var near = new Scene(1, 39, bravery: 1);
+        near.Events.AddRange(near.Pack.Send(near.Him, 39));
+        Assert.Equal(DogState.Attacking, near.First.State);
+        Assert.Contains(DogDeed.Attacked, near.Deeds);
+        // While he is bitten in the open he stands still, however near the player is.
+        Vec2? place = null;
+        near.Go(6, () =>
+        {
+            if (near.First.IsBiting)
+                place ??= near.Him.Position;
+            if (place is null || !near.First.IsBiting)
+                return;
+            near.Him.Step(new SilbonSenses(near.Player, 0, false, false, false, 999, 250), Dt);
+            Assert.Equal(place.Value, near.Him.Position);
+            Assert.False(near.Him.HasCaught);
+        });
+        Assert.NotNull(place);
+    }
+
+    [Fact]
+    public void T_DOG_3b_TheyAttackByThemselvesWhenHeTakesHold()
+    {
+        var scene = new Scene(2, 2, bravery: 1);
+        scene.Go(1);
+        Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Following, d.State));
+        scene.Fight = new Fight(B);
+        scene.Go(0.1);
+        Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Attacking, d.State));
+        scene.Go(1.5);
+        Assert.All(scene.Pack.Friends, d => Assert.True(d.IsBiting));
+    }
+
+    [Theory]
+    [InlineData(false, 2, 5)]
+    [InlineData(true, 4, 10)]
+    public void T_DOG_4_WhatABiteDoes(bool tureco, double grip, double courage)
+    {
+        for (ulong seed = 0; seed < 20; seed++)
+        {
+            var scene = new Scene(1, 2, seed, 1, tureco) { Fight = new Fight(B) };
+            scene.Go(4);
+            Assert.True(scene.First.IsBiting);
+            (double gripBefore, double before) = (scene.Fight.Grip, scene.Him.Courage);
+            scene.Go(1);
+            Assert.Equal(gripBefore + B.GripPerSecond - grip, scene.Fight.Grip, 3);
+            Assert.Equal(before - courage, scene.Him.Courage, 3);
+
+            var whole = new Scene(1, 2, seed, 1) { Fight = new Fight(B) };
+            double bitten = 0;
+            whole.Go(16, () => bitten += whole.First.IsBiting ? Dt : 0);
+            Assert.InRange(bitten, 5.9, 12.1);
+            Assert.True(whole.First is { State: DogState.Following, IsTired: true });
+        }
+    }
+
+    [Fact]
+    public void T_DOG_5_HowOftenTheyAttack()
+    {
+        foreach ((int dogs, double expected) in new[] { (1, 0.65), (2, 0.75), (3, 0.84) })
+        {
+            var braveries = new SeededRandom(3);
+            int attacked = 0;
+            for (int i = 0; i < 10_000; i++)
+            {
+                var scene = new Scene(dogs, 30, (ulong)i, braveries.Range(B.DogBraveryLeast, B.DogBraveryMost));
+                scene.Pack.Send(scene.Him, 30);
+                attacked += scene.Pack.Friends.Count(d => d.State == DogState.Attacking);
+            }
+
+            Assert.InRange(attacked / (10_000.0 * dogs), expected - 0.015, expected + 0.015);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_6_BackAgainAndTired()
+    {
+        var away = new Scene(1, 30, bravery: 0);
+        away.Events.AddRange(away.Pack.Send(away.Him, 30));
+        Assert.Equal(DogState.RunningOff, away.First.State);
+        Assert.Contains(DogDeed.RanOff, away.Deeds);
+        double gone = 0;
+        away.Go(130, () => gone += away.First.State == DogState.Following ? 0 : Dt);
+        Assert.InRange(gone, 60, 121);
+        Assert.Contains(DogDeed.CameBack, away.Deeds);
+        Assert.False(away.First.IsTired);
+
+        // Or it waits at the next village.
+        var waits = new Scene(1, 30, bravery: 0);
+        waits.Pack.Send(waits.Him, 30);
+        waits.Go(10);
+        waits.Events.AddRange(waits.Pack.Rest(waits.Player));
+        Assert.Equal(DogState.Following, waits.First.State);
+        Assert.Contains(DogDeed.CameBack, waits.Deeds);
+
+        var tired = new Scene(1, 30, bravery: 1);
+        tired.Pack.Send(tired.Him, 30);
+        tired.Go(20);
+        Assert.True(tired.First.IsTired);
+        Assert.Equal("NO DOG IS READY", tired.Pack.Send(tired.Him, 30).Single().Caption);
+        tired.Fight = new Fight(B);
+        tired.Go(2);
+        Assert.Equal(DogState.Following, tired.First.State);
+        tired.Fight = null;
+        tired.Pack.Rest(tired.Player);
+        Assert.False(tired.First.IsTired);
+    }
+
+    [Fact]
+    public void T_DOG_6b_NoneIsLostWhenHeLeaves()
+    {
+        foreach (bool bites in new[] { false, true })
+        {
+            var scene = new Scene(2, 35, bravery: 1);
+            scene.Pack.Send(scene.Him, 35);
+            scene.Go(bites ? 3.5 : 0.2);
+            Assert.Equal(bites, scene.First.IsBiting);
+            scene.Him.Frighten(100);
+            scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
+            Assert.Equal(SilbonStateKind.DrivenOff, scene.Him.State);
+            scene.Go(6);
+            Assert.All(scene.Pack.Friends, d =>
+            {
+                Assert.Equal((DogState.Following, bites), (d.State, d.IsTired));
+                Assert.InRange(d.Position.DistanceTo(scene.Player), 0, 12);
+            });
+            Assert.False(scene.Pack.IsGrowling);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_7_Tureco()
+    {
+        for (int i = 0; i < 1000; i++)
+        {
+            var scene = new Scene(1, 30, (ulong)i, 0.4, tureco: true);
+            scene.Pack.Send(scene.Him, 30);
+            Assert.Equal(DogState.Attacking, scene.First.State);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_4b_ThreeDogsCanDriveHimOff()
+    {
+        int won = Enumerable.Range(0, 100).Count(i =>
+        {
+            var scene = new Scene(3, 2, (ulong)i, 1) { Fight = new Fight(B) };
+            scene.Go(14, () => scene.Fight = scene.Him.Courage <= 0 || scene.Fight is { IsLost: true } ? null : scene.Fight);
+            return scene.Him.Courage <= 0 || scene.Pack.Friends.Count == 0;
+        });
+        Assert.True(won > 60, $"Value: {won}");
+    }
+}

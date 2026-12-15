@@ -5,6 +5,7 @@ public sealed class Silbon
 {
     public const double CourageMost = 100;
     private double _calm;
+    private bool _bitten;
     private SilbonState _state = new Stalking();
     private double _noHuntFor;
     private double _fasterFor;
@@ -41,6 +42,11 @@ public sealed class Silbon
         Recover(dt);
         if (Courage <= 0 && State != SilbonStateKind.DrivenOff)
             _state = new DrivenOff();
+        bool bitten = _bitten && State is not (SilbonStateKind.Holding or SilbonStateKind.DrivenOff);
+        _bitten = false;
+        // With a dog at his legs he goes nowhere.
+        if (bitten)
+            return;
         _state = _state.Step(this, senses, dt);
         if (!senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
             _state = new Holding();
@@ -48,6 +54,9 @@ public sealed class Silbon
 
     /// <summary>Something hurts him, or frightens him.</summary>
     public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
+
+    /// <summary>A dog holds on to him during this step.</summary>
+    internal void BeBitten() => _bitten = true;
 
     /// <summary>When nothing has hurt him for a moment, his courage comes back.</summary>
     public void Recover(double dt)

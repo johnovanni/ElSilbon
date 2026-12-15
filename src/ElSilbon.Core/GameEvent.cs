@@ -39,9 +39,35 @@ public sealed record HiddenChanged(bool IsHidden) : GameEvent
     public override bool HasPictureSign => true;
 }
 
-public sealed record VillageReached(Place Place) : GameEvent
+/// <param name="Arepas">How many the people give Juan.</param>
+public sealed record VillageReached(Place Place, int Arepas = 0) : GameEvent
 {
-    public override string? Caption => $"{Place.Name}. You are safe among the lamps.";
+    public override string? Caption => $"{Place.Name}. You are safe among the lamps."
+        + (Arepas > 0 ? $"\nYou are given {Arepas} arepas (corn cakes). Tired dogs rest here." : "");
+}
+
+public enum DogDeed { Joined, Attacked, Tired, RanOff, CameBack }
+
+public sealed record DogDid(Dog Dog, DogDeed Deed) : GameEvent
+{
+    public override string? Caption => Deed switch
+    {
+        DogDeed.Joined => $"{Dog.Name} ({Dog.Meaning}) IS YOUR FRIEND NOW",
+        DogDeed.Attacked => $"{Dog.Name} ATTACKS HIM!",
+        DogDeed.Tired => $"{Dog.Name} IS TIRED NOW",
+        DogDeed.RanOff => $"{Dog.Name} RAN OFF! It will come back.",
+        _ => $"{Dog.Name} IS BACK",
+    };
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>They have noticed him and point at him.</summary>
+public sealed record DogsGrowl(int Dogs, Direction Direction) : GameEvent
+{
+    public override string? Caption => $"YOUR {(Dogs == 1 ? "DOG GROWLS" : "DOGS GROWL")}. HE IS {Captions.Words(Direction).ToUpperInvariant()}.";
+
+    public override bool HasPictureSign => true;
 }
 
 /// <summary>The player has come to where the jungle closes.</summary>

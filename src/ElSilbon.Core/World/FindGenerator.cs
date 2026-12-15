@@ -1,0 +1,66 @@
+namespace ElSilbon.Core;
+
+/// <summary>Puts chili bushes, lost dogs and the cat-o'-nine-tails on a map. The same map always has the same ones.</summary>
+public static class FindGenerator
+{
+    private const double BesideRoad = 0.9;
+    private const double BesideTrail = 0.8;
+
+    private static readonly (string Name, string Meaning)[] Names =
+    [
+        ("CANELO", "Cinnamon"), ("LUCERO", "Bright Star"), ("MANCHAS", "Spots"), ("PINTO", "Speckled"), ("CHISPA", "Spark"),
+        ("TRUENO", "Thunder"), ("SULTÁN", "Sultan"), ("CAPITÁN", "Captain"), ("MIEL", "Honey"), ("COPITO", "Little Tuft"),
+        ("RAYO", "Lightning"), ("PIMIENTA", "Pepper"), ("CARBÓN", "Coal"), ("NUBE", "Cloud"),
+    ];
+
+    /// <returns>Both in the order in which the player comes to them.</returns>
+    public static (IReadOnlyList<Find> Finds, IReadOnlyList<Dog> Dogs) Create(World world, GameBalance b)
+    {
+        SeededRandom random = new SeededRandom(world.Seed).Fork("finds");
+        var finds = new List<Find>();
+        var homes = new List<Vec2>();
+        int withCat = random.NextDouble() < b.CatChance ? (int)(random.NextDouble() * world.Stretches.Count) : -1;
+        foreach (Stretch stretch in world.Stretches)
+        {
+            (RoadPath main, RoadPath trail) = (stretch.Main, stretch.Trail);
+            if (stretch.Index == 0)
+                homes.Add(Beside(main, random.Range(60, 95), b.RoadHalfWidth + BesideRoad));
+            else
+                homes.Add(world.Places[stretch.Index].Position + Vec2.FromHeading(main.HeadingAt(0) + Math.PI / 2) * 5);
+
+            finds.Add(new Find(FindKind.Chili, OnTrail(0.24), Bunch()));
+            homes.Add(OnTrail(0.38));
+            if (stretch.Index == withCat)
+                finds.Add(new Find(FindKind.CatONineTails, FarFromMain(), 1));
+            finds.Add(new Find(FindKind.Chili, OnTrail(0.74), Bunch()));
+
+            finds.Add(new Find(FindKind.Chili, OnMain(0.3), Bunch()));
+            if (stretch.Index > 0)
+                homes.Add(OnMain(0.45));
+            finds.Add(new Find(FindKind.Chili, OnMain(0.66), Bunch()));
+
+            Vec2 OnTrail(double share) => Beside(trail, trail.Length * (share + random.Range(-0.03, 0.03)), b.TrailHalfWidth + BesideTrail);
+            Vec2 OnMain(double share) => Beside(main, main.Length * (share + random.Range(-0.04, 0.04)), b.RoadHalfWidth + BesideRoad);
+
+            // Off the beaten road: where the trail is farthest from it.
+            Vec2 FarFromMain() => Enumerable.Range(0, 12)
+                .Select(i => Beside(trail, trail.Length * (0.46 + i * 0.017), b.TrailHalfWidth + BesideTrail)).MaxBy(p => main.Nearest(p).Distance);
+        }
+
+        int first = (int)(random.NextDouble() * Names.Length);
+        int tureco = random.NextDouble() < b.TurecoChance ? (int)(random.NextDouble() * homes.Count) : -1;
+        Dog[] dogs = [.. homes.Select((home, i) =>
+        {
+            (string name, string meaning) = Names[(first + i) % Names.Length];
+            double bravery = random.Range(b.DogBraveryLeast, b.DogBraveryMost);
+            return i == tureco ? new Dog("TURECO", "the black dog of the legend", home, bravery, true, Dog.TurecoLook)
+                : new Dog(name, meaning, home, bravery, false, (first + i) % Dog.TurecoLook);
+        })];
+        return (finds, dogs);
+
+        int Bunch() => random.NextDouble() < 0.5 ? 1 : 2;
+
+        Vec2 Beside(RoadPath way, double along, double away) =>
+            way.PointAt(along) + Vec2.FromHeading(way.HeadingAt(along) + (random.NextDouble() < 0.5 ? -1 : 1) * Math.PI / 2) * away;
+    }
+}

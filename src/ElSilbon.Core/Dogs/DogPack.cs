@@ -1,0 +1,175 @@
+namespace ElSilbon.Core;
+
+/// <summary>All the dogs of the night: those still lost, and the friends that follow.</summary>
+public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRandom random)
+{
+    private const double BiteDistance = 1.4;
+    private const double RunsOffSeconds = 4;
+    private const double ComesBackFrom = 30;
+
+    // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
+    private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
+    private readonly Dog[] _all = [.. dogs];
+    private readonly List<Dog> _friends = [];
+    private bool _wasHeld;
+
+    public IReadOnlyList<Dog> All => _all;
+
+    /// <summary>In the order they joined.</summary>
+    public IReadOnlyList<Dog> Friends => _friends;
+
+    /// <summary>He is near, and they point at him.</summary>
+    public bool IsGrowling { get; private set; }
+
+    public GameEvent Befriend(Dog dog)
+    {
+        if (_friends.Count >= balance.DogsMost)
+            return new Refused("THREE DOGS ALREADY FOLLOW YOU");
+        _friends.Add(dog);
+        dog.State = DogState.Following;
+        return new DogDid(dog, DogDeed.Joined);
+    }
+
+    /// <summary>The player sends them at him.</summary>
+    public IReadOnlyList<GameEvent> Send(Silbon him, double distance)
+    {
+        if (_friends.Count == 0)
+            return [new Refused("NO DOG FOLLOWS YOU")];
+        if (!_friends.Any(d => d.IsReady))
+            return [new Refused("NO DOG IS READY")];
+        if (distance > balance.DogSendDistance || him.State == SilbonStateKind.DrivenOff)
+            return [new Refused("HE IS TOO FAR AWAY FOR THE DOGS")];
+        return Order(him);
+    }
+
+    /// <summary>In a village the tired ones rest, and those that ran off are waiting.</summary>
+    public IReadOnlyList<GameEvent> Rest(Vec2 player)
+    {
+        var events = new List<GameEvent>();
+        foreach (Dog dog in _friends)
+        {
+            dog.IsTired = false;
+            if (dog.State is not (DogState.Away or DogState.RunningOff))
+                continue;
+            (dog.State, dog.Position) = (DogState.Following, player + Vec2.FromHeading(dog.Heading) * 8);
+            events.Add(new DogDid(dog, DogDeed.CameBack));
+        }
+
+        return events;
+    }
+
+    /// <param name="him">Null on a night without him.</param>
+    /// <param name="fight">Not null while he holds the player.</param>
+    public IReadOnlyList<GameEvent> Step(Vec2 player, double heading, Silbon? him, Fight? fight, double dt)
+    {
+        var events = new List<GameEvent>();
+        if (fight is not null && !_wasHeld)
+            events.AddRange(Order(him!));
+        _wasHeld = fight is not null;
+        for (int i = 0; i < _friends.Count; i++)
+            if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
+                events.Add(new DogDid(_friends[i], deed));
+        Warn(player, heading, him, events);
+        return events;
+    }
+
+    /// <summary>Each that is ready finds its courage, or doesn't. Every other dog that is there helps.</summary>
+    private List<GameEvent> Order(Silbon him)
+    {
+        int present = _friends.Count(d => d.State is DogState.Following or DogState.Attacking);
+        var events = new List<GameEvent>();
+        foreach (Dog dog in _friends.Where(d => d.IsReady).ToArray())
+        {
+            bool attacks = random.NextDouble() < dog.Bravery + balance.DogBraveryPerFriend * (present - 1) || dog.IsTureco;
+            dog.State = attacks ? DogState.Attacking : DogState.RunningOff;
+            dog.TimeLeft = attacks ? random.Range(balance.DogBiteShortest, balance.DogBiteLongest) : RunsOffSeconds;
+            if (!attacks)
+                dog.Heading = him.Position.HeadingTo(dog.Position);
+            events.Add(new DogDid(dog, attacks ? DogDeed.Attacked : DogDeed.RanOff));
+        }
+
+        return events;
+    }
+
+    private DogDeed? StepOne(Dog dog, (double Ahead, double Right) place, Vec2 player, double heading, Silbon? him, Fight? fight, double dt)
+    {
+        dog.Speed = 0;
+        switch (dog.State)
+        {
+            case DogState.Following:
+                Run(dog, player + Vec2.FromHeading(heading) * place.Ahead + Vec2.FromHeading(heading + Math.PI / 2) * place.Right, balance.DogSpeed, dt);
+                return null;
+            case DogState.Attacking:
+                return Attack(dog, place, player, him!, fight, dt);
+            case DogState.RunningOff:
+                dog.Position += Vec2.FromHeading(dog.Heading) * (balance.DogSpeed * dt);
+                dog.Speed = balance.DogSpeed;
+                dog.TimeLeft -= dt;
+                if (dog.TimeLeft <= 0)
+                    (dog.State, dog.TimeLeft) = (DogState.Away, random.Range(balance.DogAwayShortest, balance.DogAwayLongest));
+                return null;
+            case DogState.Away:
+                dog.TimeLeft -= dt;
+                if (dog.TimeLeft > 0)
+                    return null;
+                (dog.State, dog.Position) = (DogState.Following, player - Vec2.FromHeading(heading) * ComesBackFrom);
+                return DogDeed.CameBack;
+            default:
+                return null;
+        }
+    }
+
+    private DogDeed? Attack(Dog dog, (double Ahead, double Right) place, Vec2 player, Silbon him, Fight? fight, double dt)
+    {
+        bool gone = him.State == SilbonStateKind.DrivenOff;
+        if (gone || (!dog.IsBiting && dog.Position.DistanceTo(him.Position) > balance.DogLetsGoDistance))
+            return LetGo();
+        // Each has its own side of him.
+        Vec2 beside = him.Position + Vec2.FromHeading(player.HeadingTo(him.Position) + Math.PI / 2) * (Math.Sign(place.Right) * (BiteDistance - 0.4));
+        Run(dog, beside, balance.DogAttackSpeed, dt);
+        dog.Heading = dog.Position.HeadingTo(him.Position);
+        dog.IsBiting |= dog.Position.DistanceTo(him.Position) <= BiteDistance;
+        if (!dog.IsBiting)
+            return null;
+        double times = (dog.IsTureco ? balance.TurecoTimes : 1) * dt;
+        him.Frighten(balance.DogCourage * times);
+        him.BeBitten();
+        fight?.Loosen(balance.DogGrip * times);
+        dog.TimeLeft -= dt;
+        return dog.TimeLeft <= 0 ? LetGo() : null;
+
+        DogDeed? LetGo()
+        {
+            bool bit = dog.IsBiting;
+            (dog.State, dog.IsTired, dog.IsBiting) = (DogState.Following, bit, false);
+            return bit ? DogDeed.Tired : null;
+        }
+    }
+
+    private void Run(Dog dog, Vec2 to, double speed, double dt)
+    {
+        Vec2 way = to - dog.Position;
+        // It trots the last bit, and sprints when it is far behind.
+        double wanted = Math.Min(way.Length > 15 ? Math.Max(speed, way.Length) : speed, way.Length * 3), step = Math.Min(wanted * dt, way.Length);
+        if (way.Length < 0.05)
+            return;
+        dog.Position += way.Normalized() * step;
+        dog.Speed = step / dt;
+        if (dog.Speed > 0.5)
+            dog.Heading = Vec2.WrapAngle(Math.Atan2(way.X, way.Y));
+    }
+
+    private void Warn(Vec2 player, double heading, Silbon? him, List<GameEvent> events)
+    {
+        Dog[] here = [.. _friends.Where(d => d.State == DogState.Following)];
+        bool before = IsGrowling;
+        IsGrowling = him is not null && him.State != SilbonStateKind.DrivenOff && here.Length > 0
+            && him.Position.DistanceTo(player) <= balance.DogWarnDistance + (before ? 10 : 0);
+        if (!IsGrowling)
+            return;
+        foreach (Dog dog in here)
+            dog.Heading = dog.Position.HeadingTo(him!.Position);
+        if (!before)
+            events.Add(new DogsGrowl(here.Length, WhistleModel.DirectionOf(Vec2.WrapAngle(player.HeadingTo(him!.Position) - heading))));
+    }
+}

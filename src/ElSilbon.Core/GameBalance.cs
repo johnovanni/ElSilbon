@@ -77,6 +77,30 @@ public sealed record GameBalance
     public double GoneSeconds { get; init; } = 130;
     public double FleeSpeed { get; init; } = 60;
 
+    // Dogs
+    public int DogsMost { get; init; } = 3;
+    public double DogWarnDistance { get; init; } = 200;
+    public double DogSendDistance { get; init; } = 40;
+    public double DogLetsGoDistance { get; init; } = 70;
+    public double DogSpeed { get; init; } = 10;
+    public double DogAttackSpeed { get; init; } = 14;
+    public double DogGrip { get; init; } = 2;
+    public double DogCourage { get; init; } = 5;
+    public double DogBiteShortest { get; init; } = 6;
+    public double DogBiteLongest { get; init; } = 12;
+    public double DogBraveryLeast { get; init; } = 0.4;
+    public double DogBraveryMost { get; init; } = 0.9;
+    public double DogBraveryPerFriend { get; init; } = 0.1;
+    public double DogAwayShortest { get; init; } = 60;
+    public double DogAwayLongest { get; init; } = 115;
+    public double TurecoTimes { get; init; } = 2;
+    public double TurecoChance { get; init; } = 0.14;
+
+    // Things to find
+    public double UseDistance { get; init; } = 5.5;
+    public double CatChance { get; init; } = 0.5;
+    public int VillageArepas { get; init; } = 2;
+
     // Encounters
     public double StandingFarthest { get; init; } = 340;
     public double StandingSeconds { get; init; } = 90;

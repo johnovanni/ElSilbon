@@ -28,6 +28,19 @@ internal abstract class ComputerPlayer
     }
 }
 
+/// <summary>Walks straight to a place, through the jungle if need be.</summary>
+internal sealed class Goer(Vec2 goal) : ComputerPlayer
+{
+    public static void Go(Game game, Vec2 goal)
+    {
+        new Goer(goal).Play(game, g => g.Paused = g.Player.Position.DistanceTo(goal) < 1.5, untilPaused: true);
+        game.Paused = false;
+        Assert.True(game.Player.Position.DistanceTo(goal) < 1.5);
+    }
+
+    protected override PlayerInput Decide(Game game) => Toward(game, game.Player.Position.HeadingTo(goal), true);
+}
+
 /// <summary>Follows the road and never reacts.</summary>
 internal sealed class Walker : ComputerPlayer
 {
