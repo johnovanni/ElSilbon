@@ -10,7 +10,7 @@ namespace ElSilbon.Game;
 /// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
 public partial class SmokeTest : Node
 {
-    private static readonly string[] Menus = ["title", "difficulty", "howto", "pause", "end-home", "end-captured", "end-dawn"];
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "pause", "end-home", "end-captured", "end-dawn"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -69,7 +69,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-ring", "fight-cat", "dogs", "lost-dog" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -77,10 +77,20 @@ public partial class SmokeTest : Node
             hud.Show(Samples.Make(name)!, 1, settled: true);
             await Frames(3);
             CheckWordsIn(hud, name);
+            CheckNothingCovered(hud, name);
             hud.QueueFree();
         }
 
         room.QueueFree();
+    }
+
+    /// <summary>Words of one box never lie on those of another.</summary>
+    private void CheckNothingCovered(Node screen, string name)
+    {
+        Label[] words = [.. screen.FindChildren("*", "Label", true, false).OfType<Label>().Where(l => l.IsVisibleInTree() && l.Text != "")];
+        for (int i = 0; i < words.Length; i++)
+            for (int k = i + 1; k < words.Length; k++)
+                Check(!words[i].GetGlobalRect().Grow(-2).Intersects(words[k].GetGlobalRect().Grow(-2)), $"{name}: \"{words[i].Text}\" lies on \"{words[k].Text}\"");
     }
 
     private void CheckWordsIn(Node screen, string name)
@@ -159,6 +169,10 @@ public partial class SmokeTest : Node
         await Tap(Key.Down);
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is HowToPlayScreen, "How to play doesn't open by keys");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is HowToFightScreen, "the page about fighting doesn't open by keys");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is HowToPlayScreen, "Esc doesn't lead back to the first page");
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is TitleScreen, "Esc doesn't lead back to the title");
         await Tap(Key.Enter);
@@ -289,7 +303,102 @@ public partial class SmokeTest : Node
             Check(Math.Abs(bearing) < 0.05 && distance is > 2 and < 4, $"he isn't in front of the player: {bearing:0.0} radians, {distance:0.0} m");
         }
 
-        Check(ended && seconds is > 4 and < 7, $"the last page came after {seconds:0.0} seconds");
+        Check(ended && seconds is > 9 and < 12, $"the last page came after {seconds:0.0} seconds");
+        Check(night.Capture!.Bones.Counted == 10 && night.Sounds.LastDeed is not null, "he doesn't count the bones");
+        night.QueueFree();
+        await Frames(2);
+        await CheckFight();
+    }
+
+    /// <summary>Walks on until he takes hold.</summary>
+    private static void WalkIntoHisArms(NightScreen night)
+    {
+        night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+        while (night.Game.Fight is null && night.Game.Status == GameStatus.Playing)
+        {
+            Vec2 here = night.Game.Player.Position;
+            double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
+            night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+            night._Process(0.1);
+        }
+
+        night.Keys.Forget();
+    }
+
+    /// <summary>T-FIG-9c: a whole fight by the keys and a click, with a pause in it, and what the screen says meanwhile.</summary>
+    private async Task CheckFight()
+    {
+        var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+        AddChild(night);
+        night.SetProcess(false);
+        bool paused = false;
+        night.PauseWanted += _ => paused = true;
+        night.Hud.IsMapOpen = true;
+        WalkIntoHisArms(night);
+        Core.Game game = night.Game;
+        Check(game.Fight is not null && night.Hud.Fight.Visible && !night.Hud.IsMapOpen, "the fight isn't shown, or the map stays open in it");
+        await Tap(Key.M);
+        Check(!night.Hud.IsMapOpen, "M opens the map in a fight");
+
+        int strikes = 0, doubles = 0;
+        bool held = false;
+        for (int i = 0; i < 60 * 60 && game.Fight is not null; i++)
+        {
+            night._Process(1 / 60.0);
+            Check(night.Hud.Fight.SaysNow == (game.Fight?.IsInRing ?? false), "NOW is not said just while the sack is in the ring");
+            if (game.Fight is not { IsInRing: true } || game.Readiness < 1)
+                continue;
+            double before = game.Silbon.Courage;
+            if (strikes == 1)
+                Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true });
+            else
+                Input.ParseInputEvent(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = true });
+            Input.FlushBufferedEvents();
+            // Held down, it repeats, and still counts once.
+            Input.ParseInputEvent(new InputEventKey { Keycode = Key.Space, PhysicalKeycode = Key.Space, Pressed = true, Echo = true });
+            Input.FlushBufferedEvents();
+            night._Process(1 / 60.0);
+            strikes++;
+            doubles += night.Hud.Fight.Blow == "DOUBLE HIT!" ? 1 : 0;
+            Check(Math.Abs(Math.Max(0, before - 14) - game.Silbon.Courage) < 0.5, $"strike {strikes} took {before - game.Silbon.Courage:0.0} courage");
+            if (strikes != 2)
+                continue;
+            double grip = game.Fight!.Grip;
+            await Tap(Key.Escape);
+            Check(paused, "Esc doesn't pause in a fight");
+            night.Stop();
+            for (int k = 0; k < 60; k++)
+                night._Process(0.1);
+            Check(game.Fight!.Grip == grip && !night.Hud.Visible, "the fight goes on in a pause");
+            night.GoOn();
+            held = game.Fight is not null && night.Hud.Visible;
+        }
+
+        Check(held && strikes is >= 7 and <= 9 && doubles == strikes, $"{doubles} of {strikes} strikes were double");
+        Check(game.Status == GameStatus.Playing && night.Hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal), $"he isn't driven off: {game.Status}, \"{night.Hud.Notice}\"");
+        Check(!night.Hud.Fight.Visible, "the fight stays on the screen");
+        night.QueueFree();
+        await Frames(2);
+
+        // The last scene can be left early, but not by a key meant for the fight.
+        night = new NightScreen(new GameOptions("jungle", Difficulty.Hard));
+        AddChild(night);
+        night.SetProcess(false);
+        bool ended = false;
+        night.Ended += () => ended = true;
+        WalkIntoHisArms(night);
+        while (night.Game.Status == GameStatus.Playing)
+            night._Process(0.1);
+        await Tap(Key.Space);
+        night._Process(0.1);
+        Check(!ended, "a late Space skips his whole scene");
+        for (int i = 0; i < 40; i++)
+            night._Process(0.1);
+        Check(night.Capture!.Bones.Visible && !ended, "the bones aren't shown");
+        CheckWordsIn(night.Capture, "bones");
+        await Tap(Key.Space);
+        night._Process(0.1);
+        Check(ended, "Space doesn't go on from the bones");
         night.QueueFree();
         await Frames(2);
     }
@@ -302,7 +411,7 @@ public partial class SmokeTest : Node
         await Settle(journey);
         await Click(journey.CurrentMenu!.Buttons[1], true);
         Check(journey.CurrentMenu is HowToPlayScreen, "one click on How to play isn't enough");
-        await Click(journey.CurrentMenu!.Buttons[0], true);
+        await Click(journey.CurrentMenu!.Buttons[^1], true);
         Check(journey.CurrentMenu is TitleScreen && !journey.IsBusy, "one click on Back doesn't lead back at once");
         await Click(journey.CurrentMenu!.Buttons[0], true);
         Check(journey.CurrentMenu is DifficultyScreen, "one click on Start isn't enough");
@@ -334,11 +443,17 @@ public partial class SmokeTest : Node
                      (Key.A, i => i.Turn == -1, "A turns left"), (Key.Left, i => i.Turn == -1, "Left turns left"),
                      (Key.D, i => i.Turn == 1, "D turns right"), (Key.Right, i => i.Turn == 1, "Right turns right"),
                      (Key.Shift, i => i.Run, "Shift runs"),
+                     (Key.Space, i => i.Pressed == PlayerActions.Strike, "Space strikes"), (Key.Key1, i => i.Pressed == PlayerActions.Whip, "1 takes the whip"),
+                     (Key.Key2, i => i.Pressed == PlayerActions.CatONineTails, "2 takes the cat-o'-nine-tails"),
+                     (Key.Key3, i => i.Pressed == PlayerActions.Chili, "3 throws chili"), (Key.F, i => i.Pressed == PlayerActions.SendDogs, "F sends the dogs"),
+                     (Key.E, i => i.Pressed == PlayerActions.Use, "E does what the screen names"),
                  })
         {
             var night = new NightScreen(new GameOptions("1", Difficulty.Normal));
             AddChild(night);
             await Frames(1);
+            // Otherwise the night reads the key itself.
+            night.SetProcess(false);
             await Press(key);
             Check(does(night.Keys.Read()), $"not so: {what}");
             await Press(key, false);
@@ -384,6 +499,17 @@ public partial class SmokeTest : Node
 
         sounds.Play(new Footstep(Terrain.Road), new Vec2(0, 0), 0);
         Check(sounds.LastStep!.VolumeDb < -22, $"footsteps are loud: {sounds.LastStep.VolumeDb:0} dB");
+
+        foreach (GameEvent deed in new GameEvent[]
+                 {
+                     new Struck(DefenseKind.Whip, true), new Struck(DefenseKind.CatONineTails, false), new Struck(DefenseKind.Chili, false),
+                     new Struck(DefenseKind.Struggle, false), new DogsGrowl(1, Direction.Left),
+                 })
+        {
+            AudioStream? before = sounds.LastDeed?.Stream;
+            sounds.Play(deed, new Vec2(0, 0), 0);
+            Check(sounds.LastDeed is { Stream: not null, VolumeDb: < -22 } player && player.Stream != before, $"{deed} is silent or loud");
+        }
 
         double LengthOf(string name) => sounds.SoundCalled(name).GetLength();
         Check(Math.Abs(LengthOf("whistle-1") - 0.13) < 0.02, "the player's own WAV isn't used");

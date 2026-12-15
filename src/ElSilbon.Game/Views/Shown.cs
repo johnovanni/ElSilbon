@@ -2,6 +2,16 @@ using ElSilbon.Core;
 
 namespace ElSilbon.Game.Views;
 
+/// <summary>One dog, as it is now.</summary>
+public sealed record DogShown(string Name, int Look, DogState State, Vec2 Position, double Heading, double Speed = 0, bool IsTired = false, bool IsBiting = false, bool IsPointing = false)
+{
+    public static DogShown From(Dog dog, bool growling) =>
+        new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, growling && dog.State == DogState.Following);
+}
+
+/// <param name="Readiness">From 0, just struck, to 1, ready.</param>
+public sealed record FightShown(double Grip, double Courage, double SackSwing, bool IsInRing, double Readiness);
+
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
 /// </summary>
@@ -14,6 +24,24 @@ public sealed record Shown(
 
     /// <summary>Where the player has been, for the map.</summary>
     public IReadOnlyList<Vec2> Route { get; init; } = [];
+
+    public IReadOnlyList<DogShown> Dogs { get; init; } = [];
+
+    public IReadOnlyList<Find> Finds { get; init; } = [];
+
+    public required Belongings Belongings { get; init; }
+
+    /// <summary>What the E key does here.</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>Not null while he holds Juan.</summary>
+    public FightShown? Fight { get; init; }
+
+    /// <summary>Where the dogs point, if they growl.</summary>
+    public Direction? GrowlToward { get; init; }
+
+    /// <summary>A dog is ready and he is near enough.</summary>
+    public bool CanSendDogs { get; init; }
 
     public double MetersHome => World.DistanceHome(Player);
 
@@ -28,5 +56,12 @@ public sealed record Shown(
         game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
     {
         Route = game.Route,
+        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d, game.Dogs.IsGrowling))],
+        Finds = game.Finds,
+        Belongings = game.Belongings,
+        Prompt = game.Prompt,
+        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.SackSwing, fight.IsInRing, game.Readiness) : null,
+        GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
+        CanSendDogs = game.CanSendDogs,
     };
 }

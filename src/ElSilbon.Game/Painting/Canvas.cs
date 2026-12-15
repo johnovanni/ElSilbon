@@ -27,6 +27,26 @@ public partial class Canvas : Node2D
         DrawColoredPolygon(points, color);
     }
 
+    /// <summary>A bent limb that gets thinner toward its end.</summary>
+    public void Limb(Color color, float thick, float thin, Vector2 from, Vector2 bend, Vector2 to)
+    {
+        Vector2[] middle = Curve(from, bend, to, 24);
+        for (int i = 0; i < middle.Length; i++)
+            Dot(middle[i].X, middle[i].Y, Mathf.Lerp(thick, thin, i / 24f) / 2, color);
+        for (int i = 1; i < middle.Length; i++)
+            Line(color, Mathf.Lerp(thick, thin, i / 24f), middle[i - 1], middle[i]);
+    }
+
+    /// <summary>A rounded outline through these points.</summary>
+    public static Vector2[] Smooth(params Vector2[] p)
+    {
+        var points = new List<Vector2>();
+        for (int i = 0; i < p.Length; i++)
+            for (int k = 0; k < 8; k++)
+                points.Add(p[i].CubicInterpolate(p[(i + 1) % p.Length], p[(i + p.Length - 1) % p.Length], p[(i + 2) % p.Length], k / 8f));
+        return [.. points];
+    }
+
     /// <summary>Points along a curve from a to c that bends toward b.</summary>
     public static Vector2[] Curve(Vector2 a, Vector2 b, Vector2 c, int steps = 12)
     {

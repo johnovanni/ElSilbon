@@ -9,24 +9,34 @@ public partial class CaptionView : VBoxContainer
     private readonly Label _main = Style.Text("", 40, Style.Whistle);
     private readonly Label _detail = Style.Text("", 30, Style.Warm);
     private readonly Label _rule = Style.Text("Quiet means close", 30, Style.White);
-    private readonly Label _keys = Style.Text("W or ↑ walk     S or ↓ back     A D or ← → or mouse turn     Shift run     M map     Esc pause", 26, Style.Pale, false);
+    private readonly PanelContainer _prompt = Style.Box(40, 8);
+    private readonly Label _promptWords = Style.Text("", 38, Style.Green);
+    private readonly Label _keys = Style.Text("W or ↑ walk     S or ↓ back     A D or ← → or mouse turn     Shift run     Space strike     M map     Esc pause", 26, Style.Pale, false);
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeConstantOverride("separation", 10);
+        // The keys stay at the bottom, however many words are above them.
+        Alignment = AlignmentMode.End;
         PanelContainer words = Style.Box(40), keys = Style.Box(30, 6);
         words.AddChild(Style.Column(2, _main, _detail, _rule));
         words.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         keys.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         keys.AddChild(_keys);
+        _prompt.AddChild(_promptWords);
+        _prompt.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _prompt.Visible = false;
+        AddChild(_prompt);
         AddChild(words);
         AddChild(keys);
         Style.Pin(this, LayoutPreset.CenterBottom, 18);
     }
 
-    public void Say(CaptionText caption)
+    /// <param name="prompt">What the E key does here, if it does anything.</param>
+    public void Say(CaptionText caption, string? prompt = null)
     {
+        (_promptWords.Text, _prompt.Visible) = (prompt ?? "", prompt is not null);
         (_main.Text, _main.Visible) = (caption.Main, caption.Main != "");
         (_detail.Text, _detail.Visible) = (caption.Detail, caption.Detail != "");
     }

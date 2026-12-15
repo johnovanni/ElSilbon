@@ -49,7 +49,7 @@ public sealed partial class DifficultyScreen(Action<Difficulty> chosen) : Menu
     }
 }
 
-public sealed partial class HowToPlayScreen(Action done) : Menu
+public sealed partial class HowToPlayScreen(Action next, Action done) : Menu
 {
     protected override float Shade => 0.78f;
 
@@ -71,14 +71,40 @@ public sealed partial class HowToPlayScreen(Action done) : Menu
             Line("You run faster than he walks, but not for long, and he gets faster the longer he hunts."),
             Line("Villages are safe. The dark trail is shorter than the road, but he starts closer there.")));
         Add(box);
+        Choice("Next: how to fight him off", next);
         Choice("Back", done);
     }
 
-    private static Label Line(string text, Color? color = null)
+    internal static Label Line(string text, Color? color = null)
     {
         Label line = Style.Text(text, 30, color ?? Style.White, false);
         line.HorizontalAlignment = HorizontalAlignment.Left;
         return line;
+    }
+}
+
+public sealed partial class HowToFightScreen(Action done) : Menu
+{
+    protected override float Shade => 0.78f;
+
+    protected override void Fill()
+    {
+        Add(Style.Loose("How to fight him off", 56, Style.Whistle));
+        PanelContainer box = Style.Box(40, 18);
+        box.AddChild(Style.Column(
+            12,
+            HowToPlayScreen.Line("If he comes within reach he takes hold of you. Two bars show his grip on you, and his courage."),
+            HowToPlayScreen.Line("When his grip reaches 100 he has you. When his courage reaches 0 he runs, and stays away for two minutes.", Style.Whistle),
+            HowToPlayScreen.Line("Space strikes with the whip. His sack swings: strike while it is in the ring, and the blow counts double.", Style.Green),
+            HowToPlayScreen.Line("3 throws chili. It hits hard, and reaches him from 12 meters away. Red chili bushes grow beside the way."),
+            HowToPlayScreen.Line("A cat-o'-nine-tails hits twice as hard as the whip, but only 8 times. Look for it beside the dark trails. 1 and 2 choose."),
+            HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow.", Style.Green),
+            HowToPlayScreen.Line("Dogs growl and point when he is near. They attack by themselves when he takes hold of you."),
+            HowToPlayScreen.Line("F sends them at him, if he is within 40 meters. While they hold him, run or hide."),
+            HowToPlayScreen.Line("Sometimes a dog loses its nerve and runs off. It comes back. One that has attacked rests in the next village."),
+            HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
+        Add(box);
+        Choice("Back", done);
     }
 }
 

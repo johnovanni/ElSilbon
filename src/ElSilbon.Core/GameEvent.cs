@@ -92,7 +92,7 @@ public sealed record Struck(DefenseKind Kind, bool IsTimed) : GameEvent
 
 public sealed record DrivenAway : GameEvent
 {
-    public override string? Caption => "YOU DROVE HIM OFF! He will be gone for two minutes.";
+    public override string? Caption => "YOU DROVE HIM OFF!\nHe will be gone for two minutes.";
 }
 
 /// <summary>Why nothing came of a key press.</summary>

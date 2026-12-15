@@ -12,6 +12,7 @@ public partial class NightView : Node
     private readonly PlantCards _cards;
     private readonly World _world;
     private readonly SilbonView _silbon = new();
+    private readonly FiguresView _figures = new();
     private double _sinceLooked = 99;
     private double _view = 250;
     private double _walked;
@@ -33,6 +34,7 @@ public partial class NightView : Node
         }
 
         Scene.AddChild(new PlacesView { World = _world });
+        Scene.AddChild(_figures);
         Scene.AddChild(_silbon);
     }
 
@@ -45,7 +47,9 @@ public partial class NightView : Node
         // The view dips a little with every step.
         double dip = 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6));
         Scene.LookFrom(now.Player, now.Heading, 1.65 - dip, now.Lift);
-        _silbon.ShowAt(now.Silbon);
+        // While he holds Juan he is drawn larger than life, over the scene.
+        _silbon.ShowAt(now.Fight is null ? now.Silbon : null);
+        _figures.Show(now.Dogs, now.Finds, now.Player, now.Heading, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);

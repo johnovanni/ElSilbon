@@ -15,11 +15,15 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     private const float WhistleLoudest = -17, WhistleLeast = -43;
     // The files are 15 dB softer than the whistle's, so this is no stronger than his faintest.
     private const float StepLoudness = -24;
+    // Blows and dogs: between his loud whistle and his faint one.
+    private const float DeedLoudness = -26;
     private const double FadeSeconds = 0.05;
     private readonly string _customFolder = customFolder ?? ProjectSettings.GlobalizePath("res://sounds/custom");
     private readonly Dictionary<string, AudioStream> _sounds = [];
     private readonly AudioStreamPlayer3D[] _whistles = new AudioStreamPlayer3D[3];
     private readonly AudioStreamPlayer[] _steps = new AudioStreamPlayer[2];
+    private readonly AudioStreamPlayer[] _deeds = new AudioStreamPlayer[3];
+    private int _nextDeed;
     private int _nextWhistle, _nextStep, _stepSound;
 
     /// <summary>The player that whistled last.</summary>
@@ -28,8 +32,13 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     /// <summary>The player that made the last footstep.</summary>
     public AudioStreamPlayer? LastStep { get; private set; }
 
+    /// <summary>The player that made the last sound of a blow or a dog.</summary>
+    public AudioStreamPlayer? LastDeed { get; private set; }
+
     public override void _Ready()
     {
+        for (int i = 0; i < _deeds.Length; i++)
+            AddChild(_deeds[i] = new AudioStreamPlayer { VolumeDb = DeedLoudness });
         for (int i = 0; i < _whistles.Length; i++)
             AddChild(_whistles[i] = new AudioStreamPlayer3D
             {
@@ -40,7 +49,8 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
         for (int i = 0; i < _steps.Length; i++)
             AddChild(_steps[i] = new AudioStreamPlayer());
         foreach (string name in Enumerable.Range(1, 7).Select(i => $"whistle-{i}").Concat(
-                     from ground in new[] { "road", "leaves" } from i in Enumerable.Range(1, 4) select $"step-{ground}-{i}"))
+                     from ground in new[] { "road", "leaves" } from i in Enumerable.Range(1, 4) select $"step-{ground}-{i}")
+                     .Concat(["whip", "nine-tails", "chili", "struggle", "bark-1", "bark-2", "growl", "bone"]))
             _sounds[name] = Load(name);
     }
 
@@ -65,7 +75,26 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
                 foot.Stream = _sounds[$"step-{(step.On == Terrain.Jungle ? "leaves" : "road")}-{_stepSound++ % 4 + 1}"];
                 foot.Play();
                 break;
+            case Struck blow:
+                Do(blow.Kind switch { DefenseKind.Whip => "whip", DefenseKind.CatONineTails => "nine-tails", DefenseKind.Chili => "chili", _ => "struggle" });
+                break;
+            case DogDid { Deed: DogDeed.Attacked or DogDeed.Joined or DogDeed.CameBack } deed:
+                Do($"bark-{deed.Dog.Look % 2 + 1}");
+                break;
+            case DogsGrowl:
+                Do("growl");
+                break;
         }
+    }
+
+    /// <summary>One of his bones falls into the sack.</summary>
+    public void CountBone() => Do("bone");
+
+    private void Do(string name)
+    {
+        LastDeed = _deeds[_nextDeed++ % _deeds.Length];
+        LastDeed.Stream = _sounds[name];
+        LastDeed.Play();
     }
 
     private void Start(AudioStreamPlayer3D player, string name)

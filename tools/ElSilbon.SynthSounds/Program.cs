@@ -16,6 +16,96 @@ for (int i = 1; i <= 4; i++)
     Save($"step-leaves-{i}", Step(new SeededRandom((ulong)(40 + i)), 0.26, 0.45, 0.30));
 }
 
+Save("whip", Crack(new SeededRandom(60), 0.28, 1));
+Save("nine-tails", Crack(new SeededRandom(61), 0.4, 9));
+Save("chili", Puff(new SeededRandom(62)));
+Save("struggle", Step(new SeededRandom(63), 0.3, 0.6, 0.4));
+Save("bark-1", Bark(new SeededRandom(64), 310));
+Save("bark-2", Bark(new SeededRandom(65), 250));
+Save("growl", Growl(new SeededRandom(66)));
+Save("bone", Bone(new SeededRandom(67)));
+
+// A short swish and then a snap, or nine small ones.
+static double[] Crack(SeededRandom random, double seconds, int tails)
+{
+    var sound = new double[(int)(seconds * Rate)];
+    double air = 0;
+    double[] snaps = [.. Enumerable.Range(0, tails).Select(i => 0.12 + i * 0.014 * random.Range(0.6, 1.4))];
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate, noise = random.Range(-1, 1);
+        air += 0.12 * (noise - air);
+        sound[i] = air * 1.2 * Math.Exp(-Math.Pow((t - 0.09) / 0.035, 2));
+        foreach (double at in snaps)
+            if (t >= at)
+                sound[i] += noise * Math.Exp(-(t - at) / 0.012) / Math.Sqrt(tails);
+        sound[i] *= Math.Min(1, (seconds - t) / 0.03);
+    }
+
+    return Level(sound, 0.5);
+}
+
+static double[] Puff(SeededRandom random)
+{
+    var sound = new double[(int)(0.35 * Rate)];
+    double soft = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        soft += 0.2 * (random.Range(-1, 1) - soft);
+        sound[i] = soft * Math.Min(1, t / 0.03) * Math.Exp(-t / 0.08) * Math.Min(1, (0.35 - t) / 0.03);
+    }
+
+    return Level(sound, 0.4);
+}
+
+// A falling buzz, with breath in it.
+static double[] Bark(SeededRandom random, double pitch)
+{
+    var sound = new double[(int)(0.22 * Rate)];
+    double phase = 0, breath = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        phase += 2 * Math.PI * pitch * (1.25 - 1.6 * t) / Rate;
+        breath += 0.3 * (random.Range(-1, 1) - breath);
+        double voice = Math.Sin(phase) + 0.6 * Math.Sin(2 * phase) + 0.45 * Math.Sin(3 * phase) + 0.25 * Math.Sin(5 * phase);
+        sound[i] = (voice + 0.9 * breath) * Math.Min(1, t / 0.012) * Math.Exp(-t / 0.07) * Math.Min(1, (0.22 - t) / 0.03);
+    }
+
+    return Level(sound, 0.5);
+}
+
+// A low rumble that comes and goes about 24 times a second.
+static double[] Growl(SeededRandom random)
+{
+    var sound = new double[(int)(0.9 * Rate)];
+    double phase = 0, breath = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        phase += 2 * Math.PI * (105 + 8 * Math.Sin(7 * t)) / Rate;
+        breath += 0.08 * (random.Range(-1, 1) - breath);
+        double voice = Math.Sin(phase) + 0.7 * Math.Sin(2 * phase) + 0.5 * Math.Sin(3 * phase) + 0.35 * Math.Sin(4 * phase);
+        sound[i] = (voice + 4 * breath) * (0.6 + 0.4 * Math.Sin(2 * Math.PI * 24 * t)) * Math.Min(1, t / 0.12) * Math.Min(1, (0.9 - t) / 0.25);
+    }
+
+    return Level(sound, 0.4);
+}
+
+// A dry knock.
+static double[] Bone(SeededRandom random)
+{
+    var sound = new double[(int)(0.12 * Rate)];
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        sound[i] = (Math.Sin(2 * Math.PI * 900 * t) + 0.6 * Math.Sin(2 * Math.PI * 1730 * t) + 0.2 * random.Range(-1, 1)) * Math.Exp(-t / 0.016) * Math.Min(1, (0.12 - t) / 0.02);
+    }
+
+    return Level(sound, 0.4);
+}
+
 // A breathy human whistle: nearly a pure tone, sliding up into each note, with a slow waver.
 static double[] Whistle(double pitch, SeededRandom random)
 {

@@ -39,6 +39,18 @@ public static class Studio
             await Save(host, $"house-{i}", HousePainter.Size, c => HousePainter.Paint(c, which));
         }
 
+        for (int look = 0; look < DogPainter.Looks; look++)
+            foreach (DogPose pose in Enum.GetValues<DogPose>())
+            {
+                int which = look;
+                await Save(host, DogPainter.NameOf(look, pose), DogPainter.Size, c => DogPainter.Paint(c, which, pose));
+            }
+
+        await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
+        await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);
+        await Save(host, "silbon-reaching", new Vector2I(1600, 1200), SilbonPainter.Reaching);
+        await Save(host, "silbon-sack", new Vector2I(512, 512), SilbonPainter.Sack);
+        await Save(host, "silbon-sitting", new Vector2I(1024, 800), SilbonPainter.Sitting);
         await Save(host, "silbon", SilbonPainter.Size, SilbonPainter.Paint);
         await Save(host, "silbon-pale", SilbonPainter.Size, c =>
         {

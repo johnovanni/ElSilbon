@@ -104,7 +104,11 @@ public partial class Journey : Node
 
     private static string NewWord() => System.Random.Shared.Next(100_000, 1_000_000).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    private void ShowHowToPlay(Action done) => Open(new HowToPlayScreen(done) { Back = done });
+    private void ShowHowToPlay(Action done)
+    {
+        void Back() => ShowHowToPlay(done);
+        Open(new HowToPlayScreen(() => Open(new HowToFightScreen(Back) { Back = Back }), done) { Back = done });
+    }
 
     private void Quit() => GetTree().Quit();
 

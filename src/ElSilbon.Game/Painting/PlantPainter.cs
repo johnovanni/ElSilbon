@@ -91,6 +91,27 @@ public static class PlantPainter
         }
     }
 
+    /// <summary>A low bush hung with red chili peppers. Nothing else in the jungle is this red.</summary>
+    public static void ChiliBush(Canvas c)
+    {
+        const float s = 2.4f;
+        var random = new SeededRandom(950);
+        float Between(double a, double b) => (float)random.Range(a, b);
+        var foot = new Vector2(256, 506);
+        for (int i = 0; i < 15; i++)
+            Leaf(c, foot, Between(88, 104) * s, 22 * s, -Mathf.Pi * (0.08f + 0.84f * (i + 0.5f) / 15) + Between(-0.08, 0.08), Palettes[2], s);
+        for (int i = 0; i < 15; i++)
+        {
+            float angle = -Mathf.Pi * (0.14f + 0.72f * (i % 5 + 0.5f) / 5) + Between(-0.1, 0.1);
+            Vector2 at = foot + Vector2.FromAngle(angle) * (110 + i / 5 * 62 + Between(-14, 14));
+            Vector2[] pod = Canvas.Curve(at, at + new Vector2(6, 34), at + new Vector2(Between(-18, 18), 72), 10);
+            for (int k = 0; k < pod.Length; k++)
+                c.Dot(pod[k].X, pod[k].Y, Mathf.Lerp(15, 3, k / 10f), new Color(i % 4 == 0 ? "#ff9a2e" : "#f03a22"));
+            c.Line(new Color("#ffd2a0"), 3, pod[1] - new Vector2(5, 0), pod[5] - new Vector2(4, 0));
+            c.Dot(at.X, at.Y - 10, 8, new Color("#a7e08a"));
+        }
+    }
+
     private static void Flower(Canvas c, float x, float y, float s, Color petal)
     {
         for (int k = 0; k < 6; k++)

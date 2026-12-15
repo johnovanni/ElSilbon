@@ -13,6 +13,7 @@ public partial class NightScreen(GameOptions options) : Node
     private readonly SoundPlayer _sounds = new();
     private NightView _view = null!;
     private bool _ended;
+    private bool _isLastPage;
     private CaptureScene? _capture;
 
     public Core.Game Game { get; } = new(options);
@@ -57,10 +58,19 @@ public partial class NightScreen(GameOptions options) : Node
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (_capture is not null)
+        {
+            if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Space or Key.Enter or Key.Escape } or InputEventMouseButton { Pressed: true })
+                _capture.Skip();
+            return;
+        }
+
         if (Game.Paused || _ended)
             return;
         Keys.Notice(e);
         if (e is not InputEventKey { Pressed: true, Echo: false } key)
+            return;
+        if (key.PhysicalKeycode == Key.M && Game.Fight is not null)
             return;
         // The map stops nothing: he comes on while Juan looks at it.
         if (key.PhysicalKeycode == Key.M || (key.PhysicalKeycode == Key.Escape && _hud.IsMapOpen))
@@ -80,10 +90,16 @@ public partial class NightScreen(GameOptions options) : Node
 
     public override void _Process(double delta)
     {
-        if (_capture is { IsOver: false })
+        if (_capture is not null)
         {
+            if (_isLastPage)
+                return;
+            int counted = _capture.Bones.Counted;
             _view.Show(_capture.Pass(delta), delta);
-            if (_capture.IsOver)
+            if (_capture.Bones.Visible && _capture.Bones.Counted > counted)
+                _sounds.CountBone();
+            _isLastPage = _capture.IsOver;
+            if (_isLastPage)
                 Ended?.Invoke();
             return;
         }
@@ -94,7 +110,11 @@ public partial class NightScreen(GameOptions options) : Node
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
-            else if (e is VillageReached or EdgeReached)
+            else if (e is Struck blow)
+                _hud.Fight.Struck(blow);
+            else if (e is Refused)
+                _hud.Tell(e.Caption!, 2.5);
+            else if (e is VillageReached or EdgeReached or Told or DogDid or DogsGrowl or DrivenAway)
                 _hud.Tell(e.Caption!);
         }
 

@@ -58,7 +58,7 @@ public sealed class Game
         _defending = new Defending(Belongings, Balance);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"));
-        _events.Add(new Told($"A friend gave you a whip, and {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
+        _events.Add(new Told($"A friend gave you a whip,\nand {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
         _route.Add(Player.Position);
         Listen();
     }
@@ -86,6 +86,10 @@ public sealed class Game
 
     /// <summary>Not null while he holds Juan, and after he has won.</summary>
     public Fight? Fight { get; private set; }
+
+    /// <summary>A dog is ready, and he is near enough to send it at him.</summary>
+    public bool CanSendDogs => _options.SilbonOn && Fight is null && !_isDrivenOff && Dogs.Friends.Any(d => d.IsReady)
+        && Silbon.Position.DistanceTo(Player.Position) <= Balance.DogSendDistance;
 
     /// <summary>From 0, just struck, to 1, ready for the next blow.</summary>
     public double Readiness => _defending.Readiness;

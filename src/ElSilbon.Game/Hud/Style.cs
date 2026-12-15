@@ -29,6 +29,15 @@ public static class Style
         return label;
     }
 
+    /// <summary>Changes words and their color, but only if they are new: setting a color makes Godot lay everything out again.</summary>
+    public static void Say(Label label, string text, Color color)
+    {
+        if (label.Text != text)
+            label.Text = text;
+        if (label.GetThemeColor("font_color") != color)
+            label.AddThemeColorOverride("font_color", color);
+    }
+
     /// <summary>Words that stand on the scene itself, with a dark edge so they can be read on anything.</summary>
     public static Label Loose(string text, int size, Color color, bool strong = true)
     {
@@ -40,13 +49,26 @@ public static class Style
 
     public static PanelContainer Box(float side = 26, float top = 12)
     {
+        var box = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        box.AddThemeStyleboxOverride("panel", BoxStyle(side, top));
+        return box;
+    }
+
+    public static StyleBoxFlat BoxStyle(float side, float top)
+    {
         var style = new StyleBoxFlat { BgColor = Panel, BorderColor = new Color(Edge, 0.65f) };
         style.SetBorderWidthAll(2);
         style.SetCornerRadiusAll(12);
         (style.ContentMarginLeft, style.ContentMarginRight, style.ContentMarginTop, style.ContentMarginBottom) = (side, side, top, top);
-        var box = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        box.AddThemeStyleboxOverride("panel", style);
-        return box;
+        return style;
+    }
+
+    /// <summary>One color with round corners, for the parts of a bar.</summary>
+    public static StyleBoxFlat Bar(Color color)
+    {
+        var bar = new StyleBoxFlat { BgColor = color };
+        bar.SetCornerRadiusAll(8);
+        return bar;
     }
 
     /// <summary>A column of controls.</summary>
@@ -57,6 +79,23 @@ public static class Style
         foreach (Control part in parts)
             column.AddChild(part);
         return column;
+    }
+
+    /// <summary>
+    /// A column at an edge or corner. Boxes in it are always as large as their words: placed by themselves they would grow, but never shrink again.
+    /// </summary>
+    public static VBoxContainer Holder(Control.LayoutPreset where, float margin, int gap, params Control[] parts)
+    {
+        VBoxContainer column = Column(gap, parts);
+        column.Alignment = where == Control.LayoutPreset.CenterBottom ? BoxContainer.AlignmentMode.End : BoxContainer.AlignmentMode.Begin;
+        foreach (Control part in parts)
+            part.SizeFlagsHorizontal = where switch
+            {
+                Control.LayoutPreset.TopLeft => Control.SizeFlags.ShrinkBegin,
+                Control.LayoutPreset.TopRight => Control.SizeFlags.ShrinkEnd,
+                _ => Control.SizeFlags.ShrinkCenter,
+            };
+        return Pin(column, where, margin);
     }
 
     /// <summary>Puts a control at an edge or corner, a little in from it.</summary>

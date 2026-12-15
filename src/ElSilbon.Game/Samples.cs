@@ -38,8 +38,57 @@ public static class Samples
             return At(main, onRoad, his: from.DistanceTo(to), hisBearing: Vec2.WrapAngle(from.HeadingTo(to) - main.HeadingAt(onRoad)));
         }
 
+        // He holds Juan: a fight that has gone on for this long.
+        Shown Held(double seconds, double courage, Belongings have, params DogShown[] dogs)
+        {
+            var fight = new Fight(game.Balance);
+            for (double t = 0; t < seconds; t += 0.01)
+                fight.Step(0.01);
+            return At(main, onRoad, his: 2.5) with
+            {
+                Fight = new FightShown(fight.Grip, courage, fight.SackSwing, fight.IsInRing, fight.IsInRing ? 1 : 0.6), Belongings = have, Dogs = dogs,
+            };
+        }
+
+        Belongings Carrying(int chili, bool cat)
+        {
+            var have = new Belongings(game.Balance);
+            have.AddChili(chili);
+            if (cat)
+                have.TakeCatONineTails();
+            return have;
+        }
+
+        // Three friends in front of the player.
+        Shown WithDogs(Shown now, bool pointing)
+        {
+            Vec2 Near(double ahead, double right) => now.Player + Vec2.FromHeading(now.Heading) * ahead + Vec2.FromHeading(now.Heading + Math.PI / 2) * right;
+            (string, int, Vec2, bool)[] three = [("CANELO", 0, Near(5, -2.3), false), ("CAPITÁN", 2, Near(5.6, 2.4), false), ("TURECO", 5, Near(8, -0.6), true)];
+            return now with
+            {
+                Dogs = [.. three.Select(d => new DogShown(d.Item1, d.Item2, DogState.Following, d.Item3, d.Item3.HeadingTo(now.Silbon ?? default), 0, d.Item4, false, pointing))],
+                GrowlToward = pointing ? now.Whistle.Direction : null, CanSendDogs = pointing, Belongings = Carrying(3, true),
+            };
+        }
+
+        // Standing a little before something that lies beside the way.
+        Shown Before(Vec2 thing, string prompt)
+        {
+            (Stretch on, bool isMain, _, double along) = world.NearestWay(thing);
+            RoadPath way = isMain ? on.Main : on.Trail;
+            return At(way, along - 5, view: isMain ? 250 : 120) with { Prompt = prompt, Whistle = default, Caption = CaptionText.None };
+        }
+
         return scene switch
         {
+            "fight" => Held(3.2, 79, Carrying(2, false)),
+            "fight-ring" => Held(5.6, 44, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true), new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0)),
+            "fight-cat" => Held(8.6, 30, Carrying(5, true), [.. new[] { 1, 3, 5 }.Select(i => new DogShown(i == 5 ? "TURECO" : "PIMIENTA", i, DogState.Attacking, default, 0, 0, false, true))]),
+            "dogs" => WithDogs(At(main, onRoad, his: 30, hisBearing: 0.5), true),
+            "dogs-walk" => WithDogs(At(main, onRoad, his: 500), false),
+            "lost-dog" => Before(game.Dogs.All[0].Position, "E   GIVE THE DOG AN AREPA (YOU HAVE 3)"),
+            "chili" => Before(game.Finds.First(f => world.NearestWay(f.Position).IsMain).Position, "E   PICK THE CHILI (YOU HAVE 0 OF 5)"),
+            "cat" => WithCat(Before(trail.PointAt(trail.Length / 2), "E   TAKE THE CAT-O'-NINE-TAILS")),
             "title" => At(main, onRoad, his: 10, hisBearing: 0.42) with { Whistle = default, Caption = CaptionText.None },
             "road" => At(main, onRoad),
             "trail" => At(trail, trail.Length / 2, view: 120),
@@ -68,6 +117,11 @@ public static class Samples
         };
     }
 
+    private static Shown WithCat(Shown now) => now with
+    {
+        Finds = [.. now.Finds, new Find(FindKind.CatONineTails, now.Player + Vec2.FromHeading(now.Heading + 0.45) * 5, 1)],
+    };
+
     /// <summary>A night that has come to this end, by playing it.</summary>
     public static Core.Game Ended(GameStatus status)
     {
@@ -93,7 +147,8 @@ public static class Samples
         {
             "title" => new TitleScreen("", _ => { }, _ => { }, Nothing),
             "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
-            "howto" => new HowToPlayScreen(Nothing) { Back = Nothing },
+            "howto" => new HowToPlayScreen(Nothing, Nothing) { Back = Nothing },
+            "howto-fight" => new HowToFightScreen(Nothing) { Back = Nothing },
             "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
             "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
             "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),

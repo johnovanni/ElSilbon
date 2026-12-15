@@ -22,6 +22,10 @@ public partial class HudView : CanvasLayer
     private readonly PanelContainer _notice = Style.Box(40, 10);
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private readonly MapPanel _map = new() { Visible = false };
+    private readonly BelongingsView _belongings = new();
+    private readonly DogsView _dogs = new();
+    private readonly FightView _fight = new() { Visible = false };
+    private readonly Control _walking = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private double _noticeLeft;
 
     public HudView() => Layer = 2;
@@ -31,10 +35,14 @@ public partial class HudView : CanvasLayer
         var all = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         all.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(all);
+        all.AddChild(_fight);
+        // What is on screen while walking, and not in a fight.
+        _walking.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        all.AddChild(_walking);
         // Under everything else, so that no sign of him is ever covered.
-        all.AddChild(_map);
-        all.AddChild(_band);
-        all.AddChild(_notes);
+        _walking.AddChild(_map);
+        _walking.AddChild(_band);
+        _walking.AddChild(_notes);
 
         _home.HorizontalAlignment = _time.HorizontalAlignment = HorizontalAlignment.Left;
         var line = new HBoxContainer();
@@ -44,30 +52,21 @@ public partial class HudView : CanvasLayer
         PanelContainer left = Style.Box(), right = Style.Box();
         left.AddChild(line);
         right.AddChild(Style.Column(6, _breathWord, _breath));
-        _breath.AddThemeStyleboxOverride("fill", Bar(Style.Green));
-        _breath.AddThemeStyleboxOverride("background", Bar(new Color("#26345a")));
+        _breath.AddThemeStyleboxOverride("fill", Style.Bar(Style.Green));
+        _breath.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _hidden.AddChild(_hiddenWords);
-        all.AddChild(left);
-        all.AddChild(right);
-        all.AddChild(_hidden);
+        _walking.AddChild(Style.Holder(Control.LayoutPreset.TopLeft, 44, 14, left, _dogs));
+        _walking.AddChild(Style.Holder(Control.LayoutPreset.TopRight, 44, 14, right, _belongings));
+        _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 44, 0, _hidden));
         _notice.AddChild(_noticeWords);
         _notice.Visible = false;
-        all.AddChild(_notice);
-        all.AddChild(_caption);
-        Style.Pin(left, Control.LayoutPreset.TopLeft, 44);
-        Style.Pin(right, Control.LayoutPreset.TopRight, 44);
-        Style.Pin(_hidden, Control.LayoutPreset.CenterTop, 44);
-        Style.Pin(_notice, Control.LayoutPreset.CenterTop, 150);
-    }
-
-    private static StyleBoxFlat Bar(Color color)
-    {
-        var bar = new StyleBoxFlat { BgColor = color };
-        bar.SetCornerRadiusAll(8);
-        return bar;
+        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 0, _notice));
+        _walking.AddChild(_caption);
     }
 
     public void Hear(WhistleNote note) => _notes.Add(note);
+
+    public FightView Fight => _fight;
 
     public bool IsMapOpen
     {
@@ -79,9 +78,9 @@ public partial class HudView : CanvasLayer
     public string Notice => _notice.Visible ? _noticeWords.Text : "";
 
     /// <summary>Shows a message for a few seconds.</summary>
-    public void Tell(string words)
+    public void Tell(string words, double seconds = NoticeSeconds)
     {
-        (_noticeWords.Text, _noticeLeft, _notice.Visible) = (words, NoticeSeconds, true);
+        (_noticeWords.Text, _noticeLeft, _notice.Visible) = (words, seconds, true);
     }
 
     public void Show(Shown now, double dt, bool settled = false)
@@ -91,13 +90,19 @@ public partial class HudView : CanvasLayer
         _arrow.Turn((float)now.ArrowHome);
         _breath.Value = now.Breath;
         _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
-        (_hiddenWords.Text, _hidden.Visible) = (now.Hiding, now.Hiding != "");
-        _hiddenWords.AddThemeColorOverride("font_color", now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
+        _hidden.Visible = now.Hiding != "";
+        Style.Say(_hiddenWords, now.Hiding, now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
         _noticeLeft -= dt;
         _notice.Visible = _noticeLeft > 0;
         if (IsMapOpen)
             _map.Show(now);
-        _caption.Say(now.Caption);
+        _fight.Show(now, dt);
+        _walking.Visible = now.Fight is null;
+        if (now.Fight is not null)
+            IsMapOpen = false;
+        _belongings.Show(now.Belongings);
+        _dogs.Show(now);
+        _caption.Say(now.Caption, now.Prompt);
         _band.Show(now.Whistle, dt, settled);
         if (settled)
             _notes.AddAll(now.Whistle);
