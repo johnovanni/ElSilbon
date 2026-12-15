@@ -75,7 +75,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SIL-7 | Standing still among bushes lowers it to 25 m, and the screen says HIDDEN. | 1 |
 | SIL-8 | If he loses a hidden player he searches for 10 seconds, then goes back to about 200 m. He can't hunt for 30 seconds, and his speed starts over. | 1 |
 | SIL-9 | A hunt ends only when the player hides, reaches a village, rides away, drives him off, or gets 80 m beyond the hunting distance. | 1 |
-| SIL-10 | Left more than 400 m behind, he can appear ahead of the player, but never nearer than 300 m and never in view. | 1 |
+| SIL-10 | Left more than 400 m behind for 20 seconds, he can appear ahead of the player, but never nearer than 300 m and never in view. | 1 |
 | SIL-11 | He never hunts in the first 60 seconds after the player leaves a village. | 1 |
 | SIL-12 | He always passes through every whistle step on his way in. | 1 |
 | SIL-13 | He stops 60 m from a village's lamps. Villages are safe. **[Owner]** | 1 |
@@ -163,7 +163,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-1 | Each stretch has exactly one planned encounter. A full game deals five different ones from the list. | 4 |
 | ENC-2 | An encounter starts at least 60 seconds after leaving a village. | 1 |
 | ENC-3 | He stands in the road: a tall shape far ahead, not moving. | 1 |
-| ENC-4 | The long straight: 200 m of road with no bushes, and the whistle starts behind. | 1 |
+| ENC-4 | The long straight: 200 m of road with no bushes. The whistle starts behind, and for up to 75 seconds he gains on the player at 8 m/s until he hunts. | 1 |
 | ENC-5 | The empty house: he sits counting bones, and something useful is inside. | 4 |
 | ENC-6 | The lost dog, off the road among the trees. | 4 |
 | ENC-7 | The wrong whistle: two directions, one of them captioned "a bird". | 4 |

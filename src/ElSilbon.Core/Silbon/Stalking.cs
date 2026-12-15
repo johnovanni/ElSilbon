@@ -14,7 +14,7 @@ internal sealed class Stalking : SilbonState
         if (him.StartsHunt(senses))
             return new Hunting(0);
         if (him.MayHunt(senses) || him.DistanceTo(senses) > him.Balance.HuntDistance + KeepsAway)
-            him.Go(senses.Player, him.Balance.StalkSpeed, dt);
+            him.Go(senses.Player, him.StalkSpeed, dt);
         return this;
     }
 }

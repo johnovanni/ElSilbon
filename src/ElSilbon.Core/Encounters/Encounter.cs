@@ -1,0 +1,51 @@
+namespace ElSilbon.Core;
+
+/// <summary>What an encounter can see and use.</summary>
+public sealed record EncounterScene(
+    World World, Stretch Stretch, Player Player, Silbon Silbon, GameBalance Balance, SeededRandom Random, double SecondsSinceVillage)
+{
+    /// <summary>The road or trail the player is on, or nearest to, within this stretch.</summary>
+    public (RoadPath Way, bool IsMain, double Along) PlayerWay()
+    {
+        (double onMain, double alongMain) = Stretch.Main.Nearest(Player.Position);
+        (double onTrail, double alongTrail) = Stretch.Trail.Nearest(Player.Position);
+        return onTrail < onMain - 0.5 ? (Stretch.Trail, false, alongTrail) : (Stretch.Main, true, alongMain);
+    }
+
+    /// <summary>Nothing begins soon after a village, or when he is already close.</summary>
+    public bool IsQuiet =>
+        SecondsSinceVillage >= Balance.VillageGraceSeconds
+        && Silbon.State != SilbonStateKind.Hunting
+        && Silbon.Position.DistanceTo(Player.Position) >= Balance.MoveHimOnlyBeyond;
+}
+
+/// <summary>One planned thing that happens on a stretch.</summary>
+public abstract class Encounter
+{
+    public abstract EncounterKind Kind { get; }
+
+    /// <summary>Begins if this is the right place and time.</summary>
+    public abstract bool TryStart(EncounterScene scene);
+
+    /// <returns>False when it is over.</returns>
+    public abstract bool Step(EncounterScene scene, double dt);
+
+    /// <summary>A place on the way, straight-line distance from the player within the limits, ahead or behind.</summary>
+    protected static Vec2? OnTheWay(EncounterScene scene, bool ahead, double nearest, double farthest)
+    {
+        (RoadPath way, _, double along) = scene.PlayerWay();
+        double villageLimit = scene.Balance.LampReach + scene.Balance.VillageLimit;
+        for (double away = nearest; away < way.Length; away += 4)
+        {
+            double at = along + (ahead ? away : -away);
+            if (at < villageLimit || at > way.Length - villageLimit)
+                return null;
+            Vec2 place = way.PointAt(at);
+            double distance = place.DistanceTo(scene.Player.Position);
+            if (distance >= nearest && distance <= farthest)
+                return place;
+        }
+
+        return null;
+    }
+}

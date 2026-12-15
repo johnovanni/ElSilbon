@@ -1,0 +1,59 @@
+namespace ElSilbon.Core;
+
+public enum GameStatus { Playing, Captured, Home, Dawn }
+
+/// <summary>Something that happened, for the screen and the speakers. Each can be seen as well as heard.</summary>
+public abstract record GameEvent
+{
+    /// <summary>Words that say the same, where words are needed.</summary>
+    public virtual string? Caption => null;
+
+    /// <summary>Whether the screen shows it in a picture.</summary>
+    public virtual bool HasPictureSign => false;
+}
+
+/// <param name="Note">From 0, do, to 6, si.</param>
+public sealed record WhistleNote(int Note, double Loudness, double Bearing) : GameEvent
+{
+    public override bool HasPictureSign => true;
+}
+
+public sealed record WhistleChanged(WhistleLevel Level, CaptionText Text) : GameEvent
+{
+    public override string? Caption => Text.Main;
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>The view dips with every step.</summary>
+public sealed record Footstep(Terrain On) : GameEvent
+{
+    public override bool HasPictureSign => true;
+}
+
+public sealed record HiddenChanged(bool IsHidden) : GameEvent
+{
+    public override string? Caption => IsHidden ? "HIDDEN" : null;
+
+    public override bool HasPictureSign => true;
+}
+
+public sealed record VillageReached(Place Place) : GameEvent
+{
+    public override string? Caption => $"{Place.Name}. You are safe among the lamps.";
+}
+
+public sealed record EncounterStarted(EncounterKind Kind) : GameEvent
+{
+    public override bool HasPictureSign => true;
+}
+
+public sealed record Ended(GameStatus Status) : GameEvent
+{
+    public override string? Caption => Status switch
+    {
+        GameStatus.Captured => "EL SILBÓN HAS YOUR BONES",
+        GameStatus.Dawn => "He reached your house first.",
+        _ => "YOU ARE HOME",
+    };
+}

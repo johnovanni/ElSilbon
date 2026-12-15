@@ -5,6 +5,7 @@ public sealed class Silbon
 {
     private SilbonState _state = new Stalking();
     private double _noHuntFor;
+    private double _fasterFor;
 
     public Silbon(Vec2 position, World world, GameBalance balance, SeededRandom random)
     {
@@ -30,6 +31,7 @@ public sealed class Silbon
     {
         Speed = 0;
         _noHuntFor -= dt;
+        _fasterFor -= dt;
         _state = _state.Step(this, senses, dt);
         HasCaught |= !senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance;
     }
@@ -51,6 +53,11 @@ public sealed class Silbon
         if (State == SilbonStateKind.Standing)
             _state = new Stalking();
     }
+
+    /// <summary>Makes him gain on the player for a while, until he hunts.</summary>
+    public void StalkFasterFor(double seconds) => _fasterFor = seconds;
+
+    internal double StalkSpeed => _fasterFor > 0 ? Balance.StraightStalkSpeed : Balance.StalkSpeed;
 
     internal double DistanceTo(SilbonSenses senses) => Position.DistanceTo(senses.Player);
 

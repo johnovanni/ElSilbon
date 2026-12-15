@@ -1,0 +1,260 @@
+namespace ElSilbon.Core;
+
+/// <param name="SeedText">Any text. The same text always makes the same map.</param>
+/// <param name="StartMinute">Night minutes after 7:00 PM. Stage 1's short map starts at 1:00 AM.</param>
+public sealed record GameOptions(
+    string SeedText, Difficulty Difficulty, int Stretches = 2, int StartMinute = 360, bool SilbonOn = true);
+
+/// <summary>One night. It moves in steps of a sixtieth of a second and tells what happened in events.</summary>
+public sealed class Game
+{
+    public const double StepSeconds = 1 / 60.0;
+    private const double MostSecondsAtOnce = 0.1;
+    private const double RouteEvery = 5;
+    private const double WhistleEvery = 6;
+    private const double NoteEvery = 0.45;
+
+    private readonly GameOptions _options;
+    private readonly SeededRandom _random;
+    private readonly List<GameEvent> _events = [];
+    private readonly List<Vec2> _route = [];
+    private readonly HashSet<int> _encountersMet = [];
+    private Encounter? _encounter;
+    private int _village;
+    private bool _trailStarted;
+    private double _owed, _mouse, _played, _sinceVillage, _sinceStep, _whistleTime;
+    private double _distanceBefore, _sinceCompared, _sinceLooked;
+    private bool _movingAway;
+    private Direction _lastHeard = Direction.Behind;
+
+    public Game(GameOptions options)
+    {
+        _options = options;
+        Balance = GameBalance.For(options.Difficulty);
+        ulong seed = SeededRandom.SeedFrom(options.SeedText);
+        _random = new SeededRandom(seed).Fork("night");
+        World = WorldGenerator.Create(seed, options.Stretches, Balance);
+        Jungle = new JungleGenerator(World, Balance);
+        Player = new Player(World.Places[0].Position, World.Stretches[0].Main.HeadingAt(0));
+        Clock = new GameClock(Balance, options.StartMinute);
+        // He starts off to one side, so his whistle is first heard within half a minute.
+        double side = (_random.NextDouble() < 0.5 ? -1 : 1) * _random.Range(1.2, 1.8);
+        Vec2 start = Player.Position + Vec2.FromHeading(Player.Heading + side) * Balance.StartDistanceRoad;
+        Silbon = new Silbon(start, World, Balance, _random.Fork("him"));
+        _distanceBefore = Balance.StartDistanceRoad;
+        _route.Add(Player.Position);
+        Listen();
+    }
+
+    public GameBalance Balance { get; }
+
+    public World World { get; }
+
+    public JungleGenerator Jungle { get; }
+
+    public Player Player { get; }
+
+    public Silbon Silbon { get; }
+
+    public GameClock Clock { get; }
+
+    public GameStatus Status { get; private set; }
+
+    public WhistleReading Whistle { get; private set; }
+
+    public CaptionText Caption { get; private set; } = CaptionText.None;
+
+    public bool IsHunted => _options.SilbonOn && Silbon.State == SilbonStateKind.Hunting;
+
+    /// <summary>How far one can see: less under the trees.</summary>
+    public double ViewDistance { get; private set; } = 250;
+
+    /// <summary>Where Juan has been, every five seconds.</summary>
+    public IReadOnlyList<Vec2> Route => _route;
+
+    public bool Paused { get; set; }
+
+    public IReadOnlyList<GameEvent> TakeEvents()
+    {
+        GameEvent[] taken = [.. _events];
+        _events.Clear();
+        return taken;
+    }
+
+    /// <summary>Plays on. After a freeze, or the PC sleeping, the lost time is dropped.</summary>
+    public void Advance(double realSeconds, PlayerInput input)
+    {
+        if (Paused || Status != GameStatus.Playing)
+            return;
+        _owed = Math.Min(_owed + realSeconds, MostSecondsAtOnce);
+        _mouse += input.MouseTurn;
+        while (_owed >= StepSeconds - 1e-9 && Status == GameStatus.Playing)
+        {
+            _owed -= StepSeconds;
+            Step(input with { MouseTurn = _mouse });
+            _mouse = 0;
+        }
+    }
+
+    private void Step(PlayerInput input)
+    {
+        const double dt = StepSeconds;
+        _played += dt;
+        Clock.Advance(dt);
+        MovePlayer(input, dt);
+        Terrain on = World.TerrainAt(Player.Position);
+        Notice(on);
+        Place? village = on == Terrain.Village ? World.VillageAt(Player.Position) : null;
+        _sinceVillage = village is null ? _sinceVillage + dt : 0;
+        if (village is not null)
+            Visit(village);
+        if (Status != GameStatus.Playing)
+            return;
+
+        if (_options.SilbonOn)
+        {
+            StartTrail(on);
+            StepEncounter(dt);
+            Silbon.Step(
+                new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
+                    Player.IsHidden, village is not null, _sinceVillage, ViewDistance), dt);
+        }
+
+        Listen();
+        Sing(dt);
+        if (_options.SilbonOn && Silbon.HasCaught)
+            End(GameStatus.Captured);
+        else if (Clock.IsDawn)
+            End(GameStatus.Dawn);
+    }
+
+    private void MovePlayer(PlayerInput input, double dt)
+    {
+        bool wasHidden = Player.IsHidden;
+        Vec2 before = Player.Position;
+        Player.Step(input, World, Jungle, Balance, dt);
+        if (Player.IsHidden != wasHidden)
+            _events.Add(new HiddenChanged(Player.IsHidden));
+        _sinceStep += Player.Position.DistanceTo(before);
+        if (_played >= _route.Count * RouteEvery)
+            _route.Add(Player.Position);
+    }
+
+    private void Notice(Terrain on)
+    {
+        ViewDistance = on switch
+        {
+            Terrain.Trail => Balance.ViewTrail,
+            Terrain.Jungle when !World.NearestWay(Player.Position).IsMain => Balance.ViewTrail,
+            _ => Balance.ViewRoad,
+        };
+        if (_sinceStep > (Player.IsRunning ? Balance.RunningStride : Balance.WalkingStride))
+        {
+            _sinceStep = 0;
+            _events.Add(new Footstep(on));
+        }
+    }
+
+    private void Visit(Place village)
+    {
+        if (_village + 1 >= World.Places.Count || village != World.Places[_village + 1])
+            return;
+        _village++;
+        _trailStarted = false;
+        _encounter = null;
+        if (village.IsHome)
+            End(GameStatus.Home);
+        else
+            _events.Add(new VillageReached(village));
+    }
+
+    /// <summary>On the dark trail he begins nearer.</summary>
+    private void StartTrail(Terrain on)
+    {
+        if (_trailStarted || on != Terrain.Trail)
+            return;
+        _trailStarted = true;
+        double distance = Balance.StartDistanceTrail;
+        if (Silbon.Position.DistanceTo(Player.Position) < Balance.MoveHimOnlyBeyond)
+            return;
+        Vec2 place = Player.Position + Vec2.FromHeading(Player.Heading + _random.Range(-0.6, 0.6)) * distance;
+        Silbon.PlaceAt(place + (place - Player.Position).Normalized() * 0.01, Player.Position);
+    }
+
+    private void StepEncounter(double dt)
+    {
+        // Looking for a beginning four times a second is enough.
+        _sinceLooked += dt;
+        if (_encounter is null && _sinceLooked < 0.25)
+            return;
+        _sinceLooked = 0;
+        Stretch stretch = World.Stretches[Math.Min(_village, World.Stretches.Count - 1)];
+        var scene = new EncounterScene(World, stretch, Player, Silbon, Balance, _random, _sinceVillage);
+        if (_encounter is not null)
+        {
+            if (!_encounter.Step(scene, dt))
+                _encounter = null;
+            return;
+        }
+
+        if (_encountersMet.Contains(stretch.Index))
+            return;
+
+        // The long straight is on the main road only. On the trail he stands in the way instead.
+        Encounter next = stretch.Encounter == EncounterKind.LongStraight && scene.PlayerWay().IsMain
+            ? new LongStraight() : new StandingInRoad();
+        if (!next.TryStart(scene))
+            return;
+        _encounter = next;
+        _encountersMet.Add(stretch.Index);
+        _events.Add(new EncounterStarted(next.Kind));
+    }
+
+    private void Listen()
+    {
+        if (!_options.SilbonOn)
+            return;
+        (WhistleReading before, bool awayBefore) = (Whistle, _movingAway);
+        Whistle = WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
+        if (Whistle.Level is not (WhistleLevel.None or WhistleLevel.Silent))
+            _lastHeard = Whistle.Direction;
+        double distance = Silbon.Position.DistanceTo(Player.Position);
+        _sinceCompared += StepSeconds;
+        if (_sinceCompared >= 1)
+        {
+            if (Math.Abs(distance - _distanceBefore) > 1)
+                _movingAway = distance > _distanceBefore;
+            (_distanceBefore, _sinceCompared) = (distance, 0);
+        }
+
+        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore)
+            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty);
+        if (Whistle.Level != before.Level)
+            _events.Add(new WhistleChanged(Whistle.Level, Caption));
+    }
+
+    private void Sing(double dt)
+    {
+        if (Whistle.Loudness <= 0)
+        {
+            // The next time he can be heard, the tune starts from its first note.
+            _whistleTime = WhistleEvery;
+            return;
+        }
+
+        int before = (int)Math.Floor(_whistleTime / NoteEvery);
+        _whistleTime += dt;
+        if (_whistleTime >= WhistleEvery)
+            (_whistleTime, before) = (0, -1);
+        int note = (int)Math.Floor(_whistleTime / NoteEvery);
+        if (note != before && note < 7)
+            _events.Add(new WhistleNote(note, Whistle.Loudness, Whistle.Bearing));
+    }
+
+    private void End(GameStatus status)
+    {
+        Status = status;
+        _route.Add(Player.Position);
+        _events.Add(new Ended(status));
+    }
+}

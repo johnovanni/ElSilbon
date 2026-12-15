@@ -16,6 +16,8 @@ public sealed record GameBalance
     public double RoadHelpWait { get; init; } = 0.3;
     public double StandStillSecondsToHide { get; init; } = 1;
     public double HideDistance { get; init; } = 2.5;
+    public double WalkingStride { get; init; } = 1.6;
+    public double RunningStride { get; init; } = 2.3;
 
     // El Silbón
     public double HuntDistance { get; init; } = 120;
@@ -40,6 +42,12 @@ public sealed record GameBalance
     public double MoveHimOnlyBeyond { get; init; } = 250;
     public double StartDistanceRoad { get; init; } = 450;
     public double StartDistanceTrail { get; init; } = 300;
+
+    // Encounters
+    public double StandingFarthest { get; init; } = 340;
+    public double StandingSeconds { get; init; } = 90;
+    public double StraightSeconds { get; init; } = 75;
+    public double StraightStalkSpeed { get; init; } = 8;
 
     // The whistle
     public double LoudFrom { get; init; } = 400;

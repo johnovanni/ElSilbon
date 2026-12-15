@@ -1,0 +1,67 @@
+namespace ElSilbon.Core.Tests;
+
+/// <summary>Plays a whole game, knowing only what the screen shows.</summary>
+internal abstract class ComputerPlayer
+{
+    public const double Frame = 1 / 30.0;
+
+    protected abstract PlayerInput Decide(Game game);
+
+    public GameStatus Play(Game game, Action<Game>? watch = null)
+    {
+        for (int i = 0; i < 60 * 60 * 30 && game.Status == GameStatus.Playing; i++)
+        {
+            game.Advance(Frame, Decide(game));
+            watch?.Invoke(game);
+        }
+
+        return game.Status;
+    }
+
+    /// <summary>Follows the road it can see, a little way ahead.</summary>
+    protected static double OnAlong(Game game) => game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 14).Place);
+
+    protected static PlayerInput Toward(Game game, double heading, bool run)
+    {
+        double off = Vec2.WrapAngle(heading - game.Player.Heading);
+        return new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), run);
+    }
+}
+
+/// <summary>Follows the road and never reacts.</summary>
+internal sealed class Walker : ComputerPlayer
+{
+    protected override PlayerInput Decide(Game game) => Toward(game, OnAlong(game), false);
+}
+
+/// <summary>Jogs home, and hides in the bushes whenever the whistle is faint or stops.</summary>
+/// <param name="slowness">Seconds it takes to notice.</param>
+internal sealed class Hider(double slowness = 0) : ComputerPlayer
+{
+    private double _alarm;
+    private Vec2? _bush;
+    private double _calm;
+
+    protected override PlayerInput Decide(Game game)
+    {
+        Vec2 here = game.Player.Position;
+        _alarm = game.Whistle.Level is WhistleLevel.Faint or WhistleLevel.Silent ? _alarm + Frame : 0;
+        if (_bush is null && _alarm > slowness && game.World.VillageAt(here) is null)
+        {
+            _bush = game.Jungle.Near(here, 60)
+                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle)
+                .Select(p => (Vec2?)p.Position).MinBy(p => p!.Value.DistanceTo(here));
+            _calm = 0;
+        }
+
+        if (_bush is { } bush)
+        {
+            _calm = game.Whistle.Level is WhistleLevel.Faint or WhistleLevel.Silent ? 0 : _calm + Frame;
+            if (_calm > 5)
+                _bush = null;
+            return bush.DistanceTo(here) > 1.2 ? Toward(game, here.HeadingTo(bush), true) : default;
+        }
+
+        return Toward(game, OnAlong(game), true);
+    }
+}

@@ -53,3 +53,19 @@ The blur of distant things alone is the slowest effect: 66 average in an earlier
 
 **D12. The villages have invented names:** La Ceiba, El Samán, Las Garzas, El Morrocoy and El Merey. They are ordinary Venezuelan words for trees and
 animals, and not meant to be real villages. If you would like real places near Guanarito, tell me.
+
+**D13. On the long straight he comes faster before he hunts.** At his usual stalking pace he would never catch up with a walking player, so nothing would
+happen there. For up to 75 seconds he gains on you at 8 m/s.
+
+**D14. Just after a village he keeps his distance.** He stays at least 130 m away for the first minute. Otherwise he could stand beside you when
+the minute ends.
+
+**D15. How hard it is, from games played by computer** (200 on Normal, 100 each on Easy and Hard):
+
+| Player | Easy | Normal | Hard |
+|---|---|---|---|
+| Walks on and never reacts | always caught | always caught | always caught |
+| Hides as soon as the whistle is faint | 95% get home | 94% | 95% |
+| The same, but 8 seconds slow to notice | 67% get home | 30% | 19% |
+
+A careful game takes about 9 minutes, with two or three hunts. A real person will be somewhere between these, so your own games are the real test.

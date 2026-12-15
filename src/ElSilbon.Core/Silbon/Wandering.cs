@@ -14,8 +14,8 @@ internal sealed class Wandering : SilbonState
         if (him.DistanceTo(senses) <= b.WanderDistance)
             return new Stalking();
         him.Go(senses.Player, b.StalkSpeed, dt);
-        _leftBehind += dt;
-        if (senses.InVillage || _leftBehind < b.AppearAfterSeconds)
+        _leftBehind = senses.SecondsSinceVillage < b.VillageGraceSeconds ? 0 : _leftBehind + dt;
+        if (_leftBehind < b.AppearAfterSeconds)
             return this;
         if (PlaceAhead(him, senses) is not { } place)
         {
