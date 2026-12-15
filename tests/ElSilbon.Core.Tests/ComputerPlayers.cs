@@ -7,9 +7,9 @@ internal abstract class ComputerPlayer
 
     protected abstract PlayerInput Decide(Game game);
 
-    public GameStatus Play(Game game, Action<Game>? watch = null)
+    public GameStatus Play(Game game, Action<Game>? watch = null, bool untilPaused = false)
     {
-        for (int i = 0; i < 60 * 60 * 30 && game.Status == GameStatus.Playing; i++)
+        for (int i = 0; i < 60 * 60 * 30 && game.Status == GameStatus.Playing && !(untilPaused && game.Paused); i++)
         {
             game.Advance(Frame, Decide(game));
             watch?.Invoke(game);
@@ -36,7 +36,7 @@ internal sealed class Walker : ComputerPlayer
 
 /// <summary>Jogs home, and hides in the bushes whenever the whistle is faint or stops.</summary>
 /// <param name="slowness">Seconds it takes to notice.</param>
-internal sealed class Hider(double slowness = 0) : ComputerPlayer
+internal sealed class Hider(double slowness = 0, Route route = Route.Road) : ComputerPlayer
 {
     private double _alarm;
     private Vec2? _bush;
@@ -62,6 +62,22 @@ internal sealed class Hider(double slowness = 0) : ComputerPlayer
             return bush.DistanceTo(here) > 1.2 ? Toward(game, here.HeadingTo(bush), true) : default;
         }
 
-        return Toward(game, OnAlong(game), true);
+        return Toward(game, Onward(game), true);
+    }
+
+    private double Onward(Game game)
+    {
+        Vec2 here = game.Player.Position;
+        if (route == Route.Road)
+            return OnAlong(game);
+        Stretch stretch = game.World.NearestWay(here).Stretch;
+        RoadPath way = route == Route.Trail ? stretch.Trail : stretch.Main;
+        double ahead = way.Nearest(here).Along + 14;
+        if (ahead > way.Length)
+            return OnAlong(game);
+        Vec2 aside = route == Route.Jungle ? Vec2.FromHeading(way.HeadingAt(ahead) + Math.PI / 2) * 25 : default;
+        return here.HeadingTo(way.PointAt(ahead) + aside);
     }
 }
+
+internal enum Route { Road, Trail, Jungle }

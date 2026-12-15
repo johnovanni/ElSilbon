@@ -21,10 +21,12 @@ public sealed class Game
     private readonly HashSet<int> _encountersMet = [];
     private Encounter? _encounter;
     private int _village;
-    private bool _trailStarted;
+    private readonly HashSet<int> _trailsStarted = [];
+    private Stretch _stretch;
     private double _owed, _mouse, _played, _sinceVillage, _sinceStep, _whistleTime;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
+    private double _lastHeardHeading;
     private Direction _lastHeard = Direction.Behind;
 
     public Game(GameOptions options)
@@ -36,6 +38,7 @@ public sealed class Game
         World = WorldGenerator.Create(seed, options.Stretches, Balance);
         Jungle = new JungleGenerator(World, Balance);
         Player = new Player(World.Places[0].Position, World.Stretches[0].Main.HeadingAt(0));
+        _stretch = World.Stretches[0];
         Clock = new GameClock(Balance, options.StartMinute);
         // He starts off to one side, so his whistle is first heard within half a minute.
         double side = (_random.NextDouble() < 0.5 ? -1 : 1) * _random.Range(1.2, 1.8);
@@ -130,11 +133,13 @@ public sealed class Game
 
     private void MovePlayer(PlayerInput input, double dt)
     {
-        bool wasHidden = Player.IsHidden;
+        (bool wasHidden, bool wasAtEdge) = (Player.IsHidden, Player.IsAtEdge);
         Vec2 before = Player.Position;
         Player.Step(input, World, Jungle, Balance, dt);
         if (Player.IsHidden != wasHidden)
             _events.Add(new HiddenChanged(Player.IsHidden));
+        if (Player.IsAtEdge && !wasAtEdge)
+            _events.Add(new EdgeReached());
         _sinceStep += Player.Position.DistanceTo(before);
         if (_played >= _route.Count * RouteEvery)
             _route.Add(Player.Position);
@@ -157,11 +162,11 @@ public sealed class Game
 
     private void Visit(Place village)
     {
-        if (_village + 1 >= World.Places.Count || village != World.Places[_village + 1])
+        // The player may have gone round a village, so any later one counts.
+        int index = World.Places.TakeWhile(p => p != village).Count();
+        if (index <= _village)
             return;
-        _village++;
-        _trailStarted = false;
-        _encounter = null;
+        _village = index;
         if (village.IsHome)
             End(GameStatus.Home);
         else
@@ -171,9 +176,8 @@ public sealed class Game
     /// <summary>On the dark trail he begins nearer.</summary>
     private void StartTrail(Terrain on)
     {
-        if (_trailStarted || on != Terrain.Trail)
+        if (on != Terrain.Trail || !_trailsStarted.Add(World.NearestWay(Player.Position).Stretch.Index))
             return;
-        _trailStarted = true;
         double distance = Balance.StartDistanceTrail;
         if (Silbon.Position.DistanceTo(Player.Position) < Balance.MoveHimOnlyBeyond)
             return;
@@ -188,7 +192,9 @@ public sealed class Game
         if (_encounter is null && _sinceLooked < 0.25)
             return;
         _sinceLooked = 0;
-        Stretch stretch = World.Stretches[Math.Min(_village, World.Stretches.Count - 1)];
+        if (_encounter is null)
+            _stretch = World.NearestWay(Player.Position).Stretch;
+        Stretch stretch = _stretch;
         var scene = new EncounterScene(World, stretch, Player, Silbon, Balance, _random, _sinceVillage);
         if (_encounter is not null)
         {
@@ -217,7 +223,10 @@ public sealed class Game
         (WhistleReading before, bool awayBefore) = (Whistle, _movingAway);
         Whistle = WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
         if (Whistle.Level is not (WhistleLevel.None or WhistleLevel.Silent))
-            _lastHeard = Whistle.Direction;
+            _lastHeardHeading = Player.Heading + Whistle.Bearing;
+        // It stays where it was when the player turns.
+        Direction lastBefore = _lastHeard;
+        _lastHeard = WhistleModel.DirectionOf(Vec2.WrapAngle(_lastHeardHeading - Player.Heading));
         double distance = Silbon.Position.DistanceTo(Player.Position);
         _sinceCompared += StepSeconds;
         if (_sinceCompared >= 1)
@@ -227,7 +236,7 @@ public sealed class Game
             (_distanceBefore, _sinceCompared) = (distance, 0);
         }
 
-        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore)
+        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore)
             Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
@@ -248,7 +257,7 @@ public sealed class Game
             (_whistleTime, before) = (0, -1);
         int note = (int)Math.Floor(_whistleTime / NoteEvery);
         if (note != before && note < 7)
-            _events.Add(new WhistleNote(note, Whistle.Loudness, Whistle.Bearing));
+            _events.Add(new WhistleNote(note, Whistle.Level, Whistle.Loudness, Whistle.Bearing));
     }
 
     private void End(GameStatus status)

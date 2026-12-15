@@ -8,6 +8,7 @@ namespace ElSilbon.Game.Hud;
 /// <summary>All the words and signs over the scene. They stay sharp whatever happens to the scene.</summary>
 public partial class HudView : CanvasLayer
 {
+    private const double NoticeSeconds = 6;
     private readonly CaptionView _caption = new();
     private readonly DangerBandView _band = new();
     private readonly WhistleNotesView _notes = new();
@@ -17,6 +18,9 @@ public partial class HudView : CanvasLayer
     private readonly ProgressBar _breath = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
     private readonly ArrowView _arrow = new() { CustomMinimumSize = new Vector2(64, 64) };
     private readonly PanelContainer _hidden = Style.Box(40, 6);
+    private readonly PanelContainer _notice = Style.Box(40, 10);
+    private readonly Label _noticeWords = Style.Text("", 34, Style.White);
+    private double _noticeLeft;
 
     public HudView() => Layer = 2;
 
@@ -42,10 +46,14 @@ public partial class HudView : CanvasLayer
         all.AddChild(left);
         all.AddChild(right);
         all.AddChild(_hidden);
+        _notice.AddChild(_noticeWords);
+        _notice.Visible = false;
+        all.AddChild(_notice);
         all.AddChild(_caption);
         Style.Pin(left, Control.LayoutPreset.TopLeft, 44);
         Style.Pin(right, Control.LayoutPreset.TopRight, 44);
         Style.Pin(_hidden, Control.LayoutPreset.CenterTop, 44);
+        Style.Pin(_notice, Control.LayoutPreset.CenterTop, 150);
     }
 
     private static StyleBoxFlat Bar(Color color)
@@ -57,6 +65,15 @@ public partial class HudView : CanvasLayer
 
     public void Hear(WhistleNote note) => _notes.Add(note);
 
+    /// <summary>The message on screen now, if there is one.</summary>
+    public string Notice => _notice.Visible ? _noticeWords.Text : "";
+
+    /// <summary>Shows a message for a few seconds.</summary>
+    public void Tell(string words)
+    {
+        (_noticeWords.Text, _noticeLeft, _notice.Visible) = (words, NoticeSeconds, true);
+    }
+
     public void Show(Shown now, double dt, bool settled = false)
     {
         _home.Text = string.Create(CultureInfo.InvariantCulture, $"HOME {now.MetersHome / 1000:0.0} km");
@@ -65,6 +82,8 @@ public partial class HudView : CanvasLayer
         _breath.Value = now.Breath;
         _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
         _hidden.Visible = now.IsHidden;
+        _noticeLeft -= dt;
+        _notice.Visible = _noticeLeft > 0;
         _caption.Say(now.Caption);
         _band.Show(now.Whistle, dt, settled);
         if (settled)

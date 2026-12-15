@@ -8,6 +8,7 @@ public sealed class JungleGenerator
 {
     public const double CellSize = 20;
     private const int ScatteredPerCell = 36;
+    private const int EdgeThickness = 5;
     private const double HedgeStep = 2.6;
     private const double BareDistance = 27;
     private const double PalmGap = 2;
@@ -34,7 +35,11 @@ public sealed class JungleGenerator
             return known;
         SeededRandom random = new SeededRandom(_world.Seed).Fork($"cell {cellX} {cellY}");
         List<Plant> plants = _hedges.TryGetValue((cellX, cellY), out List<Plant>? hedge) ? [.. hedge] : [];
-        for (int i = 0; i < ScatteredPerCell; i++)
+        // At the edge of the world the jungle closes into a wall. Behind it nobody comes, so it needs no more than elsewhere.
+        double away = _world.NearestWay(new Vec2((cellX + 0.5) * CellSize, (cellY + 0.5) * CellSize)).Distance;
+        bool isWall = away > _balance.WorldHalfWidth - CellSize && away < _balance.WorldHalfWidth + CellSize;
+        int count = isWall ? ScatteredPerCell * EdgeThickness : ScatteredPerCell;
+        for (int i = 0; i < count; i++)
         {
             var at = new Vec2((cellX + random.NextDouble()) * CellSize, (cellY + random.NextDouble()) * CellSize);
             double kind = random.NextDouble();

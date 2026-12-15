@@ -36,6 +36,13 @@ public partial class Main : Node
         }
     }
 
+    private static string? MessageFor(string scene, Shown shown) => scene switch
+    {
+        "village" => new VillageReached(shown.World.Places[1]).Caption,
+        "edge" => new EdgeReached().Caption,
+        _ => null,
+    };
+
     /// <param name="file">With a * in it, the name of the scene goes there.</param>
     private async Task TakePictures(string[] scenes, string file, Vector2I size)
     {
@@ -47,7 +54,7 @@ public partial class Main : Node
                     room.AddChild(menu);
                 });
             else if (Samples.Make(scene) is { } shown)
-                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown));
+                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown, MessageFor(scene, shown)));
             else
                 GD.PrintErr($"error: there is no sample called {scene}");
     }

@@ -139,6 +139,37 @@ public class SilbonTests
         Assert.InRange(scene.Him.Speed, 4, 5.2);
     }
 
+    [Theory]
+    [InlineData(300)]
+    [InlineData(119)]
+    [InlineData(30)]
+    public void T_SIL_5c_HidingWorksBeforeTheHuntToo(double distance)
+    {
+        var scene = new Scene(distance) { InJungle = true, Hidden = true };
+        bool searched = false;
+        scene.Go(240, _ =>
+        {
+            searched |= scene.Him.State == SilbonStateKind.Searching;
+            Assert.NotEqual(SilbonStateKind.Hunting, scene.Him.State);
+            Assert.True(scene.Distance > 25, $"Value: he came to {scene.Distance:0} m of a hidden player");
+        });
+        Assert.True(searched);
+    }
+
+    [Fact]
+    public void T_SIL_8c_BacksAwayWhileHeMayNotHunt()
+    {
+        var scene = new Scene(200) { SinceVillage = 0 };
+        // The player walks straight at him for 50 seconds.
+        scene.Go(50, t =>
+        {
+            scene.SinceVillage = t;
+            if (scene.Distance > 5)
+                scene.Player += (scene.Him.Position - scene.Player).Normalized() * (4 * Dt);
+            Assert.True(scene.Distance > 120, $"Value: {scene.Distance:0} m after {t:0} s");
+        });
+    }
+
     [Fact]
     public void T_SIL_5b_StepOutTooSoonAndTheHuntGoesOn()
     {

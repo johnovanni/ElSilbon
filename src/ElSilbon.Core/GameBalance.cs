@@ -36,9 +36,12 @@ public sealed record GameBalance
     public double WithdrawDistance { get; init; } = 200;
     public double NoHuntSeconds { get; init; } = 30;
     public double VillageGraceSeconds { get; init; } = 60;
+    public double KeepsAway { get; init; } = 130;
     public double AppearAfterSeconds { get; init; } = 20;
     public double AppearNearest { get; init; } = 300;
     public double AppearFarthest { get; init; } = 400;
+    public double AppearBesideNearest { get; init; } = 12;
+    public double AppearBesideFarthest { get; init; } = 60;
     public double MoveHimOnlyBeyond { get; init; } = 250;
     public double StartDistanceRoad { get; init; } = 450;
     public double StartDistanceTrail { get; init; } = 300;
@@ -46,6 +49,7 @@ public sealed record GameBalance
     // Encounters
     public double StandingFarthest { get; init; } = 340;
     public double StandingSeconds { get; init; } = 90;
+    public double StraightStartsWithin { get; init; } = 40;
     public double StraightSeconds { get; init; } = 75;
     public double StraightStalkSpeed { get; init; } = 8;
 

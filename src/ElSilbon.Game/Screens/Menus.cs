@@ -4,7 +4,7 @@ using Godot;
 
 namespace ElSilbon.Game.Screens;
 
-public sealed partial class TitleScreen(string word, Action<string> start, Action howToPlay, Action quit) : Menu
+public sealed partial class TitleScreen(string word, Action<string> start, Action<string> howToPlay, Action quit) : Menu
 {
     private readonly LineEdit _word = new()
     {
@@ -18,10 +18,20 @@ public sealed partial class TitleScreen(string word, Action<string> start, Actio
         Add(Style.Loose("EL SILBÓN", 150, Style.Whistle));
         Add(Style.Loose("The Whistler. Quiet means close.", 40, Style.White));
         Choice("Start", () => start(_word.Text));
-        Choice("How to play", howToPlay);
+        Choice("How to play", () => howToPlay(_word.Text));
         Choice("Quit", quit);
         PanelContainer box = Style.Box();
         _word.AddThemeFontSizeOverride("font_size", 30);
+        // Ready for typing as soon as it is reached, by arrow keys too.
+        _word.FocusEntered += () => _word.Edit();
+        _word.GuiInput += e =>
+        {
+            if (!e.IsActionPressed("ui_up") && !e.IsActionPressed("ui_down"))
+                return;
+            _word.AcceptEvent();
+            Buttons[e.IsActionPressed("ui_up") ? Buttons.Count - 1 : 0].GrabFocus();
+        };
+        _word.TextSubmitted += typed => start(typed);
         _word.AddThemeColorOverride("font_placeholder_color", Style.Pale);
         box.AddChild(Style.Column(6, Style.Text("Map word: the same word makes the same map", 28, Style.White), _word));
         Add(box);
@@ -121,6 +131,20 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
 
 public sealed partial class MapScreen(Core.Game game, Action close) : Menu
 {
+    protected override string BackKeys => "M or Esc";
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.M })
+        {
+            GetViewport().SetInputAsHandled();
+            close();
+            return;
+        }
+
+        base._UnhandledInput(e);
+    }
+
     protected override void Fill()
     {
         Add(Style.Loose("The map", 48, Style.Whistle));

@@ -30,7 +30,7 @@ This is stage 1, the night road: one village to leave, one to pass through, and 
 
 ## For building and checking
 
-- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about two minutes.
+- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about four minutes.
 - Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.

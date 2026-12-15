@@ -16,6 +16,8 @@ public partial class NightScreen(GameOptions options) : Node
 
     public Core.Game Game { get; } = new(options);
 
+    public HudView Hud => _hud;
+
     public PlayerKeys Keys { get; } = new();
 
     public event Action<string>? PauseWanted;
@@ -79,6 +81,8 @@ public partial class NightScreen(GameOptions options) : Node
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
+            else if (e is VillageReached or EdgeReached)
+                _hud.Tell(e.Caption!);
         }
 
         Shown now = Shown.From(Game);

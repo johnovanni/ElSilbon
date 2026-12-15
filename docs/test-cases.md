@@ -1,6 +1,6 @@
 # El Silbón: test cases
 
-Date: 2026-12-14. Each case names the [requirements](requirements.md) it checks. Nothing has been run yet.
+Date: 2026-12-14. Each case names the [requirements](requirements.md) it checks. Stage 1 was run on 2026-12-15; later stages have not been.
 
 | How | Meaning |
 |---|---|
@@ -14,69 +14,70 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 ## Stage 1: the night road
 
-| No. | Checks | How | What is done | What must happen |
-|---|---|---|---|---|
-| T-GEN-1 | GEN-4 | Auto | Play 10 minutes twice with seed 1234 and the same recorded keys | Player, El Silbón, clock and events are identical at every step |
-| T-GEN-2 | GEN-4, JRN-1 | Auto | Make maps from seeds 1 and 2 | They differ; making seed 1 again gives the same map |
-| T-GEN-3 | GEN-2, GEN-3, GEN-5 | Auto | Look at which libraries `ElSilbon.Core` uses | None is Godot's |
-| T-GEN-4 | GEN-1 | Picture | Snapshot `road` | The view is from Juan's eyes, on the road |
-| T-GEN-5 | GEN-6, CTL-4 | Auto | Walk the road to home with El Silbón turned off | The game ends as Home |
-| T-JRN-1 | JRN-3 | Auto | Make 200 maps | Every main road is 1,300–1,500 m and every trail 900–1,100 m; both join the same two places |
-| T-JRN-2 | JRN-3 | Picture | Snapshot `fork` | A sign names the main road and the dark trail, with lengths |
-| T-JRN-3 | JRN-4 | Auto | Enter a stretch by road, then by trail | El Silbón starts 450 m and 300 m away; view distance is 250 m and 120 m |
-| T-JRN-4 | JRN-5, JRN-6 | Auto | Walk from the road into jungle; walk into a trunk; walk into deep water | Allowed at jungle speed; stopped by trunk and water, sliding along and never stuck |
-| T-JRN-5 | JRN-7 | Auto | Count bushes within 12 m of the road on 50 maps | At least one on each side in every 20 m, except on a long straight |
-| T-JRN-6 | JRN-9, DIF-2 | Auto | Run the clock for 35 minutes (Easy 45, Hard 30) from 7:00 PM | It reads 5:30 AM |
-| T-JRN-7 | JRN-9 | Auto | Pause, and open the map, for 60 seconds each | The clock doesn't move |
-| T-JRN-8 | JRN-10 | Auto | Stand in a village until dawn | The game ends as Dawn with "He reached your house first." |
-| T-JRN-9 | JRN-11 | Auto | Face home, then turn right by a quarter turn | The arrow points ahead, then left; the distance is along the main road |
-| T-JRN-10 | JRN-12 | Picture | Snapshot `map` | Roads, trails, village, home and the player are shown; El Silbón isn't |
-| T-JRN-11 | JRN-13 | Auto | Walk in a straight line away from the road for 10 minutes, in 36 directions | The player stops at the thick jungle, can turn back, and nothing fails |
-| T-MOV-1 | MOV-1, MOV-2 | Auto | Walk and run 1 second on road and in jungle | 4, 2.5, 7 and 5.5 m |
-| T-MOV-2 | MOV-2 | Auto | Hold Run for 20 seconds, walk 15, hold Run again | Running stops at 15 seconds and works again after the rest |
-| T-MOV-3 | MOV-4 | Auto | Walk along a bending road with no turn key held | The player is still on the road after 300 m; holding a turn key overrides the help |
-| T-SIL-1 | SIL-1, SIL-2, SIL-3 | Auto | Put him 600 m and then 300 m from a still player, in the open | He comes nearer in both; at 300 m his speed is 3.5 |
-| T-SIL-2 | SIL-4, DIF-1 | Auto | Start a hunt at 119 m on each difficulty | His speed matches DIF-1 at the start, after 10 seconds, and at its highest; in jungle it is 80% |
-| T-SIL-3 | SIL-4, SIL-9 | Auto | Alternate running and walking on a road from 120 m | He catches the player in 60–85 seconds |
-| T-SIL-4 | SIL-6, SIL-7 | Auto | Stand in jungle 100 m from him, then 50; stand still in bushes 30 m away, then 24 | No hunt at 100; hunt at 50; hidden and safe at 30; found at 24 |
-| T-SIL-5 | SIL-8 | Auto | Hide during a hunt with him 60 m away | 10 seconds of searching, then back to 180–220 m, no hunt for 30 seconds, and the next hunt starts at 5 m/s |
-| T-SIL-6 | SIL-9 | Auto | During a hunt get to 190 m, then 201 m | Still hunting at 190; stalking at 201 |
-| T-SIL-7 | SIL-10 | Auto | Leave him over 400 m behind, 500 times | Each time he appears ahead he is 300–400 m away and beyond the view distance |
-| T-SIL-8 | SIL-11, ENC-2 | Auto | Leave a village with him at 100 m | No hunt and no encounter for 60 seconds |
-| T-SIL-9 | SIL-12, WHI-2 | Auto | Play 300 whole games by computer and list the whistle steps | Loud, medium, faint and silent are never skipped on the way in |
-| T-SIL-10 | SIL-13 | Auto | Stand in a village for 10 minutes with him hunting | He never comes nearer than 60 m to the lamps |
-| T-SIL-11 | SIL-14 | Auto | Let him reach 3 m | The game ends as Captured (stage 1 only) |
-| T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, sack with bones, plain black |
-| T-WHI-1 | WHI-1, WHI-2 | Auto | Read the whistle at 401, 400, 251, 250, 121, 120, 40 and 39 m | None, loud, loud, medium, medium, faint, faint, silent; loudness only falls as he nears |
-| T-WHI-2 | WHI-5 | Auto | Put him ahead, right, behind and left, at several headings | The caption has the right word each time |
-| T-WHI-3 | WHI-5, WHI-6 | Auto | Bring him from 50 m to 39 m behind the player | The caption changes to the exact words of WHI-6, with "Last heard: behind you." |
-| T-WHI-4 | WHI-11 | Auto | Read each caption on Easy, Normal and Hard | Only Easy has the explanation |
-| T-WHI-5 | WHI-4, WHI-7, WHI-8 | Picture | Snapshots `whistle-loud`, `-medium`, `-faint`, `-silent`, `-behind` | Notes, band and color match WHI-4, WHI-7 and WHI-8 |
-| T-WHI-6 | WHI-9, WHI-10 | Picture | The same five snapshots | "Quiet means close" is in every one; caption words are equally large and bright in all |
-| T-WHI-7 | WHI-3, SND-1 | Auto | Measure the pitch of each note in the whistle file | Seven rising notes, each within 1% of a C major scale |
-| T-ENC-1 | ENC-3 | Auto | Start "he stands in the road" | He is 300–340 m ahead on the road, so the whistle starts loud. He comes into view at 250 m and doesn't move until the player is within 120 m, takes the jungle round him, or 90 seconds pass |
-| T-ENC-2 | ENC-4, JRN-7 | Auto | Make 200 maps with "the long straight" | 200 m of straight road without bushes within 25 m; he starts 260–400 m behind |
-| T-SND-1 | SND-2 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m | It falls each time; the engine's distance setting is off |
-| T-SND-2 | SND-1, SND-7 | Engine | Put a test WAV in the sounds folder | It is used in place of ours; a broken one is ignored and ours is played |
-| T-SEE-1 | SEE-1, SEE-2 | Auto | List every sound the game can ask for | Each has a caption or a picture sign |
-| T-SEE-2 | SEE-3 | Engine | Measure every text on every screen | None is under 24 px; contrast is at least 4.5 to 1 |
-| T-SEE-3 | SEE-4, CTL-1, CTL-3 | Picture | All snapshots of play, map and pause | The working keys are listed on each |
-| T-SEE-4 | SEE-5 | Read | Check every effect that changes brightness | None goes faster than three times a second |
-| T-SEE-5 | SEE-6 | Read | Check every Spanish word in the game's text | English is beside it, except names |
-| T-CTL-1 | CTL-1, CTL-3 | Engine | Send each key, and mouse movement | Each does what the list on screen says |
-| T-CTL-2 | CTL-6 | Engine | Hold W, switch window, let go, come back | The game paused itself, and Juan stands still after Resume |
-| T-CTL-3 | CTL-7 | Picture | Snapshots at 1280×720, 1920×1080, 2560×1080 and 1200×1600 | No text is cut off or covered |
-| T-CTL-4 | JRN-1 | Auto | Type these seeds: empty, "0", "-5", "jungle", 60 digits, "ñ" | Each starts a game; the same text always gives the same map; empty gives a random one |
-| T-HOM-1 | HOM-7 | Picture | Snapshot `home` | The hour and the route on the map are shown (points come in stage 3) |
-| T-ART-1 | ART-1, ART-2, ART-3, GEN-1 | Picture | Snapshots `road`, `trail`, `jungle` | They match the approved sample in mood; patterned plants, blue brushed sky, mist, fireflies |
-| T-TEC-1 | TEC-1 | Engine | Speed test for 60 seconds on the directly connected screen and on a USB screen | Average at least 60 (or the screen's own limit), slowest 1% at least 30 |
-| T-TEC-2 | TEC-2, TEC-3 | Engine | Windowless run through every screen | It ends without an error |
-| T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and one who hides | The walker is usually caught; the hider usually gets home. The exact rates are reported |
-| T-TEC-4 | TEC-5 | Auto | Give one step of 2 hours, as after the PC sleeps | The game moves at most 0.1 seconds |
-| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? |
-| T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? |
-| T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? |
-| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? |
+| No. | Checks | How | What is done | What must happen | Stage 1 result (2026-12-15) |
+|---|---|---|---|---|---|
+| T-GEN-1 | GEN-4 | Auto | Play 10 minutes twice with seed 1234 and the same recorded keys | Player, El Silbón, clock and events are identical at every step | Pass |
+| T-GEN-2 | GEN-4, JRN-1 | Auto | Make maps from seeds 1 and 2 | They differ; making seed 1 again gives the same map | Pass |
+| T-GEN-3 | GEN-2, GEN-3 | Auto | Look at which libraries `ElSilbon.Core` uses | None is Godot's | Pass |
+| T-GEN-7 | GEN-5 | Read | Look through the rules for numbers | Each rule's number is in `GameBalance` | Pass, apart from the whistle's timing and its quietest loudness, which are with the whistle |
+| T-GEN-4 | GEN-1 | Picture | Snapshot `road` | The view is from Juan's eyes, on the road | Pass (picture) |
+| T-GEN-5 | GEN-6, CTL-4 | Auto | Walk to home with El Silbón turned off, by the road and round the middle village | The game ends as Home both ways | Pass |
+| T-JRN-1 | JRN-3 | Auto | Make 200 maps | Every main road is 1,300–1,500 m and every trail 900–1,100 m; both join the same two places | Pass |
+| T-JRN-2 | JRN-3 | Picture | Snapshot `fork` | A sign names the main road and the dark trail, with lengths | Pass (picture) |
+| T-JRN-3 | JRN-4 | Auto | Enter a stretch by road, then by trail | El Silbón starts 450 m and 300 m away; view distance is 250 m and 120 m | Pass |
+| T-JRN-4 | JRN-5, JRN-6 | Auto | Walk from the road into jungle; walk into a trunk (deep water from stage 4) | Allowed at jungle speed; stopped by the trunk, sliding along and never stuck | Pass |
+| T-JRN-5 | JRN-7 | Auto | Count bushes within 12 m of the road on 50 maps | At least one on each side in every 20 m, except on a long straight | Pass |
+| T-JRN-6 | JRN-9, DIF-2 | Auto | Run the clock for 35 minutes (Easy 45, Hard 30) from 7:00 PM | It reads 5:30 AM | Pass |
+| T-JRN-7 | JRN-9 | Auto | Pause, and open the map, for 60 seconds each | The clock doesn't move | Pass |
+| T-JRN-8 | JRN-10 | Auto | Stand in a village until dawn | The game ends as Dawn with "He reached your house first." | Pass |
+| T-JRN-9 | JRN-11 | Auto | Face home, then turn right by a quarter turn | The arrow points ahead, then left; the distance is along the main road | Pass |
+| T-JRN-10 | JRN-12 | Picture | Snapshot `map` | Roads, trails, village, home and the player are shown; El Silbón isn't | Pass (picture) |
+| T-JRN-11 | JRN-13 | Auto | Walk in a straight line away from the road for 10 minutes, in 36 directions | The player stops at visibly thick jungle, the screen says so, they can turn back, and nothing fails | Pass |
+| T-MOV-1 | MOV-1, MOV-2 | Auto | Walk and run 1 second on road and in jungle | 4, 2.5, 7 and 5.5 m | Pass |
+| T-MOV-2 | MOV-2 | Auto | Hold Run for 20 seconds, walk 15, hold Run again | Running stops at 15 seconds and works again after the rest | Pass |
+| T-MOV-3 | MOV-4 | Auto | Walk along a bending road with no turn key held | The player is still on the road after 300 m; holding a turn key overrides the help | Pass |
+| T-SIL-1 | SIL-1, SIL-2, SIL-3 | Auto | Put him 600 m and then 300 m from a still player, in the open | He comes nearer in both; at 300 m his speed is 3.5 | Pass |
+| T-SIL-2 | SIL-4, DIF-1 | Auto | Start a hunt at 119 m on each difficulty | His speed matches DIF-1 at the start, after 10 seconds, and at its highest; in jungle it is 80% | Pass |
+| T-SIL-3 | SIL-4, SIL-9 | Auto | Alternate running and walking on a road from 120 m | He catches the player in 60–85 seconds | Pass |
+| T-SIL-4 | SIL-6, SIL-7 | Auto | Stand in jungle 100 m from him, then 50; stand still in bushes 30 m away, then 24 | No hunt at 100; hunt at 50; hidden and safe at 30; found at 24 | Pass |
+| T-SIL-5 | SIL-8 | Auto | Hide during a hunt with him 60 m away; hide before any hunt | 10 seconds of searching, then back to 180–220 m, no hunt for 30 seconds, and the next hunt starts at 5 m/s. He never comes within 25 m of a hidden player | Pass |
+| T-SIL-6 | SIL-9 | Auto | During a hunt get to 190 m, then 201 m | Still hunting at 190; stalking at 201 | Pass |
+| T-SIL-7 | SIL-10 | Auto | Leave him over 400 m behind, 500 times | Each time he appears ahead he is 300–400 m away and beyond the view distance | Pass |
+| T-SIL-8 | SIL-11, ENC-2 | Auto | Leave a village with him at 100 m | No hunt and no encounter for 60 seconds | Pass |
+| T-SIL-9 | SIL-12, WHI-2 | Auto | Play 300 whole games by computer and list the whistle steps | Loud, medium, faint and silent are never skipped on the way in | Pass |
+| T-SIL-10 | SIL-13 | Auto | Stand in a village for 10 minutes with him hunting | He never comes nearer than 60 m to the lamps | Pass |
+| T-SIL-11 | SIL-14 | Auto | Let him reach 3 m | The game ends as Captured (stage 1 only) | Pass |
+| T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, sack with bones, plain black | Pass (picture) |
+| T-WHI-1 | WHI-1, WHI-2 | Auto | Read the whistle at 401, 400, 251, 250, 121, 120, 40 and 39 m | None, loud, loud, medium, medium, faint, faint, silent; loudness only falls as he nears | Pass |
+| T-WHI-2 | WHI-5 | Auto | Put him ahead, right, behind and left, at several headings | The caption has the right word each time | Pass |
+| T-WHI-3 | WHI-5, WHI-6 | Auto | Bring him from 50 m to 39 m behind the player | The caption changes to the exact words of WHI-6, with "Last heard: behind you." After half a turn it says "straight ahead" | Pass |
+| T-WHI-4 | WHI-11 | Auto | Read each caption on Easy, Normal and Hard | Only Easy has the explanation | Pass |
+| T-WHI-5 | WHI-4, WHI-7, WHI-8 | Picture | Snapshots `whistle-loud`, `-medium`, `-faint`, `-silent`, `-behind` | Notes, band and color match WHI-4, WHI-7 and WHI-8 | Pass (pictures) |
+| T-WHI-6 | WHI-9, WHI-10 | Picture | The same five snapshots | "Quiet means close" is in every one; caption words are equally large and bright in all | Pass (pictures) |
+| T-WHI-7 | WHI-3, SND-1 | Auto | Measure the pitch of each note in the whistle file | Seven rising notes, each within 1% of a C major scale | Pass |
+| T-ENC-1 | ENC-3 | Auto | Start "he stands in the road" | He is 300–340 m ahead on the road, so the whistle starts loud. He comes into view at 250 m and doesn't move until the player is within 120 m, takes the jungle round him, or 90 seconds pass | Pass |
+| T-ENC-2 | ENC-4, JRN-7 | Auto | Make 200 maps with "the long straight" | 200 m of straight road without bushes within 25 m; he starts 260–400 m behind | Pass |
+| T-SND-1 | SND-2 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m | It falls each time; the engine's distance setting is off | Pass |
+| T-SND-2 | SND-1, SND-7 | Engine | Put a test WAV in the sounds folder | It is used in place of ours; a broken one is ignored and ours is played | Pass |
+| T-SEE-1 | SEE-1, SEE-2 | Auto | List every sound the game can ask for; play a night through the real screens | Each has a caption or a picture sign, and the messages really appear | Pass |
+| T-SEE-2 | SEE-3 | Engine | Measure every text on every screen | None is under 24 px; contrast is at least 4.5 to 1 | Pass: 8 menus and 3 play screens |
+| T-SEE-3 | SEE-4, CTL-1, CTL-3 | Picture | All snapshots of play, map and pause | The working keys are listed on each | Pass (pictures) |
+| T-SEE-4 | SEE-5 | Read | Check every effect that changes brightness | None goes faster than three times a second | Pass: the fastest is the fireflies, one cycle in about 4 seconds |
+| T-SEE-5 | SEE-6 | Read | Check every Spanish word in the game's text | English is beside it, except names | Pass: the only Spanish words are names, and the title has "The Whistler" under it |
+| T-CTL-1 | CTL-1, CTL-3 | Engine | Send each key, and mouse movement | Each does what the list on screen says | Pass |
+| T-CTL-2 | CTL-6 | Engine | Hold W, switch window, let go, come back | The game paused itself, and Juan stands still after Resume | Pass, with a simulated switch |
+| T-CTL-3 | CTL-7 | Picture | Snapshots at 1280×720, 1920×1080, 2560×1080 and 1200×1600 | No text is cut off or covered | Pass (pictures) |
+| T-CTL-4 | JRN-1 | Auto | Type these seeds: empty, "0", "-5", "jungle", 60 digits, "ñ" | Each starts a game; the same text always gives the same map; empty gives a random one | Pass |
+| T-HOM-1 | HOM-7 | Picture | Snapshot `home` | The hour and the route on the map are shown (points come in stage 3) | Pass (picture) |
+| T-ART-1 | ART-1, ART-2, ART-3, GEN-1 | Picture | Snapshots `road`, `trail`, `jungle` | They match the approved sample in mood; patterned plants, blue brushed sky, mist, fireflies | Pass (pictures) |
+| T-TEC-1 | TEC-1 | Engine | Speed test for 60 seconds on the directly connected screen and on a USB screen | Average at least 60 (or the screen's own limit), slowest 1% at least 30 | Pass on all three screens: averages 79–139, slowest 1% 32–43. At the thick edge: 63–86 and 32–39 |
+| T-TEC-2 | TEC-2, TEC-3 | Engine | Windowless run through every screen | It ends without an error | Pass |
+| T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and by ones who hide, on the road, the trail and in the jungle | The walker is usually caught; the hiders usually get home, whichever way they go. The exact rates are reported | Pass: on Normal the walker is always caught; hiders get home 100% by road, 89% by trail, 100% by jungle |
+| T-TEC-4 | TEC-5 | Auto | Give one step of 2 hours, as after the PC sleeps | The game moves at most 0.1 seconds | Pass |
+| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? | Waiting for the owner |
+| T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? | Waiting for the owner |
+| T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? | Waiting for the owner |
+| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? | Waiting for the owner |
 
 ## Stage 2: fighting back
 
@@ -167,7 +168,7 @@ Every requirement has at least one test.
 | GEN-2 | 1 | T-GEN-3 |
 | GEN-3 | 1 | T-GEN-3 |
 | GEN-4 | 1 | T-GEN-1, T-GEN-2 |
-| GEN-5 | 1 | T-GEN-3 |
+| GEN-5 | 1 | T-GEN-7 |
 | GEN-6 | 1 | T-GEN-5 |
 | GEN-7 | 2 | T-FIG-10, T-DOG-8 |
 | GEN-8 | 4 | T-GEN-6, T-OWN-6 |

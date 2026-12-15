@@ -55,6 +55,18 @@ public class JungleGeneratorTests
     }
 
     [Fact]
+    public void T_JRN_11c_ThickAtTheEdge()
+    {
+        World world = WorldGenerator.Create(5, 2);
+        var jungle = new JungleGenerator(world, B);
+        RoadPath main = world.Stretches[0].Main;
+        Vec2 outward = Vec2.FromHeading(main.HeadingAt(0) + Math.PI);
+        int inside = jungle.Near(main.PointAt(0) + outward * 150, 12).Count();
+        int edge = jungle.Near(main.PointAt(0) + outward * 304, 12).Count();
+        Assert.True(edge > inside * 2, $"Value: {edge} plants at the edge, {inside} inside");
+    }
+
+    [Fact]
     public void SamePlantsWhicheverWayYouCome()
     {
         World world = WorldGenerator.Create(5, 2);

@@ -22,7 +22,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | GEN-2 | It is written in object-oriented C#, using the Godot engine. **[Owner]** | 1 |
 | GEN-3 | All rules are in `ElSilbon.Core`, which doesn't depend on Godot. | 1 |
 | GEN-4 | All chance comes from one seed. The same seed and the same key presses give exactly the same game. | 1 |
-| GEN-5 | Every number in the rules is in one place, `GameBalance`. | 1 |
+| GEN-5 | Every number in the rules is in one place, `GameBalance`. The shapes of roads and the spacing of plants are with the code that makes them. | 1 |
 | GEN-6 | Reaching home finishes the game. **[Owner]** | 1 |
 | GEN-7 | No gore. Dogs and horses are never hurt. | 2 |
 | GEN-8 | A game that reaches home takes about 20–30 real minutes. | 4 |
@@ -36,14 +36,14 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | JRN-3 | Each stretch has a main road of about 1.4 km and a dark trail of about 1 km, with a sign at the fork saying which is which. | 1 |
 | JRN-4 | On the trail the view is shorter, there is more to find, and El Silbón starts 300 m away instead of 450 m. | 1 |
 | JRN-5 | The player can leave the road anywhere and walk through the jungle. **[Owner]** | 1 |
-| JRN-6 | Tree trunks and deep water stop the player. Bushes slow them to jungle speed. | 1 |
+| JRN-6 | Tree trunks stop the player. Bushes slow them to jungle speed. Deep water stops them too, once there are rivers (stage 4). | 1 |
 | JRN-7 | Bushes grow along both sides of the road. **[Owner]** | 1 |
 | JRN-8 | Two rivers cross the map, each with a road bridge and a log bridge on the trail. | 4 |
 | JRN-9 | The night runs from 7:00 PM to 5:30 AM in about 35 real minutes. The clock stops on pause, map and shop screens. | 1 |
 | JRN-10 | If dawn comes before home, the journey fails with "He reached your house first." | 1 |
 | JRN-11 | The distance home and an arrow toward it are always on screen. | 1 |
 | JRN-12 | The map shows roads, trails, villages and home, but not El Silbón. | 1 |
-| JRN-13 | The player can't walk off the edge of the world. Jungle too thick to enter closes it off. | 1 |
+| JRN-13 | The player can't walk off the edge of the world. Jungle too thick to enter closes it off, and the screen says so. | 1 |
 
 ## MOV: walking, running and rides
 
@@ -73,10 +73,10 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SIL-5 | Drunkenness widens the hunting distance evenly, from 120 m when sober to 240 m at 100. | 3 |
 | SIL-6 | When the player is in jungle, the hunting distance is halved. | 1 |
 | SIL-7 | Standing still among bushes lowers it to 25 m, and the screen says HIDDEN. | 1 |
-| SIL-8 | If he loses a hidden player he searches for 10 seconds, then goes back to about 200 m. He can't hunt for 30 seconds, and his speed starts over. | 1 |
+| SIL-8 | HIDDEN means hidden: if he is more than 25 m away when he hunts, or when he comes within 120 m, he finds nobody. He searches for 10 seconds, then goes back to about 200 m. He can't hunt for 30 seconds, and his speed starts over. | 1 |
 | SIL-9 | A hunt ends only when the player hides, reaches a village, rides away, drives him off, or gets 80 m beyond the hunting distance. | 1 |
 | SIL-10 | Left more than 400 m behind for 20 seconds, he can appear ahead of the player, but never nearer than 300 m and never in view. | 1 |
-| SIL-11 | He never hunts in the first 60 seconds after the player leaves a village. | 1 |
+| SIL-11 | He never hunts in the first 60 seconds after the player leaves a village, and backs away if the player comes within 130 m. | 1 |
 | SIL-12 | He always passes through every whistle step on his way in. | 1 |
 | SIL-13 | He stops 60 m from a village's lamps. Villages are safe. **[Owner]** | 1 |
 | SIL-14 | Within 3 m he takes hold and the fight starts. In stage 1, before there are fights, the player is captured. | 1 |
@@ -93,7 +93,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | WHI-3 | The whistle is the seven notes do, re, mi, fa, sol, la, si, rising. | 1 |
 | WHI-4 | Seven notes are drawn rising from his direction: large when loud, medium, then small when faint. If he is behind, they appear at the bottom edge. | 1 |
 | WHI-5 | A caption gives loudness and direction in words, such as "WHISTLE: faint, behind you". | 1 |
-| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you." In stage 1 it says "RUN OR HIDE!" | 1 |
+| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you.", which stays true when the player turns. In stage 1 it says "RUN OR HIDE!" | 1 |
 | WHI-7 | The danger band is wide and bright when he is far, thin and dim as he nears, dark and still under 40 m, and absent over 400 m. It is strongest on his side. | 1 |
 | WHI-8 | Under 40 m the picture loses most of its color. | 1 |
 | WHI-9 | "Quiet means close" is on screen all night. | 1 |

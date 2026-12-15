@@ -22,9 +22,12 @@ public static class WhistleModel
             : distance >= balance.SilentFrom ? WhistleLevel.Faint : WhistleLevel.Silent;
         double loudness = level is WhistleLevel.None or WhistleLevel.Silent ? 0
             : Quietest + (1 - Quietest) * (distance - balance.SilentFrom) / (balance.LoudFrom - balance.SilentFrom);
-        Direction direction = Math.Abs(bearing) <= Math.PI / 4 ? Direction.Ahead
-            : Math.Abs(bearing) >= 3 * Math.PI / 4 ? Direction.Behind
-            : bearing > 0 ? Direction.Right : Direction.Left;
-        return new WhistleReading(level, direction, bearing, loudness);
+        return new WhistleReading(level, DirectionOf(bearing), bearing, loudness);
     }
+
+    /// <summary>Each direction covers a quarter turn.</summary>
+    public static Direction DirectionOf(double bearing) =>
+        Math.Abs(bearing) <= Math.PI / 4 ? Direction.Ahead
+        : Math.Abs(bearing) >= 3 * Math.PI / 4 ? Direction.Behind
+        : bearing > 0 ? Direction.Right : Direction.Left;
 }

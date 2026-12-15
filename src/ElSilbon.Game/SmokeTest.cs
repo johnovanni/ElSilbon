@@ -123,6 +123,18 @@ public partial class SmokeTest : Node
         await Press(key, false);
     }
 
+    private async Task Type(string word)
+    {
+        foreach (char letter in word)
+        {
+            var key = (Key)char.ToUpperInvariant(letter);
+            Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Unicode = letter, Pressed = true });
+            Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = false });
+            Input.FlushBufferedEvents();
+            await Frames(1);
+        }
+    }
+
     /// <summary>T-CTL-1 and T-TEC-2: title, difficulty, night, map, pause and back, by keys alone.</summary>
     private async Task CheckJourney()
     {
@@ -141,12 +153,33 @@ public partial class SmokeTest : Node
         Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "the night doesn't start");
         await Tap(Key.M);
         Check(journey.CurrentMenu is MapScreen && journey.Night!.Game.Paused, "M doesn't open the map and stop the clock");
+        await Tap(Key.M);
+        Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "M doesn't close the map");
+        await Tap(Key.M);
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "Esc doesn't close the map");
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is PauseScreen && journey.Night!.Game.Paused, "Esc doesn't pause");
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is null && !journey.Night!.Game.Paused, "Go on doesn't go on");
+
+        // A made-up map word is used once. A typed one is kept.
+        string first = journey.Word;
+        journey.ShowTitle();
+        await Frames(2);
+        await Tap(Key.Enter);
+        Check(journey.Word != first && journey.Word != "", "Start from the title gives the same map again");
+        await Tap(Key.Escape);
+        for (int i = 0; i < 3; i++)
+            await Tap(Key.Down);
+        await Type("luna");
+        await Tap(Key.Up);
+        await Tap(Key.Up);
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is HowToPlayScreen, "the arrow keys don't lead out of the map word");
+        await Tap(Key.Escape);
+        await Tap(Key.Enter);
+        Check(journey.Word == "luna", $"the typed map word was lost: \"{journey.Word}\"");
         journey.QueueFree();
         await Frames(2);
     }
@@ -199,7 +232,7 @@ public partial class SmokeTest : Node
         foreach (double distance in new[] { 300.0, 200, 60 })
         {
             WhistleReading heard = WhistleModel.Read(new Vec2(distance, 0), new Vec2(0, 0), 0, b);
-            sounds.Play(new WhistleNote(0, heard.Loudness, heard.Bearing), new Vec2(0, 0), 0);
+            sounds.Play(new WhistleNote(0, heard.Level, heard.Loudness, heard.Bearing), new Vec2(0, 0), 0);
             AudioStreamPlayer3D whistle = sounds.LastWhistle!;
             Check(whistle.VolumeDb < last, $"the whistle isn't quieter at {distance} m");
             Check(whistle.Position.X > 9, "the whistle doesn't come from his side");
@@ -222,18 +255,21 @@ public partial class SmokeTest : Node
         {
             var night = new NightScreen(new GameOptions(word, difficulty, SilbonOn: word != "1"));
             bool ended = false;
+            string told = "";
             night.Ended += () => ended = true;
             AddChild(night);
             night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
-            for (int i = 0; i < 20_000 && !ended; i++)
+            for (int i = 0; i < 12_000 && !ended; i++)
             {
                 Vec2 here = night.Game.Player.Position;
                 double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
                 night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
-                night._Process(0.05);
+                night._Process(0.1);
+                told += night.Hud.Notice;
             }
 
             Check(ended, $"the night \"{word}\" never ended");
+            Check(word != "1" || told.Contains($"{night.Game.World.Places[1].Name}. You are safe among the lamps."), "nothing on screen says that the village is safe");
             Check(word != "1" || night.Game.Status == GameStatus.Home, "nobody hunted, and still Juan didn't get home");
             night.QueueFree();
         }

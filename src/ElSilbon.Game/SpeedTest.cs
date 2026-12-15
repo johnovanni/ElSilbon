@@ -16,6 +16,10 @@ public partial class SpeedTest : Node
     private NightView _view = null!;
     private Shown _moment = null!;
     private RoadPath _road = null!;
+    // The most plants of all are where the jungle closes. Set ELSILBON_EDGE to measure there.
+    private static readonly bool AtTheEdge = System.Environment.GetEnvironmentVariable("ELSILBON_EDGE") is not null;
+    private Vec2 _edge;
+    private double _edgeHeading;
     private double _lastTime;
     private int _warmUp = 120;
 
@@ -31,6 +35,8 @@ public partial class SpeedTest : Node
             SceneView.MostLines = lines;
         _moment = Samples.Make("whistle-faint")!;
         _road = _moment.World.Stretches[0].Main;
+        _edgeHeading = _road.HeadingAt(0) + Math.PI;
+        _edge = _road.PointAt(0) + Vec2.FromHeading(_edgeHeading) * 285;
         _view = new NightView(_moment.World, _moment.Jungle);
         AddChild(_view);
         AddChild(_hud);
@@ -49,7 +55,8 @@ public partial class SpeedTest : Node
         // Running along the road with slow looks to either side, and him always in front.
         double along = 100 + now * 7 % (_road.Length - 200);
         double heading = _road.HeadingAt(along) + 0.5 * Math.Sin(now * 0.4);
-        Shown moment = _moment with { Player = _road.PointAt(along), Heading = heading, Silbon = _road.PointAt(along + 50) };
+        Vec2 place = AtTheEdge ? _edge + Vec2.FromHeading(_edgeHeading + Math.PI / 2) * (20 * Math.Sin(now * 0.3)) : _road.PointAt(along);
+        Shown moment = _moment with { Player = place, Heading = AtTheEdge ? _edgeHeading + Math.Sin(now * 0.4) : heading, Silbon = _road.PointAt(along + 50) };
         _view.Show(moment, delta);
         _hud.Show(moment, delta);
 

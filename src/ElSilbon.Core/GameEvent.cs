@@ -13,7 +13,7 @@ public abstract record GameEvent
 }
 
 /// <param name="Note">From 0, do, to 6, si.</param>
-public sealed record WhistleNote(int Note, double Loudness, double Bearing) : GameEvent
+public sealed record WhistleNote(int Note, WhistleLevel Level, double Loudness, double Bearing) : GameEvent
 {
     public override bool HasPictureSign => true;
 }
@@ -41,6 +41,12 @@ public sealed record HiddenChanged(bool IsHidden) : GameEvent
 public sealed record VillageReached(Place Place) : GameEvent
 {
     public override string? Caption => $"{Place.Name}. You are safe among the lamps.";
+}
+
+/// <summary>The player has come to where the jungle closes.</summary>
+public sealed record EdgeReached : GameEvent
+{
+    public override string? Caption => "The jungle is too thick to go on here.";
 }
 
 public sealed record EncounterStarted(EncounterKind Kind) : GameEvent

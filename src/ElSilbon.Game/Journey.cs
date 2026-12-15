@@ -8,28 +8,39 @@ namespace ElSilbon.Game;
 /// <summary>Leads from the title through a night to its end, one screen at a time.</summary>
 public partial class Journey : Node
 {
+    private string _typed = "";
     private string _word = "";
     private Difficulty _difficulty = Difficulty.Normal;
     private Node? _behind;
     private Menu? _menu;
 
+    /// <summary>The word that makes this night's map.</summary>
+    public string Word => _word;
+
     public NightScreen? Night => _behind as NightScreen;
 
     public Menu? CurrentMenu => _menu;
 
-    public override void _Ready() => ShowTitle();
+    public override void _Ready()
+    {
+        GetWindow().Title = "El Silbón";
+        ShowTitle();
+    }
 
     public void ShowTitle()
     {
         PutBehind(new StillScene("title"));
-        Open(new TitleScreen(_word, AskDifficulty, () => ShowHowToPlay(ShowTitle), Quit));
+        Open(new TitleScreen(_typed, AskDifficulty, typed =>
+        {
+            _typed = typed;
+            ShowHowToPlay(ShowTitle);
+        }, Quit));
     }
 
     public void AskDifficulty(string word)
     {
-        _word = word.Trim();
-        if (_word == "")
-            _word = NewWord();
+        _typed = word;
+        _word = word.Trim() is { Length: > 0 } typed ? typed : NewWord();
         Open(new DifficultyScreen(difficulty =>
         {
             _difficulty = difficulty;
@@ -48,7 +59,7 @@ public partial class Journey : Node
         };
         night.Ended += () => Open(new EndScreen(night.Game, _word, StartNight, () =>
         {
-            _word = NewWord();
+            (_typed, _word) = ("", NewWord());
             StartNight();
         }, ShowTitle));
         Open(null);

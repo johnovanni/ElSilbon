@@ -24,6 +24,9 @@ public sealed class Player(Vec2 position, double heading)
 
     public bool IsHidden { get; private set; }
 
+    /// <summary>The player is pushing against jungle too thick to enter.</summary>
+    public bool IsAtEdge { get; private set; }
+
     public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt)
     {
         double forward = Math.Clamp(input.Forward, -1, 1);
@@ -35,6 +38,7 @@ public sealed class Player(Vec2 position, double heading)
         double speed = IsRunning ? (slow ? balance.RunJungle : balance.RunSpeed) : slow ? balance.WalkJungle : balance.WalkSpeed;
         if (forward < 0)
             speed *= balance.BackwardFactor;
+        IsAtEdge &= forward != 0;
         if (forward != 0)
             Move(Vec2.FromHeading(Heading) * (forward * speed * dt), world, jungle);
 
@@ -89,6 +93,7 @@ public sealed class Player(Vec2 position, double heading)
             to = plant.Position + outward * room + along * ((along.Dot(step) < 0 ? -1 : 1) * step.Length * 0.8);
         }
 
+        IsAtEdge = world.TerrainAt(to) == Terrain.ThickJungle;
         foreach (Vec2 choice in new[] { to, new Vec2(to.X, Position.Y), new Vec2(Position.X, to.Y) })
             if (world.TerrainAt(choice) != Terrain.ThickJungle)
             {

@@ -23,7 +23,7 @@ public partial class WhistleNotesView : Control
     {
         if (whistle.Loudness > 0)
             for (int i = 0; i < 7; i++)
-                _notes.Add((new WhistleNote(i, whistle.Loudness, whistle.Bearing), Life * 0.3));
+                _notes.Add((new WhistleNote(i, whistle.Level, whistle.Loudness, whistle.Bearing), Life * 0.3));
         QueueRedraw();
     }
 
@@ -42,7 +42,7 @@ public partial class WhistleNotesView : Control
         foreach ((WhistleNote note, double age) in _notes)
         {
             // Large when loud, small when faint, in three clear sizes.
-            float tall = note.Loudness > 0.58 ? 64 : note.Loudness > 0.31 ? 44 : 28;
+            float tall = note.Level switch { WhistleLevel.Loud => 64, WhistleLevel.Medium => 44, _ => 28 };
             float t = (float)(age / Life);
             Vector2 at = StartOf(note.Bearing) + RiseOf(note.Bearing) * ((note.Note - 3) * tall) - new Vector2(0, 70 * t);
             DrawNote(this, at, tall, Math.Min(1, (1 - t) * 2.5f));

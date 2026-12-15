@@ -24,13 +24,15 @@ public static class Snapshots
         room.QueueFree();
     }
 
-    public static void BuildScene(Node room, Shown shown)
+    public static void BuildScene(Node room, Shown shown, string? message = null)
     {
         var view = new NightView(shown.World, shown.Jungle);
         room.AddChild(view);
         view.Show(shown, 1, settled: true);
         var hud = new HudView();
         room.AddChild(hud);
+        if (message is not null)
+            hud.Tell(message);
         hud.Show(shown, 1, settled: true);
     }
 

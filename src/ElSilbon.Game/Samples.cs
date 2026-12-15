@@ -46,6 +46,7 @@ public static class Samples
             "jungle" => At(main, 500, turn: 0.4, side: 45),
             "fork" => At(first.Main, first.Fork + 16),
             "village" => At(first.Main, first.Main.Length - 48),
+            "edge" => At(first.Main, 0, turn: Math.PI, side: 0) with { Player = world.Places[0].Position - Vec2.FromHeading(first.Main.HeadingAt(0)) * 298 },
             "home" => At(last.Main, last.Main.Length - 34),
             "straight" => At(bare.Main, bare.Straight!.Value.From),
             "silbon" => At(main, onRoad, his: 9, hisBearing: 0.06),
@@ -82,7 +83,7 @@ public static class Samples
 
         return name switch
         {
-            "title" => new TitleScreen("", _ => { }, Nothing, Nothing),
+            "title" => new TitleScreen("", _ => { }, _ => { }, Nothing),
             "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
             "howto" => new HowToPlayScreen(Nothing) { Back = Nothing },
             "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },

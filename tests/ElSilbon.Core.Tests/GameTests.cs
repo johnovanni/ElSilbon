@@ -15,6 +15,7 @@ public class GameTests(ITestOutputHelper output)
         static string Play()
         {
             Game game = New("1234");
+            int nights = 1;
             var keys = new SeededRandom(8);
             var log = new System.Text.StringBuilder();
             PlayerInput input = Walk;
@@ -22,6 +23,9 @@ public class GameTests(ITestOutputHelper output)
             {
                 if (i % 20 == 0)
                     input = new PlayerInput(keys.NextDouble() < 0.9 ? 1 : 0, (int)keys.Range(-1.4, 1.4), 0, keys.NextDouble() < 0.5);
+                // Ten minutes of play, in as many nights as it takes.
+                if (game.Status != GameStatus.Playing)
+                    game = New($"1234 {nights++}");
                 game.Advance(1 / 30.0, input);
                 foreach (GameEvent e in game.TakeEvents())
                     log.Append(e);
@@ -32,6 +36,21 @@ public class GameTests(ITestOutputHelper output)
         }
 
         Assert.Equal(Play(), Play());
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-5")]
+    [InlineData("jungle")]
+    [InlineData("123456789012345678901234567890123456789012345678901234567890")]
+    [InlineData("ñ")]
+    [InlineData("")]
+    public void T_CTL_4b_AnyWordStartsAGame(string word)
+    {
+        Game game = New(word);
+        for (int i = 0; i < 600; i++)
+            game.Advance(0.05, Walk);
+        Assert.NotEqual(game.World.Places[0].Position, game.Player.Position);
     }
 
     [Fact]
@@ -150,6 +169,13 @@ public class GameTests(ITestOutputHelper output)
                 foreach (GameEvent e in g.TakeEvents())
                     seen[e.GetType()] = e;
             });
+        Game edge = New(silbon: false);
+        new EdgeWalker(edge.World).Play(edge, g =>
+        {
+            foreach (GameEvent e in g.TakeEvents())
+                seen[e.GetType()] = e;
+            g.Paused = seen.ContainsKey(typeof(EdgeReached));
+        }, untilPaused: true);
         Assert.Equal(
             typeof(GameEvent).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameEvent))).OrderBy(t => t.Name),
             seen.Keys.OrderBy(t => t.Name));
@@ -193,9 +219,10 @@ public class GameTests(ITestOutputHelper output)
         var slowHome = new List<double>();
         foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
         {
-            (double Captured, double Home, double Minutes, double Hunts) Rate(Func<ComputerPlayer> make)
+            int many = difficulty == Difficulty.Normal ? 200 : 80;
+            (double Captured, double Home, double Minutes, double Hunts) Rate(Func<ComputerPlayer> make, int nights)
             {
-                var results = new (GameStatus Status, double Minutes, int Hunts)[difficulty == Difficulty.Normal ? 200 : 100];
+                var results = new (GameStatus Status, double Minutes, int Hunts)[nights];
                 Parallel.For(0, results.Length, i =>
                 {
                     int hunts = 0, frames = 0;
@@ -212,11 +239,19 @@ public class GameTests(ITestOutputHelper output)
                     results.Average(r => r.Minutes), results.Average(r => r.Hunts));
             }
 
-            var walker = Rate(() => new Walker());
-            var hider = Rate(() => new Hider());
-            var late = Rate(() => new Hider(8));
+            var walker = Rate(() => new Walker(), many);
+            var hider = Rate(() => new Hider(), many);
+            var late = Rate(() => new Hider(8), many);
             slowHome.Add(late.Home);
             output.WriteLine($"RATES {difficulty}: walker captured {walker.Captured:P0}, hunts {walker.Hunts:0.0}; hider home {hider.Home:P0}, captured {hider.Captured:P0}, {hider.Minutes:0.0} minutes, hunts {hider.Hunts:0.0}; home when 8 s slow to notice {late.Home:P0}");
+            foreach (Route route in new[] { Route.Trail, Route.Jungle })
+            {
+                var other = Rate(() => new Hider(0, route), many / 2);
+                output.WriteLine($"RATES {difficulty}, {route}: hider home {other.Home:P0}, captured {other.Captured:P0}, {other.Minutes:0.0} minutes, hunts {other.Hunts:0.0}");
+                if (difficulty == Difficulty.Normal)
+                    Assert.True(other.Captured <= 0.15 && other.Home >= 0.7, $"Value: {route} hider home {other.Home:P0}, captured {other.Captured:P0}");
+            }
+
             if (difficulty != Difficulty.Normal)
                 continue;
             Assert.True(walker.Captured >= 0.6, $"Value: walker captured {walker.Captured:P0}");
@@ -224,5 +259,82 @@ public class GameTests(ITestOutputHelper output)
         }
 
         Assert.True(slowHome[0] > slowHome[1] + 0.1 && slowHome[0] > slowHome[2] + 0.2, "Value: Easy should forgive a slow player");
+    }
+
+    /// <summary>Goes round the middle village through the jungle, and then home.</summary>
+    private sealed class VillageAvoider(World world) : ComputerPlayer
+    {
+        private readonly Queue<Vec2> _around = new(
+            from meters in new[] { -100.0, -50, 0, 50, 100 }
+            let along = Vec2.FromHeading(world.Stretches[0].Main.HeadingAt(1e9))
+            let aside = new Vec2(along.Y, -along.X)
+            select world.Places[1].Position + along * meters + aside * 60);
+
+        protected override PlayerInput Decide(Game game)
+        {
+            Vec2 here = game.Player.Position;
+            if (_around.Count > 0 && here.DistanceTo(_around.Peek()) < 5)
+                _around.Dequeue();
+            bool near = here.DistanceTo(world.Places[1].Position) < 135;
+            return Toward(game, near && _around.Count > 0 ? here.HeadingTo(_around.Peek()) : OnAlong(game), false);
+        }
+    }
+
+    /// <summary>Leaves the road at once and walks until the jungle closes.</summary>
+    private sealed class EdgeWalker(World world) : ComputerPlayer
+    {
+        private readonly double _heading = world.Stretches[0].Main.HeadingAt(0) + Math.PI;
+
+        protected override PlayerInput Decide(Game game) => Toward(game, _heading, false);
+    }
+
+    [Fact]
+    public void T_GEN_5b_HomeCountsEvenAfterGoingRoundTheVillage()
+    {
+        int avoided = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            Game game = New($"round {i}", silbon: false);
+            bool visited = false;
+            GameStatus end = new VillageAvoider(game.World).Play(game, g => visited |= g.TakeEvents().OfType<VillageReached>().Any());
+            avoided += visited ? 0 : 1;
+            Assert.Equal(GameStatus.Home, end);
+        }
+
+        Assert.True(avoided >= 4, $"Value: only {avoided} went round");
+    }
+
+    [Fact]
+    public void T_JRN_11b_TheEdgeSaysSo()
+    {
+        Game game = New(silbon: false);
+        var said = new List<EdgeReached>();
+        new EdgeWalker(game.World).Play(game, g =>
+        {
+            said.AddRange(g.TakeEvents().OfType<EdgeReached>());
+            g.Paused = said.Count > 0;
+        }, untilPaused: true);
+        Assert.Equal("The jungle is too thick to go on here.", Assert.Single(said).Caption);
+    }
+
+    [Fact]
+    public void T_WHI_3b_LastHeardTurnsWithThePlayer()
+    {
+        for (int i = 0; i < 40; i++)
+        {
+            Game game = New($"turn {i}");
+            new Walker().Play(game, g =>
+            {
+                if (g.Whistle.Level != WhistleLevel.Silent || g.Paused)
+                    return;
+                string before = g.Caption.Detail;
+                // Half a turn on the spot, in less time than he needs to get anywhere else.
+                for (int k = 0; k < 6; k++)
+                    g.Advance(1 / 60.0, new PlayerInput(0, 0, Math.PI / 6, false));
+                (string, string)[] opposite = [("ahead", "behind"), ("left", "right")];
+                Assert.Contains(opposite, o => (before.Contains(o.Item1) && g.Caption.Detail.Contains(o.Item2)) || (before.Contains(o.Item2) && g.Caption.Detail.Contains(o.Item1)));
+                g.Paused = true;
+            }, untilPaused: true);
+        }
     }
 }

@@ -17,6 +17,8 @@ public abstract partial class Menu : CanvasLayer
 
     protected VBoxContainer Column { get; } = Style.Column(18);
 
+    protected virtual string BackKeys => "Esc";
+
     /// <summary>How dark the scene behind becomes.</summary>
     protected virtual float Shade => 0.55f;
 
@@ -36,7 +38,7 @@ public abstract partial class Menu : CanvasLayer
         Column.OffsetBottom -= 34;
 
         PanelContainer keys = Style.Box(30, 6);
-        keys.AddChild(Style.Text("↑ ↓ choose     Enter select" + (Back is null ? "" : "     Esc back"), 26, Style.Pale, false));
+        keys.AddChild(Style.Text("↑ ↓ choose     Enter select" + (Back is null ? "" : $"     {BackKeys} back") + "     F11 window", 26, Style.Pale, false));
         all.AddChild(keys);
         Style.Pin(keys, Control.LayoutPreset.CenterBottom, 24);
         Input.MouseMode = Input.MouseModeEnum.Visible;
