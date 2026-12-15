@@ -50,3 +50,6 @@ The blur of distant things alone is the slowest effect: 66 average in an earlier
 1080 lines. It needs another look in stage 3, when drinking is built.
 
 **D11. Godot runs our C# on .NET 11,** the newest on your PC, though our projects ask for .NET 10. It works without errors.
+
+**D12. The villages have invented names:** La Ceiba, El Samán, Las Garzas, El Morrocoy and El Merey. They are ordinary Venezuelan words for trees and
+animals, and not meant to be real villages. If you would like real places near Guanarito, tell me.
