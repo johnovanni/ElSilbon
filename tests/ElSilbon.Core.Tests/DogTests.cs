@@ -102,7 +102,7 @@ public class DogTests
         scene = new Scene(2, 199);
         scene.Go(0.5);
         Assert.True(scene.Pack.IsGrowling);
-        Assert.Equal("YOUR DOGS GROWL. HE IS TO YOUR RIGHT.", Assert.Single(scene.Events.OfType<DogsGrowl>()).Caption);
+        Assert.Equal("YOUR DOGS GROWL AND POINT AT HIM!", Assert.Single(scene.Events.OfType<DogsGrowl>()).Caption);
         Assert.All(scene.Pack.Friends, d => Assert.Equal(0, Vec2.WrapAngle(d.Heading - d.Position.HeadingTo(scene.Him.Position)), 2));
     }
 
@@ -240,6 +240,54 @@ public class DogTests
                 Assert.InRange(d.Position.DistanceTo(scene.Player), 0, 12);
             });
             Assert.False(scene.Pack.IsGrowling);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_6c_AVillageRestsADogThatIsStillAttacking()
+    {
+        var scene = new Scene(1, 30, bravery: 1);
+        scene.Pack.Send(scene.Him, 30);
+        scene.Go(3);
+        Assert.True(scene.First.IsBiting);
+        scene.Pack.Rest(scene.Player);
+        scene.Go(15);
+        Assert.True(scene.First is { State: DogState.Following, IsTired: false, IsBiting: false });
+    }
+
+    [Fact]
+    public void T_DOG_3c_ADogThatComesBackJoinsTheFight()
+    {
+        var scene = new Scene(1, 30, bravery: 0);
+        scene.Pack.Send(scene.Him, 30);
+        scene.Go(50);
+        Assert.Equal(DogState.Away, scene.First.State);
+        scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
+        scene.Fight = new Fight(GameBalance.For(Difficulty.Easy) with { GripPerSecond = 0 });
+        scene.Go(80);
+        // It came back, and lost its nerve again, or not: but it didn't just look on.
+        Assert.Contains(DogDeed.CameBack, scene.Deeds);
+        Assert.True(scene.Deeds.Count(d => d is DogDeed.RanOff or DogDeed.Attacked) >= 1);
+        Assert.False(scene.First.IsReady);
+    }
+
+    [Fact]
+    public void T_DOG_8b_TheScreenSaysThatADogHoldsHim()
+    {
+        for (int i = 0; ; i++)
+        {
+            Game game = new(new GameOptions($"holds {i}", Difficulty.Normal));
+            bool bitten = false;
+            new Fighter(1, true, i).Play(game, g =>
+            {
+                if (g.Fight is not null || !g.Dogs.Friends.Any(d => d.IsBiting))
+                    return;
+                bitten = true;
+                Assert.StartsWith("A DOG HOLDS HIM", g.Caption.Main.Replace("THE DOGS HOLD HIM", "A DOG HOLDS HIM"));
+                Assert.Contains("RUN OR HIDE", g.Caption.Main);
+            });
+            if (bitten)
+                return;
         }
     }
 

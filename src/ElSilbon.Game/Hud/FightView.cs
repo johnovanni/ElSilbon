@@ -83,7 +83,7 @@ public partial class FightView : Control
             !cat && have.CatStrikes > 0 ? "2:  TAKE THE CAT-O'-NINE-TAILS" : null,
         }.Where(w => w is not null));
         _ways.Visible = _ways.Text != "";
-        _now.Visible = have.InHand == DefenseKind.Whip && fight.IsInRing;
+        _now.Visible = have.InHand == DefenseKind.Whip && CountsDouble(fight);
         _blow.Visible = _sinceBlow < BlowSeconds;
         Put(_now, Ring + new Vector2(0, RingRadius + 46));
         Put(_blow, new Vector2(Size.X / 2, Size.Y * 0.72f));
@@ -99,6 +99,9 @@ public partial class FightView : Control
 
         QueueRedraw();
     }
+
+    /// <summary>Only when a strike would really count double: not while the arm is still busy.</summary>
+    private static bool CountsDouble(FightShown fight) => fight is { IsInRing: true, Readiness: >= 1 };
 
     public void Struck(Struck blow)
     {
@@ -165,8 +168,9 @@ public partial class FightView : Control
         DrawSetTransform(Vector2.Zero);
         if (now.Belongings.InHand == DefenseKind.Whip)
         {
-            DrawArc(Ring, RingRadius, 0, Mathf.Tau, 64, new Color(Style.Dark, 0.9f), fight.IsInRing ? 28 : 18, true);
-            DrawArc(Ring, RingRadius, 0, Mathf.Tau, 64, fight.IsInRing ? Style.Green : Style.Edge, fight.IsInRing ? 18 : 9, true);
+            bool doubled = CountsDouble(fight);
+            DrawArc(Ring, RingRadius, 0, Mathf.Tau, 64, new Color(Style.Dark, 0.9f), doubled ? 28 : 18, true);
+            DrawArc(Ring, RingRadius, 0, Mathf.Tau, 64, doubled ? Style.Green : Style.Edge, doubled ? 18 : 9, true);
         }
 
         DogShown[] biting = Biting(now);

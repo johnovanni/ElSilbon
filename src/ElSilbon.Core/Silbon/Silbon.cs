@@ -52,6 +52,9 @@ public sealed class Silbon
             _state = new Holding();
     }
 
+    /// <summary>A dog holds on to him, and he can't go anywhere.</summary>
+    public bool IsBitten => _bitten;
+
     /// <summary>Something hurts him, or frightens him.</summary>
     public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
 
@@ -116,12 +119,23 @@ public sealed class Silbon
         Position = OutsideVillages(Position);
     }
 
-    /// <summary>Away from the player, whatever is in the way.</summary>
+    /// <summary>Away from the player, through trees, but round the villages.</summary>
     internal void Flee(Vec2 player, double speed, double dt)
     {
         Vec2 away = Position == player ? new Vec2(0, 1) : (Position - player).Normalized();
-        Position += away * (speed * dt);
+        Vec2 to = Position + away * (speed * dt);
         Speed = speed;
+        double limit = Balance.LampReach + Balance.VillageLimit;
+        if (World.Places.FirstOrDefault(p => p.Position.DistanceTo(to) < limit) is { } village)
+        {
+            Vec2 middle = village.Position;
+            double at = middle.HeadingTo(Position);
+            // Whichever way round is the shorter to where he is going.
+            double onward = Vec2.WrapAngle(Math.Atan2(away.X, away.Y) - at);
+            to = middle + Vec2.FromHeading(at + (onward < 0 ? -1 : 1) * speed * dt / limit) * limit;
+        }
+
+        Position = to;
     }
 
     internal bool IsOutsideVillages(Vec2 p) => OutsideVillages(p) == p;

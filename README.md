@@ -13,15 +13,24 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 | S or ↓ | Go back |
 | A D or ← →, or the mouse | Turn |
 | Shift | Run, for up to 15 seconds |
+| E | Do what the screen names: pick something up, or give a dog an arepa |
+| Space, or a click | Strike with what is in hand |
+| 1, 2 | Take the whip, or the cat-o'-nine-tails, in hand |
+| 3 | Throw chili |
+| F | Send the dogs at him, within 40 meters |
 | M | Map |
 | Esc | Pause |
 | F11 | Full screen or a window |
 
 To hide, step off the road among the bushes and stand still until the screen says HIDDEN. Then he can't find you. Don't walk until he has gone.
 
+If he takes hold of you, strike with the whip while his swinging sack is in the ring: it counts double. When his courage reaches 0 he runs, and stays away for two minutes.
+When his grip reaches 100 he has you. Dogs warn you, and attack him by themselves when he takes hold.
+
 ## What is here
 
-This is stage 1, the night road: one village to leave, one to pass through, and home. There are no dogs, weapons, parties or rides yet.
+This is stage 2, fighting back: one village to leave, one to pass through, and home, with a whip, chili, dogs and, now and then, a cat-o'-nine-tails. There are no
+parties, shops or rides yet.
 
 ## What it needs
 
@@ -30,7 +39,7 @@ This is stage 1, the night road: one village to leave, one to pass through, and 
 
 ## For building and checking
 
-- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about five minutes.
+- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about six minutes.
 - Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.

@@ -82,6 +82,16 @@ public class FightTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void T_FIG_1c_LostIsLostEvenWithADogOnHim()
+    {
+        var fight = new Fight(GameBalance.For(Difficulty.Hard));
+        while (fight.Grip < 100)
+            fight.Step(Dt);
+        fight.Loosen(2);
+        Assert.True(fight.IsLost);
+    }
+
+    [Fact]
     public void T_FIG_2_OneStruggleASecond()
     {
         Game game = Held();
@@ -106,13 +116,13 @@ public class FightTests(ITestOutputHelper output)
         WaitForRing(game, true);
         WaitForRing(game, false);
         Assert.Equal((-6, -7), Change(game, PlayerActions.Strike));
-        Assert.Equal(new Struck(DefenseKind.Whip, false), game.TakeEvents().OfType<Struck>().Single());
+        Assert.True(game.TakeEvents().OfType<Struck>().Single() is { Kind: DefenseKind.Whip, IsTimed: false, Caption: "YOU HIT HIM! HIS COURAGE IS 93" });
         Wait(game, 1.4);
         Assert.Equal((0, 0), Change(game, PlayerActions.Strike));
         Wait(game, 0.1);
         WaitForRing(game, true);
         Assert.Equal((-12, -14), Change(game, PlayerActions.Strike));
-        Assert.Equal(new Struck(DefenseKind.Whip, true), game.TakeEvents().OfType<Struck>().Single());
+        Assert.True(game.TakeEvents().OfType<Struck>().Single() is { Kind: DefenseKind.Whip, IsTimed: true });
     }
 
     [Fact]
@@ -291,6 +301,29 @@ public class FightTests(ITestOutputHelper output)
             }, untilPaused: true);
             Assert.True(game.Status == GameStatus.Home || (gone > 120 && game.Silbon.Courage == 100), $"Value: {game.Status} after {gone}");
             Assert.True(game.Whistle.Level is WhistleLevel.None or WhistleLevel.Loud);
+        }
+    }
+
+    [Fact]
+    public void T_FIG_8b_HeFleesRoundAVillage()
+    {
+        GameBalance b = GameBalance.For(Difficulty.Normal);
+        World world = WorldGenerator.Create(3, 2, b);
+        Vec2 village = world.Places[1].Position;
+        for (int i = 0; i < 12; i++)
+        {
+            // The player, then him, then the village, all in line or nearly so.
+            Vec2 toward = Vec2.FromHeading(i * Math.PI / 6);
+            var him = new Silbon(village - toward * 110 + new Vec2(i % 3 - 1, 0), world, b, new SeededRandom(1));
+            Vec2 player = village - toward * 113;
+            him.Frighten(100);
+            for (int k = 0; k < 60 * 25; k++)
+            {
+                him.Step(new SilbonSenses(player, 0, false, false, false, 999, 250), Dt);
+                Assert.True(him.Position.DistanceTo(village) >= b.LampReach + b.VillageLimit - 0.01, $"Value: among the lamps after {k * Dt:0.0} s");
+            }
+
+            Assert.True(him.Position.DistanceTo(player) >= 495, $"Value: {him.Position.DistanceTo(player):0} m");
         }
     }
 

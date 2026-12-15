@@ -9,7 +9,8 @@ public sealed class Fight(GameBalance balance)
     /// <summary>From 0 to 100. At 100 Juan is lost.</summary>
     public double Grip { get; private set; }
 
-    public bool IsLost => Grip >= GripMost;
+    /// <summary>Once his grip has reached 100, nothing can loosen it any more.</summary>
+    public bool IsLost { get; private set; }
 
     /// <summary>From -1, at the left, to 1, at the right, like a pendulum: slowest at both ends.</summary>
     public double SackSwing => -Math.Cos(2 * Math.PI * _time / balance.SwingSeconds);
@@ -21,6 +22,7 @@ public sealed class Fight(GameBalance balance)
     {
         _time += dt;
         Grip = Math.Min(GripMost, Grip + balance.GripPerSecond * dt);
+        IsLost |= Grip >= GripMost;
     }
 
     public void Loosen(double by) => Grip = Math.Max(0, Grip - by);

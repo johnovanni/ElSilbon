@@ -104,18 +104,25 @@ public partial class NightScreen(GameOptions options) : Node
             return;
         }
 
+        // A pause stops the messages too.
+        if (Game.Paused)
+            return;
         Game.Advance(delta, Keys.Read());
         foreach (GameEvent e in Game.TakeEvents())
         {
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
-            else if (e is Struck blow)
+            else if (e is Struck blow && Game.Fight is not null)
                 _hud.Fight.Struck(blow);
+            else if (e is Struck)
+                _hud.Tell(e.Caption!, 3);
             else if (e is Refused)
-                _hud.Tell(e.Caption!, 2.5);
+                _hud.Tell(e.Caption!, 2.5, isRefusal: true);
+            else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
+                continue; // It is drawn, with its name.
             else if (e is VillageReached or EdgeReached or Told or DogDid or DogsGrowl or DrivenAway)
-                _hud.Tell(e.Caption!);
+                _hud.Tell(e.Caption!, matters: e is DrivenAway);
         }
 
         Shown now = Shown.From(Game);

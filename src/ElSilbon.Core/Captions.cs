@@ -11,7 +11,7 @@ public sealed record CaptionText(string Main, string Detail)
 public static class Captions
 {
     public static CaptionText Whistle(WhistleReading now, Direction lastHeard, bool movingAway, Difficulty difficulty,
-        bool hidden = false, bool reaching = false)
+        bool hidden = false, bool reaching = false, int biting = 0)
     {
         (string loudness, string meaning) = now.Level switch
         {
@@ -21,6 +21,8 @@ public static class Captions
             WhistleLevel.Faint => ("faint", "He is NEAR."),
             _ => ("", ""),
         };
+        if (biting > 0)
+            return new(biting == 1 ? "A DOG HOLDS HIM! RUN OR HIDE!" : "THE DOGS HOLD HIM! RUN OR HIDE!", $"He is {Words(now.Direction)}.");
         return now.Level switch
         {
             WhistleLevel.None => CaptionText.None,

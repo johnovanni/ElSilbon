@@ -11,7 +11,6 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
     private readonly Dog[] _all = [.. dogs];
     private readonly List<Dog> _friends = [];
-    private bool _wasHeld;
 
     public IReadOnlyList<Dog> All => _all;
 
@@ -48,7 +47,10 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         var events = new List<GameEvent>();
         foreach (Dog dog in _friends)
         {
-            dog.IsTired = false;
+            // One that is still at him is called off, or it would come back tired after all.
+            (dog.IsTired, dog.IsBiting) = (false, false);
+            if (dog.State == DogState.Attacking)
+                dog.State = DogState.Following;
             if (dog.State is not (DogState.Away or DogState.RunningOff))
                 continue;
             (dog.State, dog.Position) = (DogState.Following, player + Vec2.FromHeading(dog.Heading) * 8);
@@ -63,13 +65,13 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     public IReadOnlyList<GameEvent> Step(Vec2 player, double heading, Silbon? him, Fight? fight, double dt)
     {
         var events = new List<GameEvent>();
-        if (fight is not null && !_wasHeld)
+        // Nobody has to send them when he holds the player, and one that comes back meanwhile joins in.
+        if (fight is not null && _friends.Any(d => d.IsReady))
             events.AddRange(Order(him!));
-        _wasHeld = fight is not null;
         for (int i = 0; i < _friends.Count; i++)
             if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
                 events.Add(new DogDid(_friends[i], deed));
-        Warn(player, heading, him, events);
+        Warn(player, him, events);
         return events;
     }
 
@@ -159,7 +161,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             dog.Heading = Vec2.WrapAngle(Math.Atan2(way.X, way.Y));
     }
 
-    private void Warn(Vec2 player, double heading, Silbon? him, List<GameEvent> events)
+    private void Warn(Vec2 player, Silbon? him, List<GameEvent> events)
     {
         Dog[] here = [.. _friends.Where(d => d.State == DogState.Following)];
         bool before = IsGrowling;
@@ -170,6 +172,6 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         foreach (Dog dog in here)
             dog.Heading = dog.Position.HeadingTo(him!.Position);
         if (!before)
-            events.Add(new DogsGrowl(here.Length, WhistleModel.DirectionOf(Vec2.WrapAngle(player.HeadingTo(him!.Position) - heading))));
+            events.Add(new DogsGrowl(here.Length));
     }
 }

@@ -31,7 +31,7 @@ public sealed class Game
     private readonly Defending _defending;
     private Find? _findHere;
     private Dog? _dogHere;
-    private (bool Hidden, bool Reaching) _lastMoment;
+    private (bool Hidden, bool Reaching, int Biting) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
@@ -369,11 +369,11 @@ public sealed class Game
         }
 
         _cameNearer |= Whistle.Level > before.Level;
-        (bool, bool) momentBefore = _lastMoment;
-        _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance);
+        (bool, bool, int) momentBefore = _lastMoment;
+        _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance, Fight is null && Silbon.IsBitten ? Dogs.Friends.Count(d => d.IsBiting) : 0);
         if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
             || _lastMoment != momentBefore)
-            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching);
+            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
     }

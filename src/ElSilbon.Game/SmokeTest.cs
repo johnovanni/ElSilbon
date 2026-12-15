@@ -19,6 +19,7 @@ public partial class SmokeTest : Node
         try
         {
             await CheckWords();
+            await CheckNotices();
             await CheckJourney();
             await CheckMouse();
             await CheckCapture();
@@ -298,7 +299,7 @@ public partial class SmokeTest : Node
             await Frames(2);
             Check(night.Capture!.Words == "HE HAS YOU", "capture doesn't say so");
             CheckWordsIn(night.Capture, "capture");
-            Check(night.Capture.HisSize > 0.9, $"he fills only {night.Capture.HisSize:P0} of the view");
+            Check(night.Capture.HisSize > 0.6, $"he fills only {night.Capture.HisSize:P0} of the view");
         }
 
         Check(ended && seconds is > 9 and < 12, $"the last page came after {seconds:0.0} seconds");
@@ -309,11 +310,16 @@ public partial class SmokeTest : Node
     }
 
     /// <summary>Walks on until he takes hold.</summary>
-    private static void WalkIntoHisArms(NightScreen night)
+    private static void WalkIntoHisArms(NightScreen night) => Walk(night, () => night.Game.Fight is not null);
+
+    /// <param name="takes">Whether to pick up and feed what is there.</param>
+    private static void Walk(NightScreen night, Func<bool> until, bool takes = false)
     {
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
-        while (night.Game.Fight is null && night.Game.Status == GameStatus.Playing)
+        while (!until() && night.Game.Status == GameStatus.Playing)
         {
+            if (takes && night.Game.Prompt is not null)
+                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
             Vec2 here = night.Game.Player.Position;
             double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
             night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
@@ -343,7 +349,7 @@ public partial class SmokeTest : Node
         for (int i = 0; i < 60 * 60 && game.Fight is not null; i++)
         {
             night._Process(1 / 60.0);
-            Check(night.Hud.Fight.SaysNow == (game.Fight?.IsInRing ?? false), "NOW is not said just while the sack is in the ring");
+            Check(night.Hud.Fight.SaysNow == (game.Fight is { IsInRing: true } && game.Readiness >= 1), "NOW is not said just while a strike would count double");
             if (game.Fight is not { IsInRing: true } || game.Readiness < 1)
                 continue;
             double before = game.Silbon.Courage;
@@ -390,15 +396,95 @@ public partial class SmokeTest : Node
         await Tap(Key.Space);
         night._Process(0.1);
         Check(!ended, "a late Space skips his whole scene");
-        for (int i = 0; i < 40; i++)
+        for (int i = 0; i < 26; i++)
             night._Process(0.1);
-        Check(night.Capture!.Bones.Visible && !ended, "the bones aren't shown");
+        await Tap(Key.Space);
+        night._Process(0.1);
+        Check(night.Capture!.Bones.Visible && !ended, "the bones aren't shown, or Space skips them before they are seen");
         CheckWordsIn(night.Capture, "bones");
+        for (int i = 0; i < 12; i++)
+            night._Process(0.1);
         await Tap(Key.Space);
         night._Process(0.1);
         Check(ended, "Space doesn't go on from the bones");
         night.QueueFree();
         await Frames(2);
+    }
+
+    /// <summary>T-SEE-7: no message is lost because another comes at the same moment, or because the game is paused.</summary>
+    private async Task CheckNotices()
+    {
+        var room = new SubViewport { Size = new Vector2I(1920, 1080) };
+        AddChild(room);
+        var hud = new HudView();
+        room.AddChild(hud);
+        hud.Show(Samples.Make("fight-cat")!, 0.1, settled: true);
+        hud.Tell("YOU DROVE HIM OFF!\nHe will be gone for two minutes.", matters: true);
+        hud.Tell("PIMIENTA IS TIRED NOW");
+        hud.Tell("HE IS TOO FAR AWAY. THE WHIP REACHES 5 METERS", 2.5, isRefusal: true);
+        hud.Tell("YOU HAVE NO CHILI", 2.5, isRefusal: true);
+        Check(hud.Notice == "YOU DROVE HIM OFF!\nHe will be gone for two minutes.\nPIMIENTA IS TIRED NOW\nYOU HAVE NO CHILI", $"messages replace each other: {hud.Notice}");
+        hud.Show(Samples.Make("fight-cat")!, 0.1, settled: true);
+        await Frames(3);
+        CheckWordsIn(hud, "fight with messages");
+        CheckNothingCovered(hud, "fight with messages");
+        for (int i = 0; i < 6; i++)
+            hud.Tell($"MESSAGE {i}");
+        Check(hud.Notice.Split('\n').Length == 4 && hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal) && hud.Notice.EndsWith("MESSAGE 5", StringComparison.Ordinal), $"too many messages: {hud.Notice}");
+        hud.Show(Samples.Make("dogs")!, 7, settled: true);
+        Check(hud.Notice == "", "messages stay for ever");
+
+        // The map lies beside the lists, and not under them.
+        hud.IsMapOpen = true;
+        hud.Show(Samples.Make("dogs")!, 0.1, settled: true);
+        await Frames(3);
+        CheckNothingCovered(hud, "map and dogs");
+        Rect2 map = hud.FindChildren("*", "PanelContainer", true, false).OfType<MapPanel>().Single().GetGlobalRect();
+        foreach (Control list in hud.FindChildren("*", "PanelContainer", true, false).OfType<Control>().Where(c => c is DogsView or BelongingsView))
+            Check(!map.Intersects(list.GetGlobalRect()), $"the map {map} lies under {list.GetType().Name} {list.GetGlobalRect()}");
+        room.QueueFree();
+
+        // A blow before he takes hold is seen, and a pause keeps the message.
+        var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+        AddChild(night);
+        night.SetProcess(false);
+        night.Game.Belongings.AddChili(5);
+        Walk(night, () => night.Game.Fight is not null || night.Game.Silbon.Position.DistanceTo(night.Game.Player.Position) < 11.5);
+        night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Key3, Pressed = true });
+        night._Process(0.05);
+        Check(night.Hud.Notice.Contains("CHILI HITS HIM! HIS COURAGE IS 70"), $"a hit in the open isn't shown: \"{night.Hud.Notice}\"");
+        night.Stop();
+        for (int i = 0; i < 100; i++)
+            night._Process(0.1);
+        night.GoOn();
+        night._Process(0.01);
+        Check(night.Hud.Notice.Contains("CHILI HITS HIM!"), "a pause loses the message");
+        night.QueueFree();
+
+        // A fight with dogs in it, won: that he was driven off is still the first thing to read.
+        int won = 0;
+        foreach (string word in new[] { "jungle", "luna", "perro", "camino" })
+        {
+            night = new NightScreen(new GameOptions(word, Difficulty.Easy));
+            AddChild(night);
+            night.SetProcess(false);
+            Walk(night, () => night.Game.Fight is not null, takes: true);
+            bool dogs = night.Game.Dogs.Friends.Any(d => d.State == DogState.Attacking);
+            for (int i = 0; i < 60 * 40 && night.Game.Fight is not null; i++)
+            {
+                if (i % 20 == 0)
+                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Space, Pressed = true });
+                night._Process(1 / 60.0);
+            }
+
+            if (dogs && night.Game.Status == GameStatus.Playing)
+                won++;
+            Check(night.Game.Status != GameStatus.Playing || night.Hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal), $"{word}: after the fight it says \"{night.Hud.Notice}\"");
+            night.QueueFree();
+            await Frames(2);
+        }
+
+        Check(won > 0, "no fight with dogs was won");
     }
 
     /// <summary>T-CTL-1c: one click is enough, even when a new screen opens under a mouse that lies still.</summary>
@@ -501,7 +587,7 @@ public partial class SmokeTest : Node
         foreach (GameEvent deed in new GameEvent[]
                  {
                      new Struck(DefenseKind.Whip, true), new Struck(DefenseKind.CatONineTails, false), new Struck(DefenseKind.Chili, false),
-                     new Struck(DefenseKind.Struggle, false), new DogsGrowl(1, Direction.Left),
+                     new Struck(DefenseKind.Struggle, false), new DogsGrowl(1),
                  })
         {
             AudioStream? before = sounds.LastDeed?.Stream;

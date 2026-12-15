@@ -6,7 +6,7 @@ namespace ElSilbon.Game.Hud;
 /// <summary>The map, held up in front of Juan while the night goes on. The scene shows through it.</summary>
 public partial class MapPanel : PanelContainer
 {
-    private readonly MapView _map = new() { Ground = 0.3f, CustomMinimumSize = new Vector2(1240, 480) };
+    private readonly MapView _map = new() { Ground = 0.3f, CustomMinimumSize = new Vector2(1120, 480) };
 
     public override void _Ready()
     {

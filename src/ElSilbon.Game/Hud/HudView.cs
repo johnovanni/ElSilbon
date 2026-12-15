@@ -9,6 +9,7 @@ namespace ElSilbon.Game.Hud;
 public partial class HudView : CanvasLayer
 {
     private const double NoticeSeconds = 6;
+    private const int MostNotices = 3;
     private readonly CaptionView _caption = new();
     private readonly DangerBandView _band = new();
     private readonly WhistleNotesView _notes = new();
@@ -26,7 +27,7 @@ public partial class HudView : CanvasLayer
     private readonly DogsView _dogs = new();
     private readonly FightView _fight = new() { Visible = false };
     private readonly Control _walking = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-    private double _noticeLeft;
+    private readonly List<Message> _messages = [];
 
     public HudView() => Layer = 2;
 
@@ -78,9 +79,28 @@ public partial class HudView : CanvasLayer
     public string Notice => _notice.Visible ? _noticeWords.Text : "";
 
     /// <summary>Shows a message for a few seconds.</summary>
-    public void Tell(string words, double seconds = NoticeSeconds)
+    /// <param name="matters">It stays first, whatever else happens.</param>
+    /// <param name="isRefusal">Why a key did nothing. Only the last of these is of any use.</param>
+    public void Tell(string words, double seconds = NoticeSeconds, bool matters = false, bool isRefusal = false)
     {
-        (_noticeWords.Text, _noticeLeft, _notice.Visible) = (words, seconds, true);
+        _messages.RemoveAll(m => m.Words == words || (isRefusal && m.IsRefusal));
+        _messages.Insert(matters ? 0 : _messages.Count, new Message(words, matters, isRefusal) { Left = seconds });
+        while (_messages.Count > MostNotices)
+            _messages.RemoveAt(_messages.FindIndex(m => !m.Matters) is var i && i >= 0 ? i : _messages.Count - 1);
+        ShowMessages();
+    }
+
+    private void ShowMessages()
+    {
+        string all = string.Join("\n", _messages.Select(m => m.Words));
+        if (_noticeWords.Text != all)
+            _noticeWords.Text = all;
+        _notice.Visible = _messages.Count > 0;
+    }
+
+    private sealed record Message(string Words, bool Matters, bool IsRefusal)
+    {
+        public double Left { get; set; }
     }
 
     public void Show(Shown now, double dt, bool settled = false)
@@ -92,8 +112,10 @@ public partial class HudView : CanvasLayer
         _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
         _hidden.Visible = now.Hiding != "";
         Style.Say(_hiddenWords, now.Hiding, now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
-        _noticeLeft -= dt;
-        _notice.Visible = _noticeLeft > 0;
+        foreach (Message message in _messages)
+            message.Left -= dt;
+        _messages.RemoveAll(m => m.Left <= 0);
+        ShowMessages();
         if (IsMapOpen)
             _map.Show(now);
         _fight.Show(now, dt);

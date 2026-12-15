@@ -108,14 +108,16 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | FIG-1 | Two large bars show his grip, from 0 to 100, and his courage, from 100 to 0. | 2 |
 | FIG-2 | Grip rises 10 per second. At 100 the player is captured. At courage 0 he is driven off. | 2 |
-| FIG-3 | Courage comes back at 2 per second when nothing is attacking him. | 2 |
+| FIG-3 | Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds. | 2 |
 | FIG-4 | Struggle: always available, once per second, grip −3, courage −2. | 2 |
 | FIG-5 | Whip: once per 1.5 seconds, grip −6, courage −7. Both double if struck as the sack swings into the marked ring. **[Owner]** | 2 |
 | FIG-6 | Cat-o'-nine-tails: once per 2 seconds, grip −9, courage −14. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
 | FIG-7 | Chili: grip −30, courage −30, one use each, at most 5 carried. | 2 |
 | FIG-8 | The whip reaches 5 m and chili 12 m before he takes hold, with the same effect on courage. | 2 |
 | FIG-9 | The player does one thing at a time. | 2 |
-| FIG-10 | Struggling alone can't win away from home. On Normal, the whip wins about half the time with a quarter of strikes timed, and nearly always with half. | 2 |
+| FIG-10 | Struggling alone can't win away from home. On Normal, the whip wins from about one strike in three in the ring, and nearly always with two in five. On Easy it wins without timing. On Hard it takes about three in five. | 2 |
+| FIG-11 | The sack swings once in 1.6 seconds and is in the ring for half a second. The ring then turns green and says NOW. | 2 |
+| FIG-12 | Space or a click uses what is in hand, or struggles with bare hands. Out of reach it costs nothing, and the screen says why. | 2 |
 | FIG-11 | One rescue: if the player has danced that night, musicians arrive the first time he would be captured. He keeps his points and loses whip, cat-o'-nine-tails and chili. | 4 |
 
 ## DOG: dogs
@@ -173,7 +175,9 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-9 | The bridge: he waits at the far end. | 4 |
 | ENC-10 | Rainstorm: shorter view, soft lightning, quiet animals. | 4 |
 | ENC-11 | The first encounter is a gentle one and the last a hard one. | 4 |
-| ENC-12 | Chili bushes, coins, lost dogs and the cat-o'-nine-tails can be found on the way. **[Owner: defenses found]** | 2 |
+| ENC-12 | Chili bushes, lost dogs and the cat-o'-nine-tails can be found on the way. **[Owner: defenses found]** | 2 |
+| ENC-13 | Coins can be found on the way. | 3 |
+| ENC-14 | Until there are shops, Juan starts with a whip and 3 arepas from a friend, and a village gives 2 arepas the first time. | 2 |
 
 ## HOM: home
 

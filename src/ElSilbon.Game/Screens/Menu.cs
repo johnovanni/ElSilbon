@@ -17,6 +17,9 @@ public abstract partial class Menu : CanvasLayer
 
     protected VBoxContainer Column { get; } = Style.Column(18);
 
+    /// <summary>For this long the choices take no key or click, because the player may still be pressing one for the game.</summary>
+    protected virtual double DeafSeconds => 0;
+
     /// <summary>How dark the scene behind becomes.</summary>
     protected virtual float Shade => 0.55f;
 
@@ -40,6 +43,20 @@ public abstract partial class Menu : CanvasLayer
         all.AddChild(keys);
         Style.Pin(keys, Control.LayoutPreset.CenterBottom, 24);
         Input.MouseMode = Input.MouseModeEnum.Visible;
+        _buttons.FirstOrDefault()?.GrabFocus();
+        if (DeafSeconds > 0)
+            BeDeaf();
+    }
+
+    private async void BeDeaf()
+    {
+        foreach (Button button in _buttons)
+            button.Disabled = true;
+        await ToSignal(GetTree().CreateTimer(DeafSeconds), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(this) || !IsInsideTree())
+            return;
+        foreach (Button button in _buttons)
+            button.Disabled = false;
         _buttons.FirstOrDefault()?.GrabFocus();
     }
 
@@ -70,13 +87,14 @@ public abstract partial class Menu : CanvasLayer
         };
         button.AddThemeFontSizeOverride("font_size", 34);
         button.AddThemeColorOverride("font_color", Style.White);
+        button.AddThemeColorOverride("font_disabled_color", Style.Pale);
         button.AddThemeColorOverride("font_hover_color", Style.Whistle);
         button.AddThemeColorOverride("font_focus_color", Style.Whistle);
         button.AddThemeColorOverride("font_hover_pressed_color", Style.Whistle);
         button.AddThemeColorOverride("font_pressed_color", Style.Whistle);
         foreach ((string state, Color back, Color edge, int width) in new[]
                  {
-                     ("normal", Style.Panel, new Color(Style.Edge, 0.5f), 2), ("hover", new Color("#1c2c5a"), Style.Edge, 4),
+                     ("disabled", Style.Panel, new Color(Style.Edge, 0.5f), 2), ("normal", Style.Panel, new Color(Style.Edge, 0.5f), 2), ("hover", new Color("#1c2c5a"), Style.Edge, 4),
                      ("pressed", new Color("#2a3f7a"), Style.Edge, 4), ("focus", new Color(0, 0, 0, 0), Style.Edge, 5),
                  })
         {

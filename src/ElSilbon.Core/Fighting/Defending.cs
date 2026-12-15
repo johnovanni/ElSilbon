@@ -47,7 +47,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
             fight?.Loosen(way.Grip * times);
             him.Frighten(way.Courage * times);
             _busy = _busyFrom = way.Seconds;
-            events.Add(new Struck(way.Kind, timed));
+            events.Add(new Struck(way.Kind, timed, him.Courage));
             if (way.Spend(have) is { } words)
                 events.Add(new Told(words));
         }

@@ -125,6 +125,8 @@ public sealed partial class PauseScreen(string word, string why, Action resume, 
 
 public sealed partial class EndScreen(Core.Game game, string word, Action same, Action another, Action title) : Menu
 {
+    protected override double DeafSeconds => 0.8;
+
     protected override float Shade => game.Status == GameStatus.Home ? 0.6f : 0.88f;
 
     protected override void Fill()

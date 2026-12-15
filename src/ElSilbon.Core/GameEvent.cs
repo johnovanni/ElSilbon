@@ -62,10 +62,10 @@ public sealed record DogDid(Dog Dog, DogDeed Deed) : GameEvent
     public override bool HasPictureSign => true;
 }
 
-/// <summary>They have noticed him and point at him.</summary>
-public sealed record DogsGrowl(int Dogs, Direction Direction) : GameEvent
+/// <summary>They have noticed him and point at him. Where he is changes as the player turns, so the list of dogs says that.</summary>
+public sealed record DogsGrowl(int Dogs) : GameEvent
 {
-    public override string? Caption => $"YOUR {(Dogs == 1 ? "DOG GROWLS" : "DOGS GROWL")}. HE IS {Captions.Words(Direction).ToUpperInvariant()}.";
+    public override string? Caption => Dogs == 1 ? "YOUR DOG GROWLS AND POINTS AT HIM!" : "YOUR DOGS GROWL AND POINT AT HIM!";
 
     public override bool HasPictureSign => true;
 }
@@ -85,8 +85,16 @@ public sealed record Grabbed : GameEvent
 }
 
 /// <param name="IsTimed">Struck in the ring, and so twice as hard.</param>
-public sealed record Struck(DefenseKind Kind, bool IsTimed) : GameEvent
+/// <param name="CourageLeft">His, after the blow.</param>
+public sealed record Struck(DefenseKind Kind, bool IsTimed, double CourageLeft = 0) : GameEvent
 {
+    public override string? Caption => Kind switch
+    {
+        DefenseKind.Chili => "CHILI HITS HIM!",
+        DefenseKind.Struggle => "YOU STRUGGLE",
+        _ => "YOU HIT HIM!",
+    } + $" HIS COURAGE IS {Math.Ceiling(CourageLeft):0}";
+
     public override bool HasPictureSign => true;
 }
 

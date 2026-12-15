@@ -41,10 +41,10 @@ public partial class CaptureScene(Shown last) : CanvasLayer
         AddChild(_bones);
     }
 
-    /// <summary>For a player who has seen it before. The first part is too short to skip.</summary>
+    /// <summary>For a player who has seen it before. A Space meant for the fight doesn't do it.</summary>
     public void Skip()
     {
-        if (_bones.Visible)
+        if (_time > DarkFrom + DarkFor + 1)
             _time = Seconds;
     }
 
