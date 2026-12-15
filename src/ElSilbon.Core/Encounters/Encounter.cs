@@ -15,7 +15,7 @@ public sealed record EncounterScene(
     /// <summary>Nothing begins soon after a village, or when he is already close.</summary>
     public bool IsQuiet =>
         SecondsSinceVillage >= Balance.VillageGraceSeconds
-        && Silbon.State != SilbonStateKind.Hunting
+        && Silbon.State is not (SilbonStateKind.Hunting or SilbonStateKind.Holding or SilbonStateKind.DrivenOff)
         && Silbon.Position.DistanceTo(Player.Position) >= Balance.MoveHimOnlyBeyond;
 }
 

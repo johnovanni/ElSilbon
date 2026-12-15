@@ -53,7 +53,7 @@ public class WhistleTests
         foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
         {
             CaptionText silent = Captions.Whistle(At(39, 0), Direction.Behind, false, difficulty);
-            Assert.Equal("THE WHISTLE HAS STOPPED. RUN OR HIDE!", silent.Main);
+            Assert.Equal("THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!", silent.Main);
             Assert.Equal("Last heard: behind you.", silent.Detail);
         }
     }

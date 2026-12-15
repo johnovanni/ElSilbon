@@ -50,6 +50,37 @@ public sealed record EdgeReached : GameEvent
     public override string? Caption => "The jungle is too thick to go on here.";
 }
 
+/// <summary>He has taken hold. The view fills with him.</summary>
+public sealed record Grabbed : GameEvent
+{
+    public override string? Caption => "HE HAS HOLD OF YOU!";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <param name="IsTimed">Struck in the ring, and so twice as hard.</param>
+public sealed record Struck(DefenseKind Kind, bool IsTimed) : GameEvent
+{
+    public override bool HasPictureSign => true;
+}
+
+public sealed record DrivenAway : GameEvent
+{
+    public override string? Caption => "YOU DROVE HIM OFF! He will be gone for two minutes.";
+}
+
+/// <summary>Why nothing came of a key press.</summary>
+public sealed record Refused(string Why) : GameEvent
+{
+    public override string? Caption => Why;
+}
+
+/// <summary>Something worth knowing.</summary>
+public sealed record Told(string What) : GameEvent
+{
+    public override string? Caption => What;
+}
+
 public sealed record EncounterStarted(EncounterKind Kind) : GameEvent
 {
     public override bool HasPictureSign => true;

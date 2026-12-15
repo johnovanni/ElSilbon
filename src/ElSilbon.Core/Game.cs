@@ -27,9 +27,12 @@ public sealed class Game
     private double _rest = 1, _sinceTune = 99, _toNextNote;
     private int _note = NotesInTune;
     private bool _cameNearer;
+    private PlayerActions _pressed;
+    private readonly Defending _defending;
     private (bool Hidden, bool Reaching) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
+    private bool _isDrivenOff;
     private double _lastHeardHeading;
     private Direction _lastHeard = Direction.Behind;
 
@@ -49,6 +52,8 @@ public sealed class Game
         Vec2 start = Player.Position + Vec2.FromHeading(Player.Heading + side) * Balance.StartDistanceRoad;
         Silbon = new Silbon(start, World, Balance, _random.Fork("him"));
         _distanceBefore = Balance.StartDistanceRoad;
+        Belongings = new Belongings(Balance);
+        _defending = new Defending(Belongings, Balance);
         _route.Add(Player.Position);
         Listen();
     }
@@ -64,6 +69,14 @@ public sealed class Game
     public Silbon Silbon { get; }
 
     public GameClock Clock { get; }
+
+    public Belongings Belongings { get; }
+
+    /// <summary>Not null while he holds Juan, and after he has won.</summary>
+    public Fight? Fight { get; private set; }
+
+    /// <summary>From 0, just struck, to 1, ready for the next blow.</summary>
+    public double Readiness => _defending.Readiness;
 
     public GameStatus Status { get; private set; }
 
@@ -95,10 +108,13 @@ public sealed class Game
             return;
         _owed = Math.Min(_owed + realSeconds, MostSecondsAtOnce);
         _mouse += input.MouseTurn;
+        _pressed |= input.Pressed;
         while (_owed >= StepSeconds - 1e-9 && Status == GameStatus.Playing)
         {
             _owed -= StepSeconds;
-            Step(input with { MouseTurn = _mouse });
+            PlayerActions pressed = _pressed;
+            _pressed = PlayerActions.None;
+            Step(input with { MouseTurn = _mouse, Pressed = pressed });
             _mouse = 0;
         }
     }
@@ -108,7 +124,10 @@ public sealed class Game
         const double dt = StepSeconds;
         _played += dt;
         Clock.Advance(dt);
-        MovePlayer(input, dt);
+        if (Fight is null)
+            MovePlayer(input, dt);
+        else
+            Player.BeHeld(Player.Position.HeadingTo(Silbon.Position), Balance, dt);
         Terrain on = World.TerrainAt(Player.Position);
         Notice(on);
         Place? village = on == Terrain.Village ? World.VillageAt(Player.Position) : null;
@@ -127,9 +146,10 @@ public sealed class Game
                     Player.IsHidden, village is not null, _sinceVillage, ViewDistance), dt);
         }
 
+        Defend(input.Pressed, dt);
         Listen();
         Sing(dt);
-        if (_options.SilbonOn && Silbon.HasCaught)
+        if (Fight is { IsLost: true })
             End(GameStatus.Captured);
         else if (Clock.IsDawn)
             End(GameStatus.Dawn);
@@ -147,6 +167,31 @@ public sealed class Game
         _sinceStep += Player.Position.DistanceTo(before);
         if (_played >= _route.Count * RouteEvery)
             _route.Add(Player.Position);
+    }
+
+    private void Defend(PlayerActions pressed, double dt)
+    {
+        _defending.Step(dt);
+        if (!_options.SilbonOn)
+            return;
+        bool wasGone = _isDrivenOff;
+        _isDrivenOff = Silbon.State == SilbonStateKind.DrivenOff;
+        if (_isDrivenOff && !wasGone)
+            _events.Add(new DrivenAway());
+        if (Fight is null && Silbon.HasCaught)
+        {
+            Fight = new Fight(Balance);
+            _events.Add(new Grabbed());
+        }
+        else if (Fight is not null && !Silbon.HasCaught)
+        {
+            Fight = null;
+        }
+
+        Fight?.Step(dt);
+        double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
+        if (pressed != PlayerActions.None)
+            _events.AddRange(_defending.Press(pressed, Silbon, Fight, distance));
     }
 
     private void Notice(Terrain on)
@@ -183,7 +228,7 @@ public sealed class Game
         if (on != Terrain.Trail || !_trailsStarted.Add(World.NearestWay(Player.Position).Stretch.Index))
             return;
         double distance = Balance.StartDistanceTrail;
-        if (Silbon.Position.DistanceTo(Player.Position) < Balance.MoveHimOnlyBeyond)
+        if (Silbon.State == SilbonStateKind.DrivenOff || Silbon.Position.DistanceTo(Player.Position) < Balance.MoveHimOnlyBeyond)
             return;
         Vec2 place = Player.Position + Vec2.FromHeading(Player.Heading + _random.Range(-0.6, 0.6)) * distance;
         Silbon.PlaceAt(place + (place - Player.Position).Normalized() * 0.01, Player.Position);
@@ -225,7 +270,8 @@ public sealed class Game
         if (!_options.SilbonOn)
             return;
         (WhistleReading before, bool awayBefore) = (Whistle, _movingAway);
-        Whistle = WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
+        // Driven off, he is too frightened to whistle.
+        Whistle = Silbon.State == SilbonStateKind.DrivenOff ? default : WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
         if (Whistle.Level is not (WhistleLevel.None or WhistleLevel.Silent))
             _lastHeardHeading = Player.Heading + Whistle.Bearing;
         // It stays where it was when the player turns.

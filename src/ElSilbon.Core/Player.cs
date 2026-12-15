@@ -53,6 +53,15 @@ public sealed class Player(Vec2 position, double heading)
             : _still >= balance.StandStillSecondsToHide ? Cover.Hidden : Cover.Bushes;
     }
 
+    /// <summary>He holds Juan, who can't go anywhere and looks him in the face.</summary>
+    public void BeHeld(double toHim, GameBalance balance, double dt)
+    {
+        double off = Vec2.WrapAngle(toHim - Heading), most = balance.HeldTurnSpeed * dt;
+        Heading = Vec2.WrapAngle(Heading + Math.Clamp(off, -most, most));
+        UpdateBreath(false, balance, dt);
+        (_still, Cover) = (0, Cover.None);
+    }
+
     private void Turn(PlayerInput input, double forward, Terrain terrain, World world, GameBalance balance, double dt)
     {
         Heading = Vec2.WrapAngle(Heading + Math.Clamp(input.Turn, -1, 1) * balance.TurnSpeed * dt + input.MouseTurn);

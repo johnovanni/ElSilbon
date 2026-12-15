@@ -26,7 +26,7 @@ public static class Captions
             WhistleLevel.None => CaptionText.None,
             WhistleLevel.Silent when hidden => new("HE IS LOOKING FOR YOU. DON'T MOVE!", $"He is {Words(now.Direction)}. You may turn and look."),
             WhistleLevel.Silent when reaching => new("HE IS REACHING FOR YOU!", $"He is right {Words(now.Direction).Replace("straight ", "").Replace("ahead", "in front of you")}."),
-            WhistleLevel.Silent => new("THE WHISTLE HAS STOPPED. RUN OR HIDE!", $"Last heard: {Words(lastHeard)}."),
+            WhistleLevel.Silent => new("THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!", $"Last heard: {Words(lastHeard)}."),
             _ => new($"WHISTLE: {loudness}, {Words(now.Direction)}", difficulty == Difficulty.Easy ? meaning : ""),
         };
     }

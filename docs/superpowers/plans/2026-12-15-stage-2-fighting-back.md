@@ -22,7 +22,7 @@ no map, road or plant may change for a map word that was already used.
 |---|---|
 | No shops before stage 3 | Juan starts with a whip and 3 arepas from a friend. A village gives 2 more, once. Coins wait for the shops |
 | Keys | Space (or a click) uses what is in hand, or struggles with bare hands. 1 and 2 choose. 3 throws chili at once |
-| The sack | Swings once in 1.8 s. The ring is at the right end, where it is slowest, so it is inside for about 0.45 s. The ring then says NOW |
+| The sack | Swings once in 1.6 s. The ring is at the right end, where it is slowest, so it is inside for half a second. The ring then says NOW |
 | "Nothing is attacking him" (FIG-3) | Nothing has hit him for 2.5 s |
 | Before he takes hold | Whip and chili work in any direction, without timing. Too far away costs nothing and says so |
 | Where things are | One lost dog before the first fork and one in each middle village; more dogs and chili on the trails. The cat-o'-nine-tails is beside a trail in about half the short maps |

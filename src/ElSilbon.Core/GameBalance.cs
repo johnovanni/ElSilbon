@@ -48,6 +48,35 @@ public sealed record GameBalance
     public double StartDistanceRoad { get; init; } = 450;
     public double StartDistanceTrail { get; init; } = 300;
 
+    // The fight
+    public double GripPerSecond { get; init; } = 10;
+    public double CourageBackPerSecond { get; init; } = 2;
+    public double CalmAfterSeconds { get; init; } = 2.5;
+    public double HeldTurnSpeed { get; init; } = 7;
+    public double SwingSeconds { get; init; } = 1.6;
+    public double RingFrom { get; init; } = 0.55;
+    public double TimedFactor { get; init; } = 2;
+    public double StruggleSeconds { get; init; } = 1;
+    public double StruggleGrip { get; init; } = 3;
+    public double StruggleCourage { get; init; } = 2;
+    public double WhipSeconds { get; init; } = 1.5;
+    public double WhipGrip { get; init; } = 6;
+    public double WhipCourage { get; init; } = 7;
+    public double WhipReach { get; init; } = 5;
+    public double CatSeconds { get; init; } = 2;
+    public double CatGrip { get; init; } = 9;
+    public double CatCourage { get; init; } = 14;
+    public int CatStrikes { get; init; } = 8;
+    public double ChiliSeconds { get; init; } = 1;
+    public double ChiliGrip { get; init; } = 30;
+    public double ChiliCourage { get; init; } = 30;
+    public double ChiliReach { get; init; } = 12;
+    public int ChiliMost { get; init; } = 5;
+    public int ArepasAtStart { get; init; } = 3;
+    public double GoneDistance { get; init; } = 500;
+    public double GoneSeconds { get; init; } = 130;
+    public double FleeSpeed { get; init; } = 60;
+
     // Encounters
     public double StandingFarthest { get; init; } = 340;
     public double StandingSeconds { get; init; } = 90;
@@ -76,8 +105,8 @@ public sealed record GameBalance
 
     public static GameBalance For(Difficulty difficulty) => difficulty switch
     {
-        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, NightRealMinutes = 45 },
-        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, NightRealMinutes = 30 },
+        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 7, NightRealMinutes = 45 },
+        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 12, NightRealMinutes = 30 },
         _ => new(),
     };
 }

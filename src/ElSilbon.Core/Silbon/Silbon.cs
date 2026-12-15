@@ -3,6 +3,8 @@ namespace ElSilbon.Core;
 /// <summary>El Silbón, the Whistler. His behavior is in his states; what they share is here.</summary>
 public sealed class Silbon
 {
+    public const double CourageMost = 100;
+    private double _calm;
     private SilbonState _state = new Stalking();
     private double _noHuntFor;
     private double _fasterFor;
@@ -19,7 +21,11 @@ public sealed class Silbon
     /// <summary>How fast he moved in the last step.</summary>
     public double Speed { get; private set; }
 
-    public bool HasCaught { get; private set; }
+    /// <summary>He has taken hold of the player.</summary>
+    public bool HasCaught => State == SilbonStateKind.Holding;
+
+    /// <summary>From 100 to 0. At 0 he is driven off.</summary>
+    public double Courage { get; private set; } = CourageMost;
 
     internal World World { get; }
 
@@ -32,8 +38,23 @@ public sealed class Silbon
         Speed = 0;
         _noHuntFor -= dt;
         _fasterFor -= dt;
+        Recover(dt);
+        if (Courage <= 0 && State != SilbonStateKind.DrivenOff)
+            _state = new DrivenOff();
         _state = _state.Step(this, senses, dt);
-        HasCaught |= !senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance;
+        if (!senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
+            _state = new Holding();
+    }
+
+    /// <summary>Something hurts him, or frightens him.</summary>
+    public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
+
+    /// <summary>When nothing has hurt him for a moment, his courage comes back.</summary>
+    public void Recover(double dt)
+    {
+        _calm += dt;
+        if (_calm > Balance.CalmAfterSeconds)
+            Courage = Math.Min(CourageMost, Courage + Balance.CourageBackPerSecond * dt);
     }
 
     /// <summary>Moves him out of the player's sight to another place out of sight.</summary>
@@ -84,6 +105,14 @@ public sealed class Silbon
         Position += way.Normalized() * step;
         Speed = Math.Abs(step) / dt;
         Position = OutsideVillages(Position);
+    }
+
+    /// <summary>Away from the player, whatever is in the way.</summary>
+    internal void Flee(Vec2 player, double speed, double dt)
+    {
+        Vec2 away = Position == player ? new Vec2(0, 1) : (Position - player).Normalized();
+        Position += away * (speed * dt);
+        Speed = speed;
     }
 
     internal bool IsOutsideVillages(Vec2 p) => OutsideVillages(p) == p;
