@@ -34,10 +34,10 @@ public static class FindGenerator
                 finds.Add(new Find(FindKind.CatONineTails, FarFromMain(), 1));
             finds.Add(new Find(FindKind.Chili, OnTrail(0.74), Bunch()));
 
-            finds.Add(new Find(FindKind.Chili, OnMain(0.3), Bunch()));
+            // The road is easier, so there is less on it.
             if (stretch.Index > 0)
-                homes.Add(OnMain(0.45));
-            finds.Add(new Find(FindKind.Chili, OnMain(0.66), Bunch()));
+                homes.Add(OnMain(0.4));
+            finds.Add(new Find(FindKind.Chili, OnMain(0.6), Bunch()));
 
             Vec2 OnTrail(double share) => Beside(trail, trail.Length * (share + random.Range(-0.03, 0.03)), b.TrailHalfWidth + BesideTrail);
             Vec2 OnMain(double share) => Beside(main, main.Length * (share + random.Range(-0.04, 0.04)), b.RoadHalfWidth + BesideRoad);

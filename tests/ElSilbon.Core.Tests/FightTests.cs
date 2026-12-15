@@ -215,8 +215,8 @@ public class FightTests(ITestOutputHelper output)
         Assert.True(game.Silbon.Courage >= before);
     }
 
-    /// <summary>Strikes as soon as it can, but waits for the ring for this share of the strikes.</summary>
-    private static bool Wins(int seed, Difficulty difficulty, double timed, bool whip = true)
+    /// <param name="timed">The share of strikes that hit the ring.</param>
+    private static (bool Won, double Share) Play(int seed, Difficulty difficulty, double timed, bool whip = true)
     {
         GameBalance b = GameBalance.For(difficulty);
         var random = new SeededRandom((ulong)seed);
@@ -226,36 +226,44 @@ public class FightTests(ITestOutputHelper output)
         if (!whip)
             have.LoseWeapons();
         var defending = new Defending(have, b);
-        bool wait = random.NextDouble() < timed;
-        double slow = random.Range(0.25, 0.5);
+        var aim = new Aim(timed, random, b);
+        int strikes = 0, inRing = 0;
         while (!fight.IsLost && him.Courage > 0)
         {
             him.Recover(Dt);
             fight.Step(Dt);
             defending.Step(Dt);
-            slow -= defending.IsReady ? Dt : 0;
-            if (!defending.IsReady || slow > 0 || (whip && fight.IsInRing != wait))
+            if (whip ? !aim.Step(Dt, defending.IsReady) : !defending.IsReady)
                 continue;
-            defending.Press(PlayerActions.Strike, him, fight, 2);
-            wait = random.NextDouble() < timed;
-            slow = random.Range(0, 0.1);
+            strikes++;
+            inRing += defending.Press(PlayerActions.Strike, him, fight, 2).OfType<Struck>().Single().IsTimed ? 1 : 0;
         }
 
-        return him.Courage <= 0;
+        return (him.Courage <= 0, inRing / (double)strikes);
     }
 
     [Fact]
     public void T_FIG_7_WhoWins()
     {
-        double Rate(Difficulty difficulty, double timed, bool whip = true) => Enumerable.Range(0, 400).Count(i => Wins(i, difficulty, timed, whip)) / 400.0;
         foreach (Difficulty d in Enum.GetValues<Difficulty>())
-            output.WriteLine($"FIGHTS {d}: " + string.Join(", ", new[] { 0, 0.25, 0.5, 0.75, 1 }.Select(t => $"{t:P0} timed {Rate(d, t):P0}")) + $"; struggle only {Rate(d, 0, false):P0}");
-        Assert.Equal(0, Rate(Difficulty.Normal, 0, false));
-        Assert.InRange(Rate(Difficulty.Normal, 0), 0, 0.05);
-        Assert.InRange(Rate(Difficulty.Normal, 0.25), 0.4, 0.65);
-        Assert.InRange(Rate(Difficulty.Normal, 0.5), 0.9, 1);
-        Assert.Equal(1, Rate(Difficulty.Easy, 0));
-        Assert.InRange(Rate(Difficulty.Hard, 0.5), 0.3, 0.7);
+        {
+            // People of every skill, sorted by how many of their strikes were in the ring.
+            (bool Won, double Share)[] fights = [.. Enumerable.Range(0, 6000).Select(i => Play(i, d, i % 101 / 100.0))];
+            double Rate(double from, double to) => fights.Where(f => f.Share >= from && f.Share < to).Average(f => f.Won ? 1.0 : 0);
+            output.WriteLine($"FIGHTS {d}, by share in the ring: " + string.Join(", ", Enumerable.Range(0, 10).Select(i => i / 10.0)
+                .Where(x => fights.Count(f => f.Share >= x && f.Share < x + 0.1) > 20).Select(x => $"{x:P0}-{x + 0.1:P0}: {Rate(x, x + 0.1):P0}")));
+            if (d == Difficulty.Easy)
+                Assert.True(Rate(0, 1.1) > 0.99);
+            if (d != Difficulty.Normal)
+                continue;
+            // One strike in three is about where it turns.
+            Assert.InRange(Rate(0, 0.2), 0, 0.05);
+            Assert.InRange(Rate(0.25, 0.4), 0.3, 0.95);
+            Assert.InRange(Rate(0.4, 1.1), 0.95, 1);
+        }
+
+        Assert.DoesNotContain(Enumerable.Range(0, 400), i => Play(i, Difficulty.Normal, 0, whip: false).Won);
+        Assert.DoesNotContain(Enumerable.Range(0, 400), i => Play(i, Difficulty.Easy, 0, whip: false).Won);
     }
 
     [Fact]

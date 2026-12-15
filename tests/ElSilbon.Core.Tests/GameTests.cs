@@ -163,12 +163,16 @@ public class GameTests(ITestOutputHelper output)
     public void T_SEE_1_EverythingHeardCanBeSeen()
     {
         var seen = new Dictionary<Type, GameEvent>();
-        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker() })
+        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker(), new Fighter(0.5), new Fighter(0.2), new Fighter(1), new Fighter(0.7) })
             player.Play(New($"{seen.Count}"), g =>
             {
                 foreach (GameEvent e in g.TakeEvents())
                     seen[e.GetType()] = e;
             });
+        Game early = New();
+        early.Advance(0.1, new PlayerInput(0, 0, 0, false, PlayerActions.Strike));
+        foreach (GameEvent e in early.TakeEvents())
+            seen[e.GetType()] = e;
         Game edge = New(silbon: false);
         new EdgeWalker(edge.World).Play(edge, g =>
         {
@@ -276,14 +280,14 @@ public class GameTests(ITestOutputHelper output)
         foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
         {
             int many = difficulty == Difficulty.Normal ? 200 : 80;
-            (double Captured, double Home, double Minutes, double Hunts) Rate(Func<ComputerPlayer> make, int nights)
+            (double Captured, double Home, double Minutes, double Hunts) Rate(Func<int, ComputerPlayer> make, int nights)
             {
                 var results = new (GameStatus Status, double Minutes, int Hunts)[nights];
                 Parallel.For(0, results.Length, i =>
                 {
                     int hunts = 0, frames = 0;
                     bool hunted = false;
-                    GameStatus status = make().Play(New($"rate {i}", difficulty), g =>
+                    GameStatus status = make(i).Play(New($"rate {i}", difficulty), g =>
                     {
                         hunts += g.IsHunted && !hunted ? 1 : 0;
                         hunted = g.IsHunted;
@@ -295,17 +299,23 @@ public class GameTests(ITestOutputHelper output)
                     results.Average(r => r.Minutes), results.Average(r => r.Hunts));
             }
 
-            var walker = Rate(() => new Walker(), many);
-            var hider = Rate(() => new Hider(), many);
-            var late = Rate(() => new Hider(11), many);
+            var walker = Rate(_ => new Walker(), many);
+            var hider = Rate(_ => new Hider(), many);
+            var late = Rate(_ => new Hider(11), many);
             slowHome.Add(late.Home);
             output.WriteLine($"RATES {difficulty}: walker captured {walker.Captured:P0}, hunts {walker.Hunts:0.0}; hider home {hider.Home:P0}, captured {hider.Captured:P0}, {hider.Minutes:0.0} minutes, hunts {hider.Hunts:0.0}; home when 11 s slow to notice {late.Home:P0}");
             foreach (Route route in new[] { Route.Trail, Route.Jungle })
             {
-                var other = Rate(() => new Hider(0, route), many / 2);
+                var other = Rate(_ => new Hider(0, route), many / 2);
                 output.WriteLine($"RATES {difficulty}, {route}: hider home {other.Home:P0}, captured {other.Captured:P0}, {other.Minutes:0.0} minutes, hunts {other.Hunts:0.0}");
                 if (difficulty == Difficulty.Normal)
                     Assert.True(other.Captured <= 0.15 && other.Home >= 0.7, $"Value: {route} hider home {other.Home:P0}, captured {other.Captured:P0}");
+            }
+
+            foreach ((double timed, bool helped) in new[] { (0.0, true), (0.25, true), (0.5, true), (0.5, false) })
+            {
+                var fighter = Rate(i => new Fighter(timed, helped, i), many / 4);
+                output.WriteLine($"RATES {difficulty}: fighter, {timed:P0} timed{(helped ? ", dogs and chili" : ", whip only")}: home {fighter.Home:P0}, captured {fighter.Captured:P0}, {fighter.Minutes:0.0} minutes, hunts {fighter.Hunts:0.0}");
             }
 
             if (difficulty != Difficulty.Normal)

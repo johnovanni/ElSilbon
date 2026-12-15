@@ -28,6 +28,55 @@ internal abstract class ComputerPlayer
     }
 }
 
+/// <summary>
+/// Strikes once for every swing of the sack, as a person would: aims at the ring, and hits it this often. A miss is a little early or late.
+/// </summary>
+internal sealed class Aim(double hits, SeededRandom random, GameBalance balance)
+{
+    private double _time, _next = -1;
+
+    /// <returns>True when it is time to strike.</returns>
+    public bool Step(double dt, bool ready)
+    {
+        _time += dt;
+        if (_next < 0)
+            _next = balance.SwingSeconds / 2 + Off();
+        if (!ready || _time < _next)
+            return false;
+        // The swing after this one.
+        double swings = Math.Round((_time - balance.SwingSeconds / 2) / balance.SwingSeconds) + 1;
+        _next = balance.SwingSeconds * (swings + 0.5) + Off();
+        return true;
+    }
+
+    private double Off() => random.NextDouble() < hits ? random.Range(-0.2, 0.2) : (random.NextDouble() < 0.5 ? -1 : 1) * random.Range(0.28, 0.4);
+}
+
+/// <summary>Walks home by the road, takes what is there, and never hides: he fights with all he has.</summary>
+/// <param name="timed">The share of strikes that hit the ring.</param>
+internal sealed class Fighter(double timed, bool helped = true, int seed = 77) : ComputerPlayer
+{
+    private readonly SeededRandom _random = new((ulong)seed);
+    private Aim? _aim;
+
+    protected override PlayerInput Decide(Game game)
+    {
+        PlayerActions pressed = PlayerActions.None;
+        double near = game.Silbon.Position.DistanceTo(game.Player.Position);
+        if (helped && game.Prompt is not null)
+            pressed |= PlayerActions.Use;
+        if (helped && game.Whistle.Level == WhistleLevel.Silent && game.Dogs.Friends.Any(d => d.IsReady) && near < 35)
+            pressed |= PlayerActions.SendDogs;
+        _aim = game.Fight is null ? null : _aim ?? new Aim(timed, _random, game.Balance);
+        bool strikes = _aim?.Step(Frame, game.Readiness == 1) ?? false;
+        if (helped && game.Belongings.Chili > 0 && (near < 11 || game.Fight is not null))
+            pressed |= PlayerActions.Chili;
+        else if (strikes)
+            pressed |= PlayerActions.Strike;
+        return Toward(game, OnAlong(game), false) with { Pressed = pressed };
+    }
+}
+
 /// <summary>Walks straight to a place, through the jungle if need be.</summary>
 internal sealed class Goer(Vec2 goal) : ComputerPlayer
 {
