@@ -15,14 +15,13 @@ public sealed record GameBalance
     public double RoadHelpTurnSpeed { get; init; } = 0.35;
     public double RoadHelpWait { get; init; } = 0.3;
     public double StandStillSecondsToHide { get; init; } = 1;
-    public double HideDistance { get; init; } = 2.5;
+    public double HideDistance { get; init; } = 4;
     public double WalkingStride { get; init; } = 1.6;
     public double RunningStride { get; init; } = 2.3;
 
     // El Silbón
     public double HuntDistance { get; init; } = 120;
     public double JungleHuntFactor { get; init; } = 0.5;
-    public double HiddenHuntDistance { get; init; } = 25;
     public double GiveUpExtra { get; init; } = 80;
     public double StalkSpeed { get; init; } = 3.5;
     public double WanderDistance { get; init; } = 400;
@@ -31,10 +30,13 @@ public sealed record GameBalance
     public double HuntGain { get; init; } = 0.1;
     public double HuntMost { get; init; } = 8;
     public double GrabDistance { get; init; } = 3;
-    public double SearchSeconds { get; init; } = 10;
-    public double WithdrawSpeed { get; init; } = 6;
+    public double SearchSeconds { get; init; } = 12;
+    public double SearchSpeed { get; init; } = 5;
+    public double SearchNearest { get; init; } = 10;
+    public double ReachingDistance { get; init; } = 15;
+    public double WithdrawSpeed { get; init; } = 9;
     public double WithdrawDistance { get; init; } = 200;
-    public double NoHuntSeconds { get; init; } = 30;
+    public double NoHuntSeconds { get; init; } = 50;
     public double VillageGraceSeconds { get; init; } = 60;
     public double KeepsAway { get; init; } = 130;
     public double AppearAfterSeconds { get; init; } = 20;

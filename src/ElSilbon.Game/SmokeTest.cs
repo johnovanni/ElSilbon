@@ -20,6 +20,8 @@ public partial class SmokeTest : Node
         {
             await CheckWords();
             await CheckJourney();
+            await CheckMouse();
+            await CheckCapture();
             await CheckKeys();
             await CheckSwitchingWindows();
             CheckSounds();
@@ -65,7 +67,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -110,6 +112,15 @@ public partial class SmokeTest : Node
         return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
+    /// <summary>Waits until the scene that was asked for is there.</summary>
+    private async Task Settle(Journey journey)
+    {
+        do
+            await Frames(1);
+        while (journey.IsBusy);
+        await Frames(2);
+    }
+
     private async Task Press(Key key, bool down = true)
     {
         Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
@@ -140,7 +151,7 @@ public partial class SmokeTest : Node
     {
         var journey = new Journey();
         AddChild(journey);
-        await Frames(3);
+        await Settle(journey);
         Check(journey.CurrentMenu is TitleScreen, "the game doesn't begin with the title");
         await Tap(Key.Down);
         await Tap(Key.Enter);
@@ -150,6 +161,7 @@ public partial class SmokeTest : Node
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is DifficultyScreen, "Start doesn't ask for the difficulty");
         await Tap(Key.Enter);
+        await Settle(journey);
         Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "the night doesn't start");
         await Tap(Key.M);
         Check(journey.CurrentMenu is MapScreen && journey.Night!.Game.Paused, "M doesn't open the map and stop the clock");
@@ -166,7 +178,7 @@ public partial class SmokeTest : Node
         // A made-up map word is used once. A typed one is kept.
         string first = journey.Word;
         journey.ShowTitle();
-        await Frames(2);
+        await Settle(journey);
         await Tap(Key.Enter);
         Check(journey.Word != first && journey.Word != "", "Start from the title gives the same map again");
         await Tap(Key.Escape);
@@ -180,6 +192,89 @@ public partial class SmokeTest : Node
         await Tap(Key.Escape);
         await Tap(Key.Enter);
         Check(journey.Word == "luna", $"the typed map word was lost: \"{journey.Word}\"");
+        journey.QueueFree();
+        await Frames(2);
+    }
+
+    private async Task Click(Button button, bool moveFirst)
+    {
+        Vector2 at = button.GetViewport().GetFinalTransform() * button.GetGlobalRect().GetCenter();
+        if (moveFirst)
+            Input.ParseInputEvent(new InputEventMouseMotion { Position = at, GlobalPosition = at, Relative = new Vector2(3, 0) });
+        foreach (bool down in new[] { true, false })
+        {
+            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = down ? MouseButtonMask.Left : 0, Pressed = down, Position = at, GlobalPosition = at });
+            Input.FlushBufferedEvents();
+            await Frames(1);
+        }
+
+        await Frames(2);
+    }
+
+    /// <summary>T-SIL-11b: he comes from behind, and still the player sees who it was before the last page.</summary>
+    private async Task CheckCapture()
+    {
+        var night = new NightScreen(new GameOptions("jungle", Difficulty.Hard));
+        AddChild(night);
+        bool ended = false;
+        night.Ended += () => ended = true;
+        while (night.Game.Status == GameStatus.Playing)
+        {
+            Vec2 here = night.Game.Player.Position;
+            double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
+            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+            night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+            night._Process(0.1);
+        }
+
+        night.SetProcess(false);
+        Check(night.Game.Status == GameStatus.Captured && night.Capture is not null && !ended, "capture doesn't show him first");
+        double seconds = 0;
+        while (!ended && seconds < 20)
+        {
+            night._Process(0.1);
+            seconds += 0.1;
+            if (Math.Abs(seconds - 1.5) > 0.04)
+                continue;
+            await Frames(2);
+            Check(night.Capture!.Words == "HE HAS YOU", "capture doesn't say so");
+            CheckWordsIn(night.Capture, "capture");
+            Shown now = night.Capture.Pass(0);
+            double bearing = Vec2.WrapAngle(now.Player.HeadingTo(now.Silbon!.Value) - now.Heading), distance = now.Player.DistanceTo(now.Silbon.Value);
+            Check(Math.Abs(bearing) < 0.05 && distance is > 2 and < 4, $"he isn't in front of the player: {bearing:0.0} radians, {distance:0.0} m");
+        }
+
+        Check(ended && seconds is > 4 and < 7, $"the last page came after {seconds:0.0} seconds");
+        night.QueueFree();
+        await Frames(2);
+    }
+
+    /// <summary>T-CTL-1c: one click is enough, even when a new screen opens under a mouse that lies still.</summary>
+    private async Task CheckMouse()
+    {
+        var journey = new Journey();
+        AddChild(journey);
+        await Settle(journey);
+        await Click(journey.CurrentMenu!.Buttons[1], true);
+        Check(journey.CurrentMenu is HowToPlayScreen, "one click on How to play isn't enough");
+        await Click(journey.CurrentMenu!.Buttons[0], true);
+        Check(journey.CurrentMenu is TitleScreen && !journey.IsBusy, "one click on Back doesn't lead back at once");
+        await Click(journey.CurrentMenu!.Buttons[0], true);
+        Check(journey.CurrentMenu is DifficultyScreen, "one click on Start isn't enough");
+        Button normal = journey.CurrentMenu!.Buttons[1];
+        Vector2 at = normal.GetViewport().GetFinalTransform() * normal.GetGlobalRect().GetCenter();
+        // The menu opened under a mouse that lies still, and the player clicks three times to be sure.
+        for (int i = 0; i < 6; i++)
+            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = i % 2 == 0 ? MouseButtonMask.Left : 0, Pressed = i % 2 == 0, Position = at, GlobalPosition = at });
+        Input.FlushBufferedEvents();
+        Check(journey.IsBusy && journey.GetChildren().OfType<Veil>().Any(), "nothing shows at once that the click was taken");
+        await Settle(journey);
+        Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "one click on Normal isn't enough when the mouse hasn't moved");
+        Check(!journey.GetChildren().OfType<Veil>().Any(), "the waiting words stay");
+        journey.ShowTitle();
+        await Settle(journey);
+        Check(journey.CurrentMenu is TitleScreen && journey.Night is null, "the title doesn't come back after a night");
+        Check(journey.GetViewport().GetCamera3D() is not null, "the title has nothing behind it after a night");
         journey.QueueFree();
         await Frames(2);
     }
@@ -234,11 +329,15 @@ public partial class SmokeTest : Node
             WhistleReading heard = WhistleModel.Read(new Vec2(distance, 0), new Vec2(0, 0), 0, b);
             sounds.Play(new WhistleNote(0, heard.Level, heard.Loudness, heard.Bearing), new Vec2(0, 0), 0);
             AudioStreamPlayer3D whistle = sounds.LastWhistle!;
+            Check(whistle.VolumeDb is < -9 and > -24, $"the whistle's volume at {distance} m is {whistle.VolumeDb:0} dB");
             Check(whistle.VolumeDb < last, $"the whistle isn't quieter at {distance} m");
             Check(whistle.Position.X > 9, "the whistle doesn't come from his side");
             Check(whistle.AttenuationModel == AudioStreamPlayer3D.AttenuationModelEnum.Disabled, "Godot changes the loudness by distance");
             last = whistle.VolumeDb;
         }
+
+        sounds.Play(new Footstep(Terrain.Road), new Vec2(0, 0), 0);
+        Check(sounds.LastStep!.VolumeDb < -17, $"footsteps are loud: {sounds.LastStep.VolumeDb:0} dB");
 
         double LengthOf(string name) => sounds.SoundCalled(name).GetLength();
         Check(Math.Abs(LengthOf("whistle-1") - 0.13) < 0.02, "the player's own WAV isn't used");
@@ -280,10 +379,10 @@ public partial class SmokeTest : Node
     {
         var journey = new Journey();
         AddChild(journey);
-        await Frames(2);
+        await Settle(journey);
         journey.AskDifficulty("1");
         journey.StartNight();
-        await Frames(2);
+        await Settle(journey);
         NightScreen night = journey.Night!;
         Vec2 start = night.Game.Player.Position;
         await Press(Key.W);

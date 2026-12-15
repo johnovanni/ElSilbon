@@ -13,10 +13,14 @@ public partial class NightScreen(GameOptions options) : Node
     private readonly SoundPlayer _sounds = new();
     private NightView _view = null!;
     private bool _ended;
+    private CaptureScene? _capture;
 
     public Core.Game Game { get; } = new(options);
 
     public HudView Hud => _hud;
+
+    /// <summary>The scene of his catching Juan, once that has happened.</summary>
+    public CaptureScene? Capture => _capture;
 
     public PlayerKeys Keys { get; } = new();
 
@@ -75,6 +79,14 @@ public partial class NightScreen(GameOptions options) : Node
 
     public override void _Process(double delta)
     {
+        if (_capture is { IsOver: false })
+        {
+            _view.Show(_capture.Pass(delta), delta);
+            if (_capture.IsOver)
+                Ended?.Invoke();
+            return;
+        }
+
         Game.Advance(delta, Keys.Read());
         foreach (GameEvent e in Game.TakeEvents())
         {
@@ -92,6 +104,9 @@ public partial class NightScreen(GameOptions options) : Node
             return;
         _ended = true;
         Stop();
-        Ended?.Invoke();
+        if (Game.Status == GameStatus.Captured)
+            AddChild(_capture = new CaptureScene(now));
+        else
+            Ended?.Invoke();
     }
 }

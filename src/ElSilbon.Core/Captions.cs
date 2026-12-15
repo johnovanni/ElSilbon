@@ -10,7 +10,8 @@ public sealed record CaptionText(string Main, string Detail)
 /// <summary>Puts what can be heard into words.</summary>
 public static class Captions
 {
-    public static CaptionText Whistle(WhistleReading now, Direction lastHeard, bool movingAway, Difficulty difficulty)
+    public static CaptionText Whistle(WhistleReading now, Direction lastHeard, bool movingAway, Difficulty difficulty,
+        bool hidden = false, bool reaching = false)
     {
         (string loudness, string meaning) = now.Level switch
         {
@@ -23,10 +24,21 @@ public static class Captions
         return now.Level switch
         {
             WhistleLevel.None => CaptionText.None,
+            WhistleLevel.Silent when hidden => new("HE IS LOOKING FOR YOU. DON'T MOVE!", $"He is {Words(now.Direction)}. You may turn and look."),
+            WhistleLevel.Silent when reaching => new("HE IS REACHING FOR YOU!", $"He is right {Words(now.Direction).Replace("straight ", "").Replace("ahead", "in front of you")}."),
             WhistleLevel.Silent => new("THE WHISTLE HAS STOPPED. RUN OR HIDE!", $"Last heard: {Words(lastHeard)}."),
             _ => new($"WHISTLE: {loudness}, {Words(now.Direction)}", difficulty == Difficulty.Easy ? meaning : ""),
         };
     }
+
+    /// <summary>Helps the player to hide. Empty when there is nothing to say.</summary>
+    public static string Hiding(Cover cover) => cover switch
+    {
+        Cover.Hidden => "HIDDEN",
+        Cover.Bushes => "IN THE BUSHES: STAND STILL TO HIDE",
+        Cover.Bare => "NO BUSHES HERE: GO FARTHER IN",
+        _ => "",
+    };
 
     public static string Words(Direction direction) => direction switch
     {

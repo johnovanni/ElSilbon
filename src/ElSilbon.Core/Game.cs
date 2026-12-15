@@ -11,8 +11,8 @@ public sealed class Game
     public const double StepSeconds = 1 / 60.0;
     private const double MostSecondsAtOnce = 0.1;
     private const double RouteEvery = 5;
-    private const double WhistleEvery = 6;
-    private const double NoteEvery = 0.45;
+    private const double LeastBetweenTunes = 7;
+    private const int NotesInTune = 7;
 
     private readonly GameOptions _options;
     private readonly SeededRandom _random;
@@ -23,7 +23,11 @@ public sealed class Game
     private int _village;
     private readonly HashSet<int> _trailsStarted = [];
     private Stretch _stretch;
-    private double _owed, _mouse, _played, _sinceVillage, _sinceStep, _whistleTime;
+    private double _owed, _mouse, _played, _sinceVillage, _sinceStep;
+    private double _rest = 1, _sinceTune = 99, _toNextNote;
+    private int _note = NotesInTune;
+    private bool _cameNearer;
+    private (bool Hidden, bool Reaching) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private double _lastHeardHeading;
@@ -236,28 +240,41 @@ public sealed class Game
             (_distanceBefore, _sinceCompared) = (distance, 0);
         }
 
-        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore)
-            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty);
+        _cameNearer |= Whistle.Level > before.Level;
+        (bool, bool) momentBefore = _lastMoment;
+        _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance);
+        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
+            || _lastMoment != momentBefore)
+            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
     }
 
+    /// <summary>
+    /// Seven notes and a rest. The nearer he is, the shorter both are. When he has come a step nearer, the next tune doesn't wait.
+    /// </summary>
     private void Sing(double dt)
     {
+        _sinceTune += dt;
         if (Whistle.Loudness <= 0)
         {
             // The next time he can be heard, the tune starts from its first note.
-            _whistleTime = WhistleEvery;
+            _note = NotesInTune;
             return;
         }
 
-        int before = (int)Math.Floor(_whistleTime / NoteEvery);
-        _whistleTime += dt;
-        if (_whistleTime >= WhistleEvery)
-            (_whistleTime, before) = (0, -1);
-        int note = (int)Math.Floor(_whistleTime / NoteEvery);
-        if (note != before && note < 7)
-            _events.Add(new WhistleNote(note, Whistle.Level, Whistle.Loudness, Whistle.Bearing));
+        double distance = Silbon.Position.DistanceTo(Player.Position);
+        _rest += dt / WhistleModel.SecondsBetween(distance);
+        if (_note >= NotesInTune && (_rest >= 1 || (_cameNearer && _sinceTune >= LeastBetweenTunes)))
+            (_note, _toNextNote, _rest, _sinceTune, _cameNearer) = (0, 0, 0, 0, false);
+        if (_note >= NotesInTune)
+            return;
+        _toNextNote -= dt;
+        if (_toNextNote > 0)
+            return;
+        double seconds = WhistleModel.SecondsPerNote(distance);
+        _events.Add(new WhistleNote(_note++, Whistle.Level, Whistle.Loudness, Whistle.Bearing, seconds));
+        _toNextNote += seconds;
     }
 
     private void End(GameStatus status)

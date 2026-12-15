@@ -42,6 +42,10 @@ public partial class SceneView : Node3D
         sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _finishLayer.AddChild(sheet);
         AddChild(_finishLayer);
+    }
+
+    public override void _EnterTree()
+    {
         if (GetViewport() is not Window window)
             return;
         window.SizeChanged += LimitPixels;
@@ -66,10 +70,10 @@ public partial class SceneView : Node3D
     }
 
     /// <param name="heading">Core's heading: 0 is north, growing clockwise.</param>
-    public void LookFrom(Vec2 player, double heading, double eyeHeight = 1.65)
+    public void LookFrom(Vec2 player, double heading, double eyeHeight = 1.65, double lift = 0.02)
     {
         Eye.Position = Space.ToGodot(player, eyeHeight);
-        Eye.Rotation = new Vector3(0.02f, -(float)heading, 0);
+        Eye.Rotation = new Vector3((float)lift, -(float)heading, 0);
         Sky.Follow(player);
         Ground.Follow(player);
         Mist.Follow(player);

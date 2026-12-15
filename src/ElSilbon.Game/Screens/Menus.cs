@@ -59,14 +59,15 @@ public sealed partial class HowToPlayScreen(Action done) : Menu
         PanelContainer box = Style.Box(40, 18);
         box.AddChild(Style.Column(
             10,
-            Line("Walk home along the road before dawn. El Silbón is out there, and he whistles as he walks."),
+            Line("Walk home along the road before dawn. El Silbón is out there. He whistles seldom when far away, and often when near."),
             Line("His whistle is backwards: the closer he is, the quieter it gets. Watch the notes and the stripes.", Style.Whistle),
             new WhistleStepView(WhistleLevel.Loud, "Loud, with large notes and bright stripes: he is far away"),
             new WhistleStepView(WhistleLevel.Medium, "Softer and smaller: he is coming closer"),
             new WhistleStepView(WhistleLevel.Faint, "Faint and tiny: he is NEAR. Hide now"),
-            new WhistleStepView(WhistleLevel.Silent, "Silence, and the color goes out of the world: he is upon you"),
+            new WhistleStepView(WhistleLevel.Silent, "Silence, and the color goes out of the world: he is upon you. Hide at once"),
             Line("W walks, Shift runs, and A and D or the mouse turn you. The keys are always listed at the bottom."),
-            Line("To hide, step off the road among the bushes and stand still until you see HIDDEN.", Style.Green),
+            Line("To hide, step off the road among the bushes and stand still until you see HIDDEN. Then he can't find you.", Style.Green),
+            Line("He may come and look for you. Turn and watch him, but don't walk until he has gone.", Style.Green),
             Line("You run faster than he walks, but not for long, and he gets faster the longer he hunts."),
             Line("Villages are safe. The dark trail is shorter than the road, but he starts closer there.")));
         Add(box);

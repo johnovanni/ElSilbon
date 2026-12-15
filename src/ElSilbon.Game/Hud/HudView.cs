@@ -18,6 +18,7 @@ public partial class HudView : CanvasLayer
     private readonly ProgressBar _breath = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
     private readonly ArrowView _arrow = new() { CustomMinimumSize = new Vector2(64, 64) };
     private readonly PanelContainer _hidden = Style.Box(40, 6);
+    private readonly Label _hiddenWords = Style.Text("", 44, Style.Green);
     private readonly PanelContainer _notice = Style.Box(40, 10);
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private double _noticeLeft;
@@ -42,7 +43,7 @@ public partial class HudView : CanvasLayer
         right.AddChild(Style.Column(6, _breathWord, _breath));
         _breath.AddThemeStyleboxOverride("fill", Bar(Style.Green));
         _breath.AddThemeStyleboxOverride("background", Bar(new Color("#26345a")));
-        _hidden.AddChild(Style.Text("HIDDEN", 44, Style.Green));
+        _hidden.AddChild(_hiddenWords);
         all.AddChild(left);
         all.AddChild(right);
         all.AddChild(_hidden);
@@ -81,7 +82,8 @@ public partial class HudView : CanvasLayer
         _arrow.Turn((float)now.ArrowHome);
         _breath.Value = now.Breath;
         _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
-        _hidden.Visible = now.IsHidden;
+        (_hiddenWords.Text, _hidden.Visible) = (now.Hiding, now.Hiding != "");
+        _hiddenWords.AddThemeColorOverride("font_color", now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
         _noticeLeft -= dt;
         _notice.Visible = _noticeLeft > 0;
         _caption.Say(now.Caption);

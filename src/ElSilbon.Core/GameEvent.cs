@@ -13,7 +13,8 @@ public abstract record GameEvent
 }
 
 /// <param name="Note">From 0, do, to 6, si.</param>
-public sealed record WhistleNote(int Note, WhistleLevel Level, double Loudness, double Bearing) : GameEvent
+/// <param name="Seconds">Until the next note.</param>
+public sealed record WhistleNote(int Note, WhistleLevel Level, double Loudness, double Bearing, double Seconds = 0.45) : GameEvent
 {
     public override bool HasPictureSign => true;
 }

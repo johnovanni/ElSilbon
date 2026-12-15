@@ -44,7 +44,7 @@ public partial class NightView : Node
         _last = now.Player;
         // The view dips a little with every step.
         double dip = 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6));
-        Scene.LookFrom(now.Player, now.Heading, 1.65 - dip);
+        Scene.LookFrom(now.Player, now.Heading, 1.65 - dip, now.Lift);
         _silbon.ShowAt(now.Silbon);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;

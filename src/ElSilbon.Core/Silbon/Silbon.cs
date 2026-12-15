@@ -63,13 +63,14 @@ public sealed class Silbon
 
     /// <summary>How near the player must be for a hunt to start.</summary>
     internal double HuntDistance(SilbonSenses senses) =>
-        senses.Hidden ? Balance.HiddenHuntDistance : Balance.HuntDistance * (senses.InJungle ? Balance.JungleHuntFactor : 1);
+        Balance.HuntDistance * (senses.InJungle ? Balance.JungleHuntFactor : 1);
 
     /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
     internal bool MayHunt(SilbonSenses senses) =>
         !senses.InVillage && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
 
-    internal bool StartsHunt(SilbonSenses senses) => MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);
+    /// <summary>A hidden player is never found, however near he is.</summary>
+    internal bool StartsHunt(SilbonSenses senses) => !senses.Hidden && MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);
 
     internal void NoHuntFor(double seconds) => _noHuntFor = seconds;
 

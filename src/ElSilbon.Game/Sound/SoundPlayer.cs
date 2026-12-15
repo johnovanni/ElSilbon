@@ -11,7 +11,10 @@ namespace ElSilbon.Game.Sound;
 public partial class SoundPlayer(string? customFolder = null) : Node3D
 {
     private const float WhistleDistance = 10;
-    private const double StepLoudness = 0.5;
+    // The owner found the whistle too loud at 1 and the footsteps far too loud at 0.5 (2026-12-15).
+    private const double WhistleLoudest = 0.32;
+    private const double StepLoudness = 0.12;
+    private const double FadeSeconds = 0.05;
     private readonly string _customFolder = customFolder ?? ProjectSettings.GlobalizePath("res://sounds/custom");
     private readonly Dictionary<string, AudioStream> _sounds = [];
     private readonly AudioStreamPlayer3D[] _whistles = new AudioStreamPlayer3D[3];
@@ -20,6 +23,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
 
     /// <summary>The player that whistled last.</summary>
     public AudioStreamPlayer3D? LastWhistle { get; private set; }
+
+    /// <summary>The player that made the last footstep.</summary>
+    public AudioStreamPlayer? LastStep { get; private set; }
 
     public override void _Ready()
     {
@@ -44,19 +50,25 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
         switch (e)
         {
             case WhistleNote note:
+                // When he whistles fast, one note ends as the next begins.
+                if (LastWhistle is { Playing: true } before && note.Seconds < 0.4)
+                    CreateTween().TweenProperty(before, "volume_db", -60, FadeSeconds);
                 LastWhistle = _whistles[_nextWhistle++ % _whistles.Length];
                 LastWhistle.Position = Space.ToGodot(player + Vec2.FromHeading(heading + note.Bearing) * WhistleDistance, 1.65);
-                LastWhistle.VolumeDb = (float)Mathf.LinearToDb(note.Loudness);
+                LastWhistle.VolumeDb = (float)Mathf.LinearToDb(WhistleVolume(note.Loudness));
                 Start(LastWhistle, $"whistle-{note.Note + 1}");
                 break;
             case Footstep step:
-                AudioStreamPlayer foot = _steps[_nextStep++ % _steps.Length];
+                AudioStreamPlayer foot = LastStep = _steps[_nextStep++ % _steps.Length];
                 foot.VolumeDb = (float)Mathf.LinearToDb(StepLoudness);
                 foot.Stream = _sounds[$"step-{(step.On == Terrain.Jungle ? "leaves" : "road")}-{_stepSound++ % 4 + 1}"];
                 foot.Play();
                 break;
         }
     }
+
+    /// <summary>Quieter as he nears, but not so much that the quick tunes are lost.</summary>
+    private static double WhistleVolume(double loudness) => WhistleLoudest * Math.Pow(loudness, 0.55);
 
     private void Start(AudioStreamPlayer3D player, string name)
     {

@@ -55,7 +55,13 @@ public static class Samples
             "whistle-faint" => AheadOnRoad(75),
             "whistle-silent" => AheadOnRoad(22),
             "whistle-behind" => At(main, onRoad, his: 90, hisBearing: 3.0),
-            "hidden" => At(main, 500, turn: -1.4, side: 9, his: 60, hisBearing: 0.4) with { IsHidden = true },
+            "hidden" => At(main, 500, turn: -1.4, side: 9, his: 60, hisBearing: 0.4) with { Cover = Cover.Hidden },
+            "hide-help" => At(main, 500, turn: -1.4, side: 9, his: 60, hisBearing: 0.4) with { Cover = Cover.Bushes },
+            "hide-bare" => At(main, 500, turn: -1.4, side: 9, his: 60, hisBearing: 0.4) with { Cover = Cover.Bare },
+            "searching" => At(main, onRoad, side: 5.5, turn: 2.9, his: 10, hisBearing: 0.2) with
+            {
+                Cover = Cover.Hidden, Caption = Captions.Whistle(new(WhistleLevel.Silent, Direction.Ahead, 0.2, 0), Direction.Behind, false, Difficulty.Normal, hidden: true),
+            },
             _ => null,
         };
     }

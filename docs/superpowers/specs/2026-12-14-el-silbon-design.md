@@ -142,9 +142,9 @@ The player can get off anywhere. Steering on a road gently helps to keep to it.
 | Driven off | Moved at least 500 m away and gone for 2 minutes |
 
 - **Drink attracts him.** The 120 m hunting distance grows to as much as 240 m when Juan is very drunk.
-- **Jungle hides Juan.** Off the road the hunting distance is halved. Standing still among bushes it drops to 25 m, and
-  the screen says HIDDEN. If he loses Juan he searches for 10 seconds, then drifts back out to about 200 m. He can't
-  hunt again for 30 seconds, and his speed starts over.
+- **Jungle hides Juan.** Off the road the hunting distance is halved. Standing still among bushes hides him
+  completely, and the screen says HIDDEN. El Silbón comes to look, stops 10 m away, gives up after 12 seconds and goes back to
+  about 200 m. He can't hunt again for 50 seconds, and his speed starts over. *(Changed 2026-12-15 after the owner's first game.)*
 - **He doesn't give up easily:** a hunt ends only when Juan hides, reaches a village, rides away, drives him off, or gets
   80 m beyond the distance where hunting starts.
 - **Getting ahead of you:** if he is left more than 400 m behind he can reappear ahead, like a ghost, but never nearer
@@ -167,6 +167,7 @@ The player can get off anywhere. Steering on a road gently helps to keep to it.
 | Under 40 m | Silence | None | Dark and still; the picture loses most of its color | THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT! |
 
 - **What you see does exactly what the sound does**, so the backwards rule works the same for a player who hears nothing.
+- **Rare when far, quick when near** (added 2026-12-15 **[Owner]**)**:** a tune every 45 seconds at 400 m, 30 at 250, 10 at 120 and 3 at 40.
 - **"Quiet means close"** stays on screen all night, so nobody has to remember it.
 - **The caption's words never shrink or fade.** Only the notes and the band do.
 - The notes rise from his direction, and the caption gives it in words (ahead, behind, left, right). If he is behind, they

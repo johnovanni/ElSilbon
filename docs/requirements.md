@@ -72,8 +72,8 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SIL-4 | Within 120 m he hunts. He starts at 5 m/s and gains 0.1 m/s each second, up to 8. In jungle he goes at 80% of that. | 1 |
 | SIL-5 | Drunkenness widens the hunting distance evenly, from 120 m when sober to 240 m at 100. | 3 |
 | SIL-6 | When the player is in jungle, the hunting distance is halved. | 1 |
-| SIL-7 | Standing still among bushes lowers it to 25 m, and the screen says HIDDEN. | 1 |
-| SIL-8 | HIDDEN means hidden: if he is more than 25 m away when he hunts, or when he comes within 120 m, he finds nobody. He searches for 10 seconds, then goes back to about 200 m. He can't hunt for 30 seconds, and his speed starts over. | 1 |
+| SIL-7 | Standing still for a second with a bush within 4 m hides the player, and the screen says HIDDEN. Until then it says "IN THE BUSHES: STAND STILL TO HIDE" or "NO BUSHES HERE: GO FARTHER IN", when he is near or the player has stopped. | 1 |
+| SIL-8 | HIDDEN means hidden, however near he is. **[Owner, 2026-12-15]** He comes to look, stops 10 m away, gives up after 12 seconds and goes back to about 200 m. He can't hunt for 50 seconds, and his speed starts over. If the player walks while he looks, the hunt goes on. | 1 |
 | SIL-9 | A hunt ends only when the player hides, reaches a village, rides away, drives him off, or gets 80 m beyond the hunting distance. | 1 |
 | SIL-10 | Left more than 400 m behind for 20 seconds, he can appear ahead of the player, but never nearer than 300 m and never in view. | 1 |
 | SIL-11 | He never hunts in the first 60 seconds after the player leaves a village, and backs away if the player comes within 130 m. | 1 |
@@ -83,6 +83,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SIL-15 | Driven off, he is moved at least 500 m away and stays gone for 2 minutes. | 2 |
 | SIL-16 | He is tall and thin with a wide hat and a sack of bones, drawn as a plain black shape. | 1 |
 | SIL-17 | When he captures the player he kills him and puts his bones in his sack **[Owner]**, told as a dark silhouette scene with no blood. | 2 |
+| SIL-18 | Capture is never sudden. Within 15 m the screen says "HE IS REACHING FOR YOU!". When he catches the player, the view turns round to him, wherever he came from, with the words "HE HAS YOU", and then goes dark before the last page. **[Owner, 2026-12-15]** | 1 |
 
 ## WHI: the whistle
 
@@ -93,12 +94,13 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | WHI-3 | The whistle is the seven notes do, re, mi, fa, sol, la, si, rising. | 1 |
 | WHI-4 | Seven notes are drawn rising from his direction: large when loud, medium, then small when faint. If he is behind, they appear at the bottom edge. | 1 |
 | WHI-5 | A caption gives loudness and direction in words, such as "WHISTLE: faint, behind you". | 1 |
-| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you.", which stays true when the player turns. In stage 1 it says "RUN OR HIDE!" | 1 |
+| WHI-6 | Under 40 m the caption says "THE WHISTLE HAS STOPPED. RUN, HIDE OR FIGHT!" and "Last heard: behind you.", which stays true when the player turns. In stage 1 it says "RUN OR HIDE!" To a hidden player it says "HE IS LOOKING FOR YOU. DON'T MOVE!" and where he is. | 1 |
 | WHI-7 | The danger band is wide and bright when he is far, thin and dim as he nears, dark and still under 40 m, and absent over 400 m. It is strongest on his side. | 1 |
 | WHI-8 | Under 40 m the picture loses most of its color. | 1 |
 | WHI-9 | "Quiet means close" is on screen all night. | 1 |
 | WHI-10 | The caption's words never shrink or fade. | 1 |
 | WHI-11 | On Easy the caption also says "He is far away", "He is coming closer" or "He is NEAR". | 1 |
+| WHI-12 | He whistles rarely when far away, and more often and faster as he nears: every 45 seconds at 400 m, 30 at 250, 10 at 120 and 3 at 40. A tune comes within 8 seconds of his coming a step nearer. **[Owner, 2026-12-15]** | 1 |
 
 ## FIG: the fight
 
@@ -204,6 +206,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SND-5 | Animals fall silent within 150 m of El Silbón, with the caption "The frogs have gone quiet." | 4 |
 | SND-6 | Villages have a simple original harp tune. | 4 |
 | SND-7 | Footsteps, hooves, engine, bus, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
+| SND-8 | The whistle is moderate at its loudest, and footsteps are soft. **[Owner, 2026-12-15]** | 1 |
 
 ## SEE: playing without hearing
 
@@ -228,6 +231,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | CTL-5 | Screens: village, fight, settings, scores, and "About the legend and the art". | 4 |
 | CTL-6 | If the player switches to another window, the game pauses and forgets any key held down. | 1 |
 | CTL-7 | Text and panels stay readable and on screen at any window size from 1280×720 up. | 1 |
+| CTL-8 | One click is enough. If the next scene takes time to make, the screen says so at once, and clicks made meanwhile do nothing. **[Owner, 2026-12-15]** | 1 |
 
 ## SAV: saving
 

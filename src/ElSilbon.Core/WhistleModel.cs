@@ -25,6 +25,21 @@ public static class WhistleModel
         return new WhistleReading(level, DirectionOf(bearing), bearing, loudness);
     }
 
+    /// <summary>From the start of one tune to the start of the next: rarely when he is far away, and more and more often as he comes.</summary>
+    public static double SecondsBetween(double distance) => Along(distance, 3, 10, 30, 45);
+
+    /// <summary>He whistles faster too.</summary>
+    public static double SecondsPerNote(double distance) => Along(distance, 0.16, 0.3, 0.42, 0.45);
+
+    /// <summary>Goes evenly between values at 40, 120, 250 and 400 meters.</summary>
+    private static double Along(double distance, params double[] values)
+    {
+        double[] at = [40, 120, 250, 400];
+        distance = Math.Clamp(distance, at[0], at[^1]);
+        int i = Math.Min(Array.FindLastIndex(at, d => d <= distance), at.Length - 2);
+        return values[i] + (values[i + 1] - values[i]) * (distance - at[i]) / (at[i + 1] - at[i]);
+    }
+
     /// <summary>Each direction covers a quarter turn.</summary>
     public static Direction DirectionOf(double bearing) =>
         Math.Abs(bearing) <= Math.PI / 4 ? Direction.Ahead

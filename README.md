@@ -17,7 +17,7 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 | Esc | Pause |
 | F11 | Full screen or a window |
 
-To hide, step off the road among the bushes and stand still until the screen says HIDDEN.
+To hide, step off the road among the bushes and stand still until the screen says HIDDEN. Then he can't find you. Don't walk until he has gone.
 
 ## What is here
 
@@ -30,7 +30,7 @@ This is stage 1, the night road: one village to leave, one to pass through, and 
 
 ## For building and checking
 
-- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about four minutes.
+- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about five minutes.
 - Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.

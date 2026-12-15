@@ -14,10 +14,10 @@ hand. The mouse can turn instead.
 **D3. You can see about 250 m on the moonlit road and 120 m on the trail.** Mist hides everything beyond. He is only ever moved at
 300 m or more, so he never pops into view.
 
-**D4. When he loses you he stops and looks around.** He doesn't walk to where he last saw you, because that is usually the bush
-you are hiding in.
+**D4. When he loses you he comes to look.** He stops 10 m away, stands there, and gives up after 12 seconds. *(Changed on 2026-12-15, see D18. At first he
+stopped wherever he was, so that you never saw him.)*
 
-**D5. HIDDEN means hidden.** Once the screen says HIDDEN, he can't find you, unless he was already within 25 m. He searches, gives up and goes back to
+**D5. HIDDEN means hidden.** Once the screen says HIDDEN, he can't find you, however near he is (see D18). He searches, gives up and goes back to
 about 200 m. *(Changed on 2026-12-15. At first he could still walk up to a hidden player who stayed too long. The final review showed that this killed
 careful players who had done exactly what the screen told them.)* What stops you from sitting in a bush all night is the clock: dawn comes.
 
@@ -67,12 +67,13 @@ stand beside you when the minute ends.
 |---|---|---|---|
 | Walks on and never reacts | always caught | always caught | always caught |
 | On the road, hides as soon as the whistle is faint | 100% get home | 100% | 100% |
-| The same, but 8 seconds slow to notice | 69% get home | 34% | 15% |
-| On the dark trail, hides at once | 90% get home | 89% | 88% |
-| Through the jungle beside the road, hides at once | 100% get home | 100% | 47%, the rest meet dawn |
+| The same, but 11 seconds slow to notice | 53% get home | 23% | 6% |
+| On the road, hides only when the whistle has stopped | caught 4 times in 100 | 2 | 4 |
+| On the dark trail, hides at once | 88% get home | 96% | 88% |
+| Through the jungle beside the road, hides at once | 100% get home | 95%, the rest meet dawn | 33%, the rest meet dawn |
 
-A careful game takes about 9 minutes by the road, 6 by the trail and 13 through the jungle. A real person will be somewhere between these, so your own games
-are the real test. *(Measured again on 2026-12-15, after the change in D5.)*
+A careful game takes about 10 minutes by the road, 7 by the trail and 13 through the jungle. A real person will be somewhere between these, so your own games
+are the real test. *(Measured again on 2026-12-15, after the changes in D18.)*
 
 **D16. The jungle is safe but slow.** A player who creeps through it and always hides is never hunted at all, but may meet dawn. That could turn out dull. I left it, to see
 whether you are ever tempted to play that way.
@@ -82,9 +83,25 @@ hiding could still get you killed; going round the middle village meant that hom
 appeared; the edge of the world was an invisible wall; the size of the notes didn't quite match the words; "last heard" didn't turn with you; M didn't close the map; and the map-word box
 ignored the arrow keys.
 
+**D18. What you found in your first game (2026-12-15).** One of these was a plain fault: a computer player who waited for "RUN OR HIDE!" and then hid was caught 40 times in
+100 on Normal, and 38 of those while the screen said HIDDEN. Now it is 2 in 100, and never while HIDDEN.
+
+| You said | Why it happened | What I changed |
+|---|---|---|
+| The game ends suddenly | The night stopped the moment he touched you | "HE IS REACHING FOR YOU!" comes first. Then the view turns to him, "HE HAS YOU", and it grows dark |
+| I never saw him | He nearly always comes from behind | You see him when he catches you, and when he comes to look for you while you hide |
+| Hiding did no good | Within 25 m hiding didn't count, and beside the road 3 or 4 places in 10 were too bare, without a word about it | HIDDEN always works. A bush within 4 m is enough, not 2.5. The screen says what is missing |
+| Several clicks needed | Making the next scene took 1 to 4 seconds, with nothing to show that the click had worked | Words appear at once. Going back to the title no longer makes it all again |
+| Whistle too loud, too often | Every 6 seconds, wherever he was | About every 36 seconds when far, 20 in between and 6 when near, and faster. At its loudest it has about a third of the strength it had |
+| Footsteps very loud | My guess at the level | About a quarter of the strength |
+
+I can't hear, so the two loudness levels are guesses again. The closer he is the quieter he whistles, still: only the pace goes the other way, as you asked.
+
+After he has looked for you he now leaves you alone for 50 seconds instead of 30, because hiding takes longer. With 30, he was back almost at once.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.
 - The ground just outside a village's lamps is safe too, because he stays 60 m away from them.
-- Capture goes straight to the last page. The scene with his sack comes in stage 2.
+- The scene of capture is short. The one with your bones and his sack comes in stage 2.
 - At the very edge of the world on a USB screen, double vision would fall just short of the speed goal (55 on average, 28 in the slowest moments). Nobody is drunk before stage 3, when it will be measured again.

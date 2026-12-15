@@ -12,6 +12,7 @@ public partial class Journey : Node
     private string _word = "";
     private Difficulty _difficulty = Difficulty.Normal;
     private Node? _behind;
+    private StillScene? _title;
     private Menu? _menu;
 
     /// <summary>The word that makes this night's map.</summary>
@@ -21,6 +22,15 @@ public partial class Journey : Node
 
     public Menu? CurrentMenu => _menu;
 
+    /// <summary>A scene is being made. The screen says so, and takes no clicks or keys.</summary>
+    public bool IsBusy { get; private set; }
+
+    public override void _ExitTree()
+    {
+        if (_title is not null && !_title.IsInsideTree())
+            _title.Free();
+    }
+
     public override void _Ready()
     {
         GetWindow().Title = "El Silbón";
@@ -29,13 +39,22 @@ public partial class Journey : Node
 
     public void ShowTitle()
     {
-        PutBehind(new StillScene("title"));
-        Open(new TitleScreen(_typed, AskDifficulty, typed =>
-        {
-            _typed = typed;
-            ShowHowToPlay(ShowTitle);
-        }, Quit));
+        // Coming back from another page the scene is still there.
+        if (_behind is not null && _behind == _title)
+            OpenTitle();
+        else
+            Make("One moment...", () =>
+            {
+                PutBehind(_title ??= new StillScene("title"));
+                OpenTitle();
+            });
     }
+
+    private void OpenTitle() => Open(new TitleScreen(_typed, AskDifficulty, typed =>
+    {
+        _typed = typed;
+        ShowHowToPlay(ShowTitle);
+    }, Quit));
 
     public void AskDifficulty(string word)
     {
@@ -48,7 +67,9 @@ public partial class Journey : Node
         }) { Back = ShowTitle });
     }
 
-    public void StartNight()
+    public void StartNight() => Make("The night begins...", BeginNight);
+
+    private void BeginNight()
     {
         var night = new NightScreen(new GameOptions(_word, _difficulty));
         night.PauseWanted += Pause;
@@ -92,9 +113,31 @@ public partial class Journey : Node
 
     private void Quit() => GetTree().Quit();
 
+    /// <summary>Making a scene takes a second or more, so first the words are drawn, and then the work is done.</summary>
+    private async void Make(string words, Action make)
+    {
+        if (IsBusy)
+            return;
+        IsBusy = true;
+        var veil = new Veil(words);
+        AddChild(veil);
+        for (int i = 0; i < 2; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        make();
+        // Whatever was clicked or pressed meanwhile arrives now, and is not for the new screen.
+        for (int i = 0; i < 3; i++)
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        veil.QueueFree();
+        IsBusy = false;
+    }
+
     private void PutBehind(Node scene)
     {
-        _behind?.QueueFree();
+        // The title's scene is kept for the next time.
+        if (_behind is not null && _behind == _title)
+            RemoveChild(_behind);
+        else
+            _behind?.QueueFree();
         _behind = scene;
         AddChild(scene);
     }
@@ -113,6 +156,9 @@ public partial class StillScene(string sample) : Node
 {
     private readonly Shown _shown = Samples.Make(sample)!;
     private NightView _view = null!;
+
+    /// <summary>The night changed how far one sees, so it is set again each time the title comes back.</summary>
+    public override void _EnterTree() => SceneView.SetViewDistance(_shown.ViewDistance);
 
     public override void _Ready()
     {

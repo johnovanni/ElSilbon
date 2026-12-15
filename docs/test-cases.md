@@ -39,32 +39,33 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-SIL-1 | SIL-1, SIL-2, SIL-3 | Auto | Put him 600 m and then 300 m from a still player, in the open | He comes nearer in both; at 300 m his speed is 3.5 | Pass |
 | T-SIL-2 | SIL-4, DIF-1 | Auto | Start a hunt at 119 m on each difficulty | His speed matches DIF-1 at the start, after 10 seconds, and at its highest; in jungle it is 80% | Pass |
 | T-SIL-3 | SIL-4, SIL-9 | Auto | Alternate running and walking on a road from 120 m | He catches the player in 60–85 seconds | Pass |
-| T-SIL-4 | SIL-6, SIL-7 | Auto | Stand in jungle 100 m from him, then 50; stand still in bushes 30 m away, then 24 | No hunt at 100; hunt at 50; hidden and safe at 30; found at 24 | Pass |
-| T-SIL-5 | SIL-8 | Auto | Hide during a hunt with him 60 m away; hide before any hunt | 10 seconds of searching, then back to 180–220 m, no hunt for 30 seconds, and the next hunt starts at 5 m/s. He never comes within 25 m of a hidden player | Pass |
+| T-SIL-4 | SIL-6, SIL-7 | Auto | Stand in jungle 100 m from him, then 50; stand still in bushes 30, 24 and 4 m away; read the hiding words; measure the cover beside a road | No hunt at 100; hunt at 50; hidden and safe at all three; the words are those of SIL-7; at least 90% of places beside the road are cover | Pass |
+| T-SIL-5 | SIL-8 | Auto | Hide with him 3.5 to 300 m away, before and during a hunt; walk while he looks; 300 games by a player who hides only when the whistle has stopped | He stops 10 m away, gives up after 12 seconds, goes back to 180–220 m and doesn't hunt for 50 seconds. Walking gives the player away. Nobody is ever caught while the screen says HIDDEN | Pass |
 | T-SIL-6 | SIL-9 | Auto | During a hunt get to 190 m, then 201 m | Still hunting at 190; stalking at 201 | Pass |
 | T-SIL-7 | SIL-10 | Auto | Leave him over 400 m behind, 500 times | Each time he appears ahead he is 300–400 m away and beyond the view distance | Pass |
 | T-SIL-8 | SIL-11, ENC-2 | Auto | Leave a village with him at 100 m | No hunt and no encounter for 60 seconds | Pass |
 | T-SIL-9 | SIL-12, WHI-2 | Auto | Play 300 whole games by computer and list the whistle steps | Loud, medium, faint and silent are never skipped on the way in | Pass |
 | T-SIL-10 | SIL-13 | Auto | Stand in a village for 10 minutes with him hunting | He never comes nearer than 60 m to the lamps | Pass |
-| T-SIL-11 | SIL-14 | Auto | Let him reach 3 m | The game ends as Captured (stage 1 only) | Pass |
+| T-SIL-11 | SIL-14, SIL-18 | Auto, engine, picture | Let him reach 3 m from behind; snapshots `caught-12`, `caught-20` and `caught-38` | The game ends as Captured (stage 1 only). First he stands in front of the player with "HE HAS YOU", and the last page comes after 4–7 seconds | Pass |
 | T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, sack with bones, plain black | Pass (picture) |
 | T-WHI-1 | WHI-1, WHI-2 | Auto | Read the whistle at 401, 400, 251, 250, 121, 120, 40 and 39 m | None, loud, loud, medium, medium, faint, faint, silent; loudness only falls as he nears | Pass |
 | T-WHI-2 | WHI-5 | Auto | Put him ahead, right, behind and left, at several headings | The caption has the right word each time | Pass |
-| T-WHI-3 | WHI-5, WHI-6 | Auto | Bring him from 50 m to 39 m behind the player | The caption changes to the exact words of WHI-6, with "Last heard: behind you." After half a turn it says "straight ahead" | Pass |
+| T-WHI-3 | WHI-5, WHI-6, SIL-18 | Auto | Bring him from 50 m to 39 m behind the player, then to 12 m, hidden and not | The caption has the exact words of WHI-6 and SIL-18, with "Last heard: behind you." After half a turn it says "straight ahead" | Pass |
 | T-WHI-4 | WHI-11 | Auto | Read each caption on Easy, Normal and Hard | Only Easy has the explanation | Pass |
 | T-WHI-5 | WHI-4, WHI-7, WHI-8 | Picture | Snapshots `whistle-loud`, `-medium`, `-faint`, `-silent`, `-behind` | Notes, band and color match WHI-4, WHI-7 and WHI-8 | Pass (pictures) |
 | T-WHI-6 | WHI-9, WHI-10 | Picture | The same five snapshots | "Quiet means close" is in every one; caption words are equally large and bright in all | Pass (pictures) |
 | T-WHI-7 | WHI-3, SND-1 | Auto | Measure the pitch of each note in the whistle file | Seven rising notes, each within 1% of a C major scale | Pass |
+| T-WHI-8 | WHI-12 | Auto | Read the timing at every distance; time the tunes in 80 games | As WHI-12, always with a rest between two tunes | Pass: on average every 36 seconds when loud, 20 when medium and 6 when faint |
 | T-ENC-1 | ENC-3 | Auto | Start "he stands in the road" | He is 300–340 m ahead on the road, so the whistle starts loud. He comes into view at 250 m and doesn't move until the player is within 120 m, takes the jungle round him, or 90 seconds pass | Pass |
 | T-ENC-2 | ENC-4, JRN-7 | Auto | Make 200 maps with "the long straight" | 200 m of straight road without bushes within 25 m; he starts 260–400 m behind | Pass |
-| T-SND-1 | SND-2 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m | It falls each time; the engine's distance setting is off | Pass |
+| T-SND-1 | SND-2, SND-8 | Engine | Read the whistle player's volume with him at 300, 200 and 60 m, and that of a footstep | It falls each time, from no more than −9 dB; footsteps are under −17 dB; the engine's distance setting is off | Pass |
 | T-SND-2 | SND-1, SND-7 | Engine | Put a test WAV in the sounds folder | It is used in place of ours; a broken one is ignored and ours is played | Pass |
 | T-SEE-1 | SEE-1, SEE-2 | Auto | List every sound the game can ask for; play a night through the real screens | Each has a caption or a picture sign, and the messages really appear | Pass |
 | T-SEE-2 | SEE-3 | Engine | Measure every text on every screen | None is under 24 px; contrast is at least 4.5 to 1 | Pass: 8 menus and 3 play screens |
 | T-SEE-3 | SEE-4, CTL-1, CTL-3 | Picture | All snapshots of play, map and pause | The working keys are listed on each | Pass (pictures) |
 | T-SEE-4 | SEE-5 | Read | Check every effect that changes brightness | None goes faster than three times a second | Pass: the fastest is the fireflies, one cycle in about 4 seconds |
 | T-SEE-5 | SEE-6 | Read | Check every Spanish word in the game's text | English is beside it, except names | Pass: the only Spanish words are names, and the title has "The Whistler" under it |
-| T-CTL-1 | CTL-1, CTL-3 | Engine | Send each key, and mouse movement | Each does what the list on screen says | Pass |
+| T-CTL-1 | CTL-1, CTL-3, CTL-8 | Engine | Send each key, and mouse movement; click once on each choice, then three times without moving the mouse | Each does what the list on screen says; waiting words appear at once, and the extra clicks do nothing | Pass |
 | T-CTL-2 | CTL-6 | Engine | Hold W, switch window, let go, come back | The game paused itself, and Juan stands still after Resume | Pass, with a simulated switch |
 | T-CTL-3 | CTL-7 | Picture | Snapshots at 1280×720, 1920×1080, 2560×1080 and 1200×1600 | No text is cut off or covered | Pass (pictures) |
 | T-CTL-4 | JRN-1 | Auto | Type these seeds: empty, "0", "-5", "jungle", 60 digits, "ñ" | Each starts a game; the same text always gives the same map; empty gives a random one | Pass |
@@ -72,12 +73,12 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-ART-1 | ART-1, ART-2, ART-3, GEN-1 | Picture | Snapshots `road`, `trail`, `jungle` | They match the approved sample in mood; patterned plants, blue brushed sky, mist, fireflies | Pass (pictures) |
 | T-TEC-1 | TEC-1 | Engine | Speed test for 60 seconds on the directly connected screen and on a USB screen | Average at least 60 (or the screen's own limit), slowest 1% at least 30 | Pass on all three screens: averages 79–139, slowest 1% 32–43. At the thick edge: 63–86 and 32–39 |
 | T-TEC-2 | TEC-2, TEC-3 | Engine | Windowless run through every screen | It ends without an error | Pass |
-| T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and by ones who hide, on the road, the trail and in the jungle | The walker is usually caught; the hiders usually get home, whichever way they go. The exact rates are reported | Pass: on Normal the walker is always caught; hiders get home 100% by road, 89% by trail, 100% by jungle |
+| T-TEC-3 | TEC-4 | Auto | 200 games each by a computer player who only walks, and by ones who hide, on the road, the trail and in the jungle | The walker is usually caught; the hiders usually get home, whichever way they go. The exact rates are reported | Pass: on Normal the walker is always caught; hiders get home 100% by road, 96% by trail, 95% by jungle |
 | T-TEC-4 | TEC-5 | Auto | Give one step of 2 hours, as after the PC sleeps | The game moves at most 0.1 seconds | Pass |
-| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? | Waiting for the owner |
-| T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? | Waiting for the owner |
-| T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? | Waiting for the owner |
-| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? | Waiting for the owner |
+| T-OWN-1 | SIL-1, WHI-1 | Owner | Play stage 1 twice | Is it spooky? Do you know when he is near, from the screen alone? | First game, 2026-12-15: a little spooky; knowing when he is near is "very, very clear". Spoiled by a sudden ending, never seeing him, and hiding that did no good (D18). To be played again |
+| T-OWN-2 | SEE-2, SEE-3 | Owner | Play with the sound off | Is anything unclear or too small to read? | 2026-12-15: all text was fine |
+| T-OWN-3 | MOV-4, CTL-1 | Owner | Walk, run and turn with keys, then the mouse | Is it comfortable? Any dizziness? | 2026-12-15: keys were fine. Menus needed several clicks (D18) |
+| T-OWN-4 | SND-2, WHI-3 | Owner | Play with the sound on, as far as you can hear it | Can you hear the whistle at all, and is the lowest or highest note the trouble? | 2026-12-15: heard easily; too loud, too often; footsteps very loud (D18). To be judged again |
 
 ## Stage 2: fighting back
 
@@ -214,6 +215,7 @@ Every requirement has at least one test.
 | SIL-15 | 2 | T-FIG-8 |
 | SIL-16 | 1 | T-SIL-12 |
 | SIL-17 | 2 | T-FIG-10 |
+| SIL-18 | 1 | T-SIL-11, T-WHI-3 |
 | WHI-1 | 1 | T-WHI-1, T-OWN-1 |
 | WHI-2 | 1 | T-SIL-9, T-WHI-1 |
 | WHI-3 | 1 | T-WHI-7, T-OWN-4 |
@@ -225,6 +227,7 @@ Every requirement has at least one test.
 | WHI-9 | 1 | T-WHI-6 |
 | WHI-10 | 1 | T-WHI-6 |
 | WHI-11 | 1 | T-WHI-4 |
+| WHI-12 | 1 | T-WHI-8, T-OWN-4 |
 | FIG-1 | 2 | T-FIG-9 |
 | FIG-2 | 2 | T-FIG-1 |
 | FIG-3 | 2 | T-FIG-1 |
@@ -290,6 +293,7 @@ Every requirement has at least one test.
 | SND-5 | 4 | T-SND-3 |
 | SND-6 | 4 | T-SND-4 |
 | SND-7 | 1–4 | T-SND-2, T-SND-4 |
+| SND-8 | 1 | T-SND-1, T-OWN-4 |
 | SEE-1 | 1 | T-SEE-1 |
 | SEE-2 | 1 | T-SEE-1, T-OWN-2 |
 | SEE-3 | 1 | T-SEE-2, T-OWN-2 |
@@ -304,6 +308,7 @@ Every requirement has at least one test.
 | CTL-5 | 4 | T-VIL-7, T-SEE-6 |
 | CTL-6 | 1 | T-CTL-2 |
 | CTL-7 | 1 | T-CTL-3 |
+| CTL-8 | 1 | T-CTL-1 |
 | SAV-1 | 4 | T-SAV-1 |
 | SAV-2 | 4 | T-SAV-2 |
 | SAV-3 | 4 | T-SAV-2 |

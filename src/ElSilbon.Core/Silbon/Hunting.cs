@@ -13,7 +13,7 @@ internal sealed class Hunting(double alreadyHunted) : SilbonState
         double distance = him.DistanceTo(senses);
         if (senses.InVillage)
             return new Withdrawing(him);
-        if (senses.Hidden && distance > b.HiddenHuntDistance)
+        if (senses.Hidden)
             return new Searching(_hunted);
         if (distance > him.HuntDistance(senses) + b.GiveUpExtra)
             return new Stalking();

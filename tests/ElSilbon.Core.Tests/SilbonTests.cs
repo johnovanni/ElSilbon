@@ -107,7 +107,8 @@ public class SilbonTests
         Assert.False(Hunts(100, false));
         Assert.True(Hunts(50, false));
         Assert.False(Hunts(30, true));
-        Assert.True(Hunts(24, true));
+        Assert.False(Hunts(24, true));
+        Assert.False(Hunts(4, true));
     }
 
     [Fact]
@@ -118,13 +119,18 @@ public class SilbonTests
         Assert.Equal(SilbonStateKind.Hunting, scene.Him.State);
         scene.Player = scene.Him.Position + new Vec2(0, 60);
         (scene.InJungle, scene.Hidden) = (true, true);
-        scene.Go(9.9);
+        // He comes to look, stops ten meters away, and stands there.
+        scene.Go(10.5);
         Assert.Equal(SilbonStateKind.Searching, scene.Him.State);
-        Assert.Equal(60, scene.Distance, 0);
+        Assert.Equal(10, scene.Distance, 0);
+        scene.Go(1.4);
+        Assert.Equal(SilbonStateKind.Searching, scene.Him.State);
+        Assert.Equal(10, scene.Distance, 0);
+        Assert.Equal(0, scene.Him.Speed);
         scene.Go(0.2);
         Assert.Equal(SilbonStateKind.Withdrawing, scene.Him.State);
         double farthest = 0;
-        scene.Go(29.5, _ =>
+        scene.Go(49.5, _ =>
         {
             farthest = Math.Max(farthest, scene.Distance);
             Assert.NotEqual(SilbonStateKind.Hunting, scene.Him.State);
@@ -143,17 +149,50 @@ public class SilbonTests
     [InlineData(300)]
     [InlineData(119)]
     [InlineData(30)]
+    [InlineData(6)]
+    [InlineData(3.5)]
     public void T_SIL_5c_HidingWorksBeforeTheHuntToo(double distance)
     {
         var scene = new Scene(distance) { InJungle = true, Hidden = true };
         bool searched = false;
+        double nearest = Math.Min(distance, 9.9);
         scene.Go(240, _ =>
         {
             searched |= scene.Him.State == SilbonStateKind.Searching;
             Assert.NotEqual(SilbonStateKind.Hunting, scene.Him.State);
-            Assert.True(scene.Distance > 25, $"Value: he came to {scene.Distance:0} m of a hidden player");
+            Assert.False(scene.Him.HasCaught);
+            Assert.True(scene.Distance >= nearest, $"Value: he came to {scene.Distance:0.0} m of a hidden player");
         });
         Assert.True(searched);
+    }
+
+    [Theory]
+    [InlineData(39)]
+    [InlineData(15)]
+    [InlineData(5)]
+    public void T_SIL_5d_HidingAtTheLastMomentWorks(double distance)
+    {
+        var scene = new Scene(100);
+        scene.Go(1);
+        Assert.Equal(SilbonStateKind.Hunting, scene.Him.State);
+        scene.Player = scene.Him.Position + new Vec2(0, distance);
+        (scene.InJungle, scene.Hidden) = (true, true);
+        scene.Go(Dt);
+        scene.Go(60, _ => Assert.NotEqual(SilbonStateKind.Hunting, scene.Him.State));
+        Assert.False(scene.Him.HasCaught);
+    }
+
+    [Fact]
+    public void T_SIL_5e_MovingWhileHeLooksGivesYouAway()
+    {
+        var scene = new Scene(60) { InJungle = true };
+        scene.Go(1);
+        scene.Hidden = true;
+        scene.Go(12);
+        Assert.Equal(SilbonStateKind.Searching, scene.Him.State);
+        scene.Hidden = false;
+        scene.Go(4);
+        Assert.True(scene.Him.HasCaught);
     }
 
     [Fact]

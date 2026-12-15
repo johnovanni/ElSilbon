@@ -81,3 +81,25 @@ internal sealed class Hider(double slowness = 0, Route route = Route.Road) : Com
 }
 
 internal enum Route { Road, Trail, Jungle }
+
+/// <summary>Walks on until the screen says that the whistle has stopped, and only then runs for the bushes.</summary>
+internal sealed class LateHider : ComputerPlayer
+{
+    private Vec2? _bush;
+    private double _calm;
+
+    protected override PlayerInput Decide(Game game)
+    {
+        Vec2 here = game.Player.Position;
+        if (_bush is null && game.Whistle.Level == WhistleLevel.Silent && game.World.VillageAt(here) is null)
+            (_bush, _calm) = (game.Jungle.Near(here, 60)
+                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle)
+                .Select(p => (Vec2?)p.Position).MinBy(p => p!.Value.DistanceTo(here)), 0);
+        if (_bush is not { } bush)
+            return Toward(game, OnAlong(game), false);
+        _calm = game.Whistle.Level is WhistleLevel.Faint or WhistleLevel.Silent ? 0 : _calm + Frame;
+        if (_calm > 5)
+            _bush = null;
+        return bush.DistanceTo(here) > 1.2 ? Toward(game, here.HeadingTo(bush), true) : default;
+    }
+}

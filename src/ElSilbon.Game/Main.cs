@@ -53,6 +53,8 @@ public partial class Main : Node
                     room.AddChild(new StillScene("title"));
                     room.AddChild(menu);
                 });
+            else if (scene.StartsWith("caught-", StringComparison.Ordinal))
+                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildCapture(room, double.Parse(scene[7..], System.Globalization.CultureInfo.InvariantCulture) / 10));
             else if (Samples.Make(scene) is { } shown)
                 await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown, MessageFor(scene, shown)));
             else

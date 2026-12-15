@@ -59,6 +59,35 @@ public class WhistleTests
     }
 
     [Fact]
+    public void T_WHI_3c_WordsForTheHiddenAndForTheLastMoment()
+    {
+        CaptionText hidden = Captions.Whistle(At(12, -1.5), Direction.Behind, false, Difficulty.Normal, hidden: true);
+        Assert.Equal("HE IS LOOKING FOR YOU. DON'T MOVE!", hidden.Main);
+        Assert.Equal("He is to your left. You may turn and look.", hidden.Detail);
+        CaptionText reaching = Captions.Whistle(At(12, 3), Direction.Behind, false, Difficulty.Normal, reaching: true);
+        Assert.Equal("HE IS REACHING FOR YOU!", reaching.Main);
+        Assert.Equal("He is right behind you.", reaching.Detail);
+        Assert.Equal("WHISTLE: faint, behind you", Captions.Whistle(At(60, 3), Direction.Behind, false, Difficulty.Normal, hidden: true).Main);
+    }
+
+    [Fact]
+    public void T_WHI_8_RareWhenFarAndQuickWhenNear()
+    {
+        Assert.Equal(45, WhistleModel.SecondsBetween(400), 6);
+        Assert.Equal(30, WhistleModel.SecondsBetween(250), 6);
+        Assert.Equal(10, WhistleModel.SecondsBetween(120), 6);
+        Assert.Equal(3, WhistleModel.SecondsBetween(40), 6);
+        Assert.Equal(0.45, WhistleModel.SecondsPerNote(400), 6);
+        Assert.Equal(0.16, WhistleModel.SecondsPerNote(40), 6);
+        for (double d = 41; d <= 400; d++)
+        {
+            Assert.True(WhistleModel.SecondsBetween(d) > WhistleModel.SecondsBetween(d - 1));
+            Assert.True(WhistleModel.SecondsPerNote(d) > WhistleModel.SecondsPerNote(d - 1));
+            Assert.True(WhistleModel.SecondsPerNote(d) * 7 < WhistleModel.SecondsBetween(d) * 0.75, "Value: no rest between two tunes");
+        }
+    }
+
+    [Fact]
     public void T_WHI_4_OnlyEasyExplains()
     {
         foreach ((double distance, bool away, string detail) in new[]

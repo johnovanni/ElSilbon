@@ -1,5 +1,8 @@
 namespace ElSilbon.Core;
 
+/// <summary>How well the place hides Juan: None is the open road, Bare is jungle with no bushes near.</summary>
+public enum Cover { None, Bare, Bushes, Hidden }
+
 /// <summary>Juan Hilario.</summary>
 public sealed class Player(Vec2 position, double heading)
 {
@@ -22,7 +25,9 @@ public sealed class Player(Vec2 position, double heading)
 
     public bool IsMoving => _still == 0;
 
-    public bool IsHidden { get; private set; }
+    public Cover Cover { get; private set; }
+
+    public bool IsHidden => Cover == Cover.Hidden;
 
     /// <summary>The player is pushing against jungle too thick to enter.</summary>
     public bool IsAtEdge { get; private set; }
@@ -43,7 +48,9 @@ public sealed class Player(Vec2 position, double heading)
             Move(Vec2.FromHeading(Heading) * (forward * speed * dt), world, jungle);
 
         _still = forward == 0 ? _still + dt : 0;
-        IsHidden = _still >= balance.StandStillSecondsToHide && terrain == Terrain.Jungle && jungle.IsAmongBushes(Position);
+        Cover = world.TerrainAt(Position) != Terrain.Jungle ? Cover.None
+            : !jungle.IsAmongBushes(Position) ? Cover.Bare
+            : _still >= balance.StandStillSecondsToHide ? Cover.Hidden : Cover.Bushes;
     }
 
     private void Turn(PlayerInput input, double forward, Terrain terrain, World world, GameBalance balance, double dt)

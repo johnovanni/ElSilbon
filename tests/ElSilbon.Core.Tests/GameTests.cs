@@ -183,19 +183,75 @@ public class GameTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void WhistleIsSevenRisingNotesEverySixSeconds()
+    public void T_WHI_8b_TunesComeFasterAsHeComesNearer()
     {
-        Game game = New();
-        var notes = new List<(double Time, int Note)>();
-        for (int i = 0; i < 3000; i++)
+        var gaps = new Dictionary<WhistleLevel, List<double>>();
+        for (int i = 0; i < 20; i++)
         {
-            game.Advance(1 / 60.0, Walk);
-            notes.AddRange(game.TakeEvents().OfType<WhistleNote>().Select(n => (i / 60.0, n.Note)));
+            Game game = New($"tunes {i}");
+            double now = 0, began = -1;
+            int expected = 0;
+            WhistleLevel level = WhistleLevel.None;
+            new Walker().Play(game, g =>
+            {
+                now += ComputerPlayer.Frame;
+                foreach (WhistleNote note in g.TakeEvents().OfType<WhistleNote>())
+                {
+                    Assert.True(note.Note == 0 || note.Note == expected, $"Value: note {note.Note} after {expected - 1}");
+                    expected = note.Note + 1;
+                    if (note.Note != 0)
+                        continue;
+                    if (began >= 0 && note.Level == level)
+                        (gaps.TryGetValue(level, out List<double>? list) ? list : gaps[level] = []).Add(now - began);
+                    (began, level) = (now, note.Level);
+                }
+            });
         }
 
-        Assert.Equal([0, 1, 2, 3, 4, 5, 6, 0], notes.Take(8).Select(n => n.Note));
-        Assert.InRange(notes[1].Time - notes[0].Time, 0.43, 0.47);
-        Assert.InRange(notes[7].Time - notes[0].Time, 5.95, 6.05);
+        output.WriteLine("TUNES " + string.Join(", ", gaps.OrderBy(g => g.Key).Select(g => $"{g.Key}: every {g.Value.Average():0.0} s ({g.Value.Min():0.0}-{g.Value.Max():0.0})")));
+        Assert.InRange(gaps[WhistleLevel.Medium].Average(), 12, 30);
+        Assert.InRange(gaps[WhistleLevel.Faint].Average(), 3, 9);
+        Assert.True(!gaps.TryGetValue(WhistleLevel.Loud, out List<double>? far) || far.Average() > 25);
+    }
+
+    [Fact]
+    public void T_WHI_8c_ANewStepIsHeardSoon()
+    {
+        Parallel.For(0, 60, i =>
+        {
+            Game game = New($"soon {i}");
+            WhistleLevel last = game.Whistle.Level;
+            double waiting = -1;
+            new Walker().Play(game, g =>
+            {
+                bool tune = g.TakeEvents().OfType<WhistleNote>().Any(n => n.Note == 0);
+                if (g.Whistle.Level > last && g.Whistle.Level != WhistleLevel.Silent)
+                    waiting = 0;
+                last = g.Whistle.Level;
+                waiting = tune || last is WhistleLevel.None or WhistleLevel.Silent ? -1 : waiting < 0 ? -1 : waiting + ComputerPlayer.Frame;
+                Assert.True(waiting < 8.2, $"Value: seed {i}, {last}: nothing heard for {waiting:0.0} s after he came nearer");
+            });
+        });
+    }
+
+    [Fact]
+    public void T_SIL_5f_NobodyIsCaughtWhileHidden()
+    {
+        foreach (Difficulty difficulty in Enum.GetValues<Difficulty>())
+        {
+            int caught = 0, hidden = 0;
+            Parallel.For(0, 100, i =>
+            {
+                Game game = New($"probe {i}", difficulty);
+                if (new LateHider().Play(game) != GameStatus.Captured)
+                    return;
+                Interlocked.Increment(ref caught);
+                if (game.Player.IsHidden)
+                    Interlocked.Increment(ref hidden);
+            });
+            output.WriteLine($"LATE {difficulty}: waits for the silence, then hides: caught {caught} of 100, {hidden} while the screen said HIDDEN");
+            Assert.Equal(0, hidden);
+        }
     }
 
     [Fact]
@@ -241,9 +297,9 @@ public class GameTests(ITestOutputHelper output)
 
             var walker = Rate(() => new Walker(), many);
             var hider = Rate(() => new Hider(), many);
-            var late = Rate(() => new Hider(8), many);
+            var late = Rate(() => new Hider(11), many);
             slowHome.Add(late.Home);
-            output.WriteLine($"RATES {difficulty}: walker captured {walker.Captured:P0}, hunts {walker.Hunts:0.0}; hider home {hider.Home:P0}, captured {hider.Captured:P0}, {hider.Minutes:0.0} minutes, hunts {hider.Hunts:0.0}; home when 8 s slow to notice {late.Home:P0}");
+            output.WriteLine($"RATES {difficulty}: walker captured {walker.Captured:P0}, hunts {walker.Hunts:0.0}; hider home {hider.Home:P0}, captured {hider.Captured:P0}, {hider.Minutes:0.0} minutes, hunts {hider.Hunts:0.0}; home when 11 s slow to notice {late.Home:P0}");
             foreach (Route route in new[] { Route.Trail, Route.Jungle })
             {
                 var other = Rate(() => new Hider(0, route), many / 2);

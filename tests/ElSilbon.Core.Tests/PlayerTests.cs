@@ -179,4 +179,43 @@ public class PlayerTests
         Go(onRoad, Stand, 5);
         Assert.False(onRoad.IsHidden);
     }
+
+    [Fact]
+    public void T_SIL_4b_TheScreenSaysHowToHide()
+    {
+        Assert.Equal("HIDDEN", Captions.Hiding(Cover.Hidden));
+        Assert.Equal("IN THE BUSHES: STAND STILL TO HIDE", Captions.Hiding(Cover.Bushes));
+        Assert.Equal("NO BUSHES HERE: GO FARTHER IN", Captions.Hiding(Cover.Bare));
+        Assert.Equal("", Captions.Hiding(Cover.None));
+
+        Plant bush = JunglePlaces(50).SelectMany(p => _jungle.Near(p, 10)).First(p => p.Kind == PlantKind.Bush);
+        var player = new Player(bush.Position, 0);
+        player.Step(default, _world, _jungle, B, Dt);
+        Assert.Equal(Cover.Bushes, player.Cover);
+        for (int i = 0; i < 70; i++)
+            player.Step(default, _world, _jungle, B, Dt);
+        Assert.Equal(Cover.Hidden, player.Cover);
+        var onRoad = new Player(_world.Stretches[0].Main.PointAt(500), 0);
+        onRoad.Step(default, _world, _jungle, B, Dt);
+        Assert.Equal(Cover.None, onRoad.Cover);
+    }
+
+    [Fact]
+    public void T_SIL_4c_NearlyEverywhereBesideTheRoadIsCover()
+    {
+        int hidden = 0, all = 0;
+        RoadPath main = _world.Stretches[0].Main;
+        for (double along = 100; along < main.Length - 100; along += 3)
+            foreach (double side in new[] { -15.0, -10, -8, -6, 6, 8, 10, 15 })
+            {
+                Vec2 place = main.PointAt(along) + Vec2.FromHeading(main.HeadingAt(along) + Math.PI / 2) * side;
+                bool bare = _world.Stretches[0].Straight is { } s && along > s.From - 30 && along < s.To + 30;
+                if (bare || _world.TerrainAt(place) != Terrain.Jungle)
+                    continue;
+                all++;
+                hidden += _jungle.IsAmongBushes(place) ? 1 : 0;
+            }
+
+        Assert.True(hidden >= 0.9 * all, $"Value: only {100.0 * hidden / all:0}% of {all} places");
+    }
 }
