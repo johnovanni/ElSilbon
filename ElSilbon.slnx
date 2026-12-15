@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ElSilbon.Core/ElSilbon.Core.csproj" />
+    <Project Path="src/ElSilbon.Game/ElSilbon.Game.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ElSilbon.Core.Tests/ElSilbon.Core.Tests.csproj" />
+  </Folder>
+</Solution>
