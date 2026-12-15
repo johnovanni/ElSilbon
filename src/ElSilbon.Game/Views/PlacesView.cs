@@ -17,33 +17,14 @@ public partial class PlacesView : Node3D
             AddForkSign(stretch);
         for (int i = 0; i < World.Places.Count; i++)
             AddPlace(i);
+        foreach (House house in World.Houses)
+            AddChild(new HouseView(house));
     }
 
     private void AddPlace(int index)
     {
         Place place = World.Places[index];
-        SeededRandom random = new SeededRandom(World.Seed).Fork(place.Name);
-        var ways = new List<double>();
-        if (index > 0)
-            ways.Add(World.Stretches[index - 1].Main.HeadingAt(1e9) + Math.PI);
-        if (index < World.Stretches.Count)
-            ways.Add(World.Stretches[index].Main.HeadingAt(0));
-
-        if (place.IsHome)
-        {
-            double onward = ways[0] + Math.PI;
-            AddHouse(place.Position + Vec2.FromHeading(onward) * 9, onward + Math.PI, HousePainter.Home, 7.5f);
-        }
-        else
-        {
-            for (int i = 0; i < 12; i++)
-            {
-                double angle = i * Math.PI / 6 + 0.2;
-                if (ways.Min(w => Math.Abs(Vec2.WrapAngle(angle - w))) > 0.5)
-                    AddHouse(place.Position + Vec2.FromHeading(angle) * random.Range(17, 22), angle + Math.PI, (int)random.Range(0, 3), (float)random.Range(5, 6.2));
-            }
-        }
-
+        double[] ways = House.WaysOut(World.Stretches, index);
         foreach (double way in ways)
             foreach (double far in new[] { 10.0, 27.0 })
                 foreach (int side in new[] { -1, 1 })
@@ -87,18 +68,6 @@ public partial class PlacesView : Node3D
                 Position = new Vector3(0, y, 0.05f),
             });
         }
-    }
-
-    private void AddHouse(Vec2 place, double facing, int which, float height)
-    {
-        Vector2 size = new Vector2(HousePainter.Size.X / (float)HousePainter.Size.Y, 1) * height;
-        AddChild(new MeshInstance3D
-        {
-            Mesh = new QuadMesh { Size = size, CenterOffset = new Vector3(0, height / 2, 0) },
-            Position = Space.ToGodot(place, 0),
-            Rotation = new Vector3(0, Mathf.Pi - (float)facing, 0),
-            MaterialOverride = Space.Material("flat", ("picture", Space.Picture($"house-{which}"))),
-        });
     }
 
     private void AddLamp(Vec2 place)

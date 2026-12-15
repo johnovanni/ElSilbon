@@ -1,7 +1,7 @@
 namespace ElSilbon.Core;
 
 /// <summary>All the dogs of the night: those still lost, and the friends that follow.</summary>
-public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRandom random)
+public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRandom random, World? world = null)
 {
     private const double BiteDistance = 1.4;
     private const double RunsOffSeconds = 4;
@@ -193,6 +193,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         if (way.Length < 0.05)
             return;
         dog.Position += way.Normalized() * step;
+        dog.Position = world?.OutsideHouses(dog.Position, 0.6) ?? dog.Position;
         dog.Speed = step / dt;
         if (dog.Speed > 0.5)
             dog.Heading = Vec2.WrapAngle(Math.Atan2(way.X, way.Y));

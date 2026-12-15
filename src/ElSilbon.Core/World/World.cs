@@ -19,6 +19,19 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     public IReadOnlyList<Place> Places => places;
 
+    public IReadOnlyList<House> Houses { get; } = House.Around(seed, stretches, places);
+
+    /// <summary>The same place, or the nearest one that is not inside a house.</summary>
+    public Vec2 OutsideHouses(Vec2 p, double around)
+    {
+        // They all stand among the lamps.
+        if (VillageAt(p) is null)
+            return p;
+        foreach (House house in Houses)
+            p = house.Outside(p, around);
+        return p;
+    }
+
     public Place? VillageAt(Vec2 p) => places.FirstOrDefault(v => v.Position.DistanceTo(p) <= balance.LampReach);
 
     public Terrain TerrainAt(Vec2 p)

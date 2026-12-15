@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8min4wmspla"
-path="res://.godot/imported/house-3.png-fab076cc1310cb4c804fa29747d30417.ctex"
+uid="uid://d07jr4ae0fuyg"
+path="res://.godot/imported/house-roof.png-1ceab0a532e62517df6e3bdbad4b719c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/house-3.png"
-dest_files=["res://.godot/imported/house-3.png-fab076cc1310cb4c804fa29747d30417.ctex"]
+source_file="res://art/house-roof.png"
+dest_files=["res://.godot/imported/house-roof.png-1ceab0a532e62517df6e3bdbad4b719c.ctex"]
 
 [params]
 

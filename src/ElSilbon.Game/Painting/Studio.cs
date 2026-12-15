@@ -36,8 +36,12 @@ public static class Studio
         for (int i = 0; i < HousePainter.Count; i++)
         {
             int which = i;
-            await Save(host, $"house-{i}", HousePainter.Size, c => HousePainter.Paint(c, which));
+            await Save(host, $"house-{i}-front", HousePainter.FrontSize, c => HousePainter.Front(c, which));
+            await Save(host, $"house-{i}-side", HousePainter.SideSize, c => HousePainter.Side(c, which));
+            await Save(host, $"house-{i}-back", HousePainter.FrontSize, c => HousePainter.Back(c, which));
         }
+
+        await Save(host, "house-roof", HousePainter.RoofSize, HousePainter.Roof);
 
         for (int look = 0; look < DogPainter.Looks; look++)
             foreach (DogPose pose in Enum.GetValues<DogPose>())

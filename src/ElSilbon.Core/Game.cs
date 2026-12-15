@@ -59,7 +59,7 @@ public sealed class Game
         _defending = new Defending(Belongings, Balance);
         _hands = _random.Fork("hands");
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
-        Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"));
+        Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
         _events.Add(new Told($"A friend gave you a whip,\nand {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
         _route.Add(Player.Position);
         Listen();

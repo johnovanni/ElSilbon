@@ -71,6 +71,14 @@ public static class Samples
             return At(way, along - 5, view: isMain ? 250 : 120) with { Prompt = prompt, Whistle = default, Caption = CaptionText.None };
         }
 
+        // Among the houses, looking along the ring of them.
+        Shown Beside(RoadPath way, Vec2 village)
+        {
+            double back = way.HeadingAt(way.Length) + Math.PI;
+            Vec2 player = village + Vec2.FromHeading(back) * 6;
+            return At(way, way.Length - 6) with { Player = player, Heading = back + 1.15 };
+        }
+
         return scene switch
         {
             "fight" => Held(31, 79, null, 0, Carrying(2, false)),
@@ -90,6 +98,7 @@ public static class Samples
             "jungle" => At(main, 500, turn: 0.4, side: 45),
             "fork" => At(first.Main, first.Fork + 16),
             "village" => At(first.Main, first.Main.Length - 48),
+            "village-side" => Beside(first.Main, world.Places[1].Position),
             "edge" => At(first.Main, 0, turn: Math.PI, side: 0) with { Player = world.Places[0].Position - Vec2.FromHeading(first.Main.HeadingAt(0)) * 298 },
             "home" => At(last.Main, last.Main.Length - 34),
             "straight" => At(bare.Main, bare.Straight!.Value.From),

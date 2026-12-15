@@ -109,6 +109,7 @@ public sealed class Player(Vec2 position, double heading)
             to = plant.Position + outward * room + along * ((along.Dot(step) < 0 ? -1 : 1) * step.Length * 0.8);
         }
 
+        to = world.OutsideHouses(to, BodyRadius);
         IsAtEdge = world.TerrainAt(to) == Terrain.ThickJungle;
         foreach (Vec2 choice in new[] { to, new Vec2(to.X, Position.Y), new Vec2(Position.X, to.Y) })
             if (world.TerrainAt(choice) != Terrain.ThickJungle)
