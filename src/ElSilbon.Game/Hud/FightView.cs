@@ -22,7 +22,7 @@ public partial class FightView : Control
     private readonly Label _now = Style.Loose("NOW!", 64, Style.Green);
     private readonly Label _blow = Style.Loose("", 72, Style.Whistle);
     private readonly Label[] _names = [.. Enumerable.Range(0, 3).Select(_ => Style.Loose("", 32, Style.Green))];
-    private Texture2D _him = null!, _sack = null!;
+    private Texture2D _sack = null!;
     private Shown? _shown;
     private double _sinceBlow = 99, _time;
     private DefenseKind _last;
@@ -37,7 +37,7 @@ public partial class FightView : Control
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        (_him, _sack) = (Space.Picture("silbon-reaching"), Space.Picture("silbon-sack"));
+        _sack = Space.Picture("silbon-sack");
         var bars = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bars.AddThemeConstantOverride("separation", 60);
         bars.AddChild(_grip);
@@ -133,20 +133,30 @@ public partial class FightView : Control
 
     private Vector2 DogPlace(int i) => i switch { 0 => new(30, Size.Y * 0.52f), 1 => new(Size.X - 430, Size.Y * 0.56f), _ => new(300, Size.Y * 0.62f) };
 
+    /// <param name="near">From 0, when he takes hold, to 1, when he has won. He can come nearer still.</param>
+    public static Vector2 HisSize(float near) => new Vector2(1180, 885) * (1 + 0.22f * near);
+
+    /// <summary>Him, large and black before a pale light.</summary>
+    public static void DrawHim(Control on, float near, Vector2 moved)
+    {
+        Vector2 window = on.Size, size = HisSize(near);
+        on.DrawRect(new Rect2(Vector2.Zero, window), new Color(0.015f, 0.025f, 0.07f, 0.45f));
+        for (int i = 0; i < 6; i++)
+            on.DrawCircle(new Vector2(window.X / 2, window.Y * 0.48f), 560 - i * 55, new Color(0.46f, 0.56f, 0.82f, 0.13f));
+        var at = new Rect2(new Vector2((window.X - size.X) / 2, window.Y * 0.15f) + moved, size);
+        on.DrawTextureRect(Space.Picture("silbon-reaching"), at, false);
+        // In a tall window there is more of him to see.
+        if (at.End.Y < window.Y)
+            on.DrawRect(new Rect2(at.GetCenter().X - size.X * 0.081f, at.End.Y - 2, size.X * 0.162f, window.Y - at.End.Y + 2), new Color("#04050c"));
+    }
+
     public override void _Draw()
     {
         if (_shown is not { Fight: { } fight } now)
             return;
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.015f, 0.025f, 0.07f, 0.45f));
-        // Moonlight behind him, so that the black shape is clear.
-        var middle = new Vector2(Size.X / 2, Size.Y * 0.48f);
-        for (int i = 0; i < 6; i++)
-            DrawCircle(middle, 560 - i * 55, new Color(0.46f, 0.56f, 0.82f, 0.13f));
-
         // He bends nearer as his grip tightens, and starts back when he is hit.
-        float near = 1 + 0.22f * (float)(fight.Grip / 100), back = _sinceBlow < 0.3 ? 14 * (1 - (float)_sinceBlow / 0.3f) : 0;
-        Vector2 size = new Vector2(1180, 885) * near;
-        DrawTextureRect(_him, new Rect2(middle.X - size.X / 2 + 8 * Mathf.Sin((float)_time * 1.3f), Size.Y * 0.15f - back, size), false);
+        float back = _sinceBlow < 0.3 ? 14 * (1 - (float)_sinceBlow / 0.3f) : 0;
+        DrawHim(this, (float)(fight.Grip / 100), new Vector2(8 * Mathf.Sin((float)_time * 1.3f), -back));
 
         Vector2 sack = SackAt(fight.SackSwing);
         DrawLine(Pivot, sack - (sack - Pivot).Normalized() * 100, new Color("#8fa6d8"), 10, true);

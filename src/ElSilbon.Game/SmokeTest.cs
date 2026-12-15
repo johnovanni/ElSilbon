@@ -298,9 +298,7 @@ public partial class SmokeTest : Node
             await Frames(2);
             Check(night.Capture!.Words == "HE HAS YOU", "capture doesn't say so");
             CheckWordsIn(night.Capture, "capture");
-            Shown now = night.Capture.Pass(0);
-            double bearing = Vec2.WrapAngle(now.Player.HeadingTo(now.Silbon!.Value) - now.Heading), distance = now.Player.DistanceTo(now.Silbon.Value);
-            Check(Math.Abs(bearing) < 0.05 && distance is > 2 and < 4, $"he isn't in front of the player: {bearing:0.0} radians, {distance:0.0} m");
+            Check(night.Capture.HisSize > 0.9, $"he fills only {night.Capture.HisSize:P0} of the view");
         }
 
         Check(ended && seconds is > 9 and < 12, $"the last page came after {seconds:0.0} seconds");
