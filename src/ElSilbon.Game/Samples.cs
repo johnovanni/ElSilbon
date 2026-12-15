@@ -38,17 +38,9 @@ public static class Samples
             return At(main, onRoad, his: from.DistanceTo(to), hisBearing: Vec2.WrapAngle(from.HeadingTo(to) - main.HeadingAt(onRoad)));
         }
 
-        // He holds Juan: a fight that has gone on for this long.
-        Shown Held(double seconds, double courage, Belongings have, params DogShown[] dogs)
-        {
-            var fight = new Fight(game.Balance);
-            for (double t = 0; t < seconds; t += 0.01)
-                fight.Step(0.01);
-            return At(main, onRoad, his: 2.5) with
-            {
-                Fight = new FightShown(fight.Grip, courage, fight.SackSwing, fight.IsInRing, fight.IsInRing ? 1 : 0.6), Belongings = have, Dogs = dogs,
-            };
-        }
+        // He holds Juan.
+        Shown Held(double grip, double courage, Side? reaching, double reach, Belongings have, params DogShown[] dogs) =>
+            At(main, onRoad, his: 2.5) with { Fight = new FightShown(grip, courage, reaching, reach, have.Chili == 4), Belongings = have, Dogs = dogs };
 
         Belongings Carrying(int chili, bool cat)
         {
@@ -81,9 +73,10 @@ public static class Samples
 
         return scene switch
         {
-            "fight" => Held(3.2, 79, Carrying(2, false)),
-            "fight-ring" => Held(5.6, 44, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true), new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0)),
-            "fight-cat" => Held(8.6, 30, Carrying(5, true), [.. new[] { 1, 3, 5 }.Select(i => new DogShown(i == 5 ? "TURECO" : "PIMIENTA", i, DogState.Attacking, default, 0, 0, false, true))]),
+            "fight" => Held(31, 79, null, 0, Carrying(2, false)),
+            "fight-left" => Held(40, 64, Side.Left, 0.35, Carrying(0, false)),
+            "fight-right" => Held(57, 44, Side.Right, 0.9, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true }, new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0) { Side = Side.Right }),
+            "fight-cat" => Held(72, 30, Side.Left, 0.6, Carrying(4, true), [.. new[] { 3, 1, 5 }.Select((look, i) => new DogShown(look == 5 ? "TURECO" : "PIMIENTA", look, DogState.Attacking, default, 0, 0, false, true) { Side = i == 1 ? Side.Right : Side.Left, HoldsArm = i == 1 })]),
             "dogs" => WithDogs(At(main, onRoad, his: 30, hisBearing: 0.5), true),
             "dogs-walk" => WithDogs(At(main, onRoad, his: 500), false),
             "lost-dog" => Before(game.Dogs.All[0].Position, "E   GIVE THE DOG AN AREPA (YOU HAVE 3)"),

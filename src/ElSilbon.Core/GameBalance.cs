@@ -49,27 +49,36 @@ public sealed record GameBalance
     public double StartDistanceTrail { get; init; } = 300;
 
     // The fight
-    public double GripPerSecond { get; init; } = 10;
+    public double GripPerSecond { get; init; } = 3;
+    public double ClosedGrip { get; init; } = 17;
+    public double ReachSeconds { get; init; } = 1.3;
+
+    /// <summary>What is left of that time when his courage is gone.</summary>
+    public double DesperateFactor { get; init; } = 0.75;
+    public double FirstReachAfter { get; init; } = 1.2;
+    public double BetweenHandsLeast { get; init; } = 0.45;
+    public double BetweenHandsMost { get; init; } = 0.9;
+    public double TooSoonSeconds { get; init; } = 0.6;
+    public double TooSoonGrip { get; init; } = 7;
+    public double BlindSeconds { get; init; } = 4;
+    public double BlindFactor { get; init; } = 1.6;
     public double CourageBackPerSecond { get; init; } = 2;
     public double CalmAfterSeconds { get; init; } = 2.5;
     public double HeldTurnSpeed { get; init; } = 7;
-    public double SwingSeconds { get; init; } = 1.6;
-    public double RingFrom { get; init; } = 0.55;
-    public double TimedFactor { get; init; } = 2;
     public double StruggleSeconds { get; init; } = 1;
-    public double StruggleGrip { get; init; } = 3;
-    public double StruggleCourage { get; init; } = 2;
+    public double StruggleGrip { get; init; } = 1;
+    public double StruggleCourage { get; init; } = 1;
     public double WhipSeconds { get; init; } = 1.5;
-    public double WhipGrip { get; init; } = 6;
-    public double WhipCourage { get; init; } = 7;
+    public double WhipGrip { get; init; } = 7;
+    public double WhipCourage { get; init; } = 9;
     public double WhipReach { get; init; } = 5;
     public double CatSeconds { get; init; } = 2;
-    public double CatGrip { get; init; } = 9;
-    public double CatCourage { get; init; } = 14;
+    public double CatGrip { get; init; } = 10;
+    public double CatCourage { get; init; } = 17;
     public int CatStrikes { get; init; } = 8;
     public double ChiliSeconds { get; init; } = 1;
-    public double ChiliGrip { get; init; } = 30;
-    public double ChiliCourage { get; init; } = 30;
+    public double ChiliGrip { get; init; } = 20;
+    public double ChiliCourage { get; init; } = 3;
     public double ChiliReach { get; init; } = 12;
     public int ChiliMost { get; init; } = 5;
     public int ArepasAtStart { get; init; } = 3;
@@ -85,7 +94,7 @@ public sealed record GameBalance
     public double DogSpeed { get; init; } = 10;
     public double DogAttackSpeed { get; init; } = 14;
     public double DogGrip { get; init; } = 2;
-    public double DogCourage { get; init; } = 5;
+    public double DogCourage { get; init; } = 3;
     public double DogBiteShortest { get; init; } = 6;
     public double DogBiteLongest { get; init; } = 12;
     public double DogBraveryLeast { get; init; } = 0.4;
@@ -129,8 +138,8 @@ public sealed record GameBalance
 
     public static GameBalance For(Difficulty difficulty) => difficulty switch
     {
-        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 7, NightRealMinutes = 45 },
-        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 12, NightRealMinutes = 30 },
+        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 2, ClosedGrip = 16, ReachSeconds = 1.6, NightRealMinutes = 45 },
+        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 5, ClosedGrip = 26, ReachSeconds = 1, NightRealMinutes = 30 },
         _ => new(),
     };
 }

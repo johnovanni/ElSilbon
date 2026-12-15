@@ -29,6 +29,7 @@ public sealed class Game
     private bool _cameNearer;
     private PlayerActions _pressed;
     private readonly Defending _defending;
+    private readonly SeededRandom _hands;
     private Find? _findHere;
     private Dog? _dogHere;
     private (bool Hidden, bool Reaching, int Biting) _lastMoment;
@@ -56,6 +57,7 @@ public sealed class Game
         _distanceBefore = Balance.StartDistanceRoad;
         Belongings = new Belongings(Balance);
         _defending = new Defending(Belongings, Balance);
+        _hands = _random.Fork("hands");
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"));
         _events.Add(new Told($"A friend gave you a whip,\nand {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
@@ -90,9 +92,6 @@ public sealed class Game
     /// <summary>A dog is ready, and he is near enough to send it at him.</summary>
     public bool CanSendDogs => _options.SilbonOn && Fight is null && !_isDrivenOff && Dogs.Friends.Any(d => d.IsReady)
         && Silbon.Position.DistanceTo(Player.Position) <= Balance.DogSendDistance;
-
-    /// <summary>From 0, just struck, to 1, ready for the next blow.</summary>
-    public double Readiness => _defending.Readiness;
 
     public GameStatus Status { get; private set; }
 
@@ -198,7 +197,7 @@ public sealed class Game
             _events.Add(new DrivenAway());
         if (Fight is null && Silbon.HasCaught)
         {
-            Fight = new Fight(Balance);
+            Fight = new Fight(Balance, _hands);
             _events.Add(new Grabbed());
         }
         else if (Fight is not null && !Silbon.HasCaught)
@@ -206,7 +205,8 @@ public sealed class Game
             Fight = null;
         }
 
-        Fight?.Step(dt);
+        if (Fight?.Step(dt, Silbon.Courage, Silbon.IsBlinded, Dogs.HeldArm) is { } closed)
+            _events.Add(new HandClosed(closed, false));
         double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
         if (pressed.HasFlag(PlayerActions.SendDogs))
             _events.AddRange(Dogs.Send(Silbon, distance));

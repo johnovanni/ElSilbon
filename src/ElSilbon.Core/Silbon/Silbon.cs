@@ -9,6 +9,7 @@ public sealed class Silbon
     private SilbonState _state = new Stalking();
     private double _noHuntFor;
     private double _fasterFor;
+    private double _blindFor;
 
     public Silbon(Vec2 position, World world, GameBalance balance, SeededRandom random)
     {
@@ -40,12 +41,14 @@ public sealed class Silbon
         _noHuntFor -= dt;
         _fasterFor -= dt;
         Recover(dt);
+        bool blind = IsBlinded;
+        SeeAgain(dt);
         if (Courage <= 0 && State != SilbonStateKind.DrivenOff)
             _state = new DrivenOff();
-        bool bitten = _bitten && State is not (SilbonStateKind.Holding or SilbonStateKind.DrivenOff);
+        bool stays = (_bitten || blind) && State is not (SilbonStateKind.Holding or SilbonStateKind.DrivenOff);
         _bitten = false;
-        // With a dog at his legs he goes nowhere.
-        if (bitten)
+        // With a dog at his legs, or chili in his eyes, he goes nowhere.
+        if (stays)
             return;
         _state = _state.Step(this, senses, dt);
         if (!senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
@@ -60,6 +63,14 @@ public sealed class Silbon
 
     /// <summary>A dog holds on to him during this step.</summary>
     internal void BeBitten() => _bitten = true;
+
+    /// <summary>He has chili in his eyes.</summary>
+    public bool IsBlinded => _blindFor > 1e-9;
+
+    public void BlindFor(double seconds) => _blindFor = Math.Max(_blindFor, seconds);
+
+    /// <summary>His eyes get better with time.</summary>
+    public void SeeAgain(double dt) => _blindFor = Math.Max(0, _blindFor - dt);
 
     /// <summary>When nothing has hurt him for a moment, his courage comes back.</summary>
     public void Recover(double dt)

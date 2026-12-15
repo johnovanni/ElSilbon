@@ -139,7 +139,7 @@ public class DogTests
         var scene = new Scene(2, 2, bravery: 1);
         scene.Go(1);
         Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Following, d.State));
-        scene.Fight = new Fight(B);
+        scene.Fight = new Fight(B, new SeededRandom(2));
         scene.Go(0.1);
         Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Attacking, d.State));
         scene.Go(1.5);
@@ -147,21 +147,21 @@ public class DogTests
     }
 
     [Theory]
-    [InlineData(false, 2, 5)]
-    [InlineData(true, 4, 10)]
+    [InlineData(false, 2, 3)]
+    [InlineData(true, 4, 6)]
     public void T_DOG_4_WhatABiteDoes(bool tureco, double grip, double courage)
     {
         for (ulong seed = 0; seed < 20; seed++)
         {
-            var scene = new Scene(1, 2, seed, 1, tureco) { Fight = new Fight(B) };
+            var scene = new Scene(1, 2, seed, 1, tureco) { Fight = new Fight(B with { ClosedGrip = 0, GripPerSecond = 8 }, new SeededRandom(2)) };
             scene.Go(4);
             Assert.True(scene.First.IsBiting);
             (double gripBefore, double before) = (scene.Fight.Grip, scene.Him.Courage);
             scene.Go(1);
-            Assert.Equal(gripBefore + B.GripPerSecond - grip, scene.Fight.Grip, 3);
+            Assert.Equal(gripBefore + 8 - grip, scene.Fight.Grip, 3);
             Assert.Equal(before - courage, scene.Him.Courage, 3);
 
-            var whole = new Scene(1, 2, seed, 1) { Fight = new Fight(B) };
+            var whole = new Scene(1, 2, seed, 1) { Fight = new Fight(B, new SeededRandom(2)) };
             double bitten = 0;
             whole.Go(16, () => bitten += whole.First.IsBiting ? Dt : 0);
             Assert.InRange(bitten, 5.9, 12.1);
@@ -213,7 +213,7 @@ public class DogTests
         tired.Go(20);
         Assert.True(tired.First.IsTired);
         Assert.Equal("NO DOG IS READY", tired.Pack.Send(tired.Him, 30).Single().Caption);
-        tired.Fight = new Fight(B);
+        tired.Fight = new Fight(B, new SeededRandom(2));
         tired.Go(2);
         Assert.Equal(DogState.Following, tired.First.State);
         tired.Fight = null;
@@ -263,7 +263,7 @@ public class DogTests
         scene.Go(50);
         Assert.Equal(DogState.Away, scene.First.State);
         scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
-        scene.Fight = new Fight(GameBalance.For(Difficulty.Easy) with { GripPerSecond = 0 });
+        scene.Fight = new Fight(GameBalance.For(Difficulty.Easy) with { GripPerSecond = 0, ClosedGrip = 0 }, new SeededRandom(2));
         scene.Go(80);
         // It came back, and lost its nerve again, or not: but it didn't just look on.
         Assert.Contains(DogDeed.CameBack, scene.Deeds);
@@ -303,14 +303,42 @@ public class DogTests
     }
 
     [Fact]
-    public void T_DOG_4b_ThreeDogsCanDriveHimOff()
+    public void T_DOG_4b_ThreeBraveDogsCanDriveHimOffButRarely()
     {
         int won = Enumerable.Range(0, 100).Count(i =>
         {
-            var scene = new Scene(3, 2, (ulong)i, 1) { Fight = new Fight(B) };
+            var scene = new Scene(3, 2, (ulong)i, 1) { Fight = new Fight(B, new SeededRandom(2)) };
             scene.Go(14, () => scene.Fight = scene.Him.Courage <= 0 || scene.Fight is { IsLost: true } ? null : scene.Fight);
             return scene.Him.Courage <= 0 || scene.Pack.Friends.Count == 0;
         });
-        Assert.True(won > 60, $"Value: {won}");
+        Assert.InRange(won, 1, 20);
+    }
+
+    [Fact]
+    public void T_DOG_11_TheFirstToBiteHoldsAnArm()
+    {
+        var scene = new Scene(3, 2, bravery: 1) { Fight = new Fight(B with { GripPerSecond = 0, ClosedGrip = 0 }, new SeededRandom(2)) };
+        Assert.Null(scene.Pack.HeldArm);
+        var held = new List<Side?>();
+        scene.Go(20, () =>
+        {
+            Side? now = scene.Pack.HeldArm;
+            Assert.Equal(scene.Pack.Friends.Any(d => d.IsBiting), now is not null);
+            if (held.Count == 0 || held[^1] != now)
+                held.Add(now);
+            if (now is null)
+                return;
+            // It is the arm on the side where that dog is.
+            Vec2 toHim = scene.Him.Position - scene.Player;
+            Assert.Contains(scene.Pack.Friends.Where(d => d.IsBiting), d =>
+            {
+                Vec2 toDog = d.Position - scene.Him.Position;
+                return toDog.X * toHim.Y - toDog.Y * toHim.X > 0 == (now == Side.Right);
+            });
+        });
+        // One after the other, and never to and fro.
+        Assert.InRange(held.Count, 3, 5);
+        Assert.Contains(Side.Left, held);
+        Assert.Null(held[^1]);
     }
 }

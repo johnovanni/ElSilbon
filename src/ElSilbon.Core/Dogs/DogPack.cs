@@ -20,6 +20,15 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     /// <summary>He is near, and they point at him.</summary>
     public bool IsGrowling { get; private set; }
 
+    /// <summary>The dog that hangs on to one of his arms: the first to bite, until it lets go.</summary>
+    public Dog? Holder { get; private set; }
+
+    /// <summary>The arm that it hangs on to.</summary>
+    public Side? HeldArm => Holder is null ? null : SideOf(Holder);
+
+    /// <summary>On which side of him this dog attacks, as the player sees it.</summary>
+    public Side SideOf(Dog dog) => Places[Math.Max(0, _friends.IndexOf(dog)) % Places.Length].Right < 0 ? Side.Left : Side.Right;
+
     public GameEvent Befriend(Dog dog)
     {
         if (_friends.Count >= balance.DogsMost)
@@ -57,6 +66,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             events.Add(new DogDid(dog, DogDeed.CameBack));
         }
 
+        Holder = null;
         return events;
     }
 
@@ -71,6 +81,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         for (int i = 0; i < _friends.Count; i++)
             if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
                 events.Add(new DogDid(_friends[i], deed));
+        if (Holder is not { IsBiting: true })
+            Holder = _friends.FirstOrDefault(d => d.IsBiting);
         Warn(player, him, events);
         return events;
     }

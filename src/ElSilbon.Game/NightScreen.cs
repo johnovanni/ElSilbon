@@ -27,6 +27,9 @@ public partial class NightScreen(GameOptions options) : Node
 
     public PlayerKeys Keys { get; } = new();
 
+    /// <summary>There is a pointer to click with.</summary>
+    public bool HasPointer { get; private set; }
+
     public event Action<string>? PauseWanted;
 
     public event Action? Ended;
@@ -53,7 +56,14 @@ public partial class NightScreen(GameOptions options) : Node
         Keys.Forget();
         Game.Paused = false;
         _hud.Visible = true;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        ShowPointer();
+    }
+
+    /// <summary>While he holds Juan there is a pointer to click with. Otherwise the mouse turns the view.</summary>
+    private void ShowPointer()
+    {
+        HasPointer = Game.Fight is not null;
+        Input.MouseMode = HasPointer ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -67,7 +77,7 @@ public partial class NightScreen(GameOptions options) : Node
 
         if (Game.Paused || _ended)
             return;
-        Keys.Notice(e);
+        Keys.Notice(e, Game.Fight is null ? null : GetViewport().GetVisibleRect().Size.X / 2);
         if (e is not InputEventKey { Pressed: true, Echo: false } key)
             return;
         if (key.PhysicalKeycode == Key.M && Game.Fight is not null)
@@ -113,10 +123,10 @@ public partial class NightScreen(GameOptions options) : Node
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
-            else if (e is Struck blow && Game.Fight is not null)
-                _hud.Fight.Struck(blow);
+            else if (e is Struck { IsFight: true } or HandClosed or StruckTooSoon)
+                _hud.Fight.Tell(e);
             else if (e is Struck)
-                _hud.Tell(e.Caption!, 3);
+                _hud.Tell(e.Caption!, 4);
             else if (e is Refused)
                 _hud.Tell(e.Caption!, 2.5, isRefusal: true);
             else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
@@ -125,6 +135,8 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Tell(e.Caption!, matters: e is DrivenAway);
         }
 
+        if (HasPointer != Game.Fight is not null)
+            ShowPointer();
         Shown now = Shown.From(Game);
         _view.Show(now, delta);
         _hud.Show(now, delta);

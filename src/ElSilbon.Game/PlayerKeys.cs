@@ -11,7 +11,8 @@ public sealed class PlayerKeys
     private double _mouse;
     private PlayerActions _pressed;
 
-    public void Notice(InputEvent e)
+    /// <param name="middle">In a fight, where the middle of the window is: a click strikes on its side of that.</param>
+    public void Notice(InputEvent e, float? middle = null)
     {
         if (e is InputEventKey { Echo: false } key)
         {
@@ -23,9 +24,9 @@ public sealed class PlayerKeys
             else
                 _down.Remove(key.PhysicalKeycode);
         }
-        else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
         {
-            _pressed |= PlayerActions.Strike;
+            _pressed |= middle is null ? PlayerActions.Strike : click.Position.X < middle ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
         }
         else if (e is InputEventMouseMotion motion)
         {
@@ -57,6 +58,9 @@ public sealed class PlayerKeys
         Key.Key3 or Key.Kp3 => PlayerActions.Chili,
         Key.F => PlayerActions.SendDogs,
         Key.E => PlayerActions.Use,
+        // The same keys turn while walking.
+        Key.A or Key.Left => PlayerActions.StrikeLeft,
+        Key.D or Key.Right => PlayerActions.StrikeRight,
         _ => PlayerActions.None,
     };
 

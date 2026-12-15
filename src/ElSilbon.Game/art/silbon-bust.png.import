@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://r616qjr675ic"
-path="res://.godot/imported/silbon-sack.png-1c1acb883af0009b4ad0cf177e4b05ea.ctex"
+uid="uid://ke63chmp1q25"
+path="res://.godot/imported/silbon-bust.png-3eb178f67a15cc38d114a991ed2582f1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/silbon-sack.png"
-dest_files=["res://.godot/imported/silbon-sack.png-1c1acb883af0009b4ad0cf177e4b05ea.ctex"]
+source_file="res://art/silbon-bust.png"
+dest_files=["res://.godot/imported/silbon-bust.png-3eb178f67a15cc38d114a991ed2582f1.ctex"]
 
 [params]
 

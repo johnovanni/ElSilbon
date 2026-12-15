@@ -84,16 +84,35 @@ public sealed record Grabbed : GameEvent
     public override bool HasPictureSign => true;
 }
 
-/// <param name="IsTimed">Struck in the ring, and so twice as hard.</param>
 /// <param name="CourageLeft">His, after the blow.</param>
-public sealed record Struck(DefenseKind Kind, bool IsTimed, double CourageLeft = 0) : GameEvent
+/// <param name="Side">Which of his hands was struck. Null in the open, and for chili.</param>
+/// <param name="IsFight">He holds Juan.</param>
+public sealed record Struck(DefenseKind Kind, double CourageLeft = 0, Side? Side = null, bool IsFight = true) : GameEvent
 {
     public override string? Caption => Kind switch
     {
-        DefenseKind.Chili => "CHILI HITS HIM!",
-        DefenseKind.Struggle => "YOU STRUGGLE",
-        _ => "YOU HIT HIM!",
-    } + $" HIS COURAGE IS {Math.Ceiling(CourageLeft):0}";
+        DefenseKind.Chili when !IsFight => "CHILI IN HIS EYES! HE CAN'T SEE. RUN OR HIDE!",
+        DefenseKind.Chili => "CHILI IN HIS EYES! HIS HANDS ARE SLOW",
+        DefenseKind.Struggle => $"YOU PUSH HIS HAND AWAY! HIS COURAGE IS {Math.Ceiling(CourageLeft):0}",
+        _ => $"YOU HIT HIM! HIS COURAGE IS {Math.Ceiling(CourageLeft):0}",
+    };
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>One of his hands has closed on Juan.</summary>
+/// <param name="WrongSide">Juan struck at the other side. Otherwise he was too late.</param>
+public sealed record HandClosed(Side Side, bool WrongSide) : GameEvent
+{
+    public override string? Caption => WrongSide ? "WRONG SIDE!" : "TOO LATE!";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>Juan struck, and no hand was there.</summary>
+public sealed record StruckTooSoon(Side Side) : GameEvent
+{
+    public override string? Caption => "TOO SOON! WAIT FOR HIS HAND";
 
     public override bool HasPictureSign => true;
 }

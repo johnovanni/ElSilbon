@@ -5,12 +5,19 @@ namespace ElSilbon.Game.Views;
 /// <summary>One dog, as it is now.</summary>
 public sealed record DogShown(string Name, int Look, DogState State, Vec2 Position, double Heading, double Speed = 0, bool IsTired = false, bool IsBiting = false, bool IsPointing = false)
 {
+    /// <summary>On which side of him it attacks, as the player sees it.</summary>
+    public Side Side { get; init; }
+
+    /// <summary>It hangs on to his arm, which can't reach then.</summary>
+    public bool HoldsArm { get; init; }
+
     public static DogShown From(Dog dog, bool growling) =>
         new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, growling && dog.State == DogState.Following);
 }
 
-/// <param name="Readiness">From 0, just struck, to 1, ready.</param>
-public sealed record FightShown(double Grip, double Courage, double SackSwing, bool IsInRing, double Readiness);
+/// <param name="Reaching">From where one of his hands reaches now.</param>
+/// <param name="Reach">How far it has come, from 0 to 1.</param>
+public sealed record FightShown(double Grip, double Courage, Side? Reaching = null, double Reach = 0, bool IsBlinded = false);
 
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
@@ -56,11 +63,11 @@ public sealed record Shown(
         game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
     {
         Route = game.Route,
-        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d, game.Dogs.IsGrowling))],
+        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d, game.Dogs.IsGrowling) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
         Finds = game.Finds,
         Belongings = game.Belongings,
         Prompt = game.Prompt,
-        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.SackSwing, fight.IsInRing, game.Readiness) : null,
+        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Reaching, fight.Reach, game.Silbon.IsBlinded) : null,
         GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
         CanSendDogs = game.CanSendDogs,
     };

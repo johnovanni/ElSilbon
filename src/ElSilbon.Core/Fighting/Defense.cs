@@ -7,7 +7,7 @@ public abstract class Defense
 {
     public abstract DefenseKind Kind { get; }
 
-    /// <summary>Until Juan can do the next thing.</summary>
+    /// <summary>In the open, until Juan can do the next thing. In a fight his hands set the pace.</summary>
     public abstract double Seconds { get; }
 
     /// <summary>What it takes from his grip.</summary>
@@ -19,8 +19,8 @@ public abstract class Defense
     /// <summary>How far away it works, in meters. Null: only while he holds Juan.</summary>
     public virtual double? Reach => null;
 
-    /// <summary>Whether it counts double in the ring.</summary>
-    public virtual bool IsTimed => false;
+    /// <summary>For how long he can't see.</summary>
+    public virtual double Blinds => 0;
 
     /// <summary>Uses some of it up.</summary>
     /// <returns>Words, if there is something to say about it.</returns>
@@ -49,8 +49,6 @@ public sealed class Whip(GameBalance b) : Defense
     public override double Courage => b.WhipCourage;
 
     public override double? Reach => b.WhipReach;
-
-    public override bool IsTimed => true;
 }
 
 public sealed class CatONineTails(GameBalance b) : Defense
@@ -77,6 +75,8 @@ public sealed class Chili(GameBalance b) : Defense
     public override double Courage => b.ChiliCourage;
 
     public override double? Reach => b.ChiliReach;
+
+    public override double Blinds => b.BlindSeconds;
 
     public override string? Spend(Belongings have)
     {

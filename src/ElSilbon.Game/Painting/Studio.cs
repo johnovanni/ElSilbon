@@ -48,8 +48,11 @@ public static class Studio
 
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);
-        await Save(host, "silbon-reaching", new Vector2I(1600, 1200), SilbonPainter.Reaching);
-        await Save(host, "silbon-sack", new Vector2I(512, 512), SilbonPainter.Sack);
+        await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);
+        await Save(host, "silbon-bust", SilbonPainter.BustSize, SilbonPainter.Bust);
+        await Save(host, "silbon-arm", SilbonPainter.BustSize, c => SilbonPainter.Arm(c, 1));
+        await Save(host, "silbon-hand", SilbonPainter.HandSize, SilbonPainter.Hand);
+        await Save(host, "silbon-hand-light", SilbonPainter.HandSize, SilbonPainter.HandLight);
         await Save(host, "silbon-sitting", new Vector2I(1024, 800), SilbonPainter.Sitting);
         await Save(host, "silbon", SilbonPainter.Size, SilbonPainter.Paint);
         await Save(host, "silbon-pale", SilbonPainter.Size, c =>

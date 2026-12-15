@@ -28,36 +28,92 @@ internal abstract class ComputerPlayer
     }
 }
 
-/// <summary>
-/// Strikes once for every swing of the sack, as a person would: aims at the ring, and hits it this often. A miss is a little early or late.
-/// </summary>
-internal sealed class Aim(double hits, SeededRandom random, GameBalance balance)
+/// <summary>How somebody answers his hands.</summary>
+internal interface IHands
 {
-    private double _time, _next = -1;
+    PlayerActions Decide(Fight fight, double dt);
+}
 
-    /// <returns>True when it is time to strike.</returns>
-    public bool Step(double dt, bool ready)
+/// <summary>Strikes this share of his hands away. Of the others, half are struck on the wrong side and half too late.</summary>
+internal sealed class Hands(double right, SeededRandom random) : IHands
+{
+    private bool _decided;
+
+    public PlayerActions Decide(Fight fight, double dt)
     {
-        _time += dt;
-        if (_next < 0)
-            _next = balance.SwingSeconds / 2 + Off();
-        if (!ready || _time < _next)
-            return false;
-        // The swing after this one.
-        double swings = Math.Round((_time - balance.SwingSeconds / 2) / balance.SwingSeconds) + 1;
-        _next = balance.SwingSeconds * (swings + 0.5) + Off();
-        return true;
-    }
+        if (fight.Reaching is not { } side)
+        {
+            _decided = false;
+            return PlayerActions.None;
+        }
 
-    private double Off() => random.NextDouble() < hits ? random.Range(-0.2, 0.2) : (random.NextDouble() < 0.5 ? -1 : 1) * random.Range(0.28, 0.4);
+        if (_decided || fight.Reach < 0.55)
+            return PlayerActions.None;
+        _decided = true;
+        double luck = random.NextDouble();
+        if (luck < right)
+            return side == Side.Left ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+        return luck < right + (1 - right) / 2 ? side == Side.Left ? PlayerActions.StrikeRight : PlayerActions.StrikeLeft : PlayerActions.None;
+    }
+}
+
+/// <summary>Sees a hand, needs some time for it, and is sometimes wrong.</summary>
+/// <param name="seconds">How long it takes on average, from the light to the key.</param>
+internal sealed class Person(double seconds, double wrong, SeededRandom random) : IHands
+{
+    private double _left = -1;
+    private bool _done;
+
+    public PlayerActions Decide(Fight fight, double dt)
+    {
+        if (fight.Reaching is not { } side)
+        {
+            (_left, _done) = (-1, false);
+            return PlayerActions.None;
+        }
+
+        if (_done)
+            return PlayerActions.None;
+        // Three numbers added up are spread about like people's times.
+        if (_left < 0)
+            _left = seconds + 0.25 * seconds * (random.Range(-1, 1) + random.Range(-1, 1) + random.Range(-1, 1));
+        _left -= dt;
+        if (_left > 0)
+            return PlayerActions.None;
+        _done = true;
+        return side == Side.Left == random.NextDouble() >= wrong ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+    }
+}
+
+/// <summary>Presses without looking.</summary>
+internal sealed class Hammering(double every, bool bothSides) : IHands
+{
+    private double _wait;
+    private bool _left;
+
+    public PlayerActions Decide(Fight fight, double dt)
+    {
+        _wait -= dt;
+        if (_wait > 0)
+            return PlayerActions.None;
+        _wait = every;
+        _left = !bothSides || !_left;
+        return _left ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+    }
+}
+
+internal sealed class Idle : IHands
+{
+    public PlayerActions Decide(Fight fight, double dt) => PlayerActions.None;
 }
 
 /// <summary>Walks home by the road, takes what is there, and never hides: he fights with all he has.</summary>
-/// <param name="timed">The share of strikes that hit the ring.</param>
-internal sealed class Fighter(double timed, bool helped = true, int seed = 77) : ComputerPlayer
+internal sealed class Fighter(IHands hands, bool helped = true) : ComputerPlayer
 {
-    private readonly SeededRandom _random = new((ulong)seed);
-    private Aim? _aim;
+    /// <param name="right">The share of his hands that are struck away.</param>
+    public Fighter(double right, bool helped = true, int seed = 77) : this(new Hands(right, new SeededRandom((ulong)seed)), helped)
+    {
+    }
 
     protected override PlayerInput Decide(Game game)
     {
@@ -67,12 +123,11 @@ internal sealed class Fighter(double timed, bool helped = true, int seed = 77) :
             pressed |= PlayerActions.Use;
         if (helped && game.Whistle.Level == WhistleLevel.Silent && game.Dogs.Friends.Any(d => d.IsReady) && near < 35)
             pressed |= PlayerActions.SendDogs;
-        _aim = game.Fight is null ? null : _aim ?? new Aim(timed, _random, game.Balance);
-        bool strikes = _aim?.Step(Frame, game.Readiness == 1) ?? false;
-        if (helped && game.Belongings.Chili > 0 && (near < 11 || game.Fight is not null))
+        if (game.Fight is { } fight)
+            pressed |= hands.Decide(fight, Frame);
+        // Kept for the fight: one when he is fresh, and more when his grip is tight.
+        if (helped && game.Belongings.Chili > 0 && game.Fight is { Grip: > 35 } && !game.Silbon.IsBlinded)
             pressed |= PlayerActions.Chili;
-        else if (strikes)
-            pressed |= PlayerActions.Strike;
         return Toward(game, OnAlong(game), false) with { Pressed = pressed };
     }
 }

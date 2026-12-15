@@ -47,44 +47,67 @@ public static class SilbonPainter
             LongBone(c, new(ax, ay), new(bx, by));
     }
 
-    /// <summary>Face to face, from the waist up, with both long arms reaching out. His sack is painted by itself, because it swings.</summary>
+    /// <summary>The size of the pictures of him from the waist up.</summary>
+    public static readonly Vector2I BustSize = new(1600, 1200);
+
+    /// <summary>How far from the middle of those pictures his shoulders and forearms are.</summary>
+    public static readonly Vector2 Shoulder = new(185, 515), Forearm = new(560, 730);
+
+    /// <summary>Face to face, from the waist up, with both long arms reaching out.</summary>
     public static void Reaching(Canvas c)
     {
-        c.Shape(Black, Canvas.Smooth(new(640, 480), new(800, 446), new(960, 480), new(985, 620), new(915, 860), new(930, 1200), new(670, 1200), new(685, 860), new(615, 620)));
-        foreach (int side in new[] { -1, 1 })
-        {
-            Vector2 At(float x, float y) => new(800 + side * x, y);
-            // The nearer to the eye, the larger: thin at the shoulder, huge at the hand.
-            c.Limb(Black, 54, 62, At(130, 510), At(330, 500), At(470, 640));
-            c.Limb(Black, 62, 96, At(470, 640), At(560, 730), At(600, 830));
-            c.Ellipse(800 + side * 605, 870, 88, 100, side * -0.2f, Black);
-            // Fingers much too long.
-            foreach ((float bx, float by, float x, float y) in new[]
-                     {
-                         (470f, 770f, 350f, 800f), (440f, 900f, 330f, 960f), (460f, 1010f, 380f, 1110f), (560f, 1060f, 510f, 1185f), (690f, 1030f, 690f, 1170f),
-                     })
-                c.Limb(Black, 62, 13, At(600, 880), At(bx, by), At(x, y));
-        }
+        Bust(c);
+        Arm(c, -1);
+        Arm(c, 1);
+    }
 
+    /// <summary>The same without his arms. They are drawn by themselves, because they move.</summary>
+    public static void Bust(Canvas c)
+    {
+        c.Shape(Black, Canvas.Smooth(new(640, 480), new(800, 446), new(960, 480), new(985, 620), new(915, 860), new(930, 1200), new(670, 1200), new(685, 860), new(615, 620)));
         c.Limb(Black, 84, 66, new(800, 470), new(795, 400), new(800, 340));
         c.Ellipse(800, 300, 92, 136, 0, Black);
         c.Shape(Black, Canvas.Smooth(new(330, 250), new(560, 178), new(800, 165), new(1040, 178), new(1270, 250), new(1040, 262), new(800, 270), new(560, 262)));
         c.Shape(Black, Canvas.Smooth(new(610, 200), new(640, 60), new(800, 22), new(960, 60), new(990, 200)));
     }
 
-    /// <summary>The sack by itself, hanging from the top middle of the picture.</summary>
-    public static void Sack(Canvas c)
+    /// <summary>An arm that holds Juan.</summary>
+    /// <param name="side">1 for the right of the picture, -1 for the left.</param>
+    public static void Arm(Canvas c, int side)
     {
-        c.Line(new Color("#8fa6d8"), 12, [.. Canvas.Smooth(new(256, 96), new(400, 190), new(450, 350), new(380, 480), new(256, 506), new(130, 480), new(62, 350), new(112, 190)), new(256, 96)]);
-        c.Shape(Black, Canvas.Smooth(new(256, 96), new(400, 190), new(450, 350), new(380, 480), new(256, 506), new(130, 480), new(62, 350), new(112, 190)));
-        c.Shape(Black, new(196, 20), new(316, 20), new(286, 120), new(226, 120));
-        c.Line(new Color("#8fa6d8"), 10, new(212, 104), new(300, 104));
-        foreach ((float ax, float ay, float bx, float by) in new[]
+        Vector2 At(float x, float y) => new(800 + side * x, y);
+        // The nearer to the eye, the larger: thin at the shoulder, huge at the hand.
+        c.Limb(Black, 54, 62, At(130, 510), At(330, 500), At(470, 640));
+        c.Limb(Black, 62, 96, At(470, 640), At(560, 730), At(600, 830));
+        c.Ellipse(800 + side * 605, 870, 88, 100, side * -0.2f, Black);
+        // Fingers much too long.
+        foreach ((float bx, float by, float x, float y) in new[]
                  {
-                     (150f, 250f, 250f, 210f), (290f, 230f, 370f, 300f), (130f, 340f, 260f, 320f), (200f, 400f, 300f, 450f), (310f, 390f, 390f, 350f),
+                     (470f, 770f, 350f, 800f), (440f, 900f, 330f, 960f), (460f, 1010f, 380f, 1110f), (560f, 1060f, 510f, 1185f), (690f, 1030f, 690f, 1170f),
                  })
-            LongBone(c, new(ax, ay), new(bx, by));
+            c.Limb(Black, 62, 13, At(600, 880), At(bx, by), At(x, y));
     }
+
+    public static readonly Vector2I HandSize = new(800, 800);
+
+    /// <summary>An open hand that comes straight at the eye: the one on the right of the screen, with its thumb toward the middle.</summary>
+    /// <param name="wider">Makes everything this much thicker, for the light around it.</param>
+    public static void Hand(Canvas c, Color color, float wider)
+    {
+        c.Ellipse(410, 500, 122 + wider, 138 + wider, 0.1f, color);
+        foreach ((float fx, float fy, float bx, float by, float x, float y) in new[]
+                 {
+                     (330f, 560f, 190f, 560f, 120f, 440f), (330f, 420f, 250f, 240f, 170f, 130f), (390f, 390f, 360f, 190f, 330f, 50f),
+                     (450f, 400f, 490f, 210f, 510f, 70f), (500f, 440f, 610f, 310f, 670f, 180f),
+                 })
+            c.Limb(color, 84 + 2 * wider, 20 + 2 * wider, new(fx, fy), new(bx, by), new(x, y));
+        c.Limb(color, 130 + 2 * wider, 150 + 2 * wider, new(420, 560), new(440, 640), new(470, 700));
+    }
+
+    public static void Hand(Canvas c) => Hand(c, Black, 0);
+
+    /// <summary>The light around that hand. It is white, and colored when it is drawn.</summary>
+    public static void HandLight(Canvas c) => Hand(c, new Color("#ffffff"), 15);
 
     /// <summary>Sitting on a stone with the open sack before him. The hand at (590, 420) holds nothing: the bones are drawn while he counts.</summary>
     public static void Sitting(Canvas c)

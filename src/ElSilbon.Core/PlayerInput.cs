@@ -6,7 +6,7 @@ public enum PlayerActions
 {
     None = 0,
 
-    /// <summary>Use what is in hand, or struggle with bare hands.</summary>
+    /// <summary>Strike at him in the open.</summary>
     Strike = 1,
 
     /// <summary>Take the whip in hand.</summary>
@@ -19,6 +19,10 @@ public enum PlayerActions
 
     /// <summary>Do what the screen names: pick something up, or feed a dog.</summary>
     Use = 32,
+
+    /// <summary>Strike at his hand on the left. Outside a fight it does nothing: the same keys turn.</summary>
+    StrikeLeft = 64,
+    StrikeRight = 128,
 }
 
 /// <param name="Forward">From -1, backward, to 1.</param>

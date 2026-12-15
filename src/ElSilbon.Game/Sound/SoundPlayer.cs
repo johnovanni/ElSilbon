@@ -78,6 +78,12 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             case Struck blow:
                 Do(blow.Kind switch { DefenseKind.Whip => "whip", DefenseKind.CatONineTails => "nine-tails", DefenseKind.Chili => "chili", _ => "struggle" });
                 break;
+            case HandClosed:
+                Do("struggle");
+                break;
+            case StruckTooSoon:
+                Do("whip");
+                break;
             case DogDid { Deed: DogDeed.Attacked or DogDeed.Joined or DogDeed.CameBack } deed:
                 Do($"bark-{deed.Dog.Look % 2 + 1}");
                 break;

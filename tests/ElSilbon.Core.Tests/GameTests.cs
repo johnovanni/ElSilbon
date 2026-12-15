@@ -163,7 +163,7 @@ public class GameTests(ITestOutputHelper output)
     public void T_SEE_1_EverythingHeardCanBeSeen()
     {
         var seen = new Dictionary<Type, GameEvent>();
-        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker(), new Fighter(0.5), new Fighter(0.2), new Fighter(1), new Fighter(0.7) })
+        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker(), new Fighter(0.5), new Fighter(0.2), new Fighter(1), new Fighter(0.7), new Fighter(new Hammering(0.3, true)) })
             player.Play(New($"{seen.Count}"), g =>
             {
                 foreach (GameEvent e in g.TakeEvents())
@@ -312,10 +312,10 @@ public class GameTests(ITestOutputHelper output)
                     Assert.True(other.Captured <= 0.15 && other.Home >= 0.7, $"Value: {route} hider home {other.Home:P0}, captured {other.Captured:P0}");
             }
 
-            foreach ((double timed, bool helped) in new[] { (0.0, true), (0.25, true), (0.5, true), (0.5, false) })
+            foreach ((double seconds, bool helped) in new[] { (0.5, false), (0.7, true), (0.7, false), (0.9, true) })
             {
-                var fighter = Rate(i => new Fighter(timed, helped, i), many / 4);
-                output.WriteLine($"RATES {difficulty}: fighter, {timed:P0} timed{(helped ? ", dogs and chili" : ", whip only")}: home {fighter.Home:P0}, captured {fighter.Captured:P0}, {fighter.Minutes:0.0} minutes, hunts {fighter.Hunts:0.0}");
+                var fighter = Rate(i => new Fighter(new Person(seconds, 0.05, new SeededRandom((ulong)i)), helped), many / 8);
+                output.WriteLine($"RATES {difficulty}: fighter, {seconds} s for a hand{(helped ? ", dogs and chili" : ", whip only")}: home {fighter.Home:P0}, captured {fighter.Captured:P0}, {fighter.Minutes:0.0} minutes, hunts {fighter.Hunts:0.0}");
             }
 
             if (difficulty != Difficulty.Normal)

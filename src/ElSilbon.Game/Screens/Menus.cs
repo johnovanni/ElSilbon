@@ -95,12 +95,13 @@ public sealed partial class HowToFightScreen(Action done) : Menu
             12,
             HowToPlayScreen.Line("If he comes within reach he takes hold of you. Two bars show his grip on you, and his courage."),
             HowToPlayScreen.Line("When his grip reaches 100 he has you. When his courage reaches 0 he runs, and stays away for two minutes.", Style.Whistle),
-            HowToPlayScreen.Line("Space strikes with the whip. His sack swings: strike while it is in the ring, and the blow counts double.", Style.Green),
-            HowToPlayScreen.Line("3 throws chili. It hits hard, and reaches him from 12 meters away. Red chili bushes grow beside the way."),
+            HowToPlayScreen.Line("His hands reach for you, one at a time, from the left or the right. Strike that side before the hand closes:", Style.Green),
+            HowToPlayScreen.Line("← or A for the left, → or D for the right, or click on that side. The wrong side, or too late, and his grip tightens.", Style.Green),
+            HowToPlayScreen.Line("3 throws chili in his eyes, from up to 12 meters away. For four seconds he stands still, or his hands are slow."),
             HowToPlayScreen.Line("A cat-o'-nine-tails hits twice as hard as the whip, but only 8 times. Look for it beside the dark trails. 1 and 2 choose."),
             HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow.", Style.Green),
-            HowToPlayScreen.Line("Dogs growl and point when he is near. They attack by themselves when he takes hold of you."),
-            HowToPlayScreen.Line("F sends them at him, if he is within 40 meters. While they hold him, run or hide."),
+            HowToPlayScreen.Line("Dogs growl and point when he is near. When he takes hold of you they attack, and one hangs on to his arm."),
+            HowToPlayScreen.Line("F sends them at him, if he is within 40 meters. While they hold him, run or hide. Space strikes him within 5 meters."),
             HowToPlayScreen.Line("Sometimes a dog loses its nerve and runs off. It comes back. One that has attacked rests in the next village."),
             HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
         Add(box);
