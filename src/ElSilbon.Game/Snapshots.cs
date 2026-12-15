@@ -1,0 +1,39 @@
+using ElSilbon.Game.Views;
+using Godot;
+
+namespace ElSilbon.Game;
+
+/// <summary>Makes the game save its own picture, so that nothing has to capture the screen.</summary>
+public static class Snapshots
+{
+    /// <param name="build">Puts what is to be seen into the room.</param>
+    public static async Task Make(Node host, string file, Vector2I size, Action<Node> build)
+    {
+        // A room of its own can have any size, whatever the screen.
+        var room = new SubViewport { Size = size, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, OwnWorld3D = true };
+        room.Size2DOverride = DesignSize(size);
+        room.Size2DOverrideStretch = true;
+        host.AddChild(room);
+        build(room);
+        for (int i = 0; i < 12; i++)
+            await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
+        Error error = room.GetTexture().GetImage().SavePng(file);
+        GD.Print($"saved {file} {size.X}x{size.Y} {error}");
+        room.QueueFree();
+    }
+
+    public static void BuildScene(Node room, Shown shown)
+    {
+        var view = new NightView(shown.World, shown.Jungle);
+        room.AddChild(view);
+        view.Show(shown, 1, settled: true);
+    }
+
+    /// <summary>The same stretching as the game window: laid out for at least 1920 by 1080.</summary>
+    private static Vector2I DesignSize(Vector2I size)
+    {
+        float scale = Math.Min(size.X / 1920f, size.Y / 1080f);
+        return new Vector2I(Mathf.RoundToInt(size.X / scale), Mathf.RoundToInt(size.Y / scale));
+    }
+}

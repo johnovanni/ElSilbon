@@ -42,11 +42,17 @@ public partial class SceneView : Node3D
         sheet.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _finishLayer.AddChild(sheet);
         AddChild(_finishLayer);
-        GetViewport().SizeChanged += LimitPixels;
+        if (GetViewport() is not Window window)
+            return;
+        window.SizeChanged += LimitPixels;
         LimitPixels();
     }
 
-    public override void _ExitTree() => GetViewport().SizeChanged -= LimitPixels;
+    public override void _ExitTree()
+    {
+        if (GetViewport() is Window window)
+            window.SizeChanged -= LimitPixels;
+    }
 
     /// <summary>
     /// Draws the scene with at most 1080 lines, or 810 on a screen reported as larger than that: on the owner's PC
@@ -92,6 +98,10 @@ public partial class SceneView : Node3D
         _finishLayer.Visible = _soft > 0 || _ghost > 0 || _colorLeft < 1;
     }
 
-    public static void SetViewDistance(double meters) =>
+    /// <summary>Where one sees less far, under the trees, it is darker too.</summary>
+    public static void SetViewDistance(double meters)
+    {
         RenderingServer.GlobalShaderParameterSet("view_distance", (float)meters);
+        RenderingServer.GlobalShaderParameterSet("moonlight", (float)Mathf.Remap(meters, 120, 250, 0.58, 1));
+    }
 }

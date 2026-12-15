@@ -5,7 +5,6 @@ public sealed class Player(Vec2 position, double heading)
 {
     private const double BodyRadius = 0.3;
     private const double SteerAhead = 12;
-    private bool _outOfBreath;
     private double _sinceTurn = 99;
     private double _still;
 
@@ -17,6 +16,9 @@ public sealed class Player(Vec2 position, double heading)
     public double Breath { get; private set; } = 1;
 
     public bool IsRunning { get; private set; }
+
+    /// <summary>Once out of breath, Juan can't run until he is fully rested.</summary>
+    public bool IsOutOfBreath { get; private set; }
 
     public bool IsMoving => _still == 0;
 
@@ -63,12 +65,12 @@ public sealed class Player(Vec2 position, double heading)
 
     private void UpdateBreath(bool wantsToRun, GameBalance balance, double dt)
     {
-        IsRunning = wantsToRun && !_outOfBreath;
+        IsRunning = wantsToRun && !IsOutOfBreath;
         Breath = Math.Clamp(Breath + (IsRunning ? -dt / balance.RunSeconds : dt / balance.RecoverSeconds), 0, 1);
         if (Breath <= 0)
-            _outOfBreath = true;
+            IsOutOfBreath = true;
         else if (Breath >= 1)
-            _outOfBreath = false;
+            IsOutOfBreath = false;
     }
 
     private void Move(Vec2 step, World world, JungleGenerator jungle)

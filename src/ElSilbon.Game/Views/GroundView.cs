@@ -18,7 +18,7 @@ public partial class GroundView : Node3D
         AddChild(_ground);
     }
 
-    public void AddRoad(IReadOnlyList<Vec2> middle, double halfWidth, float brightness, float height)
+    public void AddRoad(IReadOnlyList<Vec2> middle, double halfWidth, float brightness, float height, bool wheelRuts = true)
     {
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.TriangleStrip);
@@ -40,7 +40,8 @@ public partial class GroundView : Node3D
         {
             Mesh = tool.Commit(),
             MaterialOverride = Space.Material("ground", ("picture", Space.Picture("road")), ("tile", 6f),
-                ("ruts", (float)halfWidth * 2), ("brightness", brightness)),
+                ("ruts", (float)halfWidth * 2), ("brightness", brightness),
+                ("rut_light", wheelRuts ? 0.62f : 1f)),
         });
     }
 

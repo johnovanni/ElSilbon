@@ -33,6 +33,12 @@ public static class Studio
         await Save(host, "moon", SkyPainter.MoonSize, SkyPainter.Moon);
         await Save(host, "road", SkyPainter.TileSize, SkyPainter.Road);
         await Save(host, "ground", SkyPainter.TileSize, SkyPainter.Ground);
+        for (int i = 0; i < HousePainter.Count; i++)
+        {
+            int which = i;
+            await Save(host, $"house-{i}", HousePainter.Size, c => HousePainter.Paint(c, which));
+        }
+
         await Save(host, "silbon", SilbonPainter.Size, SilbonPainter.Paint);
     }
 

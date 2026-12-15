@@ -1,0 +1,66 @@
+using ElSilbon.Core;
+using Godot;
+
+namespace ElSilbon.Game.Views;
+
+/// <summary>Shows one night through Juan's eyes: the scene, the places and him.</summary>
+public partial class NightView : Node
+{
+    private const double LookAgainEvery = 0.25;
+    private const double ViewChangeSeconds = 3;
+    private const float ColorWhenSilent = 0.25f;
+    private readonly PlantCards _cards;
+    private readonly World _world;
+    private readonly SilbonView _silbon = new();
+    private double _sinceLooked = 99;
+    private double _view = 250;
+    private double _walked;
+    private Vec2? _last;
+    private float _color = 1;
+
+    public NightView(World world, JungleGenerator jungle) => (_world, _cards) = (world, new PlantCards(jungle, world));
+
+    public SceneView Scene { get; } = new();
+
+    public override void _Ready()
+    {
+        AddChild(Scene);
+        GameBalance b = GameBalance.For(Difficulty.Normal);
+        foreach (Stretch stretch in _world.Stretches)
+        {
+            Scene.Ground.AddRoad(stretch.Trail.Points, b.TrailHalfWidth, 0.72f, 0.015f, wheelRuts: false);
+            Scene.Ground.AddRoad(stretch.Main.Points, b.RoadHalfWidth, 1.1f, 0.03f);
+        }
+
+        Scene.AddChild(new PlacesView { World = _world });
+        Scene.AddChild(_silbon);
+    }
+
+    /// <param name="settled">For a sample picture: everything is at once as it would be after a while.</param>
+    public void Show(Shown now, double dt, bool settled = false)
+    {
+        if (_last is { } last)
+            _walked += last.DistanceTo(now.Player);
+        _last = now.Player;
+        // The view dips a little with every step.
+        double dip = 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6));
+        Scene.LookFrom(now.Player, now.Heading, 1.65 - dip);
+        _silbon.ShowAt(now.Silbon);
+
+        double most = (250 - 120) / ViewChangeSeconds * dt;
+        _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);
+        SceneView.SetViewDistance(_view);
+
+        bool silent = now.Whistle.Level == WhistleLevel.Silent;
+        float wanted = silent ? ColorWhenSilent : 1;
+        _color = settled ? wanted : Mathf.MoveToward(_color, wanted, (float)dt * (1 - ColorWhenSilent) / (silent ? 1.5f : 3f));
+        Scene.SetColorLeft(_color);
+
+        bool first = _sinceLooked > 90;
+        _sinceLooked += dt;
+        if (!settled && _sinceLooked < LookAgainEvery)
+            return;
+        _sinceLooked = 0;
+        Scene.Jungle.Show(_cards.Around(now.Player, _view, settled || first));
+    }
+}

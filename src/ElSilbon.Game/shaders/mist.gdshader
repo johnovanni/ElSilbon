@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, fog_disabled, depth_draw_never, shadows_disabled, cull_disabled;
 global uniform vec3 haze : source_color;
+global uniform float moonlight;
 varying float near_fade;
 varying float k;
 
@@ -20,6 +21,6 @@ void vertex() {
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	float body = max(0.0, 1.0 - dot(p, p));
-	ALBEDO = haze * 1.25 + vec3(0.01, 0.015, 0.03);
+	ALBEDO = (haze * 1.25 + vec3(0.01, 0.015, 0.03)) * moonlight;
 	ALPHA = body * body * 0.20 * near_fade;
 }

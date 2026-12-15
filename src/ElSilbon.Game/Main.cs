@@ -1,5 +1,6 @@
 using ElSilbon.Core;
 using ElSilbon.Game.Painting;
+using ElSilbon.Game.Views;
 using Godot;
 
 namespace ElSilbon.Game;
@@ -23,5 +24,24 @@ public partial class Main : Node
         {
             AddChild(new SpeedTest { Options = options });
         }
+        else if (options is { SnapshotScene: not null, SnapshotFile: not null })
+        {
+            await TakePictures(options.SnapshotScene.Split(','), options.SnapshotFile, new Vector2I(options.Width, options.Height));
+            GetTree().Quit(0);
+        }
+        else
+        {
+            AddChild(new NightScreen(new GameOptions(Samples.Seed, Difficulty.Normal)));
+        }
+    }
+
+    /// <param name="file">With a * in it, the name of the scene goes there.</param>
+    private async Task TakePictures(string[] scenes, string file, Vector2I size)
+    {
+        foreach (string scene in scenes)
+            if (Samples.Make(scene) is { } shown)
+                await Snapshots.Make(this, file.Replace("*", scene), size, room => Snapshots.BuildScene(room, shown));
+            else
+                GD.PrintErr($"error: there is no sample called {scene}");
     }
 }

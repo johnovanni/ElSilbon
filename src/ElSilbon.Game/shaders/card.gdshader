@@ -6,6 +6,7 @@ uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repe
 uniform float aspect = 1.0;
 global uniform vec3 haze : source_color;
 global uniform float view_distance;
+global uniform float moonlight;
 varying float far;
 varying float shade;
 
@@ -26,5 +27,5 @@ void fragment() {
 	vec4 paint = texture(picture, UV);
 	if (paint.a < 0.4) discard;
 	float mist = smoothstep(0.12, 1.0, far / view_distance);
-	ALBEDO = mix(paint.rgb * shade, haze, mist);
+	ALBEDO = moonlight * mix(paint.rgb * shade, haze, mist);
 }

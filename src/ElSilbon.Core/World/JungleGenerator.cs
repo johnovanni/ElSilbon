@@ -7,7 +7,7 @@ namespace ElSilbon.Core;
 public sealed class JungleGenerator
 {
     public const double CellSize = 20;
-    private const int ScatteredPerCell = 22;
+    private const int ScatteredPerCell = 36;
     private const double HedgeStep = 2.6;
     private const double BareDistance = 27;
     private const double PalmGap = 2;
@@ -22,8 +22,9 @@ public sealed class JungleGenerator
         SeededRandom random = new SeededRandom(world.Seed).Fork("hedges");
         foreach (Stretch stretch in world.Stretches)
         {
-            Hedge(stretch.Main, balance.RoadHalfWidth, random);
-            Hedge(stretch.Trail, balance.TrailHalfWidth, random);
+            Hedge(stretch.Main, balance.RoadHalfWidth, 0, random);
+            // Trees close over the trail. That is what makes it dark.
+            Hedge(stretch.Trail, balance.TrailHalfWidth, 0.3, random);
         }
     }
 
@@ -32,7 +33,7 @@ public sealed class JungleGenerator
         if (_cells.TryGetValue((cellX, cellY), out Plant[]? known))
             return known;
         SeededRandom random = new SeededRandom(_world.Seed).Fork($"cell {cellX} {cellY}");
-        var plants = new List<Plant>();
+        List<Plant> plants = _hedges.TryGetValue((cellX, cellY), out List<Plant>? hedge) ? [.. hedge] : [];
         for (int i = 0; i < ScatteredPerCell; i++)
         {
             var at = new Vec2((cellX + random.NextDouble()) * CellSize, (cellY + random.NextDouble()) * CellSize);
@@ -48,8 +49,6 @@ public sealed class JungleGenerator
             && at.Y - cellY * CellSize is > PalmGap / 2 and < CellSize - PalmGap / 2
             && plants.All(p => p.Kind != PlantKind.Palm || p.Position.DistanceTo(at) > PalmGap);
 
-        if (_hedges.TryGetValue((cellX, cellY), out List<Plant>? hedge))
-            plants.AddRange(hedge);
         return _cells[(cellX, cellY)] = [.. plants];
     }
 
@@ -73,21 +72,31 @@ public sealed class JungleGenerator
         _ => new(at, kind, random.Range(0.7, 1.2), random.NextDouble(), 0),
     };
 
-    private void Hedge(RoadPath way, double halfWidth, SeededRandom random)
+    private void Hedge(RoadPath way, double halfWidth, double palms, SeededRandom random)
     {
         for (double s = 0; s < way.Length; s += HedgeStep)
             foreach (int side in new[] { -1, 1 })
             {
                 Vec2 across = Vec2.FromHeading(way.HeadingAt(s) + side * Math.PI / 2);
                 Vec2 at = way.PointAt(s) + across * (halfWidth + random.Range(1.3, 6.5));
-                Plant plant = Make(random.NextDouble() < 0.82 ? PlantKind.Bush : PlantKind.Flower, at, random);
-                if (!HasRoom(plant))
+                double kind = random.NextDouble();
+                Plant plant = Make(kind < palms ? PlantKind.Palm : kind < 0.84 ? PlantKind.Bush : PlantKind.Flower, at, random);
+                if (!HasRoom(plant) || (plant.Kind == PlantKind.Palm && !FitsInHedge(at)))
                     continue;
                 (int, int) cell = (Cell(at.X), Cell(at.Y));
                 if (!_hedges.TryGetValue(cell, out List<Plant>? list))
                     _hedges[cell] = list = [];
                 list.Add(plant);
             }
+    }
+
+    // The same spacing as elsewhere: away from the edge of its square, and from the other palms of the hedge.
+    private bool FitsInHedge(Vec2 at)
+    {
+        double x = at.X - Cell(at.X) * CellSize, y = at.Y - Cell(at.Y) * CellSize;
+        return x is > PalmGap / 2 and < CellSize - PalmGap / 2 && y is > PalmGap / 2 and < CellSize - PalmGap / 2
+            && (!_hedges.TryGetValue((Cell(at.X), Cell(at.Y)), out List<Plant>? others)
+                || others.All(p => p.Kind != PlantKind.Palm || p.Position.DistanceTo(at) > PalmGap));
     }
 
     private bool HasRoom(Plant plant)

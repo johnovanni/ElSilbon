@@ -36,6 +36,10 @@ haze={
 "type": "color",
 "value": Color(0.095, 0.2, 0.36, 1)
 }
+moonlight={
+"type": "float",
+"value": 1.0
+}
 view_distance={
 "type": "float",
 "value": 250.0
