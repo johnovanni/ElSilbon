@@ -11,8 +11,8 @@ public sealed record DogShown(string Name, int Look, DogState State, Vec2 Positi
     /// <summary>It hangs on to his arm, which can't reach then.</summary>
     public bool HoldsArm { get; init; }
 
-    public static DogShown From(Dog dog, bool growling) =>
-        new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, growling && dog.State == DogState.Following);
+    public static DogShown From(Dog dog) =>
+        new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, dog.IsPointing);
 }
 
 /// <param name="Reaching">From where one of his hands reaches now.</param>
@@ -63,7 +63,7 @@ public sealed record Shown(
         game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
     {
         Route = game.Route,
-        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d, game.Dogs.IsGrowling) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
+        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
         Finds = game.Finds,
         Belongings = game.Belongings,
         Prompt = game.Prompt,

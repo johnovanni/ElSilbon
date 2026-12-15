@@ -51,7 +51,7 @@ public partial class NightView : Node
         Scene.LookFrom(now.Player, now.Heading, 1.65 - dip, now.Lift);
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null);
-        _figures.Show(now.Dogs, now.Finds, now.Player, now.Heading, dt);
+        _figures.Show(now.Dogs, now.Finds, now.Player, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);

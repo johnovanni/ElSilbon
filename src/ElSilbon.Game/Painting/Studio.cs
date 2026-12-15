@@ -41,10 +41,11 @@ public static class Studio
 
         for (int look = 0; look < DogPainter.Looks; look++)
             foreach (DogPose pose in Enum.GetValues<DogPose>())
-            {
-                int which = look;
-                await Save(host, DogPainter.NameOf(look, pose), DogPainter.Size, c => DogPainter.Paint(c, which, pose));
-            }
+                for (int v = 0; v < DogPainter.ViewsOf(pose); v++)
+                {
+                    (int which, int view) = (look, v);
+                    await Save(host, DogPainter.NameOf(look, pose, v), DogPainter.Size, c => DogPainter.Paint(c, which, pose, view));
+                }
 
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);

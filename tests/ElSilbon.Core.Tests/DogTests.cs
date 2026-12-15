@@ -100,7 +100,7 @@ public class DogTests
         Assert.False(scene.Pack.IsGrowling);
         Assert.DoesNotContain(scene.Events, e => e is DogsGrowl);
         scene = new Scene(2, 199);
-        scene.Go(0.5);
+        scene.Go(2.5);
         Assert.True(scene.Pack.IsGrowling);
         Assert.Equal("YOUR DOGS GROWL AND POINT AT HIM!", Assert.Single(scene.Events.OfType<DogsGrowl>()).Caption);
         Assert.All(scene.Pack.Friends, d => Assert.Equal(0, Vec2.WrapAngle(d.Heading - d.Position.HeadingTo(scene.Him.Position)), 2));
@@ -340,5 +340,78 @@ public class DogTests
         Assert.InRange(held.Count, 3, 5);
         Assert.Contains(Side.Left, held);
         Assert.Null(held[^1]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    [InlineData(7)]
+    public void T_DOG_12_TheyStopAndPoint(double speed)
+    {
+        // North along a line, with him beside it, so that the direction to him changes on the way.
+        foreach (double side in new[] { 60.0, -60 })
+        {
+            var scene = new Scene(3, 1000);
+            Vec2 start = scene.Player;
+            scene.Go(2);
+            Assert.DoesNotContain(scene.Pack.Friends, d => d.IsPointing);
+            var him = new Silbon(start + new Vec2(side, 60), W, B, new SeededRandom(1));
+            double pointing = 0, all = 0, inView = 0;
+            var pointed = new HashSet<Dog>();
+            for (int i = 0; i < 60 * 12; i++)
+            {
+                scene.Player += new Vec2(0, speed * Dt);
+                scene.Pack.Step(scene.Player, 0, him, null, Dt);
+                foreach (Dog dog in scene.Pack.Friends)
+                {
+                    all++;
+                    if (!dog.IsPointing)
+                        continue;
+
+                    pointing++;
+                    pointed.Add(dog);
+                    Assert.Equal(0, dog.Speed);
+                    Assert.Equal(0, Vec2.WrapAngle(dog.Heading - dog.Position.HeadingTo(him.Position)), 6);
+                    inView += dog.Position.Y > scene.Player.Y + 2 ? 1 : 0;
+                }
+
+                Assert.All(scene.Pack.Friends, d => Assert.True(d.Position.DistanceTo(scene.Player) < 20));
+            }
+
+            Assert.Equal(3, pointed.Count);
+            Assert.True(pointing / all > (speed < 1 ? 0.95 : speed < 5 ? 0.4 : 0.2), $"Value: they point {pointing / all:P0} of the time at {speed} m/s");
+            Assert.True(inView / pointing > 0.95, $"Value: in front {inView / pointing:P0}");
+        }
+    }
+
+    [Fact]
+    public void T_DOG_12b_ARunningDogLooksWhereItRuns()
+    {
+        var scene = new Scene(1, 100);
+        for (int i = 0; i < 60 * 10; i++)
+        {
+            Vec2 before = scene.First.Position;
+            scene.Player += new Vec2(0, 4 * Dt);
+            scene.Go(Dt);
+            if (scene.First.Speed > 1)
+                Assert.Equal(0, Vec2.WrapAngle(before.HeadingTo(scene.First.Position) - scene.First.Heading), 2);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_12c_TheyPointWhereThePlayerLooks()
+    {
+        var scene = new Scene(3, 100);
+        scene.Go(3);
+        Assert.All(scene.Pack.Friends, d => Assert.True(d.IsPointing));
+        // The player turns round. They run to where they can be seen, and point again.
+        for (int i = 0; i < 60 * 5; i++)
+            scene.Pack.Step(scene.Player, Math.PI, scene.Him, null, Dt);
+        Assert.All(scene.Pack.Friends, d => Assert.True(d.IsPointing && d.Position.Y < scene.Player.Y - 3));
+        // Nothing to point at any more.
+        scene.Him.Frighten(100);
+        scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
+        scene.Go(0.1);
+        Assert.DoesNotContain(scene.Pack.Friends, d => d.IsPointing);
     }
 }

@@ -1,5 +1,7 @@
+using System.Globalization;
 using ElSilbon.Core;
 using ElSilbon.Game.Hud;
+using ElSilbon.Game.Painting;
 using ElSilbon.Game.Screens;
 using ElSilbon.Game.Sound;
 using ElSilbon.Game.Views;
@@ -70,7 +72,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-left", "fight-right", "fight-cat", "dogs", "lost-dog" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -306,6 +308,7 @@ public partial class SmokeTest : Node
         Check(night.Capture!.Bones.Counted == 10 && night.Sounds.LastDeed is not null, "he doesn't count the bones");
         night.QueueFree();
         await Frames(2);
+        CheckDogPictures();
         await CheckFight();
     }
 
@@ -447,6 +450,30 @@ public partial class SmokeTest : Node
         Check(ended, "Space doesn't go on from the bones");
         night.QueueFree();
         await Frames(2);
+    }
+
+    /// <summary>T-DOG-12: the picture of a dog looks where the dog looks, from wherever it is seen.</summary>
+    private void CheckDogPictures()
+    {
+        var player = new Vec2(0, 0);
+        foreach (DogPose pose in new[] { DogPose.Sit, DogPose.Run, DogPose.Point })
+            for (int i = 0; i < 48; i++)
+            {
+                double bearing = i * 0.7, turned = Vec2.WrapAngle(i * Math.PI / 24 + 0.01);
+                Vec2 dog = player + Vec2.FromHeading(bearing) * 6;
+                (string name, bool mirrored) = DogPainter.Seen(1, pose, turned);
+                // The way the painted dog's nose points: away from the eye, and to the right unless it is mirrored.
+                double painted = int.Parse(name[(name.LastIndexOf('-') + 1)..], CultureInfo.InvariantCulture) * Math.PI / (DogPainter.Views - 1) * (mirrored ? -1 : 1);
+                Check(Math.Abs(Vec2.WrapAngle(painted - turned)) < 0.2, $"a dog turned {turned:0.0} is painted turned {painted:0.0}");
+                Check(ResourceLoader.Exists($"res://art/{name}.png"), $"there is no picture {name}");
+
+                var view = new FiguresView();
+                AddChild(view);
+                view.Show([new DogShown("", 1, DogState.Following, dog, bearing + turned, pose == DogPose.Run ? 5 : 0, IsPointing: pose == DogPose.Point)], [], player, 0.1);
+                if (pose != DogPose.Sit)
+                    Check(view.PictureOf(0) == (name, mirrored), $"the road shows {view.PictureOf(0)}, not {name} {mirrored}");
+                view.QueueFree();
+            }
     }
 
     /// <summary>T-SEE-8: no message is lost because another comes at the same moment, or because the game is paused.</summary>

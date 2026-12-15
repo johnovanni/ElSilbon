@@ -14,10 +14,9 @@ public partial class FiguresView : Node3D
     private readonly List<Card> _finds = [];
     private double _time;
 
-    private sealed record Card(MeshInstance3D Board, ShaderMaterial Paint, MeshInstance3D Light);
+    private sealed record Card(MeshInstance3D Board, ShaderMaterial Paint, MeshInstance3D Light, MeshInstance3D Shadow);
 
-    /// <param name="heading">Where the player looks.</param>
-    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double heading, double dt)
+    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double dt)
     {
         _time += dt;
         for (int i = 0; i < dogs.Count; i++)
@@ -33,13 +32,15 @@ public partial class FiguresView : Node3D
                 : dog.IsBiting ? DogPose.Lunge
                 : dog.Speed > 0.6 ? DogPose.Run
                 : dog.IsPointing ? DogPose.Point : DogPose.Sit;
-            card.Paint.SetShaderParameter("picture", Picture(DogPainter.NameOf(dog.Look, pose)));
             // A lost dog watches the player come.
             double looks = dog.State == DogState.Lost ? dog.Position.HeadingTo(player) : dog.Heading;
-            card.Paint.SetShaderParameter("mirror", Math.Sin(looks - heading) < 0 ? -1f : 1f);
+            (string picture, bool mirrored) = DogPainter.Seen(dog.Look, pose, Vec2.WrapAngle(looks - player.HeadingTo(dog.Position)));
+            card.Paint.SetShaderParameter("picture", Picture(picture));
+            card.Paint.SetShaderParameter("mirror", mirrored ? -1f : 1f);
             double hop = dog.Speed > 0.6 ? 0.09 * Math.Abs(Math.Sin(_time * 9 + i)) : dog.IsBiting ? 0.12 * Math.Abs(Math.Sin(_time * 6 + i)) : 0;
             card.Board.Position = Space.ToGodot(dog.Position, hop);
             card.Light.Visible = dog.State == DogState.Lost;
+            card.Shadow.Position = new Vector3(0, 0.05f - (float)hop, 0);
         }
 
         for (int i = 0; i < finds.Count; i++)
@@ -53,6 +54,13 @@ public partial class FiguresView : Node3D
 
             _finds[i].Board.Visible = !finds[i].IsTaken;
         }
+    }
+
+    /// <summary>What is shown of this dog: its picture, and whether it is mirrored.</summary>
+    public (string Name, bool Mirrored) PictureOf(int dog)
+    {
+        ShaderMaterial paint = _dogs[dog].Paint;
+        return (paint.GetShaderParameter("picture").As<Texture2D>().ResourcePath.GetFile().GetBaseName(), paint.GetShaderParameter("mirror").AsSingle() < 0);
     }
 
     private Texture2D Picture(string name) => _pictures.TryGetValue(name, out Texture2D? known) ? known : _pictures[name] = Space.Picture(name);
@@ -74,7 +82,15 @@ public partial class FiguresView : Node3D
             CustomAabb = new Aabb(new Vector3(-2, 0, -2), new Vector3(4, 3, 4)),
         };
         board.AddChild(light);
+        // Without it they seem to hang in the air.
+        var shadow = new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = new Vector2(1.3f, 0.8f) },
+            Position = new Vector3(0, 0.05f, 0),
+            MaterialOverride = Space.Material("shadow"),
+        };
+        board.AddChild(shadow);
         AddChild(board);
-        return new Card(board, paint, light);
+        return new Card(board, paint, light, shadow);
     }
 }

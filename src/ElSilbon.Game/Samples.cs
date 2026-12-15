@@ -78,6 +78,8 @@ public static class Samples
             "fight-right" => Held(57, 44, Side.Right, 0.9, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true }, new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0) { Side = Side.Right }),
             "fight-cat" => Held(72, 30, Side.Left, 0.6, Carrying(4, true), [.. new[] { 3, 1, 5 }.Select((look, i) => new DogShown(look == 5 ? "TURECO" : "PIMIENTA", look, DogState.Attacking, default, 0, 0, false, true) { Side = i == 1 ? Side.Right : Side.Left, HoldsArm = i == 1 })]),
             "dogs" => WithDogs(At(main, onRoad, his: 30, hisBearing: 0.5), true),
+            "dogs-behind" => WithDogs(At(main, onRoad, his: 60, hisBearing: 2.9), true),
+            "dogs-left" => WithDogs(At(main, onRoad, his: 60, hisBearing: -1.6), true),
             "dogs-walk" => WithDogs(At(main, onRoad, his: 500), false),
             "lost-dog" => Before(game.Dogs.All[0].Position, "E   GIVE THE DOG AN AREPA (YOU HAVE 3)"),
             "chili" => Before(game.Finds.First(f => world.NearestWay(f.Position).IsMain).Position, "E   PICK THE CHILI (YOU HAVE 0 OF 5)"),

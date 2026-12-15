@@ -41,6 +41,9 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
 
     public bool IsReady => State == DogState.Following && !IsTired;
 
+    /// <summary>It stands and points at him with its nose.</summary>
+    public bool IsPointing { get; internal set; }
+
     /// <summary>It has reached him and holds on.</summary>
     public bool IsBiting { get; internal set; }
 

@@ -7,10 +7,17 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     private const double RunsOffSeconds = 4;
     private const double ComesBackFrom = 30;
 
+    // While the player walks, a dog that points must first be far enough ahead, and runs on before it is passed.
+    private const double RunsAheadBy = 6;
+    private const double PassedAt = 4;
+
     // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
     private readonly Dog[] _all = [.. dogs];
     private readonly List<Dog> _friends = [];
+    private Vec2 _playerBefore;
+    private bool _isPlayerMoving;
+    private bool _wasGrowling;
 
     public IReadOnlyList<Dog> All => _all;
 
@@ -75,6 +82,9 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     public IReadOnlyList<GameEvent> Step(Vec2 player, double heading, Silbon? him, Fight? fight, double dt)
     {
         var events = new List<GameEvent>();
+        _isPlayerMoving = player.DistanceTo(_playerBefore) > 0.5 * dt;
+        _playerBefore = player;
+        Warn(player, him, events);
         // Nobody has to send them when he holds the player, and one that comes back meanwhile joins in.
         if (fight is not null && _friends.Any(d => d.IsReady))
             events.AddRange(Order(him!));
@@ -83,7 +93,6 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
                 events.Add(new DogDid(_friends[i], deed));
         if (Holder is not { IsBiting: true })
             Holder = _friends.FirstOrDefault(d => d.IsBiting);
-        Warn(player, him, events);
         return events;
     }
 
@@ -95,6 +104,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         foreach (Dog dog in _friends.Where(d => d.IsReady).ToArray())
         {
             bool attacks = random.NextDouble() < dog.Bravery + balance.DogBraveryPerFriend * (present - 1) || dog.IsTureco;
+            dog.IsPointing = false;
             dog.State = attacks ? DogState.Attacking : DogState.RunningOff;
             dog.TimeLeft = attacks ? random.Range(balance.DogBiteShortest, balance.DogBiteLongest) : RunsOffSeconds;
             if (!attacks)
@@ -111,7 +121,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         switch (dog.State)
         {
             case DogState.Following:
-                Run(dog, player + Vec2.FromHeading(heading) * place.Ahead + Vec2.FromHeading(heading + Math.PI / 2) * place.Right, balance.DogSpeed, dt);
+                Follow(dog, place, player, heading, him, dt);
                 return null;
             case DogState.Attacking:
                 return Attack(dog, place, player, him!, fight, dt);
@@ -131,6 +141,21 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             default:
                 return null;
         }
+    }
+
+    /// <summary>In front of the player. When he is near it stops there and points at him, and runs on before the player has passed it.</summary>
+    private void Follow(Dog dog, (double Ahead, double Right) place, Vec2 player, double heading, Silbon? him, double dt)
+    {
+        Vec2 ahead = Vec2.FromHeading(heading), from = dog.Position - player;
+        double inFront = from.X * ahead.X + from.Y * ahead.Y;
+        double onward = IsGrowling && _isPlayerMoving ? RunsAheadBy : 0;
+        Vec2 to = player + ahead * (place.Ahead + onward) + Vec2.FromHeading(heading + Math.PI / 2) * place.Right;
+        bool mayStart = dog.Position.DistanceTo(to) < 3 || (inFront > PassedAt && !_wasGrowling);
+        dog.IsPointing = IsGrowling && inFront > PassedAt && from.Length < 18 && (dog.IsPointing || mayStart);
+        if (dog.IsPointing)
+            dog.Heading = dog.Position.HeadingTo(him!.Position);
+        else
+            Run(dog, to, balance.DogSpeed, dt);
     }
 
     private DogDeed? Attack(Dog dog, (double Ahead, double Right) place, Vec2 player, Silbon him, Fight? fight, double dt)
@@ -179,11 +204,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         bool before = IsGrowling;
         IsGrowling = him is not null && him.State != SilbonStateKind.DrivenOff && here.Length > 0
             && him.Position.DistanceTo(player) <= balance.DogWarnDistance + (before ? 10 : 0);
-        if (!IsGrowling)
-            return;
-        foreach (Dog dog in here)
-            dog.Heading = dog.Position.HeadingTo(him!.Position);
-        if (!before)
+        _wasGrowling = before;
+        if (IsGrowling && !before)
             events.Add(new DogsGrowl(here.Length));
     }
 }
