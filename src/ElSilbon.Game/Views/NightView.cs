@@ -17,6 +17,8 @@ public partial class NightView : Node
     private double _view = 250;
     private double _walked;
     private Vec2? _last;
+    private Vec2 _lookedFrom;
+    private double _lookedAsFar;
     private float _color = 1;
 
     public NightView(World world, JungleGenerator jungle) => (_world, _cards) = (world, new PlantCards(jungle, world));
@@ -65,6 +67,10 @@ public partial class NightView : Node
         if (!settled && _sinceLooked < LookAgainEvery)
             return;
         _sinceLooked = 0;
+        // From the same place there is nothing new to see.
+        if (!settled && !first && _cards.IsComplete && _lookedFrom.DistanceTo(now.Player) < 0.5 && _lookedAsFar == _view)
+            return;
+        (_lookedFrom, _lookedAsFar) = (now.Player, _view);
         Scene.Jungle.Show(_cards.Around(now.Player, _view, settled || first));
     }
 }

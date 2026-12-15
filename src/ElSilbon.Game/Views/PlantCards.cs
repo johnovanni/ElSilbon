@@ -9,6 +9,9 @@ public sealed class PlantCards(JungleGenerator jungle, World world)
     private const int NewSquaresAtOnce = 40;
     private readonly Dictionary<(int, int), (PlantCard[] All, PlantCard[] Far)> _squares = [];
 
+    /// <summary>Whether the last look had every square it needed.</summary>
+    public bool IsComplete { get; private set; }
+
     /// <summary>Plants around this place, nearest first.</summary>
     /// <param name="atOnce">Make every square now, instead of a few at a time.</param>
     public List<PlantCard> Around(Vec2 player, double viewDistance, bool atOnce)
@@ -38,6 +41,7 @@ public sealed class PlantCards(JungleGenerator jungle, World world)
             cards.AddRange(distance < Everything ? square.All : square.Far);
         }
 
+        IsComplete = atOnce || made <= NewSquaresAtOnce;
         cards.Sort((a, b) => a.Position.DistanceTo(player).CompareTo(b.Position.DistanceTo(player)));
         return cards;
     }

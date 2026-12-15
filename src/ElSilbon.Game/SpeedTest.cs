@@ -33,7 +33,8 @@ public partial class SpeedTest : Node
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         if (int.TryParse(System.Environment.GetEnvironmentVariable("ELSILBON_LINES"), out int lines))
             SceneView.MostLines = lines;
-        _moment = Samples.Make("whistle-faint")!;
+        // Set ELSILBON_SCENE to "fight-cat" to measure the fight with three dogs.
+        _moment = Samples.Make(System.Environment.GetEnvironmentVariable("ELSILBON_SCENE") ?? "whistle-faint")!;
         _road = _moment.World.Stretches[0].Main;
         _edgeHeading = _road.HeadingAt(0) + Math.PI;
         _edge = _road.PointAt(0) + Vec2.FromHeading(_edgeHeading) * 285;
@@ -53,7 +54,8 @@ public partial class SpeedTest : Node
         _lastTime = _warmUp >= 0 ? 0 : now;
 
         // Running along the road with slow looks to either side, and him always in front.
-        double along = 100 + now * 7 % (_road.Length - 200);
+        // In a fight he stands where he is.
+        double along = _moment.Fight is not null ? 400 : 100 + now * 7 % (_road.Length - 200);
         double heading = _road.HeadingAt(along) + 0.5 * Math.Sin(now * 0.4);
         Vec2 place = AtTheEdge ? _edge + Vec2.FromHeading(_edgeHeading + Math.PI / 2) * (20 * Math.Sin(now * 0.3)) : _road.PointAt(along);
         Shown moment = _moment with { Player = place, Heading = AtTheEdge ? _edgeHeading + Math.Sin(now * 0.4) : heading, Silbon = _road.PointAt(along + 50) };
