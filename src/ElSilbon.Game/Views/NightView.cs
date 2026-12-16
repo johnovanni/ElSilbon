@@ -8,6 +8,7 @@ public partial class NightView : Node
 {
     private const double LookAgainEvery = 0.25;
     private const double ViewChangeSeconds = 3;
+    private const double PrepareMilliseconds = 2;
     private const float ColorWhenSilent = 0.25f;
     private readonly PlantCards _cards;
     private readonly World _world;
@@ -21,6 +22,8 @@ public partial class NightView : Node
     private Vec2? _last;
     private Vec2 _lookedFrom;
     private double _lookedAsFar;
+    private bool _isNew;
+    private Task<float[][]>? _arranging;
     private float _color = 1;
 
     public NightView(World world, JungleGenerator jungle) => (_world, _cards) = (world, new PlantCards(jungle, world));
@@ -67,7 +70,7 @@ public partial class NightView : Node
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null);
         _figures.Show(now.Dogs, now.Finds, now.Player, dt);
-        _rides.Show(now.Rides, now.Player, now.ViewDistance);
+        _rides.Show(now.Rides, now.Player, now.ViewDistance, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);
@@ -78,15 +81,33 @@ public partial class NightView : Node
         _color = settled ? wanted : Mathf.MoveToward(_color, wanted, (float)dt * (1 - ColorWhenSilent) / (silent ? 1.5f : 3f));
         Scene.SetColorLeft(_color);
 
-        bool first = _sinceLooked > 90;
+        ShowPlants(now.Player, dt, settled || _sinceLooked > 90);
+    }
+
+    /// <summary>New jungle is made a little in each frame. Four times a second the plants around the player are sorted, beside the drawing.</summary>
+    private void ShowPlants(Vec2 player, double dt, bool atOnce)
+    {
         _sinceLooked += dt;
-        if (!settled && _sinceLooked < LookAgainEvery)
+        if (atOnce)
+        {
+            _arranging = null;
+            Scene.Jungle.Show(JungleView.Arrange(_cards.Around(player, _view, true), player));
+            (_sinceLooked, _lookedFrom, _lookedAsFar, _isNew) = (0, player, _view, false);
             return;
-        _sinceLooked = 0;
+        }
+
+        _isNew |= _cards.Prepare(player, _view, PrepareMilliseconds);
+        if (_arranging is { IsCompleted: true })
+        {
+            Scene.Jungle.Show(_arranging.Result);
+            _arranging = null;
+        }
+
         // From the same place there is nothing new to see.
-        if (!settled && !first && _cards.IsComplete && _lookedFrom.DistanceTo(now.Player) < 0.5 && _lookedAsFar == _view)
+        if (_arranging is not null || _sinceLooked < LookAgainEvery || (!_isNew && _lookedFrom.DistanceTo(player) < 0.5 && _lookedAsFar == _view))
             return;
-        (_lookedFrom, _lookedAsFar) = (now.Player, _view);
-        Scene.Jungle.Show(_cards.Around(now.Player, _view, settled || first));
+        (_sinceLooked, _lookedFrom, _lookedAsFar, _isNew) = (0, player, _view, false);
+        PlantCard[][] squares = _cards.Around(player, _view, false);
+        _arranging = Task.Run(() => JungleView.Arrange(squares, player));
     }
 }

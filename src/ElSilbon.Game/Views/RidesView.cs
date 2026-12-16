@@ -8,6 +8,7 @@ namespace ElSilbon.Game.Views;
 public partial class RidesView : Node3D
 {
     private readonly Dictionary<string, Texture2D> _pictures = [];
+    private static readonly QuadMesh HorseMesh = Upright(RidePainter.HorseHeight, RidePainter.HorseSize), MotorcycleMesh = Upright(RidePainter.MotorcycleHeight, RidePainter.MotorcycleSize);
     private readonly List<(MeshInstance3D Board, ShaderMaterial Paint)> _cards = [];
     private readonly List<BusView> _buses = [];
     private double _ran;
@@ -20,10 +21,10 @@ public partial class RidesView : Node3D
                 _pictures[name] = Space.Picture(name);
     }
 
-    public void Show(IReadOnlyList<RideShown> rides, Vec2 player, double viewDistance)
+    public void Show(IReadOnlyList<RideShown> rides, Vec2 player, double viewDistance, double dt)
     {
         int cards = 0, buses = 0;
-        _ran += 0.2;
+        _ran += 12 * dt;
         foreach (RideShown ride in rides.Where(r => r.IsThere && r.Position.DistanceTo(player) < viewDistance + 20))
         {
             if (ride.Kind == RideKind.Bus)
@@ -47,9 +48,7 @@ public partial class RidesView : Node3D
             (string picture, bool mirrored) = SolidPainter.Seen(name, Vec2.WrapAngle(ride.Heading - player.HeadingTo(ride.Position)));
             paint.SetShaderParameter("picture", _pictures[picture]);
             paint.SetShaderParameter("mirror", mirrored ? -1f : 1f);
-            float high = isHorse ? RidePainter.HorseHeight : RidePainter.MotorcycleHeight;
-            Vector2I size = isHorse ? RidePainter.HorseSize : RidePainter.MotorcycleSize;
-            board.Mesh = new QuadMesh { Size = new Vector2(high * size.X / size.Y, high), CenterOffset = new Vector3(0, high / 2, 0) };
+            board.Mesh = isHorse ? HorseMesh : MotorcycleMesh;
             board.Position = Space.ToGodot(ride.Position, ride.Speed > 0.5 ? 0.12 * Math.Abs(Math.Sin(_ran)) : 0);
             board.Visible = true;
         }
@@ -59,6 +58,8 @@ public partial class RidesView : Node3D
         for (; buses < _buses.Count; buses++)
             _buses[buses].Visible = false;
     }
+
+    private static QuadMesh Upright(float high, Vector2I size) => new() { Size = new Vector2(high * size.X / size.Y, high), CenterOffset = new Vector3(0, high / 2, 0) };
 
     private (MeshInstance3D, ShaderMaterial) Make()
     {

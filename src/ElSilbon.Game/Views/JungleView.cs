@@ -22,7 +22,6 @@ public partial class JungleView : Node3D
 
     private const int FloatsPerCard = 16;
     private readonly MultiMesh[] _batches = new MultiMesh[Pictures.Length];
-    private readonly List<PlantCard>[] _sorted = [.. Pictures.Select(_ => new List<PlantCard>())];
 
     public int CardCount { get; private set; }
 
@@ -48,25 +47,22 @@ public partial class JungleView : Node3D
         }
     }
 
-    /// <summary>Shows these plants. Give the nearest first: that is the quickest to draw.</summary>
-    public void Show(IEnumerable<PlantCard> cards)
+    /// <summary>Sorts the plants by picture, the nearest first, because that is the quickest to draw. It touches nothing of Godot's, so it can be done beside the drawing.</summary>
+    public static float[][] Arrange(PlantCard[][] squares, Vec2 player)
     {
-        foreach (List<PlantCard> list in _sorted)
-            list.Clear();
-        CardCount = 0;
-        foreach (PlantCard card in cards)
+        var sorted = new List<(double Away, PlantCard Card)>[Pictures.Length];
+        for (int i = 0; i < sorted.Length; i++)
+            sorted[i] = new(400);
+        foreach (PlantCard[] square in squares)
+            foreach (PlantCard card in square)
+                sorted[card.Picture].Add((card.Position.DistanceTo(player), card));
+        return [.. sorted.Select(list =>
         {
-            _sorted[card.Picture].Add(card);
-            CardCount++;
-        }
-
-        for (int i = 0; i < _batches.Length; i++)
-        {
-            List<PlantCard> list = _sorted[i];
+            list.Sort((a, b) => a.Away.CompareTo(b.Away));
             var data = new float[list.Count * FloatsPerCard];
             for (int n = 0; n < list.Count; n++)
             {
-                PlantCard card = list[n];
+                PlantCard card = list[n].Card;
                 Span<float> d = data.AsSpan(n * FloatsPerCard, FloatsPerCard);
                 // Three rows of a transform that only moves, then height, mirror and shade.
                 d[0] = d[5] = d[10] = 1;
@@ -77,10 +73,21 @@ public partial class JungleView : Node3D
                 d[14] = card.Shade;
             }
 
-            if (_batches[i].InstanceCount != list.Count)
-                _batches[i].InstanceCount = list.Count;
-            if (list.Count > 0)
-                _batches[i].Buffer = data;
+            return data;
+        })];
+    }
+
+    /// <summary>Shows plants that have been arranged.</summary>
+    public void Show(float[][] arranged)
+    {
+        CardCount = arranged.Sum(a => a.Length) / FloatsPerCard;
+        for (int i = 0; i < _batches.Length; i++)
+        {
+            int count = arranged[i].Length / FloatsPerCard;
+            if (_batches[i].InstanceCount != count)
+                _batches[i].InstanceCount = count;
+            if (count > 0)
+                _batches[i].Buffer = arranged[i];
         }
     }
 }
