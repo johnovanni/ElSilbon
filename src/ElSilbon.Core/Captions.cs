@@ -41,8 +41,15 @@ public static class Captions
         Cover.Hidden => "HIDDEN",
         Cover.Bushes => "IN THE BUSHES: STAND STILL TO HIDE",
         Cover.Bare => "NO BUSHES HERE: GO FARTHER IN",
+        Cover.OnHorse => "NOBODY CAN HIDE ON A HORSE: E GETS OFF",
         _ => "",
     };
+
+    /// <summary>On a motorcycle nothing can be heard, whether he is there or not. What the headlight falls on can be seen.</summary>
+    /// <param name="shows">Where he is in its light, or null.</param>
+    public static CaptionText Engine(Direction? shows) => shows is { } there
+        ? new("YOUR HEADLIGHT SHOWS HIM!", $"He is {Words(there)}. ENGINE TOO LOUD TO HEAR.")
+        : new("ENGINE TOO LOUD TO HEAR", "Nothing will warn you but your dog and the headlight.");
 
     public static string Words(Direction direction) => direction switch
     {

@@ -25,8 +25,12 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     private readonly List<Dog> _friends = [];
     private Vec2 _playerBefore;
     private bool _isPlayerMoving;
+    private double _pace;
     private bool _wasGrowling;
     private double _atRest;
+
+    // How many dogs can ride with the player now. Null: they run.
+    private int? _seats;
 
     public IReadOnlyList<Dog> All => _all;
 
@@ -51,7 +55,37 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             return new Refused("THREE DOGS ALREADY FOLLOW YOU");
         _friends.Add(dog);
         dog.State = DogState.Following;
+        if (_seats is { } seats)
+            TakeSeat(dog, seats);
         return new DogDid(dog, DogDeed.Joined);
+    }
+
+    /// <summary>The player gets on something that dogs can't run beside.</summary>
+    public void GetOn(int seats)
+    {
+        _seats = seats;
+        Holder = null;
+        foreach (Dog dog in _friends.Where(d => d.State is DogState.Following or DogState.Attacking))
+            TakeSeat(dog, seats);
+    }
+
+    /// <summary>The player gets off again.</summary>
+    public void GetOff(Vec2 player, double heading)
+    {
+        _seats = null;
+        int i = 0;
+        foreach (Dog dog in _friends.Where(d => d.State == DogState.Riding))
+        {
+            (double ahead, double right) = Places[i++ % Places.Length];
+            Vec2 place = player + Vec2.FromHeading(heading) * (ahead * 0.4) + Vec2.FromHeading(heading + Math.PI / 2) * right;
+            (dog.State, dog.Position) = (DogState.Following, world?.OutsideHouses(place, WallRoom) ?? place);
+        }
+    }
+
+    private void TakeSeat(Dog dog, int seats)
+    {
+        (dog.IsBiting, dog.IsPointing, dog.Speed) = (false, false, 0);
+        dog.State = _friends.Count(d => d.State == DogState.Riding) < seats ? DogState.Riding : DogState.WaitsAhead;
     }
 
     /// <summary>The player sends them at him.</summary>
@@ -77,10 +111,13 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             dog.IsBiting = false;
             if (dog.State == DogState.Attacking)
                 dog.State = DogState.Following;
-            if (dog.State is not (DogState.Away or DogState.RunningOff or DogState.LeftBehind))
+            if (dog.State is not (DogState.Away or DogState.RunningOff or DogState.LeftBehind or DogState.WaitsAhead))
                 continue;
             (dog.State, dog.Position) = (DogState.Following, player + Vec2.FromHeading(dog.Heading) * 8);
-            events.Add(new DogDid(dog, DogDeed.CameBack));
+            if (_seats is { } seats)
+                TakeSeat(dog, seats);
+            if (dog.State != DogState.WaitsAhead)
+                events.Add(new DogDid(dog, DogDeed.CameBack));
         }
 
         Holder = null;
@@ -96,6 +133,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         _isPlayerMoving = pace > 0.5;
         _playerBefore = player;
         _atRest = _isPlayerMoving ? 0 : _atRest + dt;
+        _pace = pace;
         Warn(player, him, events);
         // Nobody rests while he holds the player.
         if (fight is null)
@@ -111,7 +149,10 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     /// <summary>A tired dog rests while the player stays in one place, and can't keep up for long when the player runs.</summary>
     private void TireOrRest(bool runs, List<GameEvent> events, double dt)
     {
-        foreach (Dog dog in _friends.Where(d => d.IsTired && d.State == DogState.Following))
+        foreach (Dog dog in _friends.Where(d => d is { IsTired: true, State: DogState.Riding }))
+            if (dog.Rest(dt / balance.DogRestSeconds))
+                events.Add(new DogDid(dog, DogDeed.Rested));
+        foreach (Dog dog in _friends.Where(d => d is { IsTired: true, State: DogState.Following }))
         {
             if (_atRest > RestsAfter && dog.Rest(dt / balance.DogRestSeconds))
                 events.Add(new DogDid(dog, DogDeed.Rested));
@@ -160,12 +201,23 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
                 if (dog.TimeLeft <= 0)
                     (dog.State, dog.TimeLeft) = (DogState.Away, random.Range(balance.DogAwayShortest, balance.DogAwayLongest));
                 return null;
-            case DogState.LeftBehind:
+            case DogState.Riding:
+                (dog.Position, dog.Heading) = (player, heading);
+                return null;
+            case DogState.LeftBehind when _seats is null:
                 return Wait(dog, player, heading, dt);
-            case DogState.Away:
+            case DogState.Away or DogState.LeftBehind:
                 dog.TimeLeft -= dt;
                 if (dog.TimeLeft > 0)
                     return null;
+                if (_seats is not null)
+                {
+                    // No dog catches up with an engine. It goes on to where the engine goes.
+                    dog.Rest(1);
+                    dog.State = DogState.WaitsAhead;
+                    return null;
+                }
+
                 (dog.State, dog.Position) = (DogState.Following, player - Vec2.FromHeading(heading) * ComesBackFrom);
                 return DogDeed.CameBack;
             default:
@@ -219,7 +271,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         if (dog.IsPointing)
             dog.Heading = dog.Position.HeadingTo(him!.Position);
         else
-            Run(dog, to, balance.DogSpeed, dt);
+            Run(dog, to, Math.Max(balance.DogSpeed, _pace > balance.DogSpeed - 1 ? _pace + 3 : 0), dt);
     }
 
     private DogDeed? Attack(Dog dog, (double Ahead, double Right) place, Vec2 player, Silbon him, Fight? fight, double dt)
@@ -271,7 +323,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
 
     private void Warn(Vec2 player, Silbon? him, List<GameEvent> events)
     {
-        Dog[] here = [.. _friends.Where(d => d.State == DogState.Following)];
+        Dog[] here = [.. _friends.Where(d => d.State is DogState.Following or DogState.Riding)];
         bool before = IsGrowling;
         IsGrowling = him is not null && him.State != SilbonStateKind.DrivenOff && here.Length > 0
             && him.Position.DistanceTo(player) <= balance.DogWarnDistance + (before ? 10 : 0);

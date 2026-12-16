@@ -11,7 +11,7 @@ internal sealed class Hunting(double alreadyHunted) : SilbonState
     {
         GameBalance b = him.Balance;
         double distance = him.DistanceTo(senses);
-        if (senses.InVillage)
+        if (senses.InVillage || senses.OnMovingBus)
             return new Withdrawing(him);
         if (senses.Hidden)
             return new Searching(_hunted);

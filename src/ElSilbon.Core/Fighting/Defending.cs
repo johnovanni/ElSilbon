@@ -34,14 +34,9 @@ public sealed class Defending(Belongings have, GameBalance balance)
         return events;
     }
 
-    private static readonly (PlayerActions Key, Answer Answer)[] Answers =
-    [
-        (PlayerActions.StrikeLeft, Answer.StrikeLeft), (PlayerActions.StrikeRight, Answer.StrikeRight), (PlayerActions.Duck, Answer.Duck), (PlayerActions.Push, Answer.Push),
-    ];
-
     private void AnswerHim(PlayerActions pressed, Silbon him, Fight fight, List<GameEvent> events)
     {
-        Answer[] given = [.. Answers.Where(a => pressed.HasFlag(a.Key)).Select(a => a.Answer)];
+        Answer[] given = [.. Answers.In(pressed)];
         if (given.Length == 0)
             return;
         Attack? attack = fight.Now;

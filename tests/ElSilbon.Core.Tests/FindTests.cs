@@ -39,7 +39,7 @@ public class FindTests
     [Fact]
     public void T_ENC_3b_PickingUp()
     {
-        Game game = new(new GameOptions("finds", Difficulty.Normal, SilbonOn: false));
+        Game game = new(GameOptions.Short("finds", Difficulty.Normal, silbonOn: false));
         Assert.Null(game.Prompt);
         Find[] chili = [.. game.Finds.Where(f => f.Kind == FindKind.Chili)];
         int carried = 0;
@@ -64,7 +64,7 @@ public class FindTests
     {
         for (int i = 0; ; i++)
         {
-            Game game = new(new GameOptions($"cat {i}", Difficulty.Normal, SilbonOn: false));
+            Game game = new(GameOptions.Short($"cat {i}", Difficulty.Normal, silbonOn: false));
             if (game.Finds.FirstOrDefault(f => f.Kind == FindKind.CatONineTails) is not { } cat)
                 continue;
             Goer.Go(game, cat.Position);
@@ -75,17 +75,27 @@ public class FindTests
     }
 
     [Fact]
-    public void T_ENC_3d_TheVillageGivesArepasOnce()
+    public void T_ENC_9_Coins()
     {
-        Game game = new(new GameOptions("gift", Difficulty.Normal, SilbonOn: false));
-        Goer.Go(game, game.World.Places[1].Position);
+        for (int i = 0; i < 200; i++)
+        {
+            World world = WorldGenerator.Create((ulong)i, 5, B);
+            Find[] coins = [.. FindGenerator.Create(world, B).Finds.Where(f => f.Kind == FindKind.Coins)];
+            Assert.InRange(coins.Sum(c => c.Count), 25, 80);
+            foreach (Stretch stretch in world.Stretches)
+                Assert.Contains(coins, c => world.NearestWay(c.Position).Stretch == stretch);
+            Assert.All(coins, c => Assert.InRange(world.NearestWay(c.Position).Distance, 0, B.UseDistance));
+        }
+
+        Game game = new(GameOptions.Short("coins", Difficulty.Normal, silbonOn: false));
+        Find find = game.Finds.First(f => f.Kind == FindKind.Coins);
+        Goer.Go(game, find.Position);
         game.Advance(Game.StepSeconds, default);
-        Assert.Equal(5, game.Belongings.Arepas);
-        Assert.Contains("2 arepas", game.TakeEvents().OfType<VillageReached>().Single().Caption);
-        Goer.Go(game, game.World.Stretches[1].Main.PointAt(60));
-        game.Advance(Game.StepSeconds, default);
-        Goer.Go(game, game.World.Places[1].Position);
-        game.Advance(Game.StepSeconds, default);
-        Assert.Equal(5, game.Belongings.Arepas);
+        Assert.StartsWith("E   PICK UP", game.Prompt);
+        int before = game.Belongings.Money;
+        for (int i = 0; i < 3; i++)
+            game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+        Assert.Equal(before + find.Count, game.Belongings.Money);
+        Assert.Contains(game.TakeEvents(), e => e is Told t && t.What.Contains($"{find.Count} BOLÍVARES"));
     }
 }

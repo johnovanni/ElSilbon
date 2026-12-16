@@ -1,9 +1,15 @@
 namespace ElSilbon.Core;
 
 /// <param name="SeedText">Any text. The same text always makes the same map.</param>
-/// <param name="StartMinute">Night minutes after 7:00 PM. Stage 1's short map starts at 1:00 AM.</param>
+/// <param name="StartMinute">Night minutes after 7:00 PM.</param>
+/// <param name="StartsAtParty">Juan is still in the first village, with money and no weapon.</param>
 public sealed record GameOptions(
-    string SeedText, Difficulty Difficulty, int Stretches = 2, int StartMinute = 360, bool SilbonOn = true);
+    string SeedText, Difficulty Difficulty, int Stretches = 5, int StartMinute = 0, bool SilbonOn = true, bool StartsAtParty = true)
+{
+    /// <summary>Two stretches from 1:00 AM, already on the road with a whip and three arepas. For trying things out.</summary>
+    public static GameOptions Short(string seedText, Difficulty difficulty, int startMinute = 360, bool silbonOn = true) =>
+        new(seedText, difficulty, 2, startMinute, silbonOn, false);
+}
 
 /// <summary>One night. It moves in steps of a sixtieth of a second and tells what happened in events.</summary>
 public sealed class Game
@@ -13,6 +19,7 @@ public sealed class Game
     private const double RouteEvery = 5;
     private const double LeastBetweenTunes = 7;
     private const int NotesInTune = 7;
+    private const double NoJungleEvery = 6;
 
     private readonly GameOptions _options;
     private readonly SeededRandom _random;
@@ -21,6 +28,11 @@ public sealed class Game
     private readonly HashSet<int> _encountersMet = [];
     private Encounter? _encounter;
     private int _village;
+    private bool _wasInVillage = true;
+    private readonly Dictionary<int, VillagePast> _pasts = [];
+    private Ride? _rideHere;
+    private bool _isHorseAfraid;
+    private double _sinceNoJungle = 99;
     private readonly HashSet<int> _trailsStarted = [];
     private Stretch _stretch;
     private double _owed, _mouse, _played, _sinceVillage, _sinceStep;
@@ -33,7 +45,7 @@ public sealed class Game
     private readonly Tricks _tricks;
     private Find? _findHere;
     private Dog? _dogHere;
-    private (bool Hidden, bool Reaching, int Biting, bool Blinded) _lastMoment;
+    private (bool Hidden, bool Reaching, int Biting, bool Blinded, bool Engine, Direction? InLight) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
@@ -57,15 +69,17 @@ public sealed class Game
         Vec2 start = Player.Position + Vec2.FromHeading(Player.Heading + side) * Balance.StartDistanceRoad;
         Silbon = new Silbon(start, World, Balance, _random.Fork("him"));
         _distanceBefore = Balance.StartDistanceRoad;
-        Belongings = new Belongings(Balance);
+        Belongings = new Belongings(Balance, !options.StartsAtParty);
+        (Score, Drink, Rides) = (new ScoreKeeper(Balance), new Drunkenness(Balance), new Rides(World, Balance));
         _defending = new Defending(Belongings, Balance);
         _hands = _random.Fork("hands");
         _tricks = new Tricks(Balance, _hands);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
-        _events.Add(new Told($"A friend gave you a whip,\nand {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
         _route.Add(Player.Position);
         Listen();
+        if (options.StartsAtParty)
+            StopAt(0);
     }
 
     public GameBalance Balance { get; }
@@ -85,6 +99,27 @@ public sealed class Game
     public DogPack Dogs { get; }
 
     public IReadOnlyList<Find> Finds { get; }
+
+    public ScoreKeeper Score { get; }
+
+    public Drunkenness Drink { get; }
+
+    public Rides Rides { get; }
+
+    /// <summary>Not null while Juan has stopped in a village. The night waits then.</summary>
+    public VillageStop? Village { get; private set; }
+
+    /// <summary>The motorcycle's engine, which nothing can be heard through.</summary>
+    public bool IsEngineRunning => Rides.Current is Motorcycle;
+
+    /// <summary>Where the horse's ears point, if Juan rides one and it feels him.</summary>
+    public Direction? HorseEars => Rides.Current is Horse && IsHeNear(Balance.HorseEarsDistance) ? TowardHim : null;
+
+    /// <summary>Where he is in the motorcycle's headlight, if he is in it.</summary>
+    public Direction? HeadlightShows => IsEngineRunning && IsHeNear(Balance.HeadlightReach)
+        && Math.Abs(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading)) <= Balance.HeadlightHalfAngle ? TowardHim : null;
+
+    private Direction TowardHim => WhistleModel.DirectionOf(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading));
 
     /// <summary>What the E key does here, if it does anything.</summary>
     public string? Prompt { get; private set; }
@@ -122,12 +157,12 @@ public sealed class Game
     /// <summary>Plays on. After a freeze, or the PC sleeping, the lost time is dropped.</summary>
     public void Advance(double realSeconds, PlayerInput input)
     {
-        if (Paused || Status != GameStatus.Playing)
+        if (Paused || Status != GameStatus.Playing || Village is not null)
             return;
         _owed = Math.Min(_owed + realSeconds, MostSecondsAtOnce);
         _mouse += input.MouseTurn;
         _pressed |= input.Pressed;
-        while (_owed >= StepSeconds - 1e-9 && Status == GameStatus.Playing)
+        while (_owed >= StepSeconds - 1e-9 && Status == GameStatus.Playing && Village is null)
         {
             _owed -= StepSeconds;
             PlayerActions pressed = _pressed;
@@ -142,6 +177,9 @@ public sealed class Game
         const double dt = StepSeconds;
         _played += dt;
         Clock.Advance(dt);
+        Drink.WearOff(dt);
+        if (Rides.Step(dt) is { } deed)
+            TellOfBus(deed);
         if (Fight is null)
             MovePlayer(input, dt);
         else
@@ -149,9 +187,10 @@ public sealed class Game
         Terrain on = World.TerrainAt(Player.Position);
         Notice(on);
         Place? village = on == Terrain.Village ? World.VillageAt(Player.Position) : null;
-        _sinceVillage = village is null ? _sinceVillage + dt : 0;
+        _sinceVillage = village is null ? _sinceVillage + dt * (IsEngineRunning ? Balance.EngineShortensPeace : 1) : 0;
         if (village is not null)
             Visit(village);
+        _wasInVillage = village is not null;
         if (Status != GameStatus.Playing)
             return;
 
@@ -161,7 +200,9 @@ public sealed class Game
             StepEncounter(dt);
             Silbon.Step(
                 new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
-                    Player.IsHidden, village is not null, _sinceVillage, ViewDistance), dt);
+                    Player.IsHidden, village is not null, _sinceVillage, ViewDistance,
+                    Drink.Lure * (IsEngineRunning ? Balance.EngineLure : 1), Rides.Current is Bus { IsBroken: false }), dt);
+            FrightenHorses();
         }
 
         Defend(input.Pressed, dt);
@@ -179,7 +220,23 @@ public sealed class Game
     {
         (bool wasHidden, bool wasAtEdge) = (Player.IsHidden, Player.IsAtEdge);
         Vec2 before = Player.Position;
-        Player.Step(input, World, Jungle, Balance, dt);
+        switch (Rides.Current)
+        {
+            case Bus bus:
+                Player.Sit(input, bus, Balance, dt);
+                break;
+            case { } ride:
+                if (!Player.Ride(input, ride, World, Jungle, Balance, dt, ride is Horse && IsHeNear(Balance.HorseShiesDistance) ? Silbon.Position : null) && _sinceNoJungle > NoJungleEvery)
+                    (_sinceNoJungle, _) = (0, Tell(ride.Kind, RideDeed.NotIntoJungle));
+                _sinceNoJungle += dt;
+                if (ride is Motorcycle motorcycle)
+                    Burn(motorcycle, Player.Position.DistanceTo(before));
+                break;
+            default:
+                Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds);
+                break;
+        }
+
         if (Player.IsHidden != wasHidden)
             _events.Add(new HiddenChanged(Player.IsHidden));
         if (Player.IsAtEdge && !wasAtEdge)
@@ -199,13 +256,20 @@ public sealed class Game
         if (_isDrivenOff && !wasGone)
         {
             _tricks.DrivenOff();
+            int points = Score.DriveOff();
             // Now there is time to let them rest.
             _areDogsTired = true;
-            _events.Add(new DrivenAway());
+            _events.Add(new DrivenAway(points));
         }
 
         if (Fight is null && Silbon.HasCaught)
         {
+            if (Rides.Current is { } ride)
+            {
+                GetOff(false);
+                Tell(ride.Kind, RideDeed.Fell);
+            }
+
             Fight = new Fight(Balance, _hands, _tricks);
             _events.Add(new Grabbed());
         }
@@ -265,52 +329,195 @@ public sealed class Game
             Terrain.Jungle when !World.NearestWay(Player.Position).IsMain => Balance.ViewTrail,
             _ => Balance.ViewRoad,
         };
-        if (_sinceStep > (Player.IsRunning ? Balance.RunningStride : Balance.WalkingStride))
+        if (_sinceStep > (Rides.Current is Horse ? Balance.HorseStride : Player.IsRunning ? Balance.RunningStride : Balance.WalkingStride))
         {
             _sinceStep = 0;
-            _events.Add(new Footstep(on));
+            if (Rides.Current is null or Horse)
+                _events.Add(new Footstep(on, Rides.Current is Horse));
         }
     }
 
     private void Visit(Place village)
     {
         // The player may have gone round a village, so any later one counts.
-        int index = World.Places.TakeWhile(p => p != village).Count();
-        if (index <= _village)
+        int index = IndexOf(village);
+        if (index > _village)
+        {
+            _village = index;
+            if (village.IsHome)
+            {
+                Score.ReachHome(Clock.MinutesLeft);
+                End(GameStatus.Home);
+                return;
+            }
+
+            int kept = Score.ReachVillage();
+            _events.Add(new VillageReached(village, Balance.VillagePoints, kept));
+        }
+
+        if (_wasInVillage)
             return;
-        _village = index;
-        if (village.IsHome)
-            End(GameStatus.Home);
-        else
-            Welcome(village);
+        _events.AddRange(Dogs.Rest(Player.Position));
+        // One stretch is as far as a horse goes.
+        if (Rides.Current is not Horse horse || horse.Village == index)
+            return;
+        GetOff(false);
+        Tell(RideKind.Horse, RideDeed.WentHome);
+        Rides.RunOff(horse, Player.Heading + Math.PI, horse.Village, Balance.HorseRunsSeconds);
     }
 
-    private void Welcome(Place village)
+    private int IndexOf(Place place) => World.Places.TakeWhile(p => p != place).Count();
+
+    /// <summary>Opens the village. The night waits until Juan goes on.</summary>
+    private void StopAt(int index)
     {
-        // Until there are shops, the people give some.
-        Belongings.AddArepas(Balance.VillageArepas);
-        _events.AddRange(Dogs.Rest(Player.Position));
-        _events.Add(new VillageReached(village, Balance.VillageArepas));
+        if (!_pasts.TryGetValue(index, out VillagePast? past))
+            _pasts[index] = past = new VillagePast();
+        Village = new VillageStop(this, index, past, _random.Fork("party"));
+        _owed = 0;
     }
+
+    internal void LeaveVillage()
+    {
+        Village = null;
+        (_pressed, _mouse) = (PlayerActions.None, 0);
+    }
+
+    /// <summary>Something in a village takes its time. Dawn may come.</summary>
+    internal void PassInVillage(double minutes)
+    {
+        Clock.Spend(minutes);
+        if (Clock.IsDawn && Status == GameStatus.Playing)
+            End(GameStatus.Dawn);
+    }
+
+    internal void GetOn(Ride ride)
+    {
+        Rides.GetOn(ride);
+        // From the side of the road a motorcycle starts on the road.
+        Vec2 place = ride is Motorcycle && World.TerrainAt(Player.Position) == Terrain.Jungle ? World.EdgeOfWay(Player.Position) : ride is Bus ? ride.Position : Player.Position;
+        Player.StepTo(place, ride is Bus ? ride.Heading : null);
+        if (ride is not Horse)
+            Dogs.GetOn(ride is Bus ? Balance.DogsMost : 1);
+        _isHorseAfraid = false;
+        Tell(ride.Kind, RideDeed.GotOn, ride is Bus bus ? World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant() : "");
+        // Nothing from before the engine started stays on the screen.
+        Listen();
+    }
+
+    /// <summary>The ride stays beside Juan, unless it is a bus that goes on.</summary>
+    internal void GetOff(bool tell = true)
+    {
+        if (Rides.Current is not { } ride)
+            return;
+        Rides.GetOff();
+        Dogs.GetOff(Player.Position, Player.Heading);
+        Place? village = World.VillageAt(Player.Position);
+        if (village is not null)
+            _events.AddRange(Dogs.Rest(Player.Position));
+        Vec2 aside = Vec2.FromHeading(Player.Heading + Math.PI / 2);
+        if (ride is Bus bus)
+            Player.StepTo(World.OutsideHouses(Player.Position + aside * 3, 0.5));
+        else
+            ride.Position = World.OutsideHouses(Player.Position + aside * 1.8, 0.8);
+        // In its own village the horse goes back to where it stood.
+        if (ride is Horse horse && village is not null && IndexOf(village) == horse.Village)
+            Rides.RunOff(horse, horse.Heading, horse.Village, 0.01);
+        else if (tell)
+            Tell(ride.Kind, RideDeed.GotOff, ride is Bus { IsBroken: true } ? "here" : "");
+    }
+
+    private void Burn(Motorcycle motorcycle, double meters)
+    {
+        motorcycle.Fuel = Math.Max(0, motorcycle.Fuel - meters);
+        if (motorcycle.Fuel > 0)
+            return;
+        GetOff(false);
+        Tell(RideKind.Motorcycle, RideDeed.OutOfFuel);
+    }
+
+    private void TellOfBus(RideDeed deed)
+    {
+        string where = Rides.Current is Bus bus ? World.Places[bus.Stretch.Index + 1].Name : "";
+        if (deed == RideDeed.Arrived)
+        {
+            Player.StepTo(Rides.Current!.Position);
+            GetOff(false);
+        }
+
+        Tell(RideKind.Bus, deed, where);
+    }
+
+    /// <summary>A horse warns first. When he is much too near, it runs to the next village, with or without its rider.</summary>
+    private void FrightenHorses()
+    {
+        if (Silbon.State == SilbonStateKind.DrivenOff)
+            return;
+        foreach (Horse horse in Rides.All.OfType<Horse>().Where(h => h.IsRidden || h.IsWaiting).ToArray())
+        {
+            double away = horse.Position.DistanceTo(Silbon.Position);
+            if (horse.IsRidden && away <= Balance.HorseShiesDistance && !_isHorseAfraid)
+                Tell(RideKind.Horse, RideDeed.Afraid);
+            if (horse.IsRidden)
+                _isHorseAfraid = away <= Balance.HorseShiesDistance + (_isHorseAfraid ? 20 : 0);
+            if (away > Balance.HorseThrowsDistance)
+                continue;
+            bool isThrown = horse.IsRidden;
+            if (isThrown)
+                GetOff(false);
+            int next = World.NearestWay(horse.Position).Stretch.Index + 1;
+            Rides.RunOff(horse, Silbon.Position.HeadingTo(horse.Position), next, Balance.HorseRunsSeconds);
+            Tell(RideKind.Horse, isThrown ? RideDeed.Threw : RideDeed.RanOff, World.Places[next] is { IsHome: false } place ? place.Name : "");
+        }
+    }
+
+    private bool Tell(RideKind kind, RideDeed deed, string where = "")
+    {
+        _events.Add(new RideDid(kind, deed, where));
+        return true;
+    }
+
+    private bool IsHeNear(double meters) =>
+        _options.SilbonOn && Silbon.State != SilbonStateKind.DrivenOff && Silbon.Position.DistanceTo(Player.Position) <= meters;
 
     /// <summary>Finds what is within reach, and takes it if the player asks.</summary>
     private void LookAround(PlayerActions pressed)
     {
         double Away(Vec2 place) => place.DistanceTo(Player.Position);
-        _findHere = Fight is not null ? null : Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).MinBy(f => Away(f.Position));
-        _dogHere = Fight is not null ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
+        // Nobody picks things up at a gallop, or through the window of a bus.
+        bool passes = Fight is not null || Rides.Current is Bus || Rides.Current?.Speed > Balance.SlowEnough;
+        Place? village = Fight is null && Rides.Current is not Bus ? World.VillageAt(Player.Position) : null;
+        _findHere = passes ? null : Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).MinBy(f => Away(f.Position));
+        // In a village, a dog that can't be won now doesn't stand between Juan and the shop.
+        bool canFeed = village is null || (Belongings.Arepas > 0 && Dogs.Friends.Count < Balance.DogsMost);
+        _dogHere = passes || !canFeed ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
+        _rideHere = passes ? null : Rides.WaitingNear(Player.Position);
         if (pressed.HasFlag(PlayerActions.Use))
         {
             if (_dogHere is not null)
                 Feed(_dogHere);
             else if (_findHere is not null)
                 Take(_findHere);
+            else if (_rideHere is not null)
+                GetOn(_rideHere);
+            else if (village is { IsHome: false })
+                StopAt(IndexOf(village));
+            else if (Fight is null)
+                GetOff();
             (_dogHere, _findHere) = (_dogHere is { State: DogState.Lost } ? _dogHere : null, _findHere is { IsTaken: false } ? _findHere : null);
+            _rideHere = Rides.WaitingNear(Player.Position);
         }
 
         Prompt = _dogHere is not null ? $"E   GIVE THE DOG AN AREPA (YOU HAVE {Belongings.Arepas})"
-            : _findHere is null ? null
-            : _findHere.Kind == FindKind.Chili ? $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})" : "E   TAKE THE CAT-O'-NINE-TAILS";
+            : _findHere is not null ? _findHere.Kind switch
+            {
+                FindKind.Chili => $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})",
+                FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
+                _ => "E   TAKE THE CAT-O'-NINE-TAILS",
+            }
+            : _rideHere is not null ? $"E   GET ON THE {_rideHere.Kind.ToString().ToUpperInvariant()}"
+            : village is { IsHome: false } ? $"E   STOP IN {village.Name.ToUpperInvariant()}: PARTY, SHOP AND RIDES"
+            : Rides.Current is Bus { IsBroken: true } broken ? $"E   GET OFF THE BUS (IT GOES ON IN {Math.Ceiling(broken.BrokenFor):0} SECONDS)" : null;
     }
 
     private void Feed(Dog dog)
@@ -333,6 +540,11 @@ public sealed class Game
         {
             Belongings.TakeCatONineTails();
             _events.Add(new Told($"A CAT-O'-NINE-TAILS! It hits hard, but only {Balance.CatStrikes} times."));
+        }
+        else if (find.Kind == FindKind.Coins)
+        {
+            Belongings.AddMoney(find.Count);
+            _events.Add(new Told($"{find.Count} BOLÍVARES! Spend them in a village."));
         }
         else if (Belongings.AddChili(find.Count) is var taken && taken > 0)
         {
@@ -363,7 +575,7 @@ public sealed class Game
     {
         // Looking for a beginning four times a second is enough.
         _sinceLooked += dt;
-        if (_encounter is null && _sinceLooked < 0.25)
+        if (_encounter is null && (_sinceLooked < 0.25 || Rides.Current is Bus))
             return;
         _sinceLooked = 0;
         if (_encounter is null)
@@ -396,7 +608,7 @@ public sealed class Game
             return;
         (WhistleReading before, bool awayBefore) = (Whistle, _movingAway);
         // Driven off, he is too frightened to whistle.
-        Whistle = Silbon.State == SilbonStateKind.DrivenOff ? default : WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
+        Whistle = Silbon.State == SilbonStateKind.DrivenOff || IsEngineRunning ? default : WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
         if (Whistle.Level is not (WhistleLevel.None or WhistleLevel.Silent))
             _lastHeardHeading = Player.Heading + Whistle.Bearing;
         // It stays where it was when the player turns.
@@ -412,12 +624,12 @@ public sealed class Game
         }
 
         _cameNearer |= Whistle.Level > before.Level;
-        (bool, bool, int, bool) momentBefore = _lastMoment;
+        (bool, bool, int, bool, bool, Direction?) momentBefore = _lastMoment;
         _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance, Fight is null && Silbon.IsBitten ? Dogs.Friends.Count(d => d.IsBiting) : 0,
-            Fight is null && Silbon.IsBlinded && Silbon.State != SilbonStateKind.DrivenOff);
+            Fight is null && Silbon.IsBlinded && Silbon.State != SilbonStateKind.DrivenOff, IsEngineRunning, HeadlightShows);
         if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
             || _lastMoment != momentBefore)
-            Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
+            Caption = IsEngineRunning ? Captions.Engine(_lastMoment.InLight) : Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
     }
@@ -452,6 +664,9 @@ public sealed class Game
     private void End(GameStatus status)
     {
         Status = status;
+        Village = null;
+        if (status != GameStatus.Home)
+            Score.Fail();
         _route.Add(Player.Position);
         _events.Add(new Ended(status));
     }

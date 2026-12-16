@@ -27,7 +27,7 @@ public sealed record WhistleChanged(WhistleLevel Level, CaptionText Text) : Game
 }
 
 /// <summary>The view dips with every step.</summary>
-public sealed record Footstep(Terrain On) : GameEvent
+public sealed record Footstep(Terrain On, bool IsHoof = false) : GameEvent
 {
     public override bool HasPictureSign => true;
 }
@@ -39,11 +39,12 @@ public sealed record HiddenChanged(bool IsHidden) : GameEvent
     public override bool HasPictureSign => true;
 }
 
-/// <param name="Arepas">How many the people give Juan.</param>
-public sealed record VillageReached(Place Place, int Arepas = 0) : GameEvent
+/// <param name="Points">For reaching it.</param>
+/// <param name="Kept">Party points that were carried, and are safe now.</param>
+public sealed record VillageReached(Place Place, int Points = 0, int Kept = 0) : GameEvent
 {
     public override string? Caption => $"{Place.Name}. You are safe among the lamps."
-        + (Arepas > 0 ? $"\nYou are given {Arepas} arepas (corn cakes). Tired dogs rest here." : "");
+        + (Points > 0 ? $"\n+{Points} POINTS" + (Kept > 0 ? $", AND YOUR {Kept} PARTY POINTS ARE SAFE NOW" : "") : "");
 }
 
 public enum DogDeed { Joined, Attacked, Tired, RanOff, CameBack, Rested, FellBehind }
@@ -163,9 +164,10 @@ public sealed record StruckTooSoon(Answer Answer, bool WasFooled = false) : Game
     public override bool HasPictureSign => true;
 }
 
-public sealed record DrivenAway : GameEvent
+/// <param name="Points">What it was worth.</param>
+public sealed record DrivenAway(int Points = 0) : GameEvent
 {
-    public override string? Caption => "YOU DROVE HIM OFF!\nHe will be gone for two minutes, and quicker next time.";
+    public override string? Caption => $"YOU DROVE HIM OFF!{(Points > 0 ? $"  +{Points} POINTS" : "")}\nHe will be gone for two minutes, and quicker next time.";
 }
 
 /// <summary>Why nothing came of a key press.</summary>

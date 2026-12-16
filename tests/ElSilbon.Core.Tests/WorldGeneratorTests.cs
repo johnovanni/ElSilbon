@@ -27,6 +27,22 @@ public class WorldGeneratorTests
     }
 
     [Fact]
+    public void T_JRN_12_TheWholeWayHome()
+    {
+        Parallel.For(0, 200, i =>
+        {
+            Game game = new(new GameOptions($"whole {i}", (Difficulty)(i % 3)));
+            World world = game.World;
+            Assert.Equal(6, world.Places.Count);
+            Assert.Equal(5, world.Places.Count(p => !p.IsHome));
+            Assert.Equal(6, world.Places.Select(p => p.Name).Distinct().Count());
+            Assert.True(world.Places[^1].IsHome);
+            Assert.InRange(world.Stretches.Sum(s => s.Main.Length), 6500, 7500);
+            Assert.Equal(0, game.Clock.Minutes);
+        });
+    }
+
+    [Fact]
     public void T_GEN_2_SeedsMakeMaps()
     {
         Vec2[] Points(ulong seed) =>

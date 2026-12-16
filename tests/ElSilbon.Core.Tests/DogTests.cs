@@ -42,7 +42,7 @@ public class DogTests
     [Fact]
     public void T_DOG_1_ThreeFollowForAnArepaEach()
     {
-        Game game = new(new GameOptions("dogs", Difficulty.Normal, SilbonOn: false));
+        Game game = new(GameOptions.Short("dogs", Difficulty.Normal, silbonOn: false));
         var lost = new Queue<Dog>(game.Dogs.All.Where(d => d.State == DogState.Lost).Take(4));
         Assert.Equal(4, lost.Count);
         for (int i = 1; i <= 4; i++)
@@ -67,7 +67,7 @@ public class DogTests
     [Fact]
     public void T_DOG_1b_NoArepaNoFriend()
     {
-        Game game = new(new GameOptions("dogs", Difficulty.Normal, SilbonOn: false));
+        Game game = new(GameOptions.Short("dogs", Difficulty.Normal, silbonOn: false));
         while (game.Belongings.Arepas > 0)
             game.Belongings.SpendArepa();
         Goer.Go(game, game.Dogs.All[0].Position);
@@ -260,7 +260,7 @@ public class DogTests
     {
         for (int i = 0; ; i++)
         {
-            Game game = new(new GameOptions($"holds {i}", Difficulty.Normal));
+            Game game = new(GameOptions.Short($"holds {i}", Difficulty.Normal));
             bool bitten = false;
             new Fighter(1, true, i).Play(game, g =>
             {
@@ -549,7 +549,7 @@ public class DogTests
         int together = 0;
         for (int n = 0; n < 30; n++)
         {
-            Game game = new(new GameOptions($"tired {n}", Difficulty.Easy));
+            Game game = new(GameOptions.Short($"tired {n}", Difficulty.Easy));
             bool inFight = false;
             new Fighter(0.95, true, n).Play(game, g =>
             {

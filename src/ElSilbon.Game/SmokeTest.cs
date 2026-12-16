@@ -229,7 +229,7 @@ public partial class SmokeTest : Node
         var ends = new List<(double Minutes, Vec2 Player, Vec2 Silbon, int Notes)>();
         foreach (bool map in new[] { false, true })
         {
-            var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+            var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
             AddChild(night);
             night.SetProcess(false);
             if (map)
@@ -276,7 +276,7 @@ public partial class SmokeTest : Node
     /// <summary>T-SIL-11b: he comes from behind, and still the player sees who it was before the last page.</summary>
     private async Task CheckCapture()
     {
-        var night = new NightScreen(new GameOptions("jungle", Difficulty.Hard));
+        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Hard));
         AddChild(night);
         bool ended = false;
         night.Ended += () => ended = true;
@@ -335,7 +335,7 @@ public partial class SmokeTest : Node
     /// <summary>T-FIG-11: a whole fight by the keys and a click, with a pause in it, and what the screen says meanwhile.</summary>
     private async Task CheckFight()
     {
-        var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
         AddChild(night);
         night.SetProcess(false);
         bool paused = false;
@@ -445,7 +445,7 @@ public partial class SmokeTest : Node
         await Frames(2);
 
         // The last scene can be left early, but not by a key meant for the fight.
-        night = new NightScreen(new GameOptions("jungle", Difficulty.Hard));
+        night = new NightScreen(GameOptions.Short("jungle", Difficulty.Hard));
         AddChild(night);
         night.SetProcess(false);
         bool ended = false;
@@ -538,7 +538,7 @@ public partial class SmokeTest : Node
         room.QueueFree();
 
         // A blow before he takes hold is seen, and a pause keeps the message.
-        var night = new NightScreen(new GameOptions("jungle", Difficulty.Normal));
+        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
         AddChild(night);
         night.SetProcess(false);
         night.Game.Belongings.AddChili(5);
@@ -558,7 +558,7 @@ public partial class SmokeTest : Node
         int won = 0;
         foreach (string word in new[] { "jungle", "luna", "perro", "camino" })
         {
-            night = new NightScreen(new GameOptions(word, Difficulty.Easy));
+            night = new NightScreen(GameOptions.Short(word, Difficulty.Easy));
             AddChild(night);
             night.SetProcess(false);
             Walk(night, () => night.Game.Fight is not null, takes: true);
@@ -632,7 +632,7 @@ public partial class SmokeTest : Node
                      (Key.E, i => i.Pressed == PlayerActions.Use, "E does what the screen names"),
                  })
         {
-            var night = new NightScreen(new GameOptions("1", Difficulty.Normal));
+            var night = new NightScreen(GameOptions.Short("1", Difficulty.Normal));
             AddChild(night);
             await Frames(1);
             // Otherwise the night reads the key itself.
@@ -644,7 +644,7 @@ public partial class SmokeTest : Node
             night.QueueFree();
         }
 
-        var turned = new NightScreen(new GameOptions("1", Difficulty.Normal));
+        var turned = new NightScreen(GameOptions.Short("1", Difficulty.Normal));
         AddChild(turned);
         await Frames(1);
         double before = turned.Game.Player.Heading;
@@ -707,7 +707,7 @@ public partial class SmokeTest : Node
     {
         foreach ((string word, Difficulty difficulty) in new[] { ("1", Difficulty.Easy), ("jungle", Difficulty.Normal), ("ñ", Difficulty.Hard) })
         {
-            var night = new NightScreen(new GameOptions(word, difficulty, SilbonOn: word != "1"));
+            var night = new NightScreen(GameOptions.Short(word, difficulty, silbonOn: word != "1"));
             bool ended = false;
             string told = "";
             night.Ended += () => ended = true;

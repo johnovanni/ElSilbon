@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-/// <summary>Puts chili bushes, lost dogs and the cat-o'-nine-tails on a map. The same map always has the same ones.</summary>
+/// <summary>Puts chili bushes, coins, lost dogs and the cat-o'-nine-tails on a map. The same map always has the same ones.</summary>
 public static class FindGenerator
 {
     private const double BesideRoad = 0.9;
@@ -13,7 +13,7 @@ public static class FindGenerator
         ("RAYO", "Lightning"), ("PIMIENTA", "Pepper"), ("CARBÓN", "Coal"), ("NUBE", "Cloud"),
     ];
 
-    /// <returns>Both in the order in which the player comes to them.</returns>
+    /// <returns>Both in the order in which the player comes to them, and the coins after everything else.</returns>
     public static (IReadOnlyList<Find> Finds, IReadOnlyList<Dog> Dogs) Create(World world, GameBalance b)
     {
         SeededRandom random = new SeededRandom(world.Seed).Fork("finds");
@@ -47,6 +47,7 @@ public static class FindGenerator
                 .Select(i => Beside(trail, trail.Length * (0.46 + i * 0.017), b.TrailHalfWidth + BesideTrail)).MaxBy(p => main.Nearest(p).Distance);
         }
 
+        finds.AddRange(CoinsOn(world, b));
         int first = (int)(random.NextDouble() * Names.Length);
         int tureco = random.NextDouble() < b.TurecoChance ? (int)(random.NextDouble() * homes.Count) : -1;
         Dog[] dogs = [.. homes.Select((home, i) =>
@@ -60,7 +61,21 @@ public static class FindGenerator
 
         int Bunch() => random.NextDouble() < 0.5 ? 1 : 2;
 
-        Vec2 Beside(RoadPath way, double along, double away) =>
-            way.PointAt(along) + Vec2.FromHeading(way.HeadingAt(along) + (random.NextDouble() < 0.5 ? -1 : 1) * Math.PI / 2) * away;
+        Vec2 Beside(RoadPath way, double along, double away) => FindGenerator.Beside(random, way, along, away);
     }
+
+    /// <summary>One purse by each road, and two by each trail.</summary>
+    private static IEnumerable<Find> CoinsOn(World world, GameBalance b)
+    {
+        SeededRandom random = new SeededRandom(world.Seed).Fork("coins");
+        foreach (Stretch stretch in world.Stretches)
+            foreach ((RoadPath way, double share, double away) in new[]
+                     {
+                         (stretch.Trail, 0.3, b.TrailHalfWidth + BesideTrail), (stretch.Trail, 0.63, b.TrailHalfWidth + BesideTrail), (stretch.Main, 0.5, b.RoadHalfWidth + BesideRoad),
+                     })
+                yield return new Find(FindKind.Coins, Beside(random, way, way.Length * (share + random.Range(-0.03, 0.03)), away), (int)random.Range(b.CoinsLeast, b.CoinsMost + 1));
+    }
+
+    private static Vec2 Beside(SeededRandom random, RoadPath way, double along, double away) =>
+        way.PointAt(along) + Vec2.FromHeading(way.HeadingAt(along) + (random.NextDouble() < 0.5 ? -1 : 1) * Math.PI / 2) * away;
 }

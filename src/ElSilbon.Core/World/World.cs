@@ -119,6 +119,28 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         return (way.PointAt(at), way.HeadingAt(at));
     }
 
+    /// <summary>Keeps something with wheels on roads, trails and village ground. At the side of the road it slides along.</summary>
+    /// <returns>Where it gets to, or null if it can't move that way.</returns>
+    public Vec2? OnWays(Vec2 from, Vec2 to, double around)
+    {
+        to = OutsideHouses(to, around);
+        if (TerrainAt(to) is Terrain.Road or Terrain.Trail or Terrain.Village)
+            return to;
+        Vec2 place = EdgeOfWay(to);
+        return place.DistanceTo(from) <= from.DistanceTo(to) * 1.5 + 0.1 ? place : null;
+    }
+
+    /// <summary>The nearest place that is on a road or trail.</summary>
+    public Vec2 EdgeOfWay(Vec2 p)
+    {
+        (Stretch stretch, bool isMain, double distance, double along) = NearestWay(p);
+        double half = isMain ? balance.RoadHalfWidth : balance.TrailHalfWidth;
+        if (distance <= half)
+            return p;
+        Vec2 middle = (isMain ? stretch.Main : stretch.Trail).PointAt(along);
+        return middle + (p - middle).Normalized() * (half - 0.02);
+    }
+
     private ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast) WaysNear(Vec2 p)
     {
         (int, int) square = ((int)Math.Floor(p.X / SquareSize), (int)Math.Floor(p.Y / SquareSize));

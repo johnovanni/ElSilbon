@@ -51,7 +51,7 @@ public sealed class Silbon
         if (stays)
             return;
         _state = _state.Step(this, senses, dt);
-        if (!senses.InVillage && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
+        if (!senses.InVillage && !senses.OnMovingBus && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
             _state = new Holding();
     }
 
@@ -109,12 +109,12 @@ public sealed class Silbon
     internal double DistanceTo(SilbonSenses senses) => Position.DistanceTo(senses.Player);
 
     /// <summary>How near the player must be for a hunt to start.</summary>
-    internal double HuntDistance(SilbonSenses senses) =>
-        Balance.HuntDistance * (senses.InJungle ? Balance.JungleHuntFactor : 1);
+    public double HuntDistance(SilbonSenses senses) =>
+        Math.Min(Balance.HuntDistanceMost, Balance.HuntDistance * senses.Lure) * (senses.InJungle ? Balance.JungleHuntFactor : 1);
 
     /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
     internal bool MayHunt(SilbonSenses senses) =>
-        !senses.InVillage && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
+        !senses.InVillage && !senses.OnMovingBus && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
 
     /// <summary>A hidden player is never found, however near he is.</summary>
     internal bool StartsHunt(SilbonSenses senses) => !senses.Hidden && MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);

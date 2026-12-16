@@ -7,7 +7,7 @@ public class HouseTests
     [Fact]
     public void T_HOU_1_NobodyWalksThroughAHouse()
     {
-        Game game = new(new GameOptions("houses", Difficulty.Easy, SilbonOn: false));
+        Game game = new(GameOptions.Short("houses", Difficulty.Easy, silbonOn: false));
         Assert.True(game.World.Houses.Count >= 12);
         GameBalance b = game.Balance;
         Place village = game.World.Places[1];

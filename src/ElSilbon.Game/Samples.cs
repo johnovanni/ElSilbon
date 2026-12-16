@@ -11,7 +11,7 @@ public static class Samples
 
     public static Shown? Make(string scene)
     {
-        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal));
+        Core.Game game = new(GameOptions.Short(Seed, Difficulty.Normal));
         World world = game.World;
         Stretch first = world.Stretches[0], last = world.Stretches[^1];
         Stretch stretch = world.Stretches.First(s => s.Encounter == EncounterKind.StandingInRoad);
@@ -135,7 +135,7 @@ public static class Samples
     /// <summary>A night that has come to this end, by playing it.</summary>
     public static Core.Game Ended(GameStatus status)
     {
-        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, StartMinute: status == GameStatus.Dawn ? 600 : 360, SilbonOn: status != GameStatus.Home));
+        Core.Game game = new(GameOptions.Short(Seed, Difficulty.Normal, startMinute: status == GameStatus.Dawn ? 600 : 360, silbonOn: status != GameStatus.Home));
         while (game.Status == GameStatus.Playing)
         {
             Vec2 here = game.Player.Position;
@@ -169,7 +169,7 @@ public static class Samples
 
     private static Core.Game Halfway()
     {
-        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, SilbonOn: false));
+        Core.Game game = new(GameOptions.Short(Seed, Difficulty.Normal, silbonOn: false));
         for (int i = 0; i < 20 * 300; i++)
         {
             Vec2 here = game.Player.Position;

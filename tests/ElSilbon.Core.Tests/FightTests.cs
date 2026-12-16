@@ -10,7 +10,7 @@ public class FightTests(ITestOutputHelper output)
     {
         for (int i = 0; ; i++)
         {
-            Game game = new(new GameOptions($"{seed} {i}", difficulty));
+            Game game = new(GameOptions.Short($"{seed} {i}", difficulty));
             var walker = new Walker();
             walker.Play(game, g => g.Paused = g.Fight is not null, untilPaused: true);
             game.Paused = false;
@@ -491,7 +491,7 @@ public class FightTests(ITestOutputHelper output)
     [Fact]
     public void T_SEE_2b_TheCaptionSaysThatHeCantSee()
     {
-        Game game = new(new GameOptions("blind", Difficulty.Normal));
+        Game game = new(GameOptions.Short("blind", Difficulty.Normal));
         game.Belongings.AddChili(1);
         new Walker().Play(game, g => g.Paused = g.Silbon.Position.DistanceTo(g.Player.Position) < 11, untilPaused: true);
         game.Paused = false;
@@ -504,7 +504,7 @@ public class FightTests(ITestOutputHelper output)
     [Fact]
     public void T_FIG_6c_ALashGivesAHiddenPlayerAway()
     {
-        Game game = new(new GameOptions("lash", Difficulty.Normal));
+        Game game = new(GameOptions.Short("lash", Difficulty.Normal));
         new Hider().Play(game, g => g.Paused = g.Player.IsHidden && g.Silbon.State == SilbonStateKind.Searching, untilPaused: true);
         game.Paused = false;
         Assert.True(game.Player.IsHidden);
@@ -547,7 +547,7 @@ public class FightTests(ITestOutputHelper output)
             int away = 0;
             Parallel.For(0, 40, i =>
             {
-                Game game = new(new GameOptions($"lash {i}", Difficulty.Easy));
+                Game game = new(GameOptions.Short($"lash {i}", Difficulty.Easy));
                 game.Belongings.AddChili(chili);
                 foreach (Dog dog in game.Dogs.All.Take(dogs))
                     game.Dogs.Befriend(dog);

@@ -7,7 +7,7 @@ public class GameTests(ITestOutputHelper output)
     private static readonly PlayerInput Walk = new(1, 0, 0, false);
 
     private static Game New(string seed = "1", Difficulty difficulty = Difficulty.Normal, bool silbon = true) =>
-        new(new GameOptions(seed, difficulty, SilbonOn: silbon));
+        new(GameOptions.Short(seed, difficulty, silbonOn: silbon));
 
     [Fact]
     public void T_GEN_1_SameKeysSameGame()
@@ -180,6 +180,8 @@ public class GameTests(ITestOutputHelper output)
                 seen[e.GetType()] = e;
             g.Paused = seen.ContainsKey(typeof(EdgeReached));
         }, untilPaused: true);
+        foreach (GameEvent e in RideTests.EventsOfAllRides())
+            seen[e.GetType()] = e;
         Assert.Equal(
             typeof(GameEvent).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameEvent))).OrderBy(t => t.Name),
             seen.Keys.OrderBy(t => t.Name));

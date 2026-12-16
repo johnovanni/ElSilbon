@@ -21,6 +21,17 @@ public enum AttackKind
 /// <summary>What Juan can do against an attack.</summary>
 public enum Answer { StrikeLeft, StrikeRight, Duck, Push }
 
+public static class Answers
+{
+    private static readonly (PlayerActions Key, Answer Answer)[] Keys =
+    [
+        (PlayerActions.StrikeLeft, Answer.StrikeLeft), (PlayerActions.StrikeRight, Answer.StrikeRight), (PlayerActions.Duck, Answer.Duck), (PlayerActions.Push, Answer.Push),
+    ];
+
+    /// <summary>Those that were given by these keys.</summary>
+    public static IEnumerable<Answer> In(PlayerActions pressed) => Keys.Where(k => pressed.HasFlag(k.Key)).Select(k => k.Answer);
+}
+
 /// <param name="Side">The hand that reaches, or the one that swings the sack.</param>
 /// <param name="IsFirst">The player has not met this kind before, and gets more time for it.</param>
 public sealed record Attack(AttackKind Kind, Side Side, bool IsFirst = false)
