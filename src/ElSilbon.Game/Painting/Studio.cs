@@ -73,6 +73,8 @@ public static class Studio
         await Save(host, "bus-back", RidePainter.BusEndSize, RidePainter.BusBack);
         await Save(host, "coins", PlantPainter.FlowerSize, RidePainter.Coins);
         await Save(host, "party", PartyPainter.Size, PartyPainter.Paint);
+        // A sample for the owner. Nothing in the game shows it yet.
+        await Save(host, "gathering", GatheringPainter.Size, GatheringPainter.Paint);
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);
