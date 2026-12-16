@@ -20,9 +20,11 @@ public enum PlayerActions
     /// <summary>Do what the screen names: pick something up, or feed a dog.</summary>
     Use = 32,
 
-    /// <summary>Strike at his hand on the left. Outside a fight it does nothing: the same keys turn.</summary>
+    /// <summary>Strike at his hand on the left. Outside a fight these four do nothing: the same keys walk and turn.</summary>
     StrikeLeft = 64,
     StrikeRight = 128,
+    Duck = 256,
+    Push = 512,
 }
 
 /// <param name="Forward">From -1, backward, to 1.</param>

@@ -93,16 +93,16 @@ public sealed partial class HowToFightScreen(Action done) : Menu
         PanelContainer box = Style.Box(40, 18);
         box.AddChild(Style.Column(
             12,
-            HowToPlayScreen.Line("If he comes within reach he takes hold of you. Two bars show his grip on you, and his courage."),
-            HowToPlayScreen.Line("When his grip reaches 100 he has you. When his courage reaches 0 he runs, and stays away for two minutes.", Style.Whistle),
-            HowToPlayScreen.Line("His hands reach for you, one at a time, from the left or the right. Strike that side before the hand closes:", Style.Green),
-            HowToPlayScreen.Line("← or A for the left, → or D for the right, or click on that side. The wrong side, too soon or too late, and his grip tightens.", Style.Green),
-            HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or his hands are slow. Pick it from red bushes by the way."),
+            HowToPlayScreen.Line("If he comes within reach he takes hold of you. When his grip reaches 100 he has you. When his courage reaches 0 he runs.", Style.Whistle),
+            HowToPlayScreen.Line("A hand lights up on the left or the right: strike that side before it closes.  ← or A, → or D", Style.Green),
+            HowToPlayScreen.Line("His sack swings round: duck.  ↓ or S          Both hands light up: push him back.  ↑ or W", Style.Green),
+            HowToPlayScreen.Line("A hand that stays dark is a trick. Do nothing. Too soon, too late or the wrong key, and his grip tightens.", Style.Green),
+            HowToPlayScreen.Line("With the mouse, click to the left, to the right, above or below. Each time he is driven off he comes back quicker."),
+            HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
             HowToPlayScreen.Line("A cat-o'-nine-tails hits nearly twice as hard as the whip, but only 8 times. Look for it beside the dark trails. 1 and 2 choose."),
-            HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow.", Style.Green),
-            HowToPlayScreen.Line("Dogs growl and point when he is near. When he takes hold of you they attack, and one hangs on to his arm."),
-            HowToPlayScreen.Line("F sends them at him, if he is within 40 meters. While they hold him, run or hide. Space strikes him within 5 meters."),
-            HowToPlayScreen.Line("Sometimes a dog loses its nerve and runs off. It comes back. One that has attacked rests in the next village."),
+            HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow. They growl and point when he is near."),
+            HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm. Sometimes one loses its nerve and runs off."),
+            HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind, and find you again later."),
             HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
         Add(box);
         Choice("Back", done);

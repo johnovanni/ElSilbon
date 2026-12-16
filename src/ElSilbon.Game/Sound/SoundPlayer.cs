@@ -78,7 +78,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             case Struck blow:
                 Do(blow.Kind switch { DefenseKind.Whip => "whip", DefenseKind.CatONineTails => "nine-tails", DefenseKind.Chili => "chili", _ => "struggle" });
                 break;
-            case HandClosed:
+            case AttackLanded or Escaped:
                 Do("struggle");
                 break;
             case StruckTooSoon:

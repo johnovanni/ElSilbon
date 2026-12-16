@@ -109,6 +109,29 @@ public static class SilbonPainter
     /// <summary>The light around that hand. It is white, and colored when it is drawn.</summary>
     public static void HandLight(Canvas c) => Hand(c, new Color("#ffffff"), 15);
 
+    /// <summary>The sack by itself, hanging from the top middle of the picture.</summary>
+    public static void Sack(Canvas c)
+    {
+        c.Line(new Color("#8fa6d8"), 12, [.. Canvas.Smooth(new(256, 96), new(400, 190), new(450, 350), new(380, 480), new(256, 506), new(130, 480), new(62, 350), new(112, 190)), new(256, 96)]);
+        c.Shape(Black, Canvas.Smooth(new(256, 96), new(400, 190), new(450, 350), new(380, 480), new(256, 506), new(130, 480), new(62, 350), new(112, 190)));
+        c.Shape(Black, new(196, 20), new(316, 20), new(286, 120), new(226, 120));
+        c.Line(new Color("#8fa6d8"), 10, new(212, 104), new(300, 104));
+        foreach ((float ax, float ay, float bx, float by) in new[]
+                 {
+                     (150f, 250f, 250f, 210f), (290f, 230f, 370f, 300f), (130f, 340f, 260f, 320f), (200f, 400f, 300f, 450f), (310f, 390f, 390f, 350f),
+                 })
+            LongBone(c, new(ax, ay), new(bx, by));
+    }
+
+    /// <summary>The light around the sack. It is white, and colored when it is drawn.</summary>
+    public static void SackLight(Canvas c)
+    {
+        var white = new Color("#ffffff");
+        Vector2[] edge = Canvas.Smooth(new(256, 78), new(416, 180), new(470, 350), new(394, 496), new(256, 526), new(116, 496), new(42, 350), new(96, 180));
+        c.Shape(white, edge);
+        c.Shape(white, new(180, 4), new(332, 4), new(300, 130), new(212, 130));
+    }
+
     /// <summary>Sitting on a stone with the open sack before him. The hand at (590, 420) holds nothing: the bones are drawn while he counts.</summary>
     public static void Sitting(Canvas c)
     {

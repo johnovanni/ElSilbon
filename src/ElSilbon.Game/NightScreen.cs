@@ -78,7 +78,7 @@ public partial class NightScreen(GameOptions options) : Node
 
         if (Game.Paused || _ended)
             return;
-        Keys.Notice(e, Game.Fight is null ? null : GetViewport().GetVisibleRect().Size.X / 2);
+        Keys.Notice(e, Game.Fight is null ? null : GetViewport().GetVisibleRect().Size);
         if (e is not InputEventKey { Pressed: true, Echo: false } key)
             return;
         if (key.PhysicalKeycode == Key.M && Game.Fight is not null)
@@ -124,7 +124,7 @@ public partial class NightScreen(GameOptions options) : Node
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
             if (e is WhistleNote note)
                 _hud.Hear(note);
-            else if (e is Struck { IsFight: true } or HandClosed or StruckTooSoon)
+            else if (e is Struck { IsFight: true } or Escaped or AttackLanded or StruckTooSoon)
                 _hud.Fight.Tell(e);
             else if (e is Struck)
                 _hud.Tell(e.Caption!, 4);
@@ -132,8 +132,8 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Tell(e.Caption!, 2.5, isRefusal: true);
             else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
                 continue; // It is drawn, with its name.
-            else if (e is VillageReached or EdgeReached or Told or DogDid or DogsGrowl or DrivenAway)
-                _hud.Tell(e.Caption!, matters: e is DrivenAway);
+            else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway)
+                _hud.Tell(e.Caption!, e is DogsChanged { AreTired: true } ? 9 : HudView.NoticeSeconds, matters: e is DrivenAway);
         }
 
         if (HasPointer != Game.Fight is not null)

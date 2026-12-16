@@ -11,13 +11,19 @@ public sealed record DogShown(string Name, int Look, DogState State, Vec2 Positi
     /// <summary>It hangs on to his arm, which can't reach then.</summary>
     public bool HoldsArm { get; init; }
 
+    /// <summary>How far a tired dog has rested, from 0 to 1.</summary>
+    public double Rested { get; init; }
+
+    /// <summary>It is tired, and the player runs.</summary>
+    public bool IsFallingBehind { get; init; }
+
     public static DogShown From(Dog dog) =>
-        new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, dog.IsPointing);
+        new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, dog.IsPointing) { Rested = dog.Rested, IsFallingBehind = dog.IsFallingBehind };
 }
 
-/// <param name="Reaching">From where one of his hands reaches now.</param>
+/// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
-public sealed record FightShown(double Grip, double Courage, Side? Reaching = null, double Reach = 0, bool IsBlinded = false);
+public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false);
 
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
@@ -67,7 +73,7 @@ public sealed record Shown(
         Finds = game.Finds,
         Belongings = game.Belongings,
         Prompt = game.Prompt,
-        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Reaching, fight.Reach, game.Silbon.IsBlinded) : null,
+        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded) : null,
         GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
         CanSendDogs = game.CanSendDogs,
     };

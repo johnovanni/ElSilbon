@@ -46,7 +46,7 @@ public sealed record VillageReached(Place Place, int Arepas = 0) : GameEvent
         + (Arepas > 0 ? $"\nYou are given {Arepas} arepas (corn cakes). Tired dogs rest here." : "");
 }
 
-public enum DogDeed { Joined, Attacked, Tired, RanOff, CameBack }
+public enum DogDeed { Joined, Attacked, Tired, RanOff, CameBack, Rested, FellBehind }
 
 public sealed record DogDid(Dog Dog, DogDeed Deed) : GameEvent
 {
@@ -56,8 +56,27 @@ public sealed record DogDid(Dog Dog, DogDeed Deed) : GameEvent
         DogDeed.Attacked => $"{Dog.Name} ATTACKS HIM!",
         DogDeed.Tired => $"{Dog.Name} IS TIRED NOW",
         DogDeed.RanOff => $"{Dog.Name} RAN OFF! It will come back.",
+        DogDeed.Rested => $"{Dog.Name} IS RESTED",
+        DogDeed.FellBehind => $"{Dog.Name} IS TOO TIRED TO RUN, AND STAYS BEHIND.\nIt will find you again.",
         _ => $"{Dog.Name} IS BACK",
     };
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>All the dogs that are tired now, or all that have just rested, in one message.</summary>
+public sealed record DogsChanged(IReadOnlyList<string> Names, bool AreTired) : GameEvent
+{
+    public override string? Caption
+    {
+        get
+        {
+            bool one = Names.Count == 1;
+            string all = one ? Names[0] : $"{string.Join(", ", Names.SkipLast(1))} AND {Names[^1]}";
+            return AreTired ? $"{all} {(one ? "IS" : "ARE")} TIRED.\nStay in one place to let {(one ? "it" : "them")} rest. Don't run."
+                : $"{all} {(one ? "IS" : "ARE")} RESTED AND READY";
+        }
+    }
 
     public override bool HasPictureSign => true;
 }
@@ -100,26 +119,41 @@ public sealed record Struck(DefenseKind Kind, double CourageLeft = 0, Side? Side
     public override bool HasPictureSign => true;
 }
 
-/// <summary>One of his hands has closed on Juan.</summary>
-/// <param name="WrongSide">Juan struck at the other side. Otherwise he was too late.</param>
-public sealed record HandClosed(Side Side, bool WrongSide) : GameEvent
+/// <summary>Juan ducked or pushed in time.</summary>
+/// <param name="CourageLeft">His, after it.</param>
+public sealed record Escaped(Attack Attack, double CourageLeft) : GameEvent
 {
-    public override string? Caption => WrongSide ? "WRONG SIDE!" : "TOO LATE!";
+    public override string? Caption => Attack.Kind == AttackKind.Sack ? "YOU DUCK UNDER HIS SACK!" : "YOU PUSH HIM BACK!";
 
     public override bool HasPictureSign => true;
 }
 
-/// <summary>Juan struck, and no hand was there.</summary>
-public sealed record StruckTooSoon(Side Side) : GameEvent
+/// <summary>One of his attacks has reached Juan.</summary>
+/// <param name="WasWrong">Juan did something else. Otherwise he was too late.</param>
+public sealed record AttackLanded(Attack Attack, bool WasWrong) : GameEvent
 {
-    public override string? Caption => "TOO SOON! WAIT FOR HIS HAND";
+    public override string? Caption => Attack.Kind switch
+    {
+        AttackKind.Sack => "HIS SACK HITS YOU! DUCK WITH ↓",
+        AttackKind.BothHands => "BOTH HANDS CLOSE! PUSH WITH ↑",
+        _ => WasWrong ? "WRONG SIDE! HIS GRIP TIGHTENS" : "TOO LATE! HIS GRIP TIGHTENS",
+    };
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>Juan did something, and there was no attack.</summary>
+/// <param name="WasFooled">There was a dark hand, which is only a trick.</param>
+public sealed record StruckTooSoon(Answer Answer, bool WasFooled = false) : GameEvent
+{
+    public override string? Caption => WasFooled ? "A TRICK! A DARK HAND DOES NOTHING" : "TOO SOON! WAIT FOR HIM";
 
     public override bool HasPictureSign => true;
 }
 
 public sealed record DrivenAway : GameEvent
 {
-    public override string? Caption => "YOU DROVE HIM OFF!\nHe will be gone for two minutes.";
+    public override string? Caption => "YOU DROVE HIM OFF!\nHe will be gone for two minutes, and quicker next time.";
 }
 
 /// <summary>Why nothing came of a key press.</summary>

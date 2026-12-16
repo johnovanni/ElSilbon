@@ -163,7 +163,7 @@ public class GameTests(ITestOutputHelper output)
     public void T_SEE_1_EverythingHeardCanBeSeen()
     {
         var seen = new Dictionary<Type, GameEvent>();
-        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker(), new Fighter(0.5), new Fighter(0.2), new Fighter(1), new Fighter(0.7), new Fighter(new Hammering(0.3, true)) })
+        foreach (ComputerPlayer player in new ComputerPlayer[] { new Walker(), new Hider(), new Hider(), new Walker(), new Fighter(0.5), new Fighter(0.2), new Fighter(1), new Fighter(0.7), new Fighter(new Hammering(0.3, PlayerActions.StrikeLeft, PlayerActions.StrikeRight)) })
             player.Play(New($"{seen.Count}"), g =>
             {
                 foreach (GameEvent e in g.TakeEvents())

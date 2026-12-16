@@ -39,8 +39,8 @@ public static class Samples
         }
 
         // He holds Juan.
-        Shown Held(double grip, double courage, Side? reaching, double reach, Belongings have, params DogShown[] dogs) =>
-            At(main, onRoad, his: 2.5) with { Fight = new FightShown(grip, courage, reaching, reach, have.Chili == 4), Belongings = have, Dogs = dogs };
+        Shown Held(double grip, double courage, Attack? attack, double reach, Belongings have, params DogShown[] dogs) =>
+            At(main, onRoad, his: 2.5) with { Fight = new FightShown(grip, courage, attack, reach, have.Chili == 4), Belongings = have, Dogs = dogs };
 
         Belongings Carrying(int chili, bool cat)
         {
@@ -58,7 +58,7 @@ public static class Samples
             (string, int, Vec2, bool)[] three = [("CANELO", 0, Near(5, -2.3), false), ("CAPITÁN", 2, Near(5.6, 2.4), false), ("TURECO", 5, Near(8, -0.6), true)];
             return now with
             {
-                Dogs = [.. three.Select(d => new DogShown(d.Item1, d.Item2, DogState.Following, d.Item3, d.Item3.HeadingTo(now.Silbon ?? default), 0, d.Item4, false, pointing))],
+                Dogs = [.. three.Select(d => new DogShown(d.Item1, d.Item2, DogState.Following, d.Item3, d.Item3.HeadingTo(now.Silbon ?? default), 0, d.Item4, false, pointing) { Rested = 0.4 })],
                 GrowlToward = pointing ? now.Whistle.Direction : null, CanSendDogs = pointing, Belongings = Carrying(3, true),
             };
         }
@@ -82,9 +82,13 @@ public static class Samples
         return scene switch
         {
             "fight" => Held(31, 79, null, 0, Carrying(2, false)),
-            "fight-left" => Held(40, 64, Side.Left, 0.35, Carrying(0, false)),
-            "fight-right" => Held(57, 44, Side.Right, 0.9, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true }, new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0) { Side = Side.Right }),
-            "fight-cat" => Held(72, 30, Side.Left, 0.6, Carrying(4, true), [.. new[] { 3, 1, 5 }.Select((look, i) => new DogShown(look == 5 ? "TURECO" : "PIMIENTA", look, DogState.Attacking, default, 0, 0, false, true) { Side = i == 1 ? Side.Right : Side.Left, HoldsArm = i == 1 })]),
+            "fight-left" => Held(40, 64, new Attack(AttackKind.Hand, Side.Left), 0.35, Carrying(0, false)),
+            "fight-right" => Held(57, 44, new Attack(AttackKind.Hand, Side.Right), 0.9, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true }, new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0) { Side = Side.Right }),
+            "fight-sack" => Held(44, 70, new Attack(AttackKind.Sack, Side.Right, true), 0.55, Carrying(1, false)),
+            "fight-sack-near" => Held(44, 70, new Attack(AttackKind.Sack, Side.Left), 0.85, Carrying(1, false)),
+            "fight-both" => Held(35, 60, new Attack(AttackKind.BothHands, Side.Left, true), 0.5, Carrying(0, false), new DogShown("CANELO", 0, DogState.Following, default, 0)),
+            "fight-trick" => Held(35, 60, new Attack(AttackKind.Trick, Side.Right, true), 0.5, Carrying(0, false)),
+            "fight-cat" => Held(72, 30, new Attack(AttackKind.Hand, Side.Left), 0.6, Carrying(4, true), [.. new[] { 3, 1, 5 }.Select((look, i) => new DogShown(look == 5 ? "TURECO" : "PIMIENTA", look, DogState.Attacking, default, 0, 0, false, true) { Side = i == 1 ? Side.Right : Side.Left, HoldsArm = i == 1 })]),
             "dogs" => WithDogs(At(main, onRoad, his: 30, hisBearing: 0.5), true),
             "dogs-behind" => WithDogs(At(main, onRoad, his: 60, hisBearing: 2.9), true),
             "dogs-left" => WithDogs(At(main, onRoad, his: 60, hisBearing: -1.6), true),

@@ -134,15 +134,13 @@ public class DogTests
     }
 
     [Fact]
-    public void T_DOG_3b_TheyAttackByThemselvesWhenHeTakesHold()
+    public void T_DOG_3b_InAFightTheyWaitToBeSent()
     {
-        var scene = new Scene(2, 2, bravery: 1);
-        scene.Go(1);
+        var scene = new Scene(2, 2, bravery: 1) { Fight = new Fight(B, new SeededRandom(2)) };
+        scene.Go(3);
         Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Following, d.State));
-        scene.Fight = new Fight(B, new SeededRandom(2));
-        scene.Go(0.1);
-        Assert.All(scene.Pack.Friends, d => Assert.Equal(DogState.Attacking, d.State));
-        scene.Go(1.5);
+        scene.Pack.Send(scene.Him, 2);
+        scene.Go(2);
         Assert.All(scene.Pack.Friends, d => Assert.True(d.IsBiting));
     }
 
@@ -154,6 +152,7 @@ public class DogTests
         for (ulong seed = 0; seed < 20; seed++)
         {
             var scene = new Scene(1, 2, seed, 1, tureco) { Fight = new Fight(B with { ClosedGrip = 0, GripPerSecond = 8 }, new SeededRandom(2)) };
+            scene.Pack.Send(scene.Him, 2);
             scene.Go(4);
             Assert.True(scene.First.IsBiting);
             (double gripBefore, double before) = (scene.Fight.Grip, scene.Him.Courage);
@@ -163,6 +162,7 @@ public class DogTests
 
             var whole = new Scene(1, 2, seed, 1) { Fight = new Fight(B, new SeededRandom(2)) };
             double bitten = 0;
+            whole.Pack.Send(whole.Him, 2);
             whole.Go(16, () => bitten += whole.First.IsBiting ? Dt : 0);
             Assert.InRange(bitten, 5.9, 12.1);
             Assert.True(whole.First is { State: DogState.Following, IsTired: true });
@@ -256,22 +256,6 @@ public class DogTests
     }
 
     [Fact]
-    public void T_DOG_3c_ADogThatComesBackJoinsTheFight()
-    {
-        var scene = new Scene(1, 30, bravery: 0);
-        scene.Pack.Send(scene.Him, 30);
-        scene.Go(50);
-        Assert.Equal(DogState.Away, scene.First.State);
-        scene.Him.Step(new SilbonSenses(scene.Player, 0, false, false, false, 999, 250), Dt);
-        scene.Fight = new Fight(GameBalance.For(Difficulty.Easy) with { GripPerSecond = 0, ClosedGrip = 0 }, new SeededRandom(2));
-        scene.Go(80);
-        // It came back, and lost its nerve again, or not: but it didn't just look on.
-        Assert.Contains(DogDeed.CameBack, scene.Deeds);
-        Assert.True(scene.Deeds.Count(d => d is DogDeed.RanOff or DogDeed.Attacked) >= 1);
-        Assert.False(scene.First.IsReady);
-    }
-
-    [Fact]
     public void T_DOG_8b_TheScreenSaysThatADogHoldsHim()
     {
         for (int i = 0; ; i++)
@@ -322,6 +306,7 @@ public class DogTests
     {
         var scene = new Scene(3, 2, bravery: 1) { Fight = new Fight(B with { GripPerSecond = 0, ClosedGrip = 0 }, new SeededRandom(2)) };
         Assert.Null(scene.Pack.HeldArm);
+        scene.Pack.Send(scene.Him, 2);
         var held = new List<Side?>();
         scene.Go(20, () =>
         {
@@ -438,5 +423,150 @@ public class DogTests
         }
 
         Assert.True(changes <= 60, $"Value: {changes} changes in 20 seconds");
+    }
+
+    /// <summary>Dogs that have just attacked, far from him now.</summary>
+    private static Scene Tired(int dogs)
+    {
+        var scene = new Scene(dogs, 30, bravery: 1);
+        scene.Pack.Send(scene.Him, 30);
+        scene.Player += new Vec2(1, 0);
+        while (scene.Pack.Friends.Any(d => !d.IsTired))
+        {
+            // Walking about, so that none rests yet.
+            scene.Player += new Vec2(0, 4 * Dt);
+            scene.Go(Dt);
+        }
+
+        scene.Events.Clear();
+        return scene;
+    }
+
+    [Fact]
+    public void T_DOG_13_InOnePlaceTheyRest()
+    {
+        Scene scene = Tired(2);
+        scene.Go(20);
+        Assert.All(scene.Pack.Friends, d => Assert.InRange(d.Rested, 0.3, 0.6));
+        // A few steps to and fro are still the same place. Walking on keeps what they have.
+        scene.Player += new Vec2(1, 1);
+        scene.Go(5);
+        double before = scene.First.Rested;
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            scene.Player += new Vec2(0, 4 * Dt);
+            scene.Go(Dt);
+        }
+
+        Assert.InRange(scene.First.Rested, before, before + 0.02);
+        Assert.True(scene.First.IsTired);
+        scene.Go(30);
+        Assert.All(scene.Pack.Friends, d => Assert.True(d.IsReady));
+        Assert.Equal(2, scene.Deeds.Count(d => d == DogDeed.Rested));
+
+        // Not while he holds the player.
+        scene = Tired(1);
+        double was = scene.First.Rested;
+        scene.Fight = new Fight(B with { GripPerSecond = 0, ClosedGrip = 0 }, new SeededRandom(1));
+        scene.Go(60);
+        Assert.Equal(was, scene.First.Rested);
+    }
+
+    private static void Run(Scene scene, double seconds, double speed)
+    {
+        for (int i = 0; i < seconds * 60; i++)
+        {
+            scene.Player += new Vec2(0, speed * Dt);
+            scene.Go(Dt);
+        }
+    }
+
+    [Fact]
+    public void T_DOG_14_ATiredDogCantKeepUpWithARunner()
+    {
+        Scene scene = Tired(1);
+        Run(scene, 5, B.RunSpeed);
+        Assert.True(scene.First is { State: DogState.Following, IsFallingBehind: true });
+        Run(scene, 2, B.RunSpeed);
+        Assert.Equal(DogState.LeftBehind, scene.First.State);
+        Assert.Contains("STAYS BEHIND", Assert.Single(scene.Events.OfType<DogDid>()).Caption);
+        Vec2 place = scene.First.Position;
+        Run(scene, 30, B.WalkSpeed);
+        Assert.Equal(place, scene.First.Position);
+        Assert.False(scene.Pack.IsGrowling);
+        Assert.Equal("NO DOG IS READY", scene.Pack.Send(scene.Him, 30).Single().Caption);
+
+        // It finds the player again, rested.
+        double gone = 32;
+        while (scene.First.State == DogState.LeftBehind)
+        {
+            Run(scene, 1, B.WalkSpeed);
+            gone++;
+        }
+
+        Assert.InRange(gone, B.DogAwayShortest - 2, B.DogAwayLongest + 2);
+        Assert.Contains(DogDeed.CameBack, scene.Deeds);
+        Assert.True(scene.First.IsReady);
+        Assert.InRange(scene.First.Position.DistanceTo(scene.Player), 0, 45);
+
+        // A fresh dog runs along for as long as one likes, and a tired one walks along.
+        var fresh = new Scene(1, 5000);
+        Run(fresh, 60, B.RunSpeed);
+        Assert.True(fresh.First.IsReady);
+        scene = Tired(1);
+        Run(scene, 60, B.WalkSpeed);
+        Assert.Equal(DogState.Following, scene.First.State);
+    }
+
+    [Fact]
+    public void T_DOG_14b_OneCanGoBackForIt()
+    {
+        Scene scene = Tired(1);
+        Run(scene, 7, B.RunSpeed);
+        Assert.Equal(DogState.LeftBehind, scene.First.State);
+        // Standing beside it, it doesn't jump up again at once.
+        Run(scene, 0.5, B.WalkSpeed);
+        Assert.Equal(DogState.LeftBehind, scene.First.State);
+        Run(scene, 10, B.WalkSpeed);
+        Run(scene, 11, -B.WalkSpeed);
+        Assert.Equal(DogState.Following, scene.First.State);
+        Assert.Contains(DogDeed.CameBack, scene.Deeds);
+
+        // In a village all of them are waiting.
+        scene = Tired(2);
+        Run(scene, 7, B.RunSpeed);
+        Assert.Equal(2, scene.Pack.Rest(scene.Player).Count);
+        Assert.All(scene.Pack.Friends, d => Assert.True(d.IsReady));
+    }
+
+    [Fact]
+    public void T_DOG_15_AllTiredDogsAreNamedTogether()
+    {
+        int together = 0;
+        for (int n = 0; n < 30; n++)
+        {
+            Game game = new(new GameOptions($"tired {n}", Difficulty.Easy));
+            bool inFight = false;
+            new Fighter(0.95, true, n).Play(game, g =>
+            {
+                foreach (GameEvent e in g.TakeEvents())
+                {
+                    Assert.False(e is DogDid { Deed: DogDeed.Tired or DogDeed.Rested });
+                    if (e is not DogsChanged { AreTired: true } news)
+                        continue;
+                    // Never in the middle of a fight, and then everyone who is tired.
+                    Assert.Null(g.Fight);
+                    Assert.Equal(g.Dogs.Friends.Where(d => d.IsTired).Select(d => d.Name), news.Names);
+                    together += news.Names.Count > 1 && inFight ? 1 : 0;
+                }
+
+                inFight = g.Fight is not null;
+            });
+        }
+
+        Assert.True(together > 0);
+        Assert.Equal("MIEL IS TIRED.\nStay in one place to let it rest. Don't run.", new DogsChanged(["MIEL"], true).Caption);
+        Assert.Equal("MIEL, RAYO AND PINTO ARE TIRED.\nStay in one place to let them rest. Don't run.", new DogsChanged(["MIEL", "RAYO", "PINTO"], true).Caption);
+        Assert.Equal("MIEL AND RAYO ARE RESTED AND READY", new DogsChanged(["MIEL", "RAYO"], false).Caption);
     }
 }

@@ -15,6 +15,10 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     // How far a dog stays from the walls of houses.
     private const double WallRoom = 0.6;
 
+    // A player who stops for a moment isn't resting.
+    private const double RestsAfter = 1;
+    private const double NearEnough = 5, WellAway = 15;
+
     // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
     private readonly Dog[] _all = [.. dogs];
@@ -22,6 +26,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     private Vec2 _playerBefore;
     private bool _isPlayerMoving;
     private bool _wasGrowling;
+    private Vec2 _restingPlace;
+    private double _atRest;
 
     public IReadOnlyList<Dog> All => _all;
 
@@ -68,10 +74,11 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         foreach (Dog dog in _friends)
         {
             // One that is still at him is called off, or it would come back tired after all.
-            (dog.IsTired, dog.IsBiting) = (false, false);
+            dog.Rest(1);
+            dog.IsBiting = false;
             if (dog.State == DogState.Attacking)
                 dog.State = DogState.Following;
-            if (dog.State is not (DogState.Away or DogState.RunningOff))
+            if (dog.State is not (DogState.Away or DogState.RunningOff or DogState.LeftBehind))
                 continue;
             (dog.State, dog.Position) = (DogState.Following, player + Vec2.FromHeading(dog.Heading) * 8);
             events.Add(new DogDid(dog, DogDeed.CameBack));
@@ -86,18 +93,38 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     public IReadOnlyList<GameEvent> Step(Vec2 player, double heading, Silbon? him, Fight? fight, double dt)
     {
         var events = new List<GameEvent>();
-        _isPlayerMoving = player.DistanceTo(_playerBefore) > 0.5 * dt;
+        double pace = player.DistanceTo(_playerBefore) / dt;
+        _isPlayerMoving = pace > 0.5;
         _playerBefore = player;
         Warn(player, him, events);
-        // Nobody has to send them when he holds the player, and one that comes back meanwhile joins in.
-        if (fight is not null && _friends.Any(d => d.IsReady))
-            events.AddRange(Order(him!));
+        // Nobody rests while he holds the player.
+        if (fight is null)
+            TireOrRest(player, pace > (balance.WalkSpeed + balance.RunJungle) / 2, events, dt);
         for (int i = 0; i < _friends.Count; i++)
             if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
                 events.Add(new DogDid(_friends[i], deed));
         if (Holder is not { IsBiting: true })
             Holder = _friends.FirstOrDefault(d => d.IsBiting);
         return events;
+    }
+
+    /// <summary>A tired dog rests while the player stays in one place, and can't keep up for long when the player runs.</summary>
+    private void TireOrRest(Vec2 player, bool runs, List<GameEvent> events, double dt)
+    {
+        if (player.DistanceTo(_restingPlace) > balance.DogRestRoom)
+            (_restingPlace, _atRest) = (player, 0);
+        _atRest += dt;
+        foreach (Dog dog in _friends.Where(d => d.IsTired && d.State == DogState.Following))
+        {
+            if (_atRest > RestsAfter && dog.Rest(dt / balance.DogRestSeconds))
+                events.Add(new DogDid(dog, DogDeed.Rested));
+            dog.RanTired = runs ? dog.RanTired + dt : Math.Max(0, dog.RanTired - dt);
+            if (dog.RanTired < balance.DogKeepsUpSeconds)
+                continue;
+            (dog.State, dog.IsPointing, dog.IsAlone, dog.RanTired) = (DogState.LeftBehind, false, false, 0);
+            dog.TimeLeft = random.Range(balance.DogAwayShortest, balance.DogAwayLongest);
+            events.Add(new DogDid(dog, DogDeed.FellBehind));
+        }
     }
 
     /// <summary>Each that is ready finds its courage, or doesn't. Every other dog that is there helps.</summary>
@@ -136,6 +163,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
                 if (dog.TimeLeft <= 0)
                     (dog.State, dog.TimeLeft) = (DogState.Away, random.Range(balance.DogAwayShortest, balance.DogAwayLongest));
                 return null;
+            case DogState.LeftBehind:
+                return Wait(dog, player, heading, dt);
             case DogState.Away:
                 dog.TimeLeft -= dt;
                 if (dog.TimeLeft > 0)
@@ -145,6 +174,29 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
             default:
                 return null;
         }
+    }
+
+    /// <summary>It sits where it was left, and gets its breath back.</summary>
+    private DogDeed? Wait(Dog dog, Vec2 player, double heading, double dt)
+    {
+        double away = dog.Position.DistanceTo(player);
+        dog.IsAlone |= away > WellAway;
+        dog.TimeLeft -= dt;
+        // Rested when its time is up.
+        dog.Rest(dt / Math.Max(dt, dog.TimeLeft + dt) * (1 - dog.Rested));
+        bool isFound = dog.IsAlone && away < NearEnough;
+        if (dog.TimeLeft > 0 && !isFound)
+            return null;
+        if (!isFound)
+        {
+            dog.Rest(1);
+            // From behind, unless it can be seen where it sits.
+            if (away > ComesBackFrom)
+                dog.Position = player - Vec2.FromHeading(heading) * ComesBackFrom;
+        }
+
+        dog.State = DogState.Following;
+        return DogDeed.CameBack;
     }
 
     /// <summary>In front of the player. When he is near it stops there and points at him, and runs on before the player has passed it.</summary>
@@ -194,7 +246,9 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         DogDeed? LetGo()
         {
             bool bit = dog.IsBiting;
-            (dog.State, dog.IsTired, dog.IsBiting) = (DogState.Following, bit, false);
+            (dog.State, dog.IsBiting) = (DogState.Following, false);
+            if (bit)
+                dog.Tire();
             return bit ? DogDeed.Tired : null;
         }
     }

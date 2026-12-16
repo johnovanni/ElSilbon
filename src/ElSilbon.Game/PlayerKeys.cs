@@ -11,8 +11,8 @@ public sealed class PlayerKeys
     private double _mouse;
     private PlayerActions _pressed;
 
-    /// <param name="middle">In a fight, where the middle of the window is: a click strikes on its side of that.</param>
-    public void Notice(InputEvent e, float? middle = null)
+    /// <param name="window">In a fight, the size of the window: a click counts in its direction from the middle.</param>
+    public void Notice(InputEvent e, Vector2? window = null)
     {
         if (e is InputEventKey { Echo: false } key)
         {
@@ -26,7 +26,7 @@ public sealed class PlayerKeys
         }
         else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
         {
-            _pressed |= middle is null ? PlayerActions.Strike : click.Position.X < middle ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+            _pressed |= window is { } size ? Toward(click.Position / size - new Vector2(0.5f, 0.5f)) : PlayerActions.Strike;
         }
         else if (e is InputEventMouseMotion motion)
         {
@@ -50,6 +50,10 @@ public sealed class PlayerKeys
             _down.Contains(Key.Shift), pressed);
     }
 
+    private static PlayerActions Toward(Vector2 way) => Math.Abs(way.X) > Math.Abs(way.Y)
+        ? way.X < 0 ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight
+        : way.Y < 0 ? PlayerActions.Push : PlayerActions.Duck;
+
     private static PlayerActions ActionOf(Key key) => key switch
     {
         Key.Space => PlayerActions.Strike,
@@ -58,7 +62,9 @@ public sealed class PlayerKeys
         Key.Key3 or Key.Kp3 => PlayerActions.Chili,
         Key.F => PlayerActions.SendDogs,
         Key.E => PlayerActions.Use,
-        // The same keys turn while walking.
+        // The same keys walk and turn outside a fight.
+        Key.W or Key.Up => PlayerActions.Push,
+        Key.S or Key.Down => PlayerActions.Duck,
         Key.A or Key.Left => PlayerActions.StrikeLeft,
         Key.D or Key.Right => PlayerActions.StrikeRight,
         _ => PlayerActions.None,

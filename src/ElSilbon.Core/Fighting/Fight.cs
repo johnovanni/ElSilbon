@@ -1,32 +1,31 @@
 namespace ElSilbon.Core;
 
-/// <summary>As the player sees it.</summary>
-public enum Side { Left, Right }
-
-/// <summary>What came of a blow at his hands.</summary>
-public enum Blow
+/// <summary>What came of something Juan did.</summary>
+public enum Outcome
 {
     /// <summary>The arm is still out, or the key was meant for something else. It does nothing.</summary>
     Ignored,
-    Hit,
-    WrongSide,
+    Right,
+    Wrong,
 
-    /// <summary>There was no hand to strike.</summary>
+    /// <summary>There was nothing to strike at.</summary>
     TooSoon,
+
+    /// <summary>It was only a dark hand.</summary>
+    Fooled,
 }
 
-/// <summary>He has taken hold of Juan. His grip tightens, and his hands reach for him, one at a time, from the left or the right.</summary>
-public sealed class Fight(GameBalance balance, SeededRandom random)
+/// <summary>He has taken hold of Juan. His grip tightens, and he attacks, one thing at a time.</summary>
+/// <param name="tricks">What he has tried before this night. Without it he starts anew.</param>
+public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tricks = null)
 {
     public const double GripMost = 100;
 
-    // A key pressed again in haste, or just too late, isn't counted as another blow.
-    private const double AfterAHand = 0.35;
-    private const int MostFromOneSide = 3;
-    private double _wait = balance.FirstReachAfter, _armOut, _sinceHand = 99;
+    // A key pressed again in haste, or just too late, isn't counted as another answer.
+    private const double AfterAnAttack = 0.35;
+    private readonly Tricks _tricks = tricks ?? new Tricks(balance, random);
+    private double _wait = balance.FirstReachAfter, _armOut, _sinceAttack = 99;
     private bool _hasBegun;
-    private Side _last;
-    private int _running;
 
     /// <summary>From 0 to 100. At 100 Juan is lost.</summary>
     public double Grip { get; private set; }
@@ -34,61 +33,76 @@ public sealed class Fight(GameBalance balance, SeededRandom random)
     /// <summary>Once his grip has reached 100, nothing can loosen it any more.</summary>
     public bool IsLost { get; private set; }
 
-    /// <summary>Where a hand is reaching from now.</summary>
-    public Side? Reaching { get; private set; }
+    /// <summary>What he is doing now.</summary>
+    public Attack? Now { get; private set; }
 
-    /// <summary>How far that hand has come, from 0 to 1. At 1 it closes.</summary>
+    /// <summary>How far it has come, from 0 to 1. At 1 it has reached Juan.</summary>
     public double Reach { get; private set; }
 
-    /// <param name="courage">His. The less he has, the faster he reaches.</param>
+    /// <param name="courage">His. The less he has, the faster he is.</param>
     /// <param name="held">The arm that a dog hangs on to.</param>
-    /// <returns>The hand that has closed on Juan in this step, if one has.</returns>
-    public Side? Step(double dt, double courage = Silbon.CourageMost, bool blinded = false, Side? held = null)
+    /// <returns>The attack that has reached Juan in this step, if one has.</returns>
+    public Attack? Step(double dt, double courage = Silbon.CourageMost, bool blinded = false, Side? held = null)
     {
         _armOut -= dt;
-        _sinceHand += dt;
+        _sinceAttack += dt;
         Tighten(balance.GripPerSecond * dt);
-        if (Reaching == held)
-            Withdraw();
-        if (Reaching is not { } side)
+        if (held is { } arm && Now?.Uses(arm) == true)
+            End();
+        if (Now is not { } now)
         {
             _wait -= dt;
+            // Whatever Juan's arm was doing, it is ready for what comes.
             if (_wait <= 0)
-                Begin(held);
+                (Now, Reach, _hasBegun, _armOut) = (_tricks.Next(held), 0, true, 0);
             return null;
         }
 
-        double seconds = balance.ReachSeconds * (balance.DesperateFactor + (1 - balance.DesperateFactor) * courage / Silbon.CourageMost);
-        Reach += dt / (blinded ? seconds * balance.BlindFactor : seconds);
+        Reach += dt / SecondsFor(now, courage, blinded);
         if (Reach < 1)
             return null;
-        Close();
-        return side;
+        if (now.Wanted is null)
+        {
+            End();
+            return null;
+        }
+
+        Land();
+        return now;
     }
 
-    /// <summary>Juan strikes at this side.</summary>
-    public Blow Strike(Side side)
+    public Outcome Try(Answer answer)
     {
-        if (!_hasBegun || _armOut > 0 || (Reaching is null && _sinceHand < AfterAHand))
-            return Blow.Ignored;
-        if (Reaching is null)
+        if (!_hasBegun || _armOut > 0 || (Now is null && _sinceAttack < AfterAnAttack))
+            return Outcome.Ignored;
+        if (Now?.Wanted is not { } wanted)
         {
+            bool fooled = Now is not null;
+            End();
             _armOut = balance.TooSoonSeconds;
             Tighten(balance.TooSoonGrip);
-            return Blow.TooSoon;
+            return fooled ? Outcome.Fooled : Outcome.TooSoon;
         }
 
-        if (Reaching != side)
+        if (answer != wanted)
         {
-            Close();
-            return Blow.WrongSide;
+            Land();
+            return Outcome.Wrong;
         }
 
-        Withdraw();
-        return Blow.Hit;
+        End();
+        return Outcome.Right;
     }
 
     public void Loosen(double by) => Grip = Math.Max(0, Grip - by);
+
+    /// <summary>How long this attack takes to reach Juan.</summary>
+    private double SecondsFor(Attack attack, double courage, bool blinded)
+    {
+        double share = attack.Kind switch { AttackKind.Hand => 1, AttackKind.Trick => balance.TrickTime, _ => balance.LargeAttackTime };
+        double seconds = balance.ReachSeconds * share * _tricks.Pace * (balance.DesperateFactor + (1 - balance.DesperateFactor) * courage / Silbon.CourageMost);
+        return Math.Max(balance.ReachLeast, seconds) * (attack.IsFirst ? balance.FirstTimeFactor : 1) * (blinded ? balance.BlindFactor : 1);
+    }
 
     private void Tighten(double by)
     {
@@ -96,29 +110,17 @@ public sealed class Fight(GameBalance balance, SeededRandom random)
         IsLost |= Grip >= GripMost;
     }
 
-    private void Begin(Side? held)
-    {
-        Side side = held is { } arm ? Opposite(arm)
-            : _running >= MostFromOneSide ? Opposite(_last)
-            : random.NextDouble() < 0.5 ? Side.Left : Side.Right;
-        _running = side == _last ? _running + 1 : 1;
-        // Whatever Juan's arm was doing, it is ready for this hand.
-        (_last, Reaching, Reach, _hasBegun, _armOut) = (side, side, 0, true, 0);
-    }
-
-    private void Close()
+    private void Land()
     {
         Tighten(balance.ClosedGrip);
-        Withdraw();
+        End();
     }
 
-    private void Withdraw()
+    private void End()
     {
-        if (Reaching is null)
+        if (Now is null)
             return;
-        (Reaching, Reach, _sinceHand) = (null, 0, 0);
-        _wait = random.Range(balance.BetweenHandsLeast, balance.BetweenHandsMost);
+        (Now, Reach, _sinceAttack) = (null, 0, 0);
+        _wait = random.NextDouble() < balance.AtOnceChance ? balance.AtOnceWait : random.Range(balance.BetweenHandsLeast, balance.BetweenHandsMost);
     }
-
-    private static Side Opposite(Side side) => side == Side.Left ? Side.Right : Side.Left;
 }

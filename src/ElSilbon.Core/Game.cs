@@ -30,12 +30,14 @@ public sealed class Game
     private PlayerActions _pressed;
     private readonly Defending _defending;
     private readonly SeededRandom _hands;
+    private readonly Tricks _tricks;
     private Find? _findHere;
     private Dog? _dogHere;
     private (bool Hidden, bool Reaching, int Biting, bool Blinded) _lastMoment;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
+    private bool _areDogsTired;
     private double _lastHeardHeading;
     private Direction _lastHeard = Direction.Behind;
 
@@ -58,6 +60,7 @@ public sealed class Game
         Belongings = new Belongings(Balance);
         _defending = new Defending(Belongings, Balance);
         _hands = _random.Fork("hands");
+        _tricks = new Tricks(Balance, _hands);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
         _events.Add(new Told($"A friend gave you a whip,\nand {Belongings.Arepas} arepas (corn cakes) to make friends with dogs."));
@@ -162,7 +165,7 @@ public sealed class Game
         }
 
         Defend(input.Pressed, dt);
-        _events.AddRange(Dogs.Step(Player.Position, Player.Heading, _options.SilbonOn ? Silbon : null, Fight, dt));
+        TellOfDogs(Dogs.Step(Player.Position, Player.Heading, _options.SilbonOn ? Silbon : null, Fight, dt));
         LookAround(input.Pressed);
         Listen();
         Sing(dt);
@@ -194,10 +197,14 @@ public sealed class Game
         bool wasGone = _isDrivenOff;
         _isDrivenOff = Silbon.State == SilbonStateKind.DrivenOff;
         if (_isDrivenOff && !wasGone)
+        {
+            _tricks.DrivenOff();
             _events.Add(new DrivenAway());
+        }
+
         if (Fight is null && Silbon.HasCaught)
         {
-            Fight = new Fight(Balance, _hands);
+            Fight = new Fight(Balance, _hands, _tricks);
             _events.Add(new Grabbed());
         }
         else if (Fight is not null && !Silbon.HasCaught)
@@ -205,10 +212,10 @@ public sealed class Game
             Fight = null;
         }
 
-        if (Fight?.Step(dt, Silbon.Courage, Silbon.IsBlinded, Dogs.HeldArm) is { } closed)
+        if (Fight?.Step(dt, Silbon.Courage, Silbon.IsBlinded, Dogs.HeldArm) is { } landed)
         {
             Silbon.TakeHeart(Balance.ClosedCourage);
-            _events.Add(new HandClosed(closed, false));
+            _events.Add(new AttackLanded(landed, false));
         }
 
         double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
@@ -225,6 +232,22 @@ public sealed class Game
         Player.GiveAway();
         _events.Add(new HiddenChanged(false));
         _events.Add(new Told("HE HAS SEEN YOUR WHIP. HE KNOWS WHERE YOU ARE!"));
+    }
+
+    /// <summary>Tired dogs are named all together, and not in the middle of a fight, where nobody has time to read.</summary>
+    private void TellOfDogs(IReadOnlyList<GameEvent> news)
+    {
+        Dog[] rested = [.. news.OfType<DogDid>().Where(d => d.Deed == DogDeed.Rested).Select(d => d.Dog)];
+        _areDogsTired |= news.Any(e => e is DogDid { Deed: DogDeed.Tired });
+        _events.AddRange(news.Where(e => e is not DogDid { Deed: DogDeed.Tired or DogDeed.Rested }));
+        if (rested.Length > 0)
+            _events.Add(new DogsChanged([.. rested.Select(d => d.Name)], false));
+        if (!_areDogsTired || Fight is not null)
+            return;
+        _areDogsTired = false;
+        string[] tired = [.. Dogs.Friends.Where(d => d.IsTired).Select(d => d.Name)];
+        if (tired.Length > 0)
+            _events.Add(new DogsChanged(tired, true));
     }
 
     private void Notice(Terrain on)

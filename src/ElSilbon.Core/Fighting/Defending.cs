@@ -24,43 +24,56 @@ public sealed class Defending(Belongings have, GameBalance balance)
         if (pressed.HasFlag(PlayerActions.CatONineTails) && !have.TakeInHand(DefenseKind.CatONineTails))
             events.Add(new Refused("YOU HAVE NO CAT-O'-NINE-TAILS"));
         if (fight is not null)
-            StrikeHands(pressed, him, fight, events);
+            AnswerHim(pressed, him, fight, events);
         if (pressed.HasFlag(PlayerActions.Chili) && IsReady)
             Use(have.Chili > 0 ? _ways[DefenseKind.Chili] : null, him, fight, distance, events);
         else if (pressed.HasFlag(PlayerActions.Strike) && fight is not null)
-            events.Add(new Refused("STRIKE WITH ← OR →  (A OR D)"));
+            events.Add(new Refused("IN A FIGHT, USE THE ARROWS  (OR W A S D)"));
         else if (pressed.HasFlag(PlayerActions.Strike) && IsReady)
             Use(_ways[have.InHand], him, fight, distance, events);
         return events;
     }
 
-    private void StrikeHands(PlayerActions pressed, Silbon him, Fight fight, List<GameEvent> events)
+    private static readonly (PlayerActions Key, Answer Answer)[] Answers =
+    [
+        (PlayerActions.StrikeLeft, Answer.StrikeLeft), (PlayerActions.StrikeRight, Answer.StrikeRight), (PlayerActions.Duck, Answer.Duck), (PlayerActions.Push, Answer.Push),
+    ];
+
+    private void AnswerHim(PlayerActions pressed, Silbon him, Fight fight, List<GameEvent> events)
     {
-        (bool left, bool right) = (pressed.HasFlag(PlayerActions.StrikeLeft), pressed.HasFlag(PlayerActions.StrikeRight));
-        if (!left && !right)
+        Answer[] given = [.. Answers.Where(a => pressed.HasFlag(a.Key)).Select(a => a.Answer)];
+        if (given.Length == 0)
             return;
-        Side? hand = fight.Reaching;
-        // Both at once would always be right, so it is always wrong.
-        Side at = left && right ? (hand == Side.Left ? Side.Right : Side.Left) : left ? Side.Left : Side.Right;
+        Attack? attack = fight.Now;
+        // Several at once would always be right, so they are always wrong.
+        Answer answer = given.Length == 1 ? given[0] : given.First(a => a != attack?.Wanted);
+        bool strikes = answer is Answer.StrikeLeft or Answer.StrikeRight;
         Defense way = _ways[have.InHand];
-        Blow blow = fight.Strike(at);
-        switch (blow)
+        Outcome outcome = fight.Try(answer);
+        switch (outcome)
         {
-            case Blow.Hit:
+            case Outcome.Right when strikes:
                 fight.Loosen(way.Grip);
                 him.Frighten(way.Courage);
-                events.Add(new Struck(way.Kind, him.Courage, at));
+                events.Add(new Struck(way.Kind, him.Courage, attack!.Side));
                 break;
-            case Blow.WrongSide:
+            case Outcome.Right:
+                bool ducks = answer == Answer.Duck;
+                fight.Loosen(ducks ? balance.DuckGrip : balance.PushGrip);
+                // Without a weapon in Juan's hand, missing him frightens him no more than a push does.
+                him.Frighten(Math.Min(way.Courage, ducks ? balance.DuckCourage : balance.PushCourage));
+                events.Add(new Escaped(attack!, him.Courage));
+                break;
+            case Outcome.Wrong:
                 him.TakeHeart(balance.ClosedCourage);
-                events.Add(new HandClosed(hand!.Value, true));
+                events.Add(new AttackLanded(attack!, true));
                 break;
-            case Blow.TooSoon:
-                events.Add(new StruckTooSoon(at));
+            case Outcome.TooSoon or Outcome.Fooled:
+                events.Add(new StruckTooSoon(answer, outcome == Outcome.Fooled));
                 break;
         }
 
-        if (blow is Blow.Hit or Blow.WrongSide && way.Spend(have) is { } words)
+        if (strikes && (outcome is Outcome.Right or Outcome.Wrong) && way.Spend(have) is { } words)
             events.Add(new Told(words));
     }
 

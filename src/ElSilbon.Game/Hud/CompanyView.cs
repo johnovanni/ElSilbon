@@ -62,7 +62,10 @@ public partial class DogsView : PanelContainer
             {
                 { State: DogState.Attacking } => ("ATTACKING", Style.Whistle),
                 { State: DogState.Following, IsTired: false } => ("READY", Style.Green),
+                { State: DogState.Following, IsFallingBehind: true } => ("TIRED! DON'T RUN", Style.Warm),
+                { State: DogState.Following, Rested: > 0.02 } dog => ($"RESTED {dog.Rested * 100:0}%", Style.Pale),
                 { State: DogState.Following } => ("TIRED", Style.Pale),
+                { State: DogState.LeftBehind } => ("LEFT BEHIND", Style.Warm),
                 _ => ("RAN OFF", Style.Warm),
             };
             Style.Say(_dogs[i], $"{friends[i].Name}: {how}", color);

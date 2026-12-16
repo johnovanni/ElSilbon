@@ -72,7 +72,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -348,18 +348,26 @@ public partial class SmokeTest : Node
         Check(!night.Hud.IsMapOpen, "M opens the map in a fight");
 
         Check(night.HasPointer, "there is no pointer to click with in a fight");
-        int hits = 0, seen = 0, quiet = 0;
-        bool held = false, wrong = false, soon = false;
-        for (int i = 0; i < 60 * 90 && game.Fight is not null; i++)
+        int right = 0, quiet = 0;
+        bool wrong = false, soon = false;
+        var met = new HashSet<AttackKind>();
+        for (int i = 0; i < 60 * 150 && game.Fight is not null; i++)
         {
             night._Process(1 / 60.0);
             if (game.Fight is not { } fight)
                 break;
-            string where = fight.Reaching switch { Core.Side.Left => "← LEFT", Core.Side.Right => "RIGHT →", _ => "" };
-            Check(night.Hud.Fight.Where == where, $"a hand from {fight.Reaching} is shown as \"{night.Hud.Fight.Where}\"");
-            quiet = fight.Reaching is null ? quiet + 1 : 0;
-            // Once, between two hands, there is a blow at nothing.
-            if (!soon && hits == 3 && quiet == 25)
+            string where = fight.Now switch
+            {
+                { Wanted: Answer.StrikeLeft } => "← LEFT", { Wanted: Answer.StrikeRight } => "RIGHT →", { Wanted: Answer.Duck } => "↓ DUCK", { Wanted: Answer.Push } => "↑ PUSH",
+                { IsFirst: true } => "WAIT", _ => "",
+            };
+            Check(night.Hud.Fight.Where == where, $"{fight.Now} is shown as \"{night.Hud.Fight.Where}\"");
+            // He keeps his courage until every kind of attack has been seen.
+            if (met.Count < 4 || !wrong || !soon)
+                game.Silbon.TakeHeart(1);
+            quiet = fight.Now is null ? quiet + 1 : 0;
+            // Once, between two attacks, there is a blow at nothing.
+            if (!soon && right >= 3 && quiet == 25)
             {
                 await Tap(Key.Left);
                 night._Process(1 / 60.0);
@@ -368,33 +376,53 @@ public partial class SmokeTest : Node
                 continue;
             }
 
-            if (fight.Reaching is not { } side || fight.Reach < 0.4)
+            if (fight.Now is not { } attack || fight.Reach < 0.4)
+                continue;
+            if (met.Add(attack.Kind))
+            {
+                double grip = fight.Grip, reach = fight.Reach;
+                paused = false;
+                await Tap(Key.Escape);
+                Check(paused, "Esc doesn't pause in a fight");
+                night.Stop();
+                for (int k = 0; k < 60; k++)
+                    night._Process(0.1);
+                Check(fight.Grip == grip && fight.Reach == reach && !night.Hud.Visible, $"the fight goes on in a pause, at {attack.Kind}");
+                night.GoOn();
+                Check(night.Hud.Visible && night.HasPointer, "after a pause the fight isn't there");
+            }
+
+            // A trick is left alone.
+            if (attack.Wanted is not { } wanted)
                 continue;
             double before = game.Silbon.Courage, gripBefore = fight.Grip;
-            bool left = side == Core.Side.Left;
-            if (!wrong && hits == 2)
+            if (!wrong && right >= 2)
             {
-                await Tap(left ? Key.Right : Key.Left);
+                await Tap(wanted == Answer.StrikeLeft ? Key.Right : Key.Left);
                 night._Process(1 / 60.0);
                 wrong = true;
-                Check(night.Hud.Fight.Blow.StartsWith("WRONG SIDE!", StringComparison.Ordinal) && fight.Grip > gripBefore + 10, $"the wrong side says \"{night.Hud.Fight.Blow}\"");
+                Check(night.Hud.Fight.Blow.Length > 12 && fight.Grip > gripBefore + 10, $"a wrong answer says \"{night.Hud.Fight.Blow}\"");
                 continue;
             }
 
-            switch (seen++ % 3)
+            (Key arrow, Key letter, Vector2 way) = wanted switch
+            {
+                Answer.StrikeLeft => (Key.Left, Key.A, new Vector2(0.2f, 0.45f)), Answer.StrikeRight => (Key.Right, Key.D, new Vector2(0.8f, 0.55f)),
+                Answer.Duck => (Key.Down, Key.S, new Vector2(0.55f, 0.8f)), _ => (Key.Up, Key.W, new Vector2(0.45f, 0.2f)),
+            };
+            switch (right % 3)
             {
                 case 0:
-                    Key key = left ? Key.Left : Key.Right;
-                    Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true });
+                    Input.ParseInputEvent(new InputEventKey { Keycode = arrow, PhysicalKeycode = arrow, Pressed = true });
                     // Held down, it repeats, and still counts once.
-                    Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true, Echo = true });
-                    Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = false });
+                    Input.ParseInputEvent(new InputEventKey { Keycode = arrow, PhysicalKeycode = arrow, Pressed = true, Echo = true });
+                    Input.ParseInputEvent(new InputEventKey { Keycode = arrow, PhysicalKeycode = arrow, Pressed = false });
                     break;
                 case 1:
-                    await Tap(left ? Key.A : Key.D);
+                    await Tap(letter);
                     break;
                 default:
-                    Vector2 at = GetViewport().GetFinalTransform() * (GetViewport().GetVisibleRect().Size * new Vector2(left ? 0.3f : 0.7f, 0.5f));
+                    Vector2 at = GetViewport().GetFinalTransform() * (GetViewport().GetVisibleRect().Size * way);
                     Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true, Position = at, GlobalPosition = at });
                     Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = at, GlobalPosition = at });
                     break;
@@ -402,23 +430,14 @@ public partial class SmokeTest : Node
 
             Input.FlushBufferedEvents();
             night._Process(1 / 60.0);
-            hits++;
-            Check(Math.Abs(Math.Max(0, before - game.Balance.WhipCourage) - game.Silbon.Courage) < 0.5, $"blow {hits} at {side} took {before - game.Silbon.Courage:0.0} courage");
-            Check(game.Fight is null || night.Hud.Fight.Blow == "HIT!", $"blow {hits} says \"{night.Hud.Fight.Blow}\"");
-            if (hits != 5)
-                continue;
-            double grip = game.Fight!.Grip;
-            await Tap(Key.Escape);
-            Check(paused, "Esc doesn't pause in a fight");
-            night.Stop();
-            for (int k = 0; k < 60; k++)
-                night._Process(0.1);
-            Check(game.Fight!.Grip == grip && !night.Hud.Visible, "the fight goes on in a pause");
-            night.GoOn();
-            held = game.Fight is not null && night.Hud.Visible && night.HasPointer;
+            right++;
+            double taken = attack.Kind switch { AttackKind.Hand => game.Balance.WhipCourage, AttackKind.Sack => game.Balance.DuckCourage, _ => game.Balance.PushCourage };
+            Check(Math.Abs(Math.Max(0, before - taken) - game.Silbon.Courage) < 0.5, $"answer {right} to {attack.Kind} took {before - game.Silbon.Courage:0.0} courage");
+            string said = attack.Kind switch { AttackKind.Hand => "HIT!", AttackKind.Sack => "YOU DUCK UNDER HIS SACK!", _ => "YOU PUSH HIM BACK!" };
+            Check(game.Fight is null || night.Hud.Fight.Blow == said, $"answer {right} to {attack.Kind} says \"{night.Hud.Fight.Blow}\"");
         }
 
-        Check(held && wrong && soon && hits is >= 11 and <= 16, $"{hits} hits, paused {held}, wrong {wrong}, too soon {soon}");
+        Check(met.Count == 4 && wrong && soon && right >= 11, $"{right} right answers, met {string.Join(", ", met)}, wrong {wrong}, too soon {soon}");
         Check(!night.HasPointer, "the pointer stays after the fight");
         Check(game.Status == GameStatus.Playing && night.Hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal), $"he isn't driven off: {game.Status}, \"{night.Hud.Notice}\"");
         Check(!night.Hud.Fight.Visible, "the fight stays on the screen");
@@ -538,8 +557,14 @@ public partial class SmokeTest : Node
             bool dogs = night.Game.Dogs.Friends.Any(d => d.State == DogState.Attacking);
             for (int i = 0; i < 60 * 40 && night.Game.Fight is not null; i++)
             {
-                if (night.Game.Fight is { Reaching: { } side, Reach: > 0.4 })
-                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = side == Core.Side.Left ? Key.Left : Key.Right, Pressed = true });
+                if (i == 60)
+                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.F, Pressed = true });
+                if (night.Game.Fight is { Now.Wanted: { } wanted, Reach: > 0.4 })
+                    night.Keys.Notice(new InputEventKey
+                    {
+                        PhysicalKeycode = wanted switch { Answer.StrikeLeft => Key.Left, Answer.StrikeRight => Key.Right, Answer.Duck => Key.Down, _ => Key.Up }, Pressed = true,
+                    });
+                dogs |= night.Game.Dogs.Friends.Any(d => d.State == DogState.Attacking);
                 night._Process(1 / 60.0);
             }
 
@@ -588,8 +613,8 @@ public partial class SmokeTest : Node
     {
         foreach ((Key key, Func<PlayerInput, bool> does, string what) in new (Key, Func<PlayerInput, bool>, string)[]
                  {
-                     (Key.W, i => i.Forward == 1, "W walks"), (Key.Up, i => i.Forward == 1, "Up walks"),
-                     (Key.S, i => i.Forward == -1, "S goes back"), (Key.Down, i => i.Forward == -1, "Down goes back"),
+                     (Key.W, i => i is { Forward: 1, Pressed: PlayerActions.Push }, "W walks"), (Key.Up, i => i is { Forward: 1, Pressed: PlayerActions.Push }, "Up walks"),
+                     (Key.S, i => i is { Forward: -1, Pressed: PlayerActions.Duck }, "S goes back"), (Key.Down, i => i is { Forward: -1, Pressed: PlayerActions.Duck }, "Down goes back"),
                      (Key.A, i => i is { Turn: -1, Pressed: PlayerActions.StrikeLeft }, "A turns left"), (Key.Left, i => i is { Turn: -1, Pressed: PlayerActions.StrikeLeft }, "Left turns left"),
                      (Key.D, i => i is { Turn: 1, Pressed: PlayerActions.StrikeRight }, "D turns right"), (Key.Right, i => i is { Turn: 1, Pressed: PlayerActions.StrikeRight }, "Right turns right"),
                      (Key.Shift, i => i.Run, "Shift runs"),
@@ -653,7 +678,7 @@ public partial class SmokeTest : Node
         foreach (GameEvent deed in new GameEvent[]
                  {
                      new Struck(DefenseKind.Whip), new Struck(DefenseKind.CatONineTails), new Struck(DefenseKind.Chili),
-                     new Struck(DefenseKind.Struggle), new DogsGrowl(1), new HandClosed(Core.Side.Left, false), new StruckTooSoon(Core.Side.Right),
+                     new Struck(DefenseKind.Struggle), new DogsGrowl(1), new AttackLanded(new Attack(AttackKind.Hand, Core.Side.Left), false), new StruckTooSoon(Answer.StrikeRight),
                  })
         {
             AudioStream? before = sounds.LastDeed?.Stream;

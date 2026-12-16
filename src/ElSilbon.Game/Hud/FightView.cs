@@ -7,13 +7,14 @@ using Side = ElSilbon.Core.Side;
 namespace ElSilbon.Game.Hud;
 
 /// <summary>
-/// He holds Juan, and the view fills with him. Two bars, his hands that reach from the left or the right, and what can be done now. Nothing here is blurred or fades.
+/// He holds Juan, and the view fills with him. Two bars, his attacks, and what can be done now. What must be answered is lit. Nothing here is blurred or fades.
 /// </summary>
 public partial class FightView : Control
 {
     private const double BlowSeconds = 0.9;
     private const double BackSeconds = 0.22;
-    private static readonly Color Far = new("#ffd27a"), Near = new("#ff6a3c");
+    private const double DuckSeconds = 0.5;
+    private static readonly Color Far = new("#ffd27a"), Near = new("#ff6a3c"), Dark = new("#51618f"), Black = new("#04050c");
     private readonly Meter _grip = new("HIS GRIP ON YOU", "At 100 he has you", new Color("#e4572e"));
     private readonly Meter _courage = new("HIS COURAGE", "At 0 he runs", new Color("#5cb8d6"));
     private readonly Label _act = Style.Text("", 44, Style.Whistle);
@@ -32,14 +33,17 @@ public partial class FightView : Control
     /// <summary>What came of the last blow, in words.</summary>
     public string Blow => _blow.Visible ? _blow.Text : "";
 
-    /// <summary>Where the screen says a hand comes from.</summary>
+    /// <summary>What the screen says to do, with its arrow.</summary>
     public string Where => Visible && _where.Visible ? _where.Text : "";
+
+    /// <summary>The line at the bottom.</summary>
+    public string Act => _act.Text;
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _pictures = [.. new[] { "silbon-bust", "silbon-arm", "silbon-hand", "silbon-hand-light", "silbon-reaching", "silbon-sitting" }.Select(Space.Picture)];
+        _pictures = [.. new[] { "silbon-bust", "silbon-arm", "silbon-hand", "silbon-hand-light", "silbon-sack", "silbon-sack-light", "silbon-reaching", "silbon-sitting" }.Select(Space.Picture)];
         var bars = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bars.AddThemeConstantOverride("separation", 60);
         bars.AddChild(_grip);
@@ -71,27 +75,37 @@ public partial class FightView : Control
         Belongings have = now.Belongings;
         _grip.Show(fight.Grip);
         _courage.Show(fight.Courage);
-        _left.Value = fight.Reaching is null ? 0 : 1 - fight.Reach;
-        Style.Say(_act, fight.Reaching switch
+        _left.Value = fight.Attack?.Wanted is null ? 0 : 1 - fight.Reach;
+        (string arrow, string act) = fight.Attack switch
         {
-            Side.Left => "STRIKE LEFT:   ←  OR  A",
-            Side.Right => "STRIKE RIGHT:   →  OR  D",
-            _ when fight.IsBlinded => "HE CAN'T SEE. HIS HANDS ARE SLOW",
-            _ => "WATCH FOR HIS HANDS",
-        }, fight.Reaching is null ? Style.Pale : Style.Whistle);
+            { Kind: AttackKind.Trick, IsFirst: true } => ("WAIT", "A DARK HAND IS A TRICK. DO NOTHING"),
+            { Wanted: Answer.StrikeLeft } => ("← LEFT", "STRIKE LEFT:   ←  OR  A"),
+            { Wanted: Answer.StrikeRight } => ("RIGHT →", "STRIKE RIGHT:   →  OR  D"),
+            { Wanted: Answer.Duck } => ("↓ DUCK", "HIS SACK! DUCK:   ↓  OR  S"),
+            { Wanted: Answer.Push } => ("↑ PUSH", "BOTH HANDS! PUSH:   ↑  OR  W"),
+            _ when fight.IsBlinded => ("", "HE CAN'T SEE. HE IS SLOW"),
+            _ => ("", "WATCH FOR WHAT LIGHTS UP"),
+        };
+        Style.Say(_act, act, arrow == "" ? Style.Pale : Style.Whistle);
         bool cat = have.InHand == DefenseKind.CatONineTails;
         _ways.Text = string.Join("          ", new[]
         {
             cat ? $"CAT-O'-NINE-TAILS: {have.CatStrikes} LEFT" : null,
             have.Chili > 0 ? $"3:  THROW CHILI ({have.Chili})" : null,
+            now.Dogs.Count(d => d is { State: DogState.Following, IsTired: false }) is > 0 and var ready ? $"F:  SEND THE DOGS ({ready})" : null,
             cat && have.HasWhip ? "1:  TAKE THE WHIP" : null,
             !cat && have.CatStrikes > 0 ? "2:  TAKE THE CAT-O'-NINE-TAILS" : null,
         }.Where(w => w is not null));
         _ways.Visible = _ways.Text != "";
-        _where.Visible = fight.Reaching is not null;
-        _where.Text = fight.Reaching == Side.Left ? "← LEFT" : "RIGHT →";
-        if (fight.Reaching is { } side)
-            Put(_where, new Vector2(Size.X / 2 + Way(side) * Size.X * 0.4f, Size.Y * 0.24f));
+        _where.Visible = arrow != "";
+        _where.Text = arrow;
+        Put(_where, fight.Attack switch
+        {
+            { Wanted: Answer.Duck } => new Vector2(Size.X / 2, Size.Y * 0.6f),
+            { Wanted: Answer.Push } => new Vector2(Size.X / 2, Size.Y * 0.36f),
+            { } one => new Vector2(Size.X / 2 + Way(one.Side) * Size.X * 0.4f, Size.Y * 0.24f),
+            _ => default,
+        });
         _blow.Visible = _sinceBlow < BlowSeconds;
         Put(_blow, new Vector2(Size.X / 2, Size.Y * 0.7f));
         DogShown[] biting = Biting(now);
@@ -108,16 +122,16 @@ public partial class FightView : Control
         QueueRedraw();
     }
 
-    /// <summary>A blow, a hand that closed, or a blow at nothing.</summary>
+    /// <summary>Something Juan did, or something he did not do in time.</summary>
     public void Tell(GameEvent what)
     {
         // A worn-out reach is already gone from the rules when this comes.
-        (_sinceBlow, _last, _reachedAtBlow) = (0, what, what is HandClosed { WrongSide: false } ? 1 : _reach);
+        (_sinceBlow, _last, _reachedAtBlow) = (0, what, what is AttackLanded { WasWrong: false } ? 1 : _reach);
         (_blow.Text, Color color) = what switch
         {
-            HandClosed { WrongSide: true } => ("WRONG SIDE! HIS GRIP TIGHTENS", Style.Warm),
-            HandClosed => ("TOO LATE! HIS GRIP TIGHTENS", Style.Warm),
-            StruckTooSoon => ("TOO SOON! WAIT FOR HIS HAND", Style.Whistle),
+            AttackLanded => (what.Caption!, Style.Warm),
+            StruckTooSoon => (what.Caption!, Style.Whistle),
+            Escaped => (what.Caption!, Style.Green),
             Struck { Kind: DefenseKind.Chili } => ("CHILI IN HIS EYES!", Style.Green),
             Struck { Kind: DefenseKind.Struggle } => ("YOU PUSH IT AWAY", Style.Green),
             _ => ("HIT!", Style.Green),
@@ -141,8 +155,18 @@ public partial class FightView : Control
         get
         {
             // He bends nearer as his grip tightens, and starts back when he is hit.
-            float back = _last is Struck && _sinceBlow < 0.3 ? 14 * (1 - (float)_sinceBlow / 0.3f) : 0;
-            return PlaceOf(Size, (float)((_shown?.Fight?.Grip ?? 0) / 100), new Vector2(8 * Mathf.Sin((float)_time * 1.3f), -back));
+            // When Juan ducks, all of him goes up.
+            float moved = _last switch
+            {
+                Struck when _sinceBlow < 0.3 => -14 * (1 - (float)_sinceBlow / 0.3f),
+                Escaped { Attack.Kind: AttackKind.Sack } when _sinceBlow < DuckSeconds => -150 * Mathf.Sin(Mathf.Pi * (float)(_sinceBlow / DuckSeconds)),
+                _ => 0,
+            };
+            // Pushed, he is farther away for a moment.
+            float near = (float)((_shown?.Fight?.Grip ?? 0) / 100);
+            if (_last is Escaped { Attack.Kind: AttackKind.BothHands } && _sinceBlow < DuckSeconds)
+                near -= 1.2f * Mathf.Sin(Mathf.Pi * (float)(_sinceBlow / DuckSeconds));
+            return PlaceOf(Size, near, new Vector2(8 * Mathf.Sin((float)_time * 1.3f), moved));
         }
     }
 
@@ -181,13 +205,14 @@ public partial class FightView : Control
 
     /// <summary>Him, large and black before a pale light.</summary>
     /// <param name="picture">With both his arms, or without them.</param>
-    public static void DrawHim(Control on, float near, Vector2 moved, string picture = "silbon-reaching")
+    public static void DrawHim(Control on, float near, Vector2 moved, string picture = "silbon-reaching") => DrawHim(on, PlaceOf(on.Size, near, moved), picture);
+
+    private static void DrawHim(Control on, Rect2 at, string picture)
     {
         Vector2 window = on.Size;
         on.DrawRect(new Rect2(Vector2.Zero, window), new Color(0.015f, 0.025f, 0.07f, 0.45f));
         for (int i = 0; i < 6; i++)
             on.DrawCircle(new Vector2(window.X / 2, window.Y * 0.48f), 560 - i * 55, new Color(0.46f, 0.56f, 0.82f, 0.13f));
-        Rect2 at = PlaceOf(window, near, moved);
         on.DrawTextureRect(Space.Picture(picture), at, false);
         // In a tall window there is more of him to see.
         if (at.End.Y < window.Y)
@@ -199,9 +224,9 @@ public partial class FightView : Control
         if (_shown is not { Fight: { } fight } now)
             return;
         Rect2 him = Him;
-        DrawHim(this, (float)(fight.Grip / 100), him.Position - PlaceOf(Size, (float)(fight.Grip / 100), Vector2.Zero).Position, "silbon-bust");
+        DrawHim(this, him, "silbon-bust");
         foreach (Side side in new[] { Side.Left, Side.Right })
-            if (side != fight.Reaching && !IsGoingBack(side))
+            if (fight.Attack?.Uses(side) != true && !IsGoingBack(side))
                 DrawTextureRect(Space.Picture("silbon-arm"), side == Side.Right ? him : new Rect2(him.Position, new Vector2(-him.Size.X, him.Size.Y)), false);
 
         DogShown[] biting = Biting(now);
@@ -212,16 +237,80 @@ public partial class FightView : Control
             DrawTextureRect(Space.Picture(DogPainter.NameOf(biting[i].Look, DogPose.Lunge)), new Rect2(at.Position, new Vector2(biting[i].Side == Side.Right ? -400 : 400, 320)), false);
         }
 
-        if (fight.Reaching is { } reaching)
-            DrawHand(reaching, (float)fight.Reach, Far.Lerp(Near, (float)fight.Reach));
+        if (fight.Attack is { } attack)
+            DrawAttack(attack, (float)fight.Reach, Far.Lerp(Near, (float)fight.Reach));
         if (_last is not null && _sinceBlow < BackSeconds + 0.1)
             DrawBlow((float)(_sinceBlow / (BackSeconds + 0.1)));
     }
 
-    /// <summary>For a moment after it was struck, or has closed, the hand is still to be seen.</summary>
-    private bool IsGoingBack(Side side) => _sinceBlow < BackSeconds && _shown?.Fight?.Reaching is null && SideOfLast == side;
+    /// <summary>For a moment after it was answered, or has come through, the attack is still to be seen.</summary>
+    private bool IsGoingBack(Side side) => _sinceBlow < BackSeconds && _shown?.Fight?.Attack is null && LastAttack?.Uses(side) == true;
 
-    private Side? SideOfLast => _last switch { Struck blow => blow.Side, HandClosed closed => closed.Side, _ => null };
+    private Attack? LastAttack => _last switch
+    {
+        Struck { Side: { } side } => new Attack(AttackKind.Hand, side),
+        Escaped escaped => escaped.Attack,
+        AttackLanded landed => landed.Attack,
+        _ => null,
+    };
+
+    /// <param name="reach">From 0 to 1, and a little more when it has come through.</param>
+    private void DrawAttack(Attack attack, float reach, Color light)
+    {
+        switch (attack.Kind)
+        {
+            case AttackKind.Sack:
+                DrawSack(attack.Side, reach, light);
+                break;
+            case AttackKind.BothHands:
+                DrawHand(Side.Left, reach, light);
+                DrawHand(Side.Right, reach, light);
+                break;
+            case AttackKind.Trick:
+                // It comes half the way, and goes back.
+                DrawHand(attack.Side, 0.55f * Mathf.Sin(Mathf.Pi * Math.Min(1, reach)), Dark);
+                break;
+            default:
+                DrawHand(attack.Side, reach, light);
+                break;
+        }
+    }
+
+    /// <summary>He swings it up and back, and then round at the height of Juan's head.</summary>
+    private void DrawSack(Side side, float reach, Color light)
+    {
+        int way = Way(side);
+        Vector2 shoulder = OnHim(SilbonPainter.Shoulder, side), fist = shoulder + new Vector2(way * 250, -170 - 60 * reach);
+        DrawLimb(Canvas.Curve(shoulder, shoulder + new Vector2(way * 210, 40), fist, 14), 24, 40, light, 5);
+        DrawCircle(shoulder, 42, Black);
+        DrawCircle(fist, 56, light);
+        DrawCircle(fist, 49, Black);
+        // Back and up for the first half, and then round, larger and larger, at the height of Juan's eyes.
+        float back = Mathf.Sin(Math.Min(1, reach / 0.5f) * Mathf.Pi / 2), round = Mathf.Clamp((reach - 0.5f) / 0.5f, 0, 1.6f);
+        Vector2 hangs = new(way * Size.X * 0.27f, Size.Y * 0.47f), drawn = new(way * Size.X * 0.4f, Size.Y * 0.34f), comes = new(way * Size.X * 0.02f, Size.Y * 0.44f);
+        Vector2 sack = new Vector2(Size.X / 2, 0) + hangs.Lerp(drawn, back) + (comes - drawn) * round * round;
+        float size = 230 + 70 * back + 330 * round * round, angle = (sack - fist).AngleTo(Vector2.Down);
+        DrawLine(fist, sack, light, 20, true);
+        DrawLine(fist, sack, Black, 11, true);
+        DrawSetTransform(sack, -angle);
+        var at = new Rect2(-size / 2, -size / 2, size, size * 536 / 512);
+        DrawTextureRect(Space.Picture("silbon-sack-light"), at, false, light);
+        DrawTextureRect(Space.Picture("silbon-sack"), at, false);
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    /// <summary>An arm that gets thicker toward its end, with a light around it.</summary>
+    private void DrawLimb(Vector2[] arm, float from, float to, Color light, float edge)
+    {
+        foreach (bool isLight in new[] { true, false })
+            for (int i = 0; i < arm.Length; i++)
+            {
+                float thick = Mathf.Lerp(from, to, i / (arm.Length - 1f)) + (isLight ? edge : 0);
+                DrawCircle(arm[i], thick, isLight ? light : Black);
+                if (i > 0)
+                    DrawLine(arm[i - 1], arm[i], isLight ? light : Black, thick * 2);
+            }
+    }
 
     private Vector2 HandAt(Side side, float reach)
     {
@@ -235,17 +324,10 @@ public partial class FightView : Control
         Vector2 shoulder = OnHim(SilbonPainter.Shoulder, side), hand = HandAt(side, reach);
         float size = 190 + 400 * reach;
         Vector2[] arm = Canvas.Curve(shoulder, shoulder + new Vector2(Way(side) * 230, 60 + 60 * reach), hand + new Vector2(Way(side) * 0.07f, 0.33f) * size, 18);
-        foreach (float wider in new[] { 1f, 0 })
-            for (int i = 0; i < arm.Length; i++)
-            {
-                float thick = Mathf.Lerp(24, size * 0.1f, i / (arm.Length - 1f)) + wider * (4 + size * 0.018f);
-                DrawCircle(arm[i], thick, wider > 0 ? light : new Color("#04050c"));
-                if (i > 0)
-                    DrawLine(arm[i - 1], arm[i], wider > 0 ? light : new Color("#04050c"), thick * 2);
-            }
+        DrawLimb(arm, 24, size * 0.1f, light, 4 + size * 0.018f);
 
         // It grows out of his shoulder.
-        DrawCircle(shoulder, 42, new Color("#04050c"));
+        DrawCircle(shoulder, 42, Black);
         var at = new Rect2(hand - new Vector2(size, size) / 2, new Vector2(side == Side.Right ? size : -size, size));
         DrawTextureRect(Space.Picture("silbon-hand-light"), at, false, light);
         DrawTextureRect(Space.Picture("silbon-hand"), at, false);
@@ -254,23 +336,26 @@ public partial class FightView : Control
     private void DrawBlow(float t)
     {
         float reached = (float)_reachedAtBlow;
-        if (SideOfLast is { } back && IsGoingBack(back))
+        if (LastAttack is { } attack && IsGoingBack(attack.Side))
         {
             float gone = (float)(_sinceBlow / BackSeconds);
-            bool isHit = _last is Struck;
-            // Struck, it goes back. Closed, it comes nearer still.
-            DrawHand(back, isHit ? reached * (1 - gone) : Mathf.Lerp(reached, 1.25f, gone), isHit ? Style.Green : Near);
+            bool isGood = _last is Struck or Escaped;
+            // Struck, a hand goes back. The sack that missed swings on, and whatever comes through comes nearer still.
+            DrawAttack(attack, isGood && attack.Kind != AttackKind.Sack ? reached * (1 - gone) : Mathf.Lerp(reached, 1.25f, gone), isGood ? Style.Green : Near);
         }
 
-        if (_last is HandClosed && _sinceBlow < 0.3)
+        if (_last is AttackLanded && _sinceBlow < 0.3)
             DrawRect(new Rect2(Vector2.Zero, Size), new Color(Near, 0.75f), false, 46);
-        Side at = _last switch
+        // Only a blow shows the whip.
+        Side? struckAt = _last switch
         {
-            Struck { Side: { } struck } => struck,
-            HandClosed { WrongSide: true } closed => closed.Side == Side.Left ? Side.Right : Side.Left,
-            StruckTooSoon soon => soon.Side,
-            _ => Side.Left,
+            Struck { Side: { } side } => side,
+            AttackLanded { WasWrong: true, Attack: { Kind: AttackKind.Hand } closed } => closed.Side == Side.Left ? Side.Right : Side.Left,
+            StruckTooSoon { Answer: Answer.StrikeLeft } => Side.Left,
+            StruckTooSoon { Answer: Answer.StrikeRight } => Side.Right,
+            _ => null,
         };
+        Side at = struckAt ?? Side.Left;
         var hand = new Vector2(Size.X / 2 + Way(at) * -60, Size.Y);
         Vector2 target = HandAt(at, Math.Max(0.5f, reached));
         var leather = new Color("#f0cf94", 1 - t * 0.5f);
@@ -284,9 +369,11 @@ public partial class FightView : Control
                 for (int i = -4; i <= 4; i++)
                     DrawPolyline(Canvas.Curve(hand, hand.Lerp(target, 0.5f) + new Vector2(i * 44, -60), target + new Vector2(i * 40, Math.Abs(i) * 12), 16), leather, 7, true);
                 break;
-            case Struck { Kind: DefenseKind.Struggle } or HandClosed { WrongSide: false }:
+            case Struck { Kind: DefenseKind.Struggle }:
                 break;
             default:
+                if (struckAt is null)
+                    break;
                 DrawPolyline(Canvas.Curve(hand, hand.Lerp(target, 0.5f) + new Vector2(-Way(at) * 260 * (1 - t), -120), hand.Lerp(target, Math.Min(1, t * 2 + 0.3f)), 24), leather, 12, true);
                 break;
         }

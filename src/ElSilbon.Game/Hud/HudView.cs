@@ -8,7 +8,7 @@ namespace ElSilbon.Game.Hud;
 /// <summary>All the words and signs over the scene. They stay sharp whatever happens to the scene.</summary>
 public partial class HudView : CanvasLayer
 {
-    private const double NoticeSeconds = 6;
+    public const double NoticeSeconds = 6;
     private const int MostNotices = 3;
     private readonly CaptionView _caption = new();
     private readonly DangerBandView _band = new();

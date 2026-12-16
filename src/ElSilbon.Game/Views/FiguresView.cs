@@ -32,8 +32,8 @@ public partial class FiguresView : Node3D
                 : dog.IsBiting ? DogPose.Lunge
                 : dog.Speed > 0.6 ? DogPose.Run
                 : dog.IsPointing ? DogPose.Point : DogPose.Sit;
-            // A lost dog watches the player come.
-            double looks = dog.State == DogState.Lost ? dog.Position.HeadingTo(player) : dog.Heading;
+            // A dog that sits by the way watches the player.
+            double looks = dog.State is DogState.Lost or DogState.LeftBehind ? dog.Position.HeadingTo(player) : dog.Heading;
             (string picture, bool mirrored) = DogPainter.Seen(dog.Look, pose, Vec2.WrapAngle(looks - player.HeadingTo(dog.Position)));
             card.Paint.SetShaderParameter("picture", Picture(picture));
             card.Paint.SetShaderParameter("mirror", mirrored ? -1f : 1f);

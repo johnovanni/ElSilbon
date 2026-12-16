@@ -12,6 +12,9 @@ public enum DogState
 
     /// <summary>Out of sight. It will come back.</summary>
     Away,
+
+    /// <summary>Too tired to keep up with a runner, it has sat down on the way. It finds the player again when it is rested.</summary>
+    LeftBehind,
 }
 
 /// <param name="name">In Spanish, as a Venezuelan farm dog might be called.</param>
@@ -36,8 +39,14 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
 
     public DogState State { get; internal set; } = DogState.Lost;
 
-    /// <summary>It has attacked, and won't again before the next village.</summary>
-    public bool IsTired { get; internal set; }
+    /// <summary>It has attacked, and won't again until it has rested.</summary>
+    public bool IsTired { get; private set; }
+
+    /// <summary>How far a tired dog has rested, from 0 to 1.</summary>
+    public double Rested { get; private set; } = 1;
+
+    /// <summary>It is tired, and the player runs. Soon it can't go on.</summary>
+    public bool IsFallingBehind => IsTired && State == DogState.Following && RanTired > 0.5;
 
     public bool IsReady => State == DogState.Following && !IsTired;
 
@@ -55,4 +64,22 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
     public double Speed { get; internal set; }
 
     internal double TimeLeft { get; set; }
+
+    /// <summary>For how long it has run while tired.</summary>
+    internal double RanTired { get; set; }
+
+    /// <summary>The player has gone well away from where it sat down, so that coming near again means coming back.</summary>
+    internal bool IsAlone { get; set; }
+
+    internal void Tire() => (IsTired, Rested, RanTired) = (true, 0, 0);
+
+    /// <returns>True when it is fresh again.</returns>
+    internal bool Rest(double share)
+    {
+        Rested = Math.Min(1, Rested + share);
+        if (!IsTired || Rested < 1 - 1e-9)
+            return false;
+        IsTired = false;
+        return true;
+    }
 }

@@ -53,8 +53,33 @@ public sealed record GameBalance
     public double ClosedGrip { get; init; } = 17;
 
     /// <summary>What he takes heart by when a hand of his closes.</summary>
-    public double ClosedCourage { get; init; } = 8;
-    public double ReachSeconds { get; init; } = 1.3;
+    public double ClosedCourage { get; init; } = 5;
+    public double ReachSeconds { get; init; } = 1.1;
+
+    /// <summary>No attack that must be answered is faster than this.</summary>
+    public double ReachLeast { get; init; } = 0.7;
+    public double LargeAttackTime { get; init; } = 1.15;
+    public double TrickTime { get; init; } = 0.85;
+    public double FirstTimeFactor { get; init; } = 1.5;
+
+    /// <summary>Each time he has been driven off, this much of the time is left.</summary>
+    public double PaceAfterEach { get; init; } = 0.9;
+
+    // Each comes when he has attacked so often this night, and then makes up this share of his attacks.
+    public int SackAfter { get; init; } = 3;
+    public int BothHandsAfter { get; init; } = 5;
+    public int TrickAfter { get; init; } = 7;
+    public double SackShare { get; init; } = 0.2;
+    public double BothHandsShare { get; init; } = 0.15;
+    public double TrickShare { get; init; } = 0.15;
+    public double DuckGrip { get; init; } = 5;
+    public double DuckCourage { get; init; } = 8;
+    public double PushGrip { get; init; } = 10;
+    public double PushCourage { get; init; } = 8;
+
+    /// <summary>How often one attack follows another at once.</summary>
+    public double AtOnceChance { get; init; } = 0.2;
+    public double AtOnceWait { get; init; } = 0.15;
 
     /// <summary>What is left of that time when his courage is gone.</summary>
     public double DesperateFactor { get; init; } = 0.75;
@@ -107,6 +132,13 @@ public sealed record GameBalance
     public double DogBraveryLeast { get; init; } = 0.4;
     public double DogBraveryMost { get; init; } = 0.9;
     public double DogBraveryPerFriend { get; init; } = 0.1;
+
+    /// <summary>In one place with Juan, until a tired dog is fresh again.</summary>
+    public double DogRestSeconds { get; init; } = 40;
+    public double DogRestRoom { get; init; } = 3;
+
+    /// <summary>How long a tired one keeps up with a runner.</summary>
+    public double DogKeepsUpSeconds { get; init; } = 6;
     public double DogAwayShortest { get; init; } = 60;
     public double DogAwayLongest { get; init; } = 115;
     public double TurecoTimes { get; init; } = 2;
@@ -145,8 +177,8 @@ public sealed record GameBalance
 
     public static GameBalance For(Difficulty difficulty) => difficulty switch
     {
-        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 2, ClosedGrip = 16, ReachSeconds = 1.6, NightRealMinutes = 45 },
-        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 5, ClosedGrip = 26, ReachSeconds = 1, NightRealMinutes = 30 },
+        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 2, ClosedGrip = 16, ReachSeconds = 1.35, SackAfter = 4, BothHandsAfter = 7, TrickAfter = 10, AtOnceChance = 0.1, NightRealMinutes = 45 },
+        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 5, ClosedGrip = 26, ReachSeconds = 0.95, SackAfter = 0, BothHandsAfter = 0, TrickAfter = 0, AtOnceChance = 0.3, NightRealMinutes = 30 },
         _ => new(),
     };
 }

@@ -34,14 +34,32 @@ internal interface IHands
     PlayerActions Decide(Fight fight, double dt);
 }
 
-/// <summary>Strikes this share of his hands away. Of the others, half are struck on the wrong side and half too late.</summary>
+internal static class Keys
+{
+    public static PlayerActions For(Answer answer) => answer switch
+    {
+        Answer.StrikeLeft => PlayerActions.StrikeLeft,
+        Answer.StrikeRight => PlayerActions.StrikeRight,
+        Answer.Duck => PlayerActions.Duck,
+        _ => PlayerActions.Push,
+    };
+
+    /// <summary>Any answer but the right one.</summary>
+    public static PlayerActions NotFor(Attack attack, SeededRandom random)
+    {
+        Answer[] others = [.. Enum.GetValues<Answer>().Where(a => a != attack.Wanted)];
+        return For(others[(int)(random.NextDouble() * others.Length)]);
+    }
+}
+
+/// <summary>Answers this share of his attacks rightly. Of the others, half are answered wrongly and half too late.</summary>
 internal sealed class Hands(double right, SeededRandom random) : IHands
 {
     private bool _decided;
 
     public PlayerActions Decide(Fight fight, double dt)
     {
-        if (fight.Reaching is not { } side)
+        if (fight.Now is not { } attack)
         {
             _decided = false;
             return PlayerActions.None;
@@ -52,12 +70,12 @@ internal sealed class Hands(double right, SeededRandom random) : IHands
         _decided = true;
         double luck = random.NextDouble();
         if (luck < right)
-            return side == Side.Left ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
-        return luck < right + (1 - right) / 2 ? side == Side.Left ? PlayerActions.StrikeRight : PlayerActions.StrikeLeft : PlayerActions.None;
+            return attack.Wanted is { } wanted ? Keys.For(wanted) : PlayerActions.None;
+        return luck < right + (1 - right) / 2 ? Keys.NotFor(attack, random) : PlayerActions.None;
     }
 }
 
-/// <summary>Sees a hand, needs some time for it, and is sometimes wrong.</summary>
+/// <summary>Sees an attack, needs some time for it, and is sometimes wrong.</summary>
 /// <param name="seconds">How long it takes on average, from the light to the key.</param>
 internal sealed class Person(double seconds, double wrong, SeededRandom random) : IHands
 {
@@ -66,7 +84,7 @@ internal sealed class Person(double seconds, double wrong, SeededRandom random) 
 
     public PlayerActions Decide(Fight fight, double dt)
     {
-        if (fight.Reaching is not { } side)
+        if (fight.Now is not { } attack)
         {
             (_left, _done) = (-1, false);
             return PlayerActions.None;
@@ -74,22 +92,24 @@ internal sealed class Person(double seconds, double wrong, SeededRandom random) 
 
         if (_done)
             return PlayerActions.None;
-        // Three numbers added up are spread about like people's times.
+        // Three numbers added up are spread about like people's times. What is seldom takes a little longer.
         if (_left < 0)
-            _left = seconds + 0.25 * seconds * (random.Range(-1, 1) + random.Range(-1, 1) + random.Range(-1, 1));
+            _left = seconds * (attack.Kind == AttackKind.Hand ? 1 : 1.1) * (1 + 0.25 * (random.Range(-1, 1) + random.Range(-1, 1) + random.Range(-1, 1)));
         _left -= dt;
         if (_left > 0)
             return PlayerActions.None;
         _done = true;
-        return side == Side.Left == random.NextDouble() >= wrong ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+        // A dark hand tempts more often than the others are mistaken.
+        bool errs = random.NextDouble() < (attack.Wanted is null ? 3 * wrong : wrong);
+        return errs ? Keys.NotFor(attack, random) : attack.Wanted is { } wanted ? Keys.For(wanted) : PlayerActions.None;
     }
 }
 
-/// <summary>Presses without looking.</summary>
-internal sealed class Hammering(double every, bool bothSides) : IHands
+/// <summary>Presses without looking, one key after the other.</summary>
+internal sealed class Hammering(double every, params PlayerActions[] keys) : IHands
 {
     private double _wait;
-    private bool _left;
+    private int _next;
 
     public PlayerActions Decide(Fight fight, double dt)
     {
@@ -97,8 +117,7 @@ internal sealed class Hammering(double every, bool bothSides) : IHands
         if (_wait > 0)
             return PlayerActions.None;
         _wait = every;
-        _left = !bothSides || !_left;
-        return _left ? PlayerActions.StrikeLeft : PlayerActions.StrikeRight;
+        return keys[_next++ % keys.Length];
     }
 }
 
@@ -110,7 +129,7 @@ internal sealed class Idle : IHands
 /// <summary>Walks home by the road, takes what is there, and never hides: he fights with all he has.</summary>
 internal sealed class Fighter(IHands hands, bool helped = true) : ComputerPlayer
 {
-    /// <param name="right">The share of his hands that are struck away.</param>
+    /// <param name="right">The share of his attacks that are answered rightly.</param>
     public Fighter(double right, bool helped = true, int seed = 77) : this(new Hands(right, new SeededRandom((ulong)seed)), helped)
     {
     }
@@ -124,7 +143,7 @@ internal sealed class Fighter(IHands hands, bool helped = true) : ComputerPlayer
         if (helped && game.Whistle.Level == WhistleLevel.Silent && game.Dogs.Friends.Any(d => d.IsReady) && near < 35)
             pressed |= PlayerActions.SendDogs;
         if (game.Fight is { } fight)
-            pressed |= hands.Decide(fight, Frame);
+            pressed |= hands.Decide(fight, Frame) | (helped && game.Dogs.Friends.Any(d => d.IsReady) ? PlayerActions.SendDogs : PlayerActions.None);
         // Kept for the fight: one when he is fresh, and more when his grip is tight.
         if (helped && game.Belongings.Chili > 0 && game.Fight is { Grip: > 35 } && !game.Silbon.IsBlinded)
             pressed |= PlayerActions.Chili;
