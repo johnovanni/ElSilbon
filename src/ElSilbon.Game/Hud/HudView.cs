@@ -142,7 +142,7 @@ public partial class HudView : CanvasLayer
         _drunk.Value = now.Drunk;
         _drunkWord.Text = now.Drunk > 60 ? $"VERY DRUNK {now.Drunk:0}" : now.Drunk >= 30 ? $"DRUNK {now.Drunk:0}" : $"TIPSY {now.Drunk:0}";
         _ride.Show(now.Riding, dt, settled);
-        _ridePanel.Show(now.Riding);
+        _ridePanel.Show(now.Riding, now.BusLeavesIn);
         _belongings.Show(now.Belongings);
         _dogs.Show(now);
         _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind);

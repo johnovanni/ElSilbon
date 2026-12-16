@@ -49,7 +49,7 @@ public static class Captions
     /// <param name="shows">Where he is in its light, or null.</param>
     public static CaptionText Engine(Direction? shows) => shows is { } there
         ? new("YOUR HEADLIGHT SHOWS HIM!", $"He is {Words(there)}. ENGINE TOO LOUD TO HEAR.")
-        : new("ENGINE TOO LOUD TO HEAR", "Nothing will warn you but your dog and the headlight.");
+        : new("ENGINE TOO LOUD TO HEAR", "Only a dog and the headlight warn you. Stop to listen.");
 
     public static string Words(Direction direction) => direction switch
     {

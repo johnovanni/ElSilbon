@@ -42,7 +42,8 @@ public partial class CaptionView : VBoxContainer
         {
             null => OnFoot,
             RideKind.Bus => "A D or ← → or mouse look about     E get off     M map     Esc pause",
-            _ => "W or ↑ ride     S or ↓ back     A D or ← → or mouse turn     E get off     M map     Esc pause",
+            // E does what the prompt says, if there is one.
+            _ => $"W or ↑ ride     S or ↓ back     A D or ← → or mouse turn     {(prompt is null ? "E get off     " : "")}M map     Esc pause",
         };
         if (_keys.Text != keys)
             _keys.Text = keys;

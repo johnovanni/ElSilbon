@@ -12,6 +12,9 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
 {
     private const float Wide = 590;
     private const double LongestStep = 0.1;
+
+    /// <summary>After a pause in the middle of a dance, the hand needs time to get back to the arrows.</summary>
+    public const double ReadySeconds = 2.5;
     private readonly VillageStop _village = game.Village!;
     private readonly Dictionary<VillageChoice, Button> _choices = [];
     private readonly Label _say = Style.Text("", 30, Style.Whistle);
@@ -21,6 +24,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     private readonly DanceView _dance = new() { Visible = false };
     private readonly PlayerKeys _keys = new();
     private VillageChoice _looked = VillageChoice.Drink;
+    private double _getReady = game.Village!.Dance is { Time: > 0 } ? ReadySeconds : 0;
 
     /// <summary>What the village says now.</summary>
     public string Says => _say.Text;
@@ -34,7 +38,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     // The key that opened the village may still be down.
     protected override double DeafSeconds => 0.35;
 
-    protected override string Keys => "← → ↑ ↓ choose     Enter select     Esc pause     F11 window";
+    protected override string Keys => _village.Dance is null ? "← → ↑ ↓ choose     Enter select     Esc pause     F11 window" : "← → ↑ ↓ or A D W S dance     Esc pause     F11 window";
 
     protected override Control? Backdrop()
     {
@@ -162,6 +166,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         if (_dance.Visible != dances)
         {
             (_dance.Visible, Column.Visible) = (dances, !dances);
+            ShowKeys();
             if (!dances)
                 EndDance();
         }
@@ -169,6 +174,14 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         if (_village.Dance is not { } dance)
             return;
         Style.Say(_say, "Press each arrow when it reaches the ring", Style.Whistle);
+        if (_getReady > 0)
+        {
+            _getReady -= Math.Min(delta, LongestStep);
+            _keys.Forget();
+            _dance.Show(dance, [], _getReady > 0);
+            return;
+        }
+
         IReadOnlyList<DanceMark> marks = _village.StepDance(Math.Min(delta, LongestStep), _keys.Read().Pressed);
         if (marks.Any(m => m != DanceMark.Missed))
             sound?.Invoke("stamp");
@@ -185,7 +198,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     /// <summary>While Juan dances, the arrows are steps and choose nothing.</summary>
     public override void _Input(InputEvent e)
     {
-        if (_village.Dance is null || e.IsActionPressed("ui_cancel"))
+        if (_village.Dance is null || e.IsActionPressed("ui_cancel") || e is InputEventKey { PhysicalKeycode: Key.F11 })
             return;
         _keys.Notice(e, GetViewport().GetVisibleRect().Size);
         if (e is InputEventKey or InputEventMouseButton)
@@ -214,7 +227,8 @@ public partial class DanceView : PanelContainer
         AddChild(Style.Column(6, _how, _strip, _points, Style.Text("← or A: step left     → or D: step right     ↓ or S: stamp (zapateo)     ↑ or W: turn (vuelta)", 28, Style.Pale, false)));
     }
 
-    public void Show(Dance dance, IReadOnlyList<DanceMark> marks)
+    /// <param name="waits">The dance stands still for a moment.</param>
+    public void Show(Dance dance, IReadOnlyList<DanceMark> marks, bool waits = false)
     {
         if (marks.Count > 0)
         {
@@ -224,8 +238,8 @@ public partial class DanceView : PanelContainer
         }
 
         _since += GetProcessDeltaTime();
-        if (_since > 1.2 || _how.Text == "")
-            Style.Say(_how, dance.Time < dance.Steps[0].At - 0.6 ? "GET READY..." : " ", Style.Whistle);
+        if (waits || _since > 1.2 || _how.Text == "")
+            Style.Say(_how, waits || dance.Time < dance.Steps[0].At - 0.6 ? "GET READY..." : " ", Style.Whistle);
         Points = dance.Points;
         _points.Text = $"{Points} POINTS";
         _strip.Dance = dance;

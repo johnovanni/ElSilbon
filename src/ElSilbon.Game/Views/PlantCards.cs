@@ -30,7 +30,7 @@ public sealed class PlantCards(JungleGenerator jungle, World world)
         if (_missing.Count == 0)
             return false;
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
-        while (_missing.TryDequeue(out (int X, int Y) next) && System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds < milliseconds)
+        while (System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds < milliseconds && _missing.TryDequeue(out (int X, int Y) next))
             if (!_squares.ContainsKey(next))
                 _squares[next] = Make(next.X, next.Y);
         return true;

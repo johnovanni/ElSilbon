@@ -28,7 +28,7 @@ public sealed record RideShown(RideKind Kind, Vec2 Position, double Heading, dou
 /// <param name="Ears">Where the horse's ears point, if it feels him: how far from straight ahead, to the right, in radians.</param>
 /// <param name="MetersLeft">Of fuel, or to the bus's last stop.</param>
 /// <param name="BrokenFor">Seconds until the bus goes on.</param>
-public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears = null, double MetersLeft = 0, double BrokenFor = 0, string Where = "", bool IsAfraid = false);
+public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears = null, double MetersLeft = 0, double BrokenFor = 0, string Where = "", bool IsAfraid = false, bool IsEngineOff = false);
 
 /// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
@@ -58,6 +58,12 @@ public sealed record Shown(
 
     /// <summary>Null when he is on foot.</summary>
     public RidingShown? Riding { get; init; }
+
+    /// <summary>Seconds until the broken bus goes on that Juan has got off. Null if there is none.</summary>
+    public double? BusLeavesIn { get; init; }
+
+    /// <summary>The dogs that went on ahead are at home, for no village comes any more.</summary>
+    public bool IsLastStretch { get; init; }
 
     /// <summary>How drunk Juan is, from 0 to 100.</summary>
     public double Drunk { get; init; }
@@ -102,10 +108,12 @@ public sealed record Shown(
         {
             Horse horse => new(RideKind.Horse, horse.Speed, game.HorseEars is null ? null : Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading),
                 IsAfraid: game.Silbon.Position.DistanceTo(game.Player.Position) < game.Balance.HorseShiesDistance && game.HorseEars is not null),
-            Motorcycle motorcycle => new(RideKind.Motorcycle, motorcycle.Speed, MetersLeft: motorcycle.Fuel),
+            Motorcycle motorcycle => new(RideKind.Motorcycle, motorcycle.Speed, MetersLeft: motorcycle.Fuel, IsEngineOff: !game.IsEngineRunning),
             Bus bus => new(RideKind.Bus, bus.Speed, MetersLeft: bus.MetersLeft, BrokenFor: bus.BrokenFor, Where: game.World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant()),
             _ => null,
         },
+        BusLeavesIn = game.Rides.LeftBus?.BrokenFor,
+        IsLastStretch = game.World.NearestWay(game.Player.Position).Stretch.Index == game.World.Stretches.Count - 1,
         Drunk = game.Drink.Level,
         Points = (game.Score.Total, game.Score.Carried),
     };

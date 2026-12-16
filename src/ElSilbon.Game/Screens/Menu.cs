@@ -7,6 +7,7 @@ namespace ElSilbon.Game.Screens;
 public abstract partial class Menu : CanvasLayer
 {
     private readonly List<Button> _buttons = [];
+    private readonly Label _keyWords = Style.Text("", 26, Style.Pale, false);
 
     public IReadOnlyList<Button> Buttons => _buttons;
 
@@ -38,7 +39,8 @@ public abstract partial class Menu : CanvasLayer
         PlaceColumn(all);
 
         PanelContainer keys = Style.Box(30, 6);
-        keys.AddChild(Style.Text(Keys, 26, Style.Pale, false));
+        keys.AddChild(_keyWords);
+        _keyWords.Text = Keys;
         all.AddChild(keys);
         Style.Pin(keys, Control.LayoutPreset.CenterBottom, 24);
         Input.MouseMode = Input.MouseModeEnum.Visible;
@@ -69,6 +71,13 @@ public abstract partial class Menu : CanvasLayer
 
     /// <summary>The keys that work here.</summary>
     protected virtual string Keys => "↑ ↓ choose     Enter select" + (Back is null ? "" : "     Esc back") + "     F11 window";
+
+    /// <summary>Says anew which keys work, when that has changed.</summary>
+    protected void ShowKeys()
+    {
+        if (_keyWords.Text != Keys)
+            _keyWords.Text = Keys;
+    }
 
     /// <summary>A picture behind it all, instead of the scene.</summary>
     protected virtual Control? Backdrop() => null;

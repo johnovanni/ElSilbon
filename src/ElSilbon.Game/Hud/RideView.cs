@@ -88,16 +88,22 @@ public partial class RidePanel : PanelContainer
 
     public string Words => Visible ? $"{_name.Text} {_how.Text}" : "";
 
-    public void Show(RidingShown? on)
+    /// <param name="busLeavesIn">Seconds until a broken bus goes on that Juan has got off.</param>
+    public void Show(RidingShown? on, double? busLeavesIn = null)
     {
-        Visible = on is not null;
+        Visible = on is not null || busLeavesIn is not null;
         if (on is null)
+        {
+            Style.Say(_name, "THE BUS STILL STANDS", Style.Whistle);
+            Style.Say(_how, $"IT GOES ON IN {Math.Ceiling(busLeavesIn ?? 0):0} SECONDS", Style.Warm);
             return;
+        }
+
         (string name, string how, Color color) = on.Kind switch
         {
             RideKind.Horse when on.Ears is { } ears => ("HORSE", $"ITS EARS TURN TOWARD HIM:\n{Captions.Words(WhistleModel.DirectionOf(ears)).ToUpperInvariant()}", Style.Warm),
             RideKind.Horse => ("HORSE", "IT IS CALM", Style.Green),
-            RideKind.Motorcycle => ("MOTORCYCLE", string.Create(CultureInfo.InvariantCulture, $"FUEL: {on.MetersLeft / 1000:0.0} km"), on.MetersLeft < 400 ? Style.Warm : Style.White),
+            RideKind.Motorcycle => ("MOTORCYCLE", string.Create(CultureInfo.InvariantCulture, $"FUEL: {on.MetersLeft / 1000:0.0} km{(on.IsEngineOff ? "\nENGINE OFF: LISTEN" : "")}"), on.MetersLeft < 400 ? Style.Warm : Style.White),
             _ => ("BUS TO " + on.Where, on.BrokenFor > 0 ? $"BROKEN DOWN: {Math.Ceiling(on.BrokenFor):0} SECONDS" : string.Create(CultureInfo.InvariantCulture, $"{on.MetersLeft / 1000:0.0} km TO GO"), on.BrokenFor > 0 ? Style.Warm : Style.White),
         };
         Style.Say(_name, name, Style.Whistle);

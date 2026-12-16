@@ -70,9 +70,13 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     }
 
     /// <summary>The player gets off again.</summary>
-    public void GetOff(Vec2 player, double heading)
+    /// <param name="isLastStretch">No village comes any more, so those that went on ahead come back to look for the player.</param>
+    public void GetOff(Vec2 player, double heading, bool isLastStretch = false)
     {
         _seats = null;
+        if (isLastStretch)
+            foreach (Dog dog in _friends.Where(d => d.State == DogState.WaitsAhead))
+                (dog.State, dog.TimeLeft) = (DogState.Away, random.Range(balance.DogAwayShortest, balance.DogAwayLongest));
         int i = 0;
         foreach (Dog dog in _friends.Where(d => d.State == DogState.Riding))
         {

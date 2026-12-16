@@ -32,6 +32,7 @@ public sealed class Game
     private readonly Dictionary<int, VillagePast> _pasts = [];
     private Ride? _rideHere;
     private bool _isHorseAfraid;
+    private bool _wasEngineRunning;
     private double _sinceNoJungle = 99;
     private readonly HashSet<int> _trailsStarted = [];
     private Stretch _stretch;
@@ -110,13 +111,13 @@ public sealed class Game
     public VillageStop? Village { get; private set; }
 
     /// <summary>The motorcycle's engine, which nothing can be heard through.</summary>
-    public bool IsEngineRunning => Rides.Current is Motorcycle;
+    public bool IsEngineRunning => Rides.Current is Motorcycle motorcycle && motorcycle.StoodFor < Balance.EngineStopsAfter;
 
     /// <summary>Where the horse's ears point, if Juan rides one and it feels him.</summary>
     public Direction? HorseEars => Rides.Current is Horse && IsHeNear(Balance.HorseEarsDistance) ? TowardHim : null;
 
     /// <summary>Where he is in the motorcycle's headlight, if he is in it.</summary>
-    public Direction? HeadlightShows => IsEngineRunning && IsHeNear(Balance.HeadlightReach)
+    public Direction? HeadlightShows => Rides.Current is Motorcycle && IsHeNear(Balance.HeadlightReach)
         && Math.Abs(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading)) <= Balance.HeadlightHalfAngle ? TowardHim : null;
 
     private Direction TowardHim => WhistleModel.DirectionOf(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading));
@@ -178,8 +179,8 @@ public sealed class Game
         _played += dt;
         Clock.Advance(dt);
         Drink.WearOff(dt);
-        if (Rides.Step(dt) is { } deed)
-            TellOfBus(deed);
+        if (Rides.Step(dt) is { } news)
+            TellOfBus(news.Bus, news.Deed);
         if (Fight is null)
             MovePlayer(input, dt);
         else
@@ -230,7 +231,15 @@ public sealed class Game
                     (_sinceNoJungle, _) = (0, Tell(ride.Kind, RideDeed.NotIntoJungle));
                 _sinceNoJungle += dt;
                 if (ride is Motorcycle motorcycle)
+                {
+                    motorcycle.StoodFor = motorcycle.Speed == 0 && input.Forward == 0 ? motorcycle.StoodFor + dt : 0;
                     Burn(motorcycle, Player.Position.DistanceTo(before));
+                }
+                else if (IsPastItsStretch((Horse)ride))
+                {
+                    SendHome((Horse)ride);
+                }
+
                 break;
             default:
                 Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds);
@@ -361,9 +370,25 @@ public sealed class Game
         // One stretch is as far as a horse goes.
         if (Rides.Current is not Horse horse || horse.Village == index)
             return;
+        SendHome(horse);
+    }
+
+    private void SendHome(Horse horse)
+    {
         GetOff(false);
         Tell(RideKind.Horse, RideDeed.WentHome);
         Rides.RunOff(horse, Player.Heading + Math.PI, horse.Village, Balance.HorseRunsSeconds);
+    }
+
+    /// <summary>Juan has ridden round the next village, or round the one before.</summary>
+    private bool IsPastItsStretch(Horse horse)
+    {
+        // Looking now and then is enough.
+        if (_played % 0.5 >= StepSeconds)
+            return false;
+        (Stretch stretch, bool isMain, _, double along) = World.NearestWay(Player.Position);
+        double length = (isMain ? stretch.Main : stretch.Trail).Length;
+        return stretch.Index > horse.Village ? along > Balance.HorseGoesPastBy : stretch.Index < horse.Village - 1 && along < length - Balance.HorseGoesPastBy;
     }
 
     private int IndexOf(Place place) => World.Places.TakeWhile(p => p != place).Count();
@@ -400,7 +425,7 @@ public sealed class Game
         if (ride is not Horse)
             Dogs.GetOn(ride is Bus ? Balance.DogsMost : 1);
         _isHorseAfraid = false;
-        Tell(ride.Kind, RideDeed.GotOn, ride is Bus bus ? World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant() : "");
+        Tell(ride.Kind, RideDeed.GotOn, ride is Bus bus ? World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant() : "", SecondsBroken(ride));
         // Nothing from before the engine started stays on the screen.
         Listen();
     }
@@ -411,7 +436,7 @@ public sealed class Game
         if (Rides.Current is not { } ride)
             return;
         Rides.GetOff();
-        Dogs.GetOff(Player.Position, Player.Heading);
+        Dogs.GetOff(Player.Position, Player.Heading, World.NearestWay(Player.Position).Stretch.Index == World.Stretches.Count - 1);
         Place? village = World.VillageAt(Player.Position);
         if (village is not null)
             _events.AddRange(Dogs.Rest(Player.Position));
@@ -424,8 +449,10 @@ public sealed class Game
         if (ride is Horse horse && village is not null && IndexOf(village) == horse.Village)
             Rides.RunOff(horse, horse.Heading, horse.Village, 0.01);
         else if (tell)
-            Tell(ride.Kind, RideDeed.GotOff, ride is Bus { IsBroken: true } ? "here" : "");
+            Tell(ride.Kind, RideDeed.GotOff, seconds: SecondsBroken(ride));
     }
+
+    private static int SecondsBroken(Ride ride) => ride is Bus bus ? (int)Math.Ceiling(bus.BrokenFor) : 0;
 
     private void Burn(Motorcycle motorcycle, double meters)
     {
@@ -436,16 +463,18 @@ public sealed class Game
         Tell(RideKind.Motorcycle, RideDeed.OutOfFuel);
     }
 
-    private void TellOfBus(RideDeed deed)
+    private void TellOfBus(Bus bus, RideDeed deed)
     {
-        string where = Rides.Current is Bus bus ? World.Places[bus.Stretch.Index + 1].Name : "";
+        bool isOn = Rides.Current == bus;
+        if (!isOn && bus.Position.DistanceTo(Player.Position) > Balance.BusSeenFrom)
+            return;
         if (deed == RideDeed.Arrived)
         {
-            Player.StepTo(Rides.Current!.Position);
+            Player.StepTo(bus.Position);
             GetOff(false);
         }
 
-        Tell(RideKind.Bus, deed, where);
+        _events.Add(new RideDid(RideKind.Bus, deed, World.Places[bus.Stretch.Index + 1].Name, IsWithoutJuan: !isOn));
     }
 
     /// <summary>A horse warns first. When he is much too near, it runs to the next village, with or without its rider.</summary>
@@ -471,9 +500,9 @@ public sealed class Game
         }
     }
 
-    private bool Tell(RideKind kind, RideDeed deed, string where = "")
+    private bool Tell(RideKind kind, RideDeed deed, string where = "", int seconds = 0)
     {
-        _events.Add(new RideDid(kind, deed, where));
+        _events.Add(new RideDid(kind, deed, where, seconds));
         return true;
     }
 
@@ -502,6 +531,8 @@ public sealed class Game
                 GetOn(_rideHere);
             else if (village is { IsHome: false })
                 StopAt(IndexOf(village));
+            else if (passes && Fight is null && Rides.Current is not Bus && IsSomethingHere())
+                _events.Add(new Refused("TOO FAST. SLOW DOWN FIRST"));
             else if (Fight is null)
                 GetOff();
             (_dogHere, _findHere) = (_dogHere is { State: DogState.Lost } ? _dogHere : null, _findHere is { IsTaken: false } ? _findHere : null);
@@ -515,10 +546,16 @@ public sealed class Game
                 FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
                 _ => "E   TAKE THE CAT-O'-NINE-TAILS",
             }
+            : _rideHere is Bus standing ? $"E   GET ON THE BUS (IT GOES ON IN {SecondsBroken(standing)} SECONDS)"
             : _rideHere is not null ? $"E   GET ON THE {_rideHere.Kind.ToString().ToUpperInvariant()}"
             : village is { IsHome: false } ? $"E   STOP IN {village.Name.ToUpperInvariant()}: PARTY, SHOP AND RIDES"
             : Rides.Current is Bus { IsBroken: true } broken ? $"E   GET OFF THE BUS (IT GOES ON IN {Math.Ceiling(broken.BrokenFor):0} SECONDS)" : null;
     }
+
+    /// <summary>The rider passes something to pick up, or a lost dog.</summary>
+    private bool IsSomethingHere() =>
+        Finds.Any(f => !f.IsTaken && f.Position.DistanceTo(Player.Position) <= Balance.UseDistance)
+        || Dogs.All.Any(d => d.State == DogState.Lost && d.Position.DistanceTo(Player.Position) <= Balance.UseDistance);
 
     private void Feed(Dog dog)
     {
@@ -611,6 +648,10 @@ public sealed class Game
         Whistle = Silbon.State == SilbonStateKind.DrivenOff || IsEngineRunning ? default : WhistleModel.Read(Silbon.Position, Player.Position, Player.Heading, Balance);
         if (Whistle.Level is not (WhistleLevel.None or WhistleLevel.Silent))
             _lastHeardHeading = Player.Heading + Whistle.Bearing;
+        // When an engine falls silent, one listens, and knows where he is.
+        if (_wasEngineRunning && !IsEngineRunning)
+            _lastHeardHeading = Player.Position.HeadingTo(Silbon.Position);
+        _wasEngineRunning = IsEngineRunning;
         // It stays where it was when the player turns.
         Direction lastBefore = _lastHeard;
         _lastHeard = WhistleModel.DirectionOf(Vec2.WrapAngle(_lastHeardHeading - Player.Heading));
@@ -629,7 +670,7 @@ public sealed class Game
             Fight is null && Silbon.IsBlinded && Silbon.State != SilbonStateKind.DrivenOff, IsEngineRunning, HeadlightShows);
         if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
             || _lastMoment != momentBefore)
-            Caption = IsEngineRunning ? Captions.Engine(_lastMoment.InLight) : Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
+            Caption = IsEngineRunning && !_lastMoment.Reaching ? Captions.Engine(_lastMoment.InLight) : Captions.Whistle(IsEngineRunning ? Whistle with { Level = WhistleLevel.Silent, Direction = TowardHim } : Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
         if (Whistle.Level != before.Level)
             _events.Add(new WhistleChanged(Whistle.Level, Caption));
     }

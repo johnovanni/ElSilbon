@@ -33,6 +33,9 @@ public sealed class Rides
     /// <summary>The one Juan is on.</summary>
     public Ride? Current { get; private set; }
 
+    /// <summary>The broken bus that Juan has got off and that still stands there.</summary>
+    public Bus? LeftBus => _all.OfType<Bus>().FirstOrDefault(b => b.IsLeft);
+
     /// <summary>The horse that can be asked for in this village.</summary>
     public Horse? HorseAt(int village) => _all.OfType<Horse>().FirstOrDefault(h => h.IsAtVillage && h.Village == village);
 
@@ -68,7 +71,9 @@ public sealed class Rides
         if (ride is Horse horse)
             horse.IsAtVillage = false;
         else if (ride is Motorcycle motorcycle)
-            motorcycle.IsRented = true;
+            (motorcycle.IsRented, motorcycle.StoodFor) = (true, 0);
+        else if (ride is Bus bus)
+            bus.IsLeft = false;
     }
 
     /// <summary>Juan stands beside it now.</summary>
@@ -76,6 +81,8 @@ public sealed class Rides
     {
         if (Current is null)
             return;
+        if (Current is Bus { IsBroken: true } bus)
+            bus.IsLeft = true;
         (Current.IsRidden, Current.Speed, Current) = (false, 0, null);
     }
 
@@ -84,16 +91,17 @@ public sealed class Rides
         (horse.Heading, horse.Village, horse.RunsFor, horse.Speed) = (heading, to, seconds, 0);
 
     /// <summary>Moves what moves by itself.</summary>
-    /// <returns>What the bus did, if Juan is on it or can see it stand.</returns>
-    internal RideDeed? Step(double dt)
+    /// <returns>What the bus did, if Juan is on it or has just got off it.</returns>
+    internal (Bus Bus, RideDeed Deed)? Step(double dt)
     {
-        RideDeed? deed = null;
+        (Bus, RideDeed)? news = null;
         foreach (Ride ride in _all)
             switch (ride)
             {
                 case Bus bus:
-                    RideDeed? did = bus.Drive(dt);
-                    deed = bus.IsRidden ? did : deed;
+                    if (bus.Drive(dt) is { } deed && (bus.IsRidden || bus.IsLeft))
+                        news = (bus, deed);
+                    bus.IsLeft &= bus.IsBroken;
                     break;
                 case Horse { IsRunning: true } horse:
                     horse.Position += Vec2.FromHeading(horse.Heading) * (_balance.HorseRunSpeed * dt);
@@ -110,7 +118,7 @@ public sealed class Rides
                     break;
             }
 
-        return deed;
+        return news;
     }
 
     /// <summary>Where a horse and a motorcycle stand in a village: on either side of the way in.</summary>

@@ -372,7 +372,7 @@ public class RideTests(ITestOutputHelper output)
             Press(game, PlayerActions.Use);
             Assert.Null(game.Rides.Current);
             Wait(game, 20);
-            Assert.Equal("E   GET ON THE BUS", game.Prompt);
+            Assert.StartsWith("E   GET ON THE BUS", game.Prompt);
             Press(game, PlayerActions.Use);
             Assert.Equal(bus, game.Rides.Current);
             Assert.InRange(bus.BrokenFor, 20, 26);
@@ -441,5 +441,142 @@ public class RideTests(ITestOutputHelper output)
         Assert.Null(game.Rides.Current);
         game.Advance(Game.StepSeconds, default);
         Assert.Equal("E   GET ON THE MOTORCYCLE", game.Prompt);
+    }
+
+    /// <summary>He comes from behind, where the headlight doesn't fall, to a player who stands on the road.</summary>
+    [Fact]
+    public void T_MOV_6c_AStandingEngineGoesOffAndHeIsNeverSudden()
+    {
+        for (int n = 0; n < 5; n++)
+        {
+            Game game = Riding(VillageChoice.Motorcycle, n, silbon: true);
+            RideUntil(game, () => game.World.Stretches[0].Main.Nearest(game.Player.Position).Along > 600);
+            Wait(game, 6);
+            Assert.False(game.IsEngineRunning);
+            Assert.IsType<Motorcycle>(game.Rides.Current);
+            Put(game.Silbon, game.Player.Position - Vec2.FromHeading(game.Player.Heading) * 200);
+            var heard = new HashSet<WhistleLevel>();
+            bool reaching = false;
+            for (int i = 0; i < 60 * 200 && game.Fight is null; i++)
+            {
+                game.Advance(Game.StepSeconds, default);
+                heard.Add(game.Whistle.Level);
+                reaching |= game.Caption.Main == "HE IS REACHING FOR YOU!";
+            }
+
+            Assert.NotNull(game.Fight);
+            Assert.True(reaching && heard.Contains(WhistleLevel.Faint) && heard.Contains(WhistleLevel.Silent), $"Value: heard {string.Join(", ", heard)}, reaching {reaching}");
+        }
+
+        // Even with the engine running, the last meters are not hidden.
+        Game loud = Riding(VillageChoice.Motorcycle, silbon: true);
+        RideUntil(loud, () => loud.World.Stretches[0].Main.Nearest(loud.Player.Position).Along > 700);
+        Put(loud.Silbon, loud.Player.Position + Vec2.FromHeading(loud.Player.Heading + 2) * 60);
+        for (int i = 0; i < 60 && loud.Silbon.State != SilbonStateKind.Hunting; i++)
+            loud.Advance(Game.StepSeconds, default);
+        Put(loud.Silbon, loud.Player.Position + Vec2.FromHeading(loud.Player.Heading + 2) * 12);
+        loud.Advance(Game.StepSeconds, default);
+        Assert.Equal((true, "HE IS REACHING FOR YOU!"), (loud.IsEngineRunning, loud.Caption.Main));
+    }
+
+    [Theory]
+    [InlineData(1.6, "right")]
+    [InlineData(-1.6, "left")]
+    [InlineData(3.1, "behind")]
+    public void T_MOV_6d_AfterTheEngineTheScreenKnowsWhereHeIs(double bearing, string where)
+    {
+        Game game = Riding(VillageChoice.Motorcycle, silbon: true);
+        MethodInfo listen = typeof(Game).GetMethod("Listen", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        Put(game.Silbon, game.Player.Position + Vec2.FromHeading(game.Player.Heading + bearing) * 30);
+        listen.Invoke(game, null);
+        typeof(Game).GetMethod("GetOff", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(game, [true]);
+        listen.Invoke(game, null);
+        Assert.Equal(WhistleLevel.Silent, game.Whistle.Level);
+        Assert.Contains(where, game.Caption.Detail);
+    }
+
+    [Fact]
+    public void T_MOV_7d_ABrokenBusSaysWhenItLeaves()
+    {
+        for (int i = 0, seen = 0; seen < 3; i++)
+        {
+            Game game = new(new GameOptions($"broken {i}", Difficulty.Normal, SilbonOn: false));
+            game.Village!.Choose(VillageChoice.Bus);
+            while (game.Rides.Current is Bus { IsBroken: false })
+                game.Advance(Game.StepSeconds, default);
+            if (game.Rides.Current is not Bus bus)
+                continue;
+            seen++;
+            Wait(game, 5);
+            Press(game, PlayerActions.Use);
+            Wait(game, 1);
+            Assert.StartsWith("E   GET ON THE BUS (IT GOES ON IN 3", game.Prompt);
+            game.TakeEvents();
+            Press(game, PlayerActions.Use);
+            string said = game.TakeEvents().OfType<RideDid>().Single().Caption!;
+            Assert.Contains("IT GOES ON IN 3", said);
+            Assert.DoesNotContain("LEAVES", said);
+            Press(game, PlayerActions.Use);
+            // Into the bushes, and there too one is told.
+            Vec2 bushes = game.Player.Position + Vec2.FromHeading(bus.Heading + Math.PI / 2) * 20;
+            for (int k = 0; k < 60 * 60 && bus.IsBroken; k++)
+            {
+                double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(bushes) - game.Player.Heading);
+                game.Advance(Game.StepSeconds, new PlayerInput(game.Player.Position.DistanceTo(bushes) > 1.5 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+            }
+
+            Assert.Contains(game.TakeEvents(), e => e is RideDid { Deed: RideDeed.Mended } m && m.Caption!.Contains("WITHOUT YOU"));
+        }
+    }
+
+    [Fact]
+    public void T_MOV_4d_RoundAVillageTheHorseStillGoesHome()
+    {
+        Game game = Riding(VillageChoice.Horse);
+        Place village = game.World.Places[1];
+        RideUntil(game, () => game.Player.Position.DistanceTo(village.Position) < 60);
+        // In a half circle round its lamps, and on.
+        double start = village.Position.HeadingTo(game.Player.Position);
+        for (int i = 0; i < 60 * 120 && game.Rides.Current is not null; i++)
+        {
+            double at = Vec2.WrapAngle(village.Position.HeadingTo(game.Player.Position) - start);
+            Vec2 to = Math.Abs(at) < 2.6 ? village.Position + Vec2.FromHeading(start + Math.Abs(at) + 0.3) * 50 : game.World.Stretches[1].Main.PointAt(200);
+            double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(to) - game.Player.Heading);
+            game.Advance(Game.StepSeconds, new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+        }
+
+        IReadOnlyList<GameEvent> events = game.TakeEvents();
+        Assert.Null(game.Rides.Current);
+        Assert.DoesNotContain(events, e => e is VillageReached);
+        Assert.Contains(events, e => e is RideDid { Deed: RideDeed.WentHome });
+        Assert.InRange(game.World.Stretches[1].Main.Nearest(game.Player.Position).Along, 40, 140);
+    }
+
+    [Fact]
+    public void T_MOV_12b_ReachingForSomethingTooFastDoesNotEndTheRide()
+    {
+        Game game = Riding(VillageChoice.Horse);
+        Find coins = game.Finds.First(f => f.Kind == FindKind.Coins && game.World.NearestWay(f.Position) is { IsMain: true, Stretch.Index: 0 });
+        RideUntil(game, () => game.Player.Position.DistanceTo(coins.Position) < 5);
+        game.TakeEvents();
+        game.Advance(Game.StepSeconds, Along(game) with { Pressed = PlayerActions.Use });
+        Assert.IsType<Horse>(game.Rides.Current);
+        Assert.False(coins.IsTaken);
+        Assert.Contains(game.TakeEvents(), e => e.Caption == "TOO FAST. SLOW DOWN FIRST");
+    }
+
+    [Fact]
+    public void T_DOG_10b_OnTheLastStretchTheyFindJuanAgain()
+    {
+        Game game = new(new GameOptions("last", Difficulty.Normal, SilbonOn: false));
+        Befriend(game, 3);
+        Vec2 road = game.World.Stretches[^1].Main.PointAt(500);
+        game.Village!.Choose(VillageChoice.Walk);
+        typeof(Player).GetMethod("StepTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(game.Player, [road, null]);
+        game.Dogs.GetOn(1);
+        Assert.Equal(2, game.Dogs.Friends.Count(d => d.State == DogState.WaitsAhead));
+        game.Dogs.GetOff(game.Player.Position, 0, isLastStretch: true);
+        Wait(game, 130);
+        Assert.All(game.Dogs.Friends, d => Assert.Equal(DogState.Following, d.State));
     }
 }

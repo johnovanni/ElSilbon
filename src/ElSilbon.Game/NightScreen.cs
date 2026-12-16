@@ -159,7 +159,7 @@ public partial class NightScreen(GameOptions options) : Node
             else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
                 continue; // It is drawn, with its name.
             else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway or RideDid)
-                _hud.Tell(e.Caption!, e is DogsChanged { News: DogNews.Tired, CanRest: true } ? 9 : HudView.NoticeSeconds, matters: e is DrivenAway);
+                _hud.Tell(e.Caption!, e is DogsChanged { News: DogNews.Tired, CanRest: true } ? 9 : HudView.NoticeSeconds, matters: e is DrivenAway or VillageReached { Kept: > 0 });
         }
 
         if (HasPointer != Game.Fight is not null)

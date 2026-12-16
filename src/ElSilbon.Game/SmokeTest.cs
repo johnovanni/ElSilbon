@@ -373,6 +373,11 @@ public partial class SmokeTest : Node
                 village = (VillageScreen)journey.CurrentMenu!;
                 village.SetProcess(false);
                 Check(game.Village.Dance == dance, "after the pause there is another dance");
+                for (int i = 0; i < 60; i++)
+                    village._Process(1 / 60.0);
+                Check(dance.Time == time && village.Dance.How == "GET READY...", "after a pause the dance goes on before the hands are ready");
+                for (int i = 0; i < 60 * (VillageScreen.ReadySeconds - 1); i++)
+                    village._Process(1 / 60.0);
                 continue;
             }
 
@@ -483,6 +488,16 @@ public partial class SmokeTest : Node
         }
 
         view.QueueFree();
+        await Frames(2);
+
+        // Four messages at once: the points stay.
+        var hud = new HudView();
+        AddChild(hud);
+        hud.Tell(new VillageReached(new Place("El Samán", default, false), 250, 750).Caption!, matters: true);
+        foreach (string words in new[] { "A IS BACK", "B IS BACK", "THE HORSE TURNS BACK FOR HOME." })
+            hud.Tell(words);
+        Check(hud.Notice.Contains("750 PARTY POINTS ARE SAFE NOW"), $"that the points are safe is lost: \"{hud.Notice}\"");
+        hud.QueueFree();
         await Frames(2);
     }
 

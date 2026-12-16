@@ -126,7 +126,7 @@ public sealed partial class HowToPartyScreen(Action done) : Menu
             HowToPlayScreen.Line("You also get points for each village, for driving him off, and for coming home early. If you don't get home, half of all is lost."),
             HowToPlayScreen.Line("Bolívares are money. You begin with 40, and find more by the way. Buy a whip first."),
             HowToPlayScreen.Line("Horse: free, for one stretch. Its ears turn toward him. It goes no nearer to him than 60 meters, and at 25 it throws you.", Style.Green),
-            HowToPlayScreen.Line("Motorcycle: the fastest, but not into the jungle. The engine hides every sign of him. Only the headlight shows him, and a dog.", Style.Green),
+            HowToPlayScreen.Line("Motorcycle: the fastest, but not into the jungle. The engine hides his whistle: watch the headlight and your dog, or stop to listen.", Style.Green),
             HowToPlayScreen.Line("Bus: leaves once an hour, and drives by itself. He can't stop it while it moves. It may break down.", Style.Green),
             HowToPlayScreen.Line("E gets off, anywhere. A horse or motorcycle waits for you there. You can't hide on a ride."),
             HowToPlayScreen.Line("Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));

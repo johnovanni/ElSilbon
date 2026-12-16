@@ -19,6 +19,7 @@ public class WholeNightTests(ITestOutputHelper output)
             ("everything, with rides", new Habits(4, true, true, VillageChoice.Motorcycle, VillageChoice.Horse, VillageChoice.Bus)),
             ("no weapon, on foot", new Habits(0, false, false)),
         };
+        var homes = new Dictionary<string, (double Home, double Points)>();
         foreach ((string name, Habits habits) in kinds)
         {
             const int many = 24;
@@ -40,6 +41,7 @@ public class WholeNightTests(ITestOutputHelper output)
             });
             double Share(GameStatus status) => ends.Average(e => e.Status == status ? 1 : 0);
             output.WriteLine($"RATES {name}: home {Share(GameStatus.Home):P0}, captured {Share(GameStatus.Captured):P0}, dawn {Share(GameStatus.Dawn):P0}; {ends.Average(e => e.Points):0} points; {ends.Average(e => e.Minutes):0.0} minutes outside villages; home at {string.Join(", ", ends.Where(e => e.Status == GameStatus.Home).Select(e => e.Clock).Take(3))}");
+            homes[name] = (Share(GameStatus.Home), ends.Average(e => e.Points));
             if (name == "sober, on foot")
             {
                 // What the village screen says about the way home is about right.
@@ -47,8 +49,13 @@ public class WholeNightTests(ITestOutputHelper output)
                 Assert.InRange(game.Village!.MinutesHomeOnFoot / (ends.Average(e => e.Minutes) * 18), 0.85, 1.15);
             }
 
-            if (name == "sober, with rides")
-                Assert.True(Share(GameStatus.Home) >= 0.6, $"Value: {Share(GameStatus.Home):P0} get home");
         }
+
+        // Care is rewarded, a little drink more so, and there isn't time for everything.
+        foreach (string careful in new[] { "sober, on foot", "sober, with rides", "two drinks, with rides" })
+            Assert.True(homes[careful].Home >= 0.6, $"Value: {careful}: {homes[careful].Home:P0} get home");
+        Assert.True(homes["two drinks, with rides"].Points > homes["sober, with rides"].Points + 500, "Value: drinking isn't worth it");
+        foreach (string greedy in new[] { "two drinks, on foot", "four drinks, with rides", "everything, with rides" })
+            Assert.True(homes[greedy].Home <= 0.35, $"Value: {greedy}: {homes[greedy].Home:P0} get home");
     }
 }

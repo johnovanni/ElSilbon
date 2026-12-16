@@ -67,7 +67,7 @@ public partial class DogsView : PanelContainer
                 { State: DogState.Following, Rested: > 0.02 } dog => ($"RESTED {dog.Rested * 100:0}%", Style.Pale),
                 { State: DogState.Following } => ("TIRED", Style.Pale),
                 { State: DogState.Riding } dog => (dog.IsTired ? $"RIDES, RESTED {dog.Rested * 100:0}%" : "RIDES WITH YOU", Style.Green),
-                { State: DogState.WaitsAhead } => ("WAITS IN NEXT VILLAGE", Style.Pale),
+                { State: DogState.WaitsAhead } => (now.IsLastStretch ? "WENT ON HOME" : "WAITS IN NEXT VILLAGE", Style.Pale),
                 { State: DogState.LeftBehind } => ("LEFT BEHIND", Style.Warm),
                 _ => ("RAN OFF", Style.Warm),
             };

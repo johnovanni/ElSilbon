@@ -70,7 +70,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     /// <summary>Lets the engine run that Juan rides behind, or none.</summary>
     public void Run(RidingShown? on)
     {
-        string? name = on switch { { Kind: RideKind.Motorcycle } => "motorcycle", { Kind: RideKind.Bus, BrokenFor: <= 0 } => "bus", _ => null };
+        string? name = on switch { { Kind: RideKind.Motorcycle, IsEngineOff: false } => "motorcycle", { Kind: RideKind.Bus, BrokenFor: <= 0 } => "bus", _ => null };
         if (name is null)
         {
             if (_engine.Playing)

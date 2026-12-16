@@ -52,6 +52,9 @@ public sealed class Motorcycle(Vec2 position, double heading, int village, doubl
 
     public bool IsRented { get; internal set; }
 
+    /// <summary>How long it has stood still with Juan on it.</summary>
+    internal double StoodFor { get; set; }
+
     /// <summary>In meters.</summary>
     public double Fuel { get; internal set; } = fuel;
 
@@ -80,6 +83,9 @@ public sealed class Bus(Stretch stretch, double start, double? breaksAt, GameBal
     public double BrokenFor => _brokenFor;
 
     public bool IsBroken => _brokenFor > 0;
+
+    /// <summary>Juan has got off it while it stood.</summary>
+    public bool IsLeft { get; internal set; }
 
     /// <summary>Only while it stands.</summary>
     public override bool IsWaiting => !IsRidden && IsBroken;

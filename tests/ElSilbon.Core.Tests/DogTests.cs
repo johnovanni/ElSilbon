@@ -46,6 +46,7 @@ public class DogTests
         // Those by the way: in a village a dog that can't be won gives way to the shop.
         var lost = new Queue<Dog>(game.Dogs.All.Where(d => d.State == DogState.Lost && game.World.VillageAt(d.Position) is null).Take(4));
         Assert.Equal(4, lost.Count);
+        game.Belongings.AddArepas(1);
         for (int i = 1; i <= 4; i++)
         {
             Dog dog = lost.Dequeue();

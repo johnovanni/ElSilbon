@@ -204,6 +204,9 @@ public sealed record GameBalance
     public double HorseWontGoWithin { get; init; } = 1.3;
     public double HorseChance { get; init; } = 0.5;
     public double HorseRunsSeconds { get; init; } = 5;
+
+    /// <summary>Whoever rides round a village loses the horse this far beyond it.</summary>
+    public double HorseGoesPastBy { get; init; } = 60;
     public double HorseRunSpeed { get; init; } = 13;
     public int MotorcyclePrice { get; init; } = 15;
     public double MotorcycleSpeed { get; init; } = 18;
@@ -213,6 +216,8 @@ public sealed record GameBalance
 
     /// <summary>The quiet time after a village passes this many times as fast while the engine runs.</summary>
     public double EngineShortensPeace { get; init; } = 2;
+    /// <summary>Standing still for so long, it goes off, and one can listen.</summary>
+    public double EngineStopsAfter { get; init; } = 3;
     public double HeadlightReach { get; init; } = 150;
     public double HeadlightHalfAngle { get; init; } = 0.4;
     public int BusPrice { get; init; } = 8;
@@ -220,6 +225,9 @@ public sealed record GameBalance
     public int BusEvery { get; init; } = 60;
     public double BusBreaksChance { get; init; } = 0.3;
     public double BusBrokenSeconds { get; init; } = 45;
+
+    /// <summary>Somebody who got off a broken bus is told of it up to here.</summary>
+    public double BusSeenFrom { get; init; } = 120;
 
     /// <summary>The bus starts and stops this far from the middle of a village.</summary>
     public double BusStop { get; init; } = 12;
