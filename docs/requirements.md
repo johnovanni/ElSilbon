@@ -53,14 +53,14 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | MOV-2 | Running is 7 m/s, or 5.5 in jungle. It lasts 15 seconds and takes 15 seconds of not running to recover. | 1 |
 | MOV-3 | With drunkenness over 60, running lasts only 10 seconds. | 3 |
 | MOV-4 | On a road, steering gently helps to follow it when no turn key is held. | 1 |
-| MOV-5 | Horse: 10 m/s, or 6 in jungle. Free, in about half the villages, for one stretch. **[Owner]** | 3 |
-| MOV-6 | The horse turns its ears toward El Silbón within 250 m. It throws the rider if he gets within 25 m, then runs to the next village. | 3 |
+| MOV-5 | Horse: 10 m/s, or 6 in jungle. Free, in about half the villages, for one stretch. Then it goes home, and can be had there again. Nobody can hide on it. **[Owner]** | 3 |
+| MOV-6 | The horse turns its ears toward El Silbón within 250 m, and the screen says where. Within 60 m it goes no nearer to him, and says so. It throws the rider if he gets within 25 m, then runs to the next village and can be ridden again from there. | 3 |
 | MOV-7 | Motorcycle: 18 m/s, roads and trails only, 15 bolívares, in about a third of the villages, with fuel for about 2 km. **[Owner]** | 3 |
 | MOV-8 | The motorcycle's engine hides the whistle, notes, caption and danger band alike, and says "ENGINE TOO LOUD TO HEAR". The headlight shows El Silbón from 150 m. | 3 |
-| MOV-9 | The motorcycle widens the distance at which El Silbón starts to hunt. | 3 |
+| MOV-9 | The motorcycle widens the distance at which El Silbón starts to hunt by half, but with drink it is never more than 270 m. While the engine runs, the quiet minute after a village passes twice as fast. | 3 |
 | MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds. **[Owner]** | 3 |
 | MOV-11 | El Silbón can't catch the bus while it moves. | 3 |
-| MOV-12 | The player can get off a ride anywhere. | 3 |
+| MOV-12 | The player can get off a ride anywhere with E. A horse, a motorcycle with fuel, or a broken bus can be got on again where it stands. | 3 |
 | MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall, and dogs go round. | 2 |
 
 ## SIL: El Silbón
@@ -139,21 +139,21 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | DOG-12 | One message names all the dogs that are tired, or have stayed behind, or have rested. It doesn't come in the middle of a fight, and tells the player to stand still only when he is gone or far away. **[Owner, 2026-12-16]** | 2 |
 | DOG-8 | While a dog attacks him in the open he stands still, and the caption says "A DOG HOLDS HIM! RUN OR HIDE!" | 2 |
 | DOG-9 | Tureco, a rare black dog, never runs off and counts double. He tires like the others. | 2 |
-| DOG-10 | Dogs run beside a horse and ride on the bus. One fits on the motorcycle. The others wait at the next village. | 3 |
+| DOG-10 | Dogs run beside a horse and ride on the bus, where tired ones rest. One fits on the motorcycle. The others wait at the next village. | 3 |
 
 ## VIL: villages
 
 | No. | Requirement | Stage |
 |---|---|---|
 | VIL-1 | The player can stop in villages to party and drink, safe from El Silbón. **[Owner]** | 3 |
-| VIL-2 | A village is a painted scene with large labeled choices. Each shows its cost in minutes and money. | 3 |
+| VIL-2 | A village is a painted scene with large labeled choices. Each shows its cost in minutes and money, and why it can't be had. It opens with E, never by itself, except at the start. | 3 |
 | VIL-3 | The game opens in a full village that always sells a whip. The player has 40 bolívares and no weapon. | 3 |
 | VIL-4 | Drinks take 20 minutes and give 200, 250, 300, then 350 party points and +20 drunkenness. After four the village stops pouring. **[Owner]** | 3 |
-| VIL-5 | Dancing the joropo takes 40 minutes, once per village, for up to 300 party points, in a timing game played by eye. | 3 |
+| VIL-5 | Dancing the joropo takes 40 minutes, once per village, for up to 300 party points, in a timing game played by eye: 12 arrows in threes, 25 points for each that is just in time (0.13 s) and 15 for each nearly so (0.3 s). | 3 |
 | VIL-6 | Food and coffee take 15 minutes and 2 bolívares, for −25 drunkenness. | 3 |
 | VIL-7 | The shop sells chili for 3, a whip for 15 and arepas for 2 bolívares. | 3 |
 | VIL-8 | Party points are carried, shown as "CARRYING 750". They are kept on reaching the next village's lamps or when the home door opens, and lost on capture or at dawn. | 3 |
-| VIL-9 | Before a drink, the screen shows the points to be carried, the drunkenness and the time afterward. | 3 |
+| VIL-9 | Before a drink, and every other choice, the screen shows the points to be carried, the drunkenness, the time and the money afterward. It always shows how long it is until dawn and about how long the way home takes on foot. | 3 |
 | VIL-10 | The fourth drink is a close call: the computer player gains little or nothing by always taking it. | 4 |
 
 ## DRK: drunkenness
@@ -161,7 +161,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | DRK-1 | Drunkenness runs from 0 to 100 and wears off 1 point every 5 seconds while traveling. | 3 |
-| DRK-2 | It sways the view slowly. | 3 |
+| DRK-2 | It sways the view slowly, by about 4 degrees at most. | 3 |
 | DRK-3 | It blurs the view **[Owner]**: 30–50 distant things soft, 50–70 the whole scene soft with halos, over 70 double vision. It changes gradually. | 3 |
 | DRK-4 | Captions, notes, danger band, bars, buttons, map, and El Silbón and his lit hands in a fight always stay sharp. | 3 |
 | DRK-5 | At 100 the player falls asleep: 90 minutes are lost and drunkenness returns to 50. | 3 |
@@ -182,8 +182,8 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-10 | Rainstorm: shorter view, soft lightning, quiet animals. | 4 |
 | ENC-11 | The first encounter is a gentle one and the last a hard one. | 4 |
 | ENC-12 | Chili bushes, lost dogs and the cat-o'-nine-tails can be found on the way. **[Owner: defenses found]** | 2 |
-| ENC-13 | Coins can be found on the way. | 3 |
-| ENC-14 | Until there are shops, Juan starts with a whip and 3 arepas from a friend, and a village gives 2 arepas the first time. | 2 |
+| ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 bolívares. | 3 |
+| ENC-14 | *(Ended with stage 3.)* Until there were shops, Juan started with a whip and 3 arepas from a friend. A short night for the tests still begins so. | 2 |
 
 ## HOM: home
 

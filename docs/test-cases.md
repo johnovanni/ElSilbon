@@ -118,34 +118,39 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-HOU-2 | MOV-13 | Auto | Make 60 maps | No road, dog or thing to find is in a house | Pass |
 | T-HOU-4 | MOV-13 | Auto | Put three dogs behind every house of five villages, with the player before it | They come round to the player within 12 seconds, and never run on the spot | Pass |
 | T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road | Pass |
-| T-ENC-8 | ENC-14 | Auto | Start, and reach a village twice | A whip and 3 arepas; 2 more arepas, once | Pass |
+| T-ENC-8 | ENC-14 | Auto | Start a short night | A whip and 3 arepas (stage 2; since stage 3 only for tests) | Pass |
 | T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? | 2026-12-15: Easy far too easy, won without one blow; the swinging sack is a poor target; the dogs seemed only to say that they point; dogs and houses look flat (D29–D32) |
 | T-ART-6 | ART-6 | Picture | Snapshots `village`, `village-side`, `home`, `dogs`, `dogs-behind`, `dogs-left` | Houses have sides and a roof; each dog looks the way it should | Pass (pictures) |
 | T-OWN-6 | FIG-13, DOG-2, ART-6 | Owner | Play five fights against his hands, and walk through a village | Is there time enough? Is Easy still too easy? Can you see where the dogs point? | 2026-12-16: "Better", but still too easy, with lots of time to strike. He should vary his attacks; dogs fought without a key; only one of two tired dogs was named (D34–D37) |
-| T-OWN-7 | FIG-14, FIG-15, DOG-7, DOG-11 | Owner | Play five fights with the new attacks; tire the dogs, then rest, and then run | Hard enough, and fair? Is each attack clear at once? Do the dogs rest and fall behind as you imagined? | To be played |
+| T-OWN-7 | FIG-14, FIG-15, DOG-7, DOG-11 | Owner | Play five fights with the new attacks; tire the dogs, then rest, and then run | Hard enough, and fair? Is each attack clear at once? Do the dogs rest and fall behind as you imagined? | 2026-12-16: "The fights are good" |
 
 ## Stage 3: villages and rides
 
-| No. | Checks | How | What is done | What must happen |
-|---|---|---|---|---|
-| T-JRN-12 | JRN-2 | Auto | Make 200 full maps | 5 villages and home; main roads total 6.5–7.5 km |
-| T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village | He never enters |
-| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale |
-| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused |
-| T-VIL-4 | VIL-5 | Auto | Dance twice | 40 minutes and up to 300 points once; then refused |
-| T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason |
-| T-VIL-6 | VIL-8 | Auto | Carry 750 points to the next village; be captured; meet dawn; open the home door | Kept, lost, lost, kept |
-| T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshot `village` | Large labels, costs, and what a drink would lead to |
-| T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every map has coins, and they are counted once |
-| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 |
-| T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots at 0, 40, 60 and 80 | Clear, far blur, soft with halos, double; all words sharp |
-| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds |
-| T-MOV-4 | MOV-5, MOV-6 | Auto | Ride a horse past him at 240 m and 24 m | Ears point at him; rider thrown and horse safe at the next village |
-| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends | About 2 km; refused in jungle; hunting distance is wider |
-| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step | Sound, notes, caption and band are all hidden together |
-| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch, 200 times | Never caught while moving; never on the last stretch; at most one breakdown |
-| T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs | Always allowed; no dog is lost |
-| T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 |
+| No. | Checks | How | What is done | What must happen | Result |
+|---|---|---|---|---|---|
+| T-JRN-12 | JRN-2 | Auto | Make 200 full maps; let computer players play whole nights in eight ways | 5 villages and home; main roads total 6.5–7.5 km; every night ends; most careful travelers get home | RESULT |
+| T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village, drunk | He never enters | RESULT |
+| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale; the night waits | RESULT |
+| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused | RESULT |
+| T-VIL-4 | VIL-5 | Auto | Dance well, late and not at all, and twice; hammer the keys | 40 minutes; 300, 180 and 0 points; then refused; hammering gives under 80 | RESULT |
+| T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason | RESULT |
+| T-VIL-6 | VIL-8 | Auto | Carry points to the next village; go out and in again; be captured; meet dawn; open the home door | Kept, not kept, lost, lost, kept | RESULT |
+| T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshots `party`, `party-late`, `dance`, also 1280×720 and 1200×1600 | Large labels, costs, and what each choice would lead to | RESULT |
+| T-VIL-9 | CTL-1 | Auto | Hold keys while a village opens | Nothing happens in it, or after it | RESULT |
+| T-VIL-10 | VIL-2, CTL-6 | Engine | Use a whole village by keys and mouse; pause; another window in the dance; dawn at the bar | Everything does what it says; the dance waits; the night ends properly | RESULT |
+| T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every stretch has coins, and they are counted once | RESULT |
+| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 | RESULT |
+| T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots `drunk-40`, `drunk-60`, `drunk-80`, `drunk-village` | Far blur, soft with halos, double; all words sharp | RESULT |
+| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds | RESULT |
+| T-MOV-4 | MOV-5, MOV-6 | Auto | Ride one stretch; ride at him; try to hide | 10 m/s; ears, then a refusal, then thrown at 25 m, never within 3.5 seconds of the refusal; the horse is safe in the next village; no hiding | RESULT |
+| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends; steer it anyhow | 18 m/s, 2 km; never in the jungle, and it says so; hunting distance 180 m, at most 270 | RESULT |
+| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step, behind and in the light | Sound, notes, caption and band are all hidden together; the light shows him to 150 m | RESULT |
+| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch in 100 nights; get off a broken one and on again | Never caught while moving; never on the last stretch; at most one breakdown; leaves at the same minute each hour | RESULT |
+| T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | RESULT |
+| T-MOV-13 | MOV-8, MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-motorcycle-him`, `ride-bus-broken`, `rides` | Right picture, words and engine; silent in a pause; the ears follow him | RESULT |
+| T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | RESULT |
+| T-TEC-5 | TEC-1 | Measured | Ride a motorcycle and a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | RESULT |
+| T-OWN-8 | VIL-4, MOV-5, MOV-7, DRK-3 | Owner | Play two or three whole nights | Is "one more drink?" a real temptation? Is the dance fun by eye alone? Does the blur go too far? Is each ride worth it? | To be played |
 
 ## Stage 4: the whole tale
 
@@ -213,11 +218,11 @@ Every requirement has at least one test.
 | MOV-5 | 3 | T-MOV-4 |
 | MOV-6 | 3 | T-MOV-4 |
 | MOV-7 | 3 | T-MOV-5 |
-| MOV-8 | 3 | T-MOV-6 |
+| MOV-8 | 3 | T-MOV-6, T-MOV-13 |
 | MOV-9 | 3 | T-MOV-5 |
 | MOV-10 | 3 | T-MOV-7 |
 | MOV-11 | 3 | T-MOV-7 |
-| MOV-12 | 3 | T-MOV-8 |
+| MOV-12 | 3 | T-MOV-8, T-MOV-13 |
 | MOV-13 | 2 | T-HOU-1, T-HOU-2, T-HOU-4 |
 | SIL-1 | 1 | T-SIL-1, T-OWN-1 |
 | SIL-2 | 1 | T-SIL-1 |
@@ -278,9 +283,9 @@ Every requirement has at least one test.
 | DOG-11 | 2 | T-DOG-14, T-OWN-7 |
 | DOG-12 | 2 | T-DOG-15 |
 | VIL-1 | 3 | T-VIL-1 |
-| VIL-2 | 3 | T-VIL-7 |
+| VIL-2 | 3 | T-VIL-7, T-VIL-10 |
 | VIL-3 | 3 | T-VIL-2 |
-| VIL-4 | 3 | T-VIL-3 |
+| VIL-4 | 3 | T-VIL-3, T-OWN-8 |
 | VIL-5 | 3 | T-VIL-4 |
 | VIL-6 | 3 | T-VIL-5 |
 | VIL-7 | 3 | T-VIL-5 |
@@ -289,7 +294,7 @@ Every requirement has at least one test.
 | VIL-10 | 4 | T-VIL-8 |
 | DRK-1 | 3 | T-DRK-1 |
 | DRK-2 | 3 | T-DRK-2 |
-| DRK-3 | 3 | T-DRK-2 |
+| DRK-3 | 3 | T-DRK-2, T-OWN-8 |
 | DRK-4 | 3 | T-DRK-2 |
 | DRK-5 | 3 | T-DRK-1 |
 | ENC-1 | 4 | T-ENC-4 |
@@ -356,7 +361,7 @@ Every requirement has at least one test.
 | ART-4 | 1 | T-SIL-12 |
 | ART-5 | 4 | T-ART-2 |
 | ART-6 | 2 | T-ART-6, T-OWN-6 |
-| TEC-1 | 1 | T-TEC-1 |
+| TEC-1 | 1 | T-TEC-1, T-TEC-5 |
 | TEC-2 | 1 | T-TEC-2 |
 | TEC-3 | 1 | T-TEC-2 |
 | TEC-4 | 1 | T-TEC-3 |

@@ -29,7 +29,9 @@ public partial class MapView : Control
     {
         if (_world is null)
             return;
-        IEnumerable<Vec2> all = _world.Stretches.SelectMany(s => s.Main.Points.Concat(s.Trail.Points));
+        // The way home runs across the screen, whichever way it goes in the jungle.
+        _across = _world.Places[0].Position.HeadingTo(_world.Places[^1].Position);
+        Vec2[] all = [.. _world.Stretches.SelectMany(s => s.Main.Points.Concat(s.Trail.Points)).Select(Along)];
         _low = new Vec2(all.Min(p => p.X), all.Min(p => p.Y));
         _high = new Vec2(all.Max(p => p.X), all.Max(p => p.Y));
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(new Color("#0b1c2c"), Ground));
@@ -42,36 +44,40 @@ public partial class MapView : Control
 
         foreach (Vec2 step in _route)
             DrawCircle(Place(step), 3.5f, new Color("#e4572e"));
-        foreach (Place place in _world.Places)
-            DrawPlace(place);
+        for (int i = 0; i < _world.Places.Count; i++)
+            DrawPlace(_world.Places[i], i % 2 == 0);
         if (_heading is not { } heading)
             return;
 
-        // The route runs left to right, so the arrow is turned with the map.
-        DrawSetTransform(Place(_player), (float)heading + Turned);
+        // The arrow is turned with the map.
+        DrawSetTransform(Place(_player), (float)(heading - _across) + Mathf.Pi / 2);
         DrawColoredPolygon([new(0, -24), new(15, 16), new(0, 8), new(-15, 16)], new Color("#a7e08a"));
         DrawSetTransform(Vector2.Zero);
     }
 
-    // A journey goes north, and the screen is wide. So north is drawn to the right.
-    private const float Turned = Mathf.Pi / 2;
+    private double _across;
+
+    /// <summary>How far toward home a place is, as Y, and how far to the right of that line, as X.</summary>
+    private Vec2 Along(Vec2 p) => new(p.Dot(Vec2.FromHeading(_across + Math.PI / 2)), p.Dot(Vec2.FromHeading(_across)));
 
     private Vector2 Place(Vec2 p)
     {
+        p = Along(p);
         double wide = _high.Y - _low.Y, tall = _high.X - _low.X;
         double scale = Math.Min((Size.X - 2 * Margin) / wide, (Size.Y - 2 * Margin) / tall);
         var middle = new Vector2((float)((_low.Y + _high.Y) / 2), (float)((_low.X + _high.X) / 2));
         return Size / 2 + new Vector2((float)((p.Y - middle.X) * scale), (float)((p.X - middle.Y) * scale));
     }
 
-    private void DrawPlace(Place place)
+    /// <param name="above">Names stand above and below in turn, so that they have room.</param>
+    private void DrawPlace(Place place, bool above)
     {
         Vector2 at = Place(place.Position);
         DrawCircle(at, 15, place.IsHome ? new Color("#f2b63c") : new Color("#ffe9a8"));
         DrawCircle(at, 8, new Color("#7a3b2e"));
         string name = place.IsHome ? "HOME" : place.Name;
         float width = Letters.GetStringSize(name, HorizontalAlignment.Left, -1, 28).X;
-        var where = new Vector2(Math.Clamp(at.X - width / 2, 8, Size.X - width - 8), at.Y > 70 ? at.Y - 26 : at.Y + 48);
+        var where = new Vector2(Math.Clamp(at.X - width / 2, 8, Size.X - width - 8), (above && at.Y > 70) || at.Y > Size.Y - 60 ? at.Y - 26 : at.Y + 48);
         DrawStringOutline(Letters, where, name, HorizontalAlignment.Left, -1, 28, 10, new Color("#0b1c2c"));
         DrawString(Letters, where, name, HorizontalAlignment.Left, -1, 28, Style.White);
     }
