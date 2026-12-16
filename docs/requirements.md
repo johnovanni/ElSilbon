@@ -56,9 +56,9 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | MOV-5 | Horse: 10 m/s, or 6 in jungle. Free, in about half the villages, for one stretch. Then it goes home, and can be had there again. Nobody can hide on it. **[Owner]** | 3 |
 | MOV-6 | The horse turns its ears toward El Silbón within 250 m, and the screen says where. Within 60 m it goes no nearer to him, and says so. It throws the rider if he gets within 25 m, then runs to the next village and can be ridden again from there. | 3 |
 | MOV-7 | Motorcycle: 18 m/s, roads and trails only, 15 bolívares, in about a third of the villages, with fuel for about 2 km. **[Owner]** | 3 |
-| MOV-8 | The motorcycle's engine hides the whistle, notes, caption and danger band alike, and says "ENGINE TOO LOUD TO HEAR". The headlight shows El Silbón from 150 m. | 3 |
+| MOV-8 | The motorcycle's engine hides the whistle, notes, caption and danger band alike, and says "ENGINE TOO LOUD TO HEAR". The headlight shows El Silbón from 150 m. After standing still for 3 seconds the engine goes off and all signs are back. "HE IS REACHING FOR YOU!" is never hidden. | 3 |
 | MOV-9 | The motorcycle widens the distance at which El Silbón starts to hunt by half, but with drink it is never more than 270 m. While the engine runs, the quiet minute after a village passes twice as fast. | 3 |
-| MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds. **[Owner]** | 3 |
+| MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds; the screen counts them, also for somebody who got off. **[Owner]** | 3 |
 | MOV-11 | El Silbón can't catch the bus while it moves. | 3 |
 | MOV-12 | The player can get off a ride anywhere with E. A horse, a motorcycle with fuel, or a broken bus can be got on again where it stands. | 3 |
 | MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall, and dogs go round. | 2 |

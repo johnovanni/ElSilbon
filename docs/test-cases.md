@@ -128,28 +128,28 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 | No. | Checks | How | What is done | What must happen | Result |
 |---|---|---|---|---|---|
-| T-JRN-12 | JRN-2 | Auto | Make 200 full maps; let computer players play whole nights in eight ways | 5 villages and home; main roads total 6.5–7.5 km; every night ends; most careful travelers get home | RESULT |
-| T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village, drunk | He never enters | RESULT |
-| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale; the night waits | RESULT |
-| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused | RESULT |
-| T-VIL-4 | VIL-5 | Auto | Dance well, late and not at all, and twice; hammer the keys | 40 minutes; 300, 180 and 0 points; then refused; hammering gives under 80 | RESULT |
-| T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason | RESULT |
-| T-VIL-6 | VIL-8 | Auto | Carry points to the next village; go out and in again; be captured; meet dawn; open the home door | Kept, not kept, lost, lost, kept | RESULT |
-| T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshots `party`, `party-late`, `dance`, also 1280×720 and 1200×1600 | Large labels, costs, and what each choice would lead to | RESULT |
-| T-VIL-9 | CTL-1 | Auto | Hold keys while a village opens | Nothing happens in it, or after it | RESULT |
-| T-VIL-10 | VIL-2, CTL-6 | Engine | Use a whole village by keys and mouse; pause; another window in the dance; dawn at the bar | Everything does what it says; the dance waits; the night ends properly | RESULT |
-| T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every stretch has coins, and they are counted once | RESULT |
-| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 | RESULT |
-| T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots `drunk-40`, `drunk-60`, `drunk-80`, `drunk-village` | Far blur, soft with halos, double; all words sharp | RESULT |
-| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds | RESULT |
-| T-MOV-4 | MOV-5, MOV-6 | Auto | Ride one stretch; ride at him; try to hide | 10 m/s; ears, then a refusal, then thrown at 25 m, never within 3.5 seconds of the refusal; the horse is safe in the next village; no hiding | RESULT |
-| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends; steer it anyhow | 18 m/s, 2 km; never in the jungle, and it says so; hunting distance 180 m, at most 270 | RESULT |
-| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step, behind and in the light | Sound, notes, caption and band are all hidden together; the light shows him to 150 m | RESULT |
-| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch in 100 nights; get off a broken one and on again | Never caught while moving; never on the last stretch; at most one breakdown; leaves at the same minute each hour | RESULT |
-| T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | RESULT |
-| T-MOV-13 | MOV-8, MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-motorcycle-him`, `ride-bus-broken`, `rides` | Right picture, words and engine; silent in a pause; the ears follow him | RESULT |
-| T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | RESULT |
-| T-TEC-5 | TEC-1 | Measured | Ride a motorcycle and a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | RESULT |
+| T-JRN-12 | JRN-2 | Auto | Make 200 full maps; let computer players play whole nights in eight ways | 5 villages and home; main roads total 6.5–7.5 km; every night ends; most careful travelers get home | Pass |
+| T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village, drunk | He never enters | Pass |
+| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale; the night waits | Pass |
+| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused | Pass |
+| T-VIL-4 | VIL-5 | Auto | Dance well, late and not at all, and twice; hammer the keys | 40 minutes; 300, 180 and 0 points; then refused; hammering gives under 80 | Pass |
+| T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason | Pass |
+| T-VIL-6 | VIL-8 | Auto | Carry points to the next village; go out and in again; be captured; meet dawn; open the home door | Kept, not kept, lost, lost, kept | Pass |
+| T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshots `party`, `party-late`, `dance`, also 1280×720 and 1200×1600 | Large labels, costs, and what each choice would lead to | Pass (pictures) |
+| T-VIL-9 | CTL-1 | Auto | Hold keys while a village opens | Nothing happens in it, or after it | Pass |
+| T-VIL-10 | VIL-2, CTL-6 | Engine | Use a whole village by keys and mouse; pause; another window in the dance; dawn at the bar | Everything does what it says; the dance waits; the night ends properly | Pass |
+| T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every stretch has coins, and they are counted once | Pass |
+| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 | Pass |
+| T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots `drunk-40`, `drunk-60`, `drunk-80`, `drunk-village` | Far blur, soft with halos, double; all words sharp | Pass (pictures) |
+| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds | Pass |
+| T-MOV-4 | MOV-5, MOV-6 | Auto | Ride one stretch; ride at him; try to hide | 10 m/s; ears, then a refusal, then thrown at 25 m, never within 3.5 seconds of the refusal; the horse is safe in the next village; no hiding | Pass |
+| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends; steer it anyhow | 18 m/s, 2 km; never in the jungle, and it says so; hunting distance 180 m, at most 270 | Pass |
+| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step, behind and in the light | Sound, notes, caption and band are all hidden together; the light shows him to 150 m; a standing engine goes off, and "HE IS REACHING FOR YOU!" always comes before he takes hold | Pass |
+| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch in 100 nights; get off a broken one and on again | Never caught while moving; never on the last stretch; at most one breakdown; leaves at the same minute each hour | Pass |
+| T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
+| T-MOV-13 | MOV-8, MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-motorcycle-him`, `ride-bus-broken`, `rides` | Right picture, words and engine; silent in a pause; the ears follow him | Pass |
+| T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
+| T-TEC-5 | TEC-1 | Measured | Ride a motorcycle and a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 64 or more on average, 32 or more in the slowest 1% (D47) |
 | T-OWN-8 | VIL-4, MOV-5, MOV-7, DRK-3 | Owner | Play two or three whole nights | Is "one more drink?" a real temptation? Is the dance fun by eye alone? Does the blur go too far? Is each ride worth it? | To be played |
 
 ## Stage 4: the whole tale

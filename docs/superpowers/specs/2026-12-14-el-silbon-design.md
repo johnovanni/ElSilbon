@@ -123,6 +123,8 @@ Inspired by these, never copied from a particular work. The in-game page credits
 | Motorcycle | 18, road and trails only | Fastest | Engine hides the whistle, notes, caption and danger band for everyone ("ENGINE TOO LOUD TO HEAR"). The headlight still picks him out from 150 m, and a dog still warns; little fuel; draws him from farther |
 | Bus | 14, road only | He can't catch it while it moves | Costs money; runs to a timetable; may break down once, for 45 s |
 
+*(Changed on 2026-12-16, while building: the horse goes no nearer to him than 60 m, and the motorcycle's engine goes off when it stands for 3 seconds. See decisions D43 and D44.)*
+
 Rides help with one stretch, never the whole way home:
 - **Horse:** free, in about half the villages. It turns back for home at the next village.
 - **Motorcycle:** 15 bolívares, in about a third of the villages, with fuel for about 2 km.

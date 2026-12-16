@@ -219,8 +219,58 @@ A fresh reviewer found 12 points, and all are fixed. The worst: the first dog bl
 
 **D38. "Bag of bones", not "sack" (2026-12-16).** You pointed out that "sack" has another meaning in English. The game now says "bag of bones" everywhere. Older notes, and names inside the code that no player sees, still say sack.
 
+## Stage 3: villages and rides (2026-12-16)
+
+**D39. The night is whole now.** Five stretches, about 7 km, from 7:00 PM. It begins at the party in the first village, with 40 bolívares and no weapon. The friend who gave you a whip is gone: you buy one.
+The short night of stages 1 and 2 is still there, but only for my tests.
+
+**D40. Villages open with E.** When you come among the lamps you are safe, your party points become yours, and the screen says so. The party, shop and rides open when you press E, so that nothing jumps up
+while you are walking. Only the first village is open from the start.
+
+**D41. Points are safe only at a village farther on.** Walking out of the lamps and back in again doesn't count. The village screen always shows what each choice would lead to, how long it is until dawn, and about
+how long the way home takes on foot.
+
+**D42. The dance.** Twelve arrows come toward a ring in groups of three. Press each one when it is in the ring: 25 points if just in time, 15 if nearly. It uses the same arrows as the fight, and no sound. On Easy it is
+slower and has only three kinds of step.
+
+**D43. The horse refuses.** The design says that it throws you when he is within 25 m. Measured, that was cruel: it carried you straight to him, and he had you two seconds later. Now it goes no nearer than 60 m, and says
+so. That leaves 6 or 7 seconds to turn round or get off. After one stretch it goes home, also if you ride round the village.
+
+**D44. The motorcycle.** It was completely safe at first, because his quiet minute after a village covered nearly the whole stretch. With the engine running that minute now passes twice as fast. If you stand still for 3 seconds
+the engine goes off, and you can listen. The reviewer found the reason: standing with the engine on, he could take hold of you without any sign.
+
+**D45. Time is the price of a party.** Whole nights on Normal, 24 each, by computer players who are careful and always hide:
+
+| Player | Gets home | Points, on average |
+|---|---|---|
+| Sober, on foot | 100% | 4,936 |
+| Sober, with rides | 100% | 5,480 |
+| Two drinks in each village, with rides | 100% | 6,785 |
+| Two drinks in each village, on foot | 8%, the rest meet dawn | 1,805 |
+| Three or four drinks in each village, with rides | none, all meet dawn | 1,650 to 1,940 |
+
+So a drink or two pays, and greed doesn't. Somebody who always hides at once is still never caught (D15), with or without a weapon. Real people are slower, so your own nights are the real test.
+The fourth drink is tuned in stage 4, as planned.
+
+**D46. Drink and the eyes.** Over 30 distant things go soft, over 50 everything, with halos round the lamps, and over 70 you see double. The view sways slowly, by 4 degrees at most. Words, signs and he himself in a fight stay
+sharp. If it makes you dizzy, tell me: the setting for less sway and blur is planned for stage 4, and I can bring it forward.
+
+**D47. Smoother than before.** New jungle used to be made in bursts, which stuttered at a gallop. Now a little is made in each frame. The slowest moments got faster on foot too. Average and slowest 1%, in frames per second:
+
+| | Directly connected screen | USB screen |
+|---|---|---|
+| On foot, sober | 114 and 50 (slowest before: 30 to 36) | 76 and 38 (before: 26 to 34) |
+| On the motorcycle | 109 and 36 | 81 and 38 |
+| On the horse, very drunk | 86 and 35 | 64 and 32 |
+
+Measured with the finished stage, on a PC warm from hours of tests. An hour earlier the directly connected screen was faster: 131 and 56 on foot, 131 and 55 on the motorcycle, 111 and 50 on the horse.
+
+**D48. What this review found.** A fresh reviewer found 11 points, none critical, and all are fixed. The ones you would have noticed: the silent motorcycle (D44); "Last heard" pointing the wrong way after a ride; a broken bus that drove off
+without a word while you hid beside it; dogs waiting in a "next village" on the last stretch, where there is none; E getting you off at full speed when you meant the coins; and the dance starting again the
+instant a pause ended.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.
 - The ground just outside a village's lamps is safe too, because he stays 60 m away from them.
-- At the very edge of the world on a USB screen, double vision would fall just short of the speed goal (55 on average, 28 in the slowest moments). Nobody is drunk before stage 3, when it will be measured again.
+- At the very edge of the world on a USB screen, double vision fell just short of the speed goal in stage 1 (55 on average, 28 in the slowest moments). Everything is faster since D47, but that one place was not measured again.

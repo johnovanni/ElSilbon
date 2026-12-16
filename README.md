@@ -13,7 +13,7 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 | S or ↓ | Go back |
 | A D or ← →, or the mouse | Turn |
 | Shift | Run, for up to 15 seconds |
-| E | Do what the screen names: pick something up, or give a dog an arepa |
+| E | Do what the screen names: stop in a village, pick something up, give a dog an arepa, get on a ride. On a ride: get off |
 | Space, or a click | Strike with what is in hand |
 | 1, 2 | Take the whip, or the cat-o'-nine-tails, in hand |
 | 3 | Throw chili in his eyes |
@@ -31,8 +31,14 @@ When his grip reaches 100 he has you. Dogs warn you, and attack when you send th
 
 ## What is here
 
-This is stage 2, fighting back: one village to leave, one to pass through, and home, with a whip, chili, dogs and, now and then, a cat-o'-nine-tails. There are no
-parties, shops or rides yet.
+This is stage 3, villages and rides: the whole way home, five stretches from 7:00 PM to dawn. Villages have parties, a shop, horses, motorcycles and a bus.
+
+- **Party points** from drinking and dancing are only carried until you reach the next village. If he catches you, or dawn comes, they are lost.
+- **Drink** blurs your eyes, shortens your breath and draws him. It wears off on the way. Coffee helps.
+- **Horse:** free, for one stretch. Its ears turn toward him. **Motorcycle:** fastest, but its engine hides his whistle. Stop to listen. **Bus:** once an hour, and he can't stop it.
+- There isn't time for everything before dawn.
+
+Still to come in stage 4: more encounters, jungle animals, the count at home, saving, scores and settings.
 
 ## What it needs
 
@@ -41,7 +47,7 @@ parties, shops or rides yet.
 
 ## For building and checking
 
-- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about six minutes.
+- `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about 20 minutes.
 - Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.
