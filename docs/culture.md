@@ -1,0 +1,81 @@
+# The people and the time: what we know, what we guess, what we invented
+
+Started 2026-12-16, because the owner asked that the game honor Venezuelan culture and never turn it into a caricature. Nobody is drawn, dressed or
+described in this game without a source here, or a plain "guess" or "invented" beside it.
+
+**The time: about 1880 to 1900** (owner, 2026-12-16: the legend is older than the books of 1948 and 1950 that printed it; 1900 is "ok, but pushing it").
+
+## The witnesses
+
+| Who | What | Where and when |
+|---|---|---|
+| Ramón Páez, *Wild Scenes in South America* (1862) | Son of the plainsman and president José Antonio Páez. Describes clothes, houses, dances, ghosts | Guárico and Apure, 1846–47. [Text](https://archive.org/details/cu31924021188887) |
+| Carl Sachs, *Aus den Llanos* (1879) | A German doctor. Was at several joropos in one night, and describes the plainsman's clothes and houses | Calabozo, Guardatinajas, the Portuguesa river, 1876–77. [Text, in German](https://archive.org/details/ausdenllanossch00sachgoog) |
+| Isabel Aretz and Manuel Pérez Vila, "Vestido" | The standard history of Venezuelan dress, in short | [Diccionario de Historia de Venezuela](https://bibliofep.fundacionempresaspolar.org/dhv/entradas/v/vestido/) |
+| The Avril brothers, photographs for *El Cojo Ilustrado* | Streets and people | [Guanare, 1896](https://commons.wikimedia.org/wiki/File:GUANARA_CALLE_DEL_COMERCIO._Fotograf%C3%ADa_de_los_Hermanos_Avril,_para_El_Cojo_Ilustrado,_1896.jpg); Araure and Acarigua, 1896; Tucupido, 1902 |
+| Engraving after Ramón Bolet Peraza or Anton Goering | Musicians at night with harp, small guitar, maracas and a lantern on a pole | [Published in the 1870s](https://commons.wikimedia.org/wiki/File:M%C3%BAsicos_tocando_instrumentos_nativos.jpg); the place is not given |
+| Martín Tovar y Tovar, drawings | Boys in hats, rolled trousers and loose shirts; a muleteer loading donkeys | [1862](https://commons.wikimedia.org/wiki/File:Martin_Tovar_y_Tovar_14.JPG) |
+| Eloy Palacios, paintings | A dance before a thatched house; three musicians; a plainsman | [About 1900](https://commons.wikimedia.org/wiki/File:Joropo_Dance_-_Eloy_Palacios.jpg) |
+
+Páez and Sachs look down on poor and dark-skinned people in places. We take from them what they saw, not how they judged it.
+
+## Clothes
+
+| | Documented | Where from |
+|---|---|---|
+| Men | Light linen or cotton trousers, open or rolled above the ankle; a loose shirt worn outside them, often colored or checkered; barefoot or leather sandals; a colored kerchief round the head, or a palm or felt hat | Páez, Sachs, Tovar, Avril, Palacios |
+| Men, for feast days | The white *liquiliqui*, in fashion from the second half of the century | Aretz |
+| Women | On the plains a loose blouse to the waist and a plain long skirt, of flowered or striped cotton; older women a wide skirt with one ruffle, and a jacket with long sleeves; a shawl | Aretz; the engraving; Palacios |
+| **Guess** | The exact colors. All pictures are black and white | |
+| **Wrong in the first version** | Matching colored suits, flaring short skirts, a flower in every woman's hair | No source |
+
+## Houses
+
+| | Documented | Where from |
+|---|---|---|
+| On the plains | A steep roof of palm leaves almost to the ground, on strong posts; often open on two or three sides, the others of cane filled with clay; hammocks tied to the posts; a cooking fire on three stones; dogs, hens and pigs going in and out | Páez, Sachs |
+| In a village | Mud-plastered cottages with palm roofs; only some with doors and shutters | Páez, of Apurito |
+| In a town | White walls, red tile roofs, barred windows without glass, at the street | Avril, Guanare 1896; Sachs |
+| **Wrong in the first version** | Glass windows, strings of paper lamps, painted bands with dots on every house | No source |
+
+## Gatherings
+
+Both witnesses were guests at dances and liked what they saw.
+
+- **Where:** in a low, roomy hut or an open shed, with a courtyard lit by torches or clay lamps.
+- **Music:** one small harp or a *bandola*, one small guitar (*cinco*, *cuatro*), and maracas. The man with the maracas sings.
+- **Verses made up on the spot.** This impressed both most of all. The singer greets, praises and teases whoever comes in. Two good singers compete, sometimes for hours, until one has no answer. (Today: *contrapunteo*.)
+- **The dance:** partners hold both hands, part, and come together again. Sachs calls it calm and gently swaying, and the manners very proper. Couples don't cling.
+- **Who:** people of every color and age, who come by canoe or on foot from far apart.
+- **Drink:** Sachs saw rum and gaming tables in the courtyard. Coffee, and *guarapo* from sugar cane, were everyday drinks.
+- Joropo is on [UNESCO's list of intangible heritage](https://en.wikipedia.org/wiki/Joropo) since 2025, and the work songs of the plains since 2017. We treat both as such.
+- Religious vigils (such as the *Cruz de Mayo*) are **not** used in the game. They are prayer.
+
+## Getting about
+
+| | Documented |
+|---|---|
+| Horse, mule, donkey | Everywhere. Muleteers (*arrieros*) were respected businessmen (Sachs) |
+| Ox cart | Sachs's baggage went by cart from Calabozo to the Portuguesa river |
+| *Bongo* | A long dugout, up to 60 feet, pushed with a pole called *palanca* (Sachs). 543 small craft came to the port of El Baúl in nine months of [1844](https://ve.scielo.org/scielo.php?script=sci_arttext&pid=S1315-94962015000200018). Guanarito lived by [river trade](https://es.wikipedia.org/wiki/Municipio_Guanarito) |
+
+## Tools and weapons
+
+| | Documented |
+|---|---|
+| *Garrocha* | The long pole with which plainsmen turn cattle. Páez says the daily practice with it made them masters of the lance |
+| *Garrote* | A fighting stick of hard wood with an art of its own, above all in Lara. One paper also names Portuguesa; we haven't read it ourselves |
+| Machete | A knife about a foot long, carried under the shirt (Sachs) |
+| Whip, chili, dog | In the legend |
+
+## The legend
+
+- People of the plains told of *espantos*, ghosts, and feared them. Páez names the wandering ball of fire (1862).
+- El Silbón himself was first printed, as far as we found, in 1948 and 1950. Sources that date him to the 1800s don't say how they know.
+- In most versions he goes after drunkards and womanizers. The story warns; it doesn't celebrate drinking.
+
+## Still missing
+
+- A picture of Guanarito itself, or of women of the plains up close.
+- What people at a village dance in Portuguesa, in particular, wore and sang.
+- **Somebody from Venezuela, best from the plains, to look at all of this.** No reading replaces that.
