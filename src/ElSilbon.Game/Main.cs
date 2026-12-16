@@ -16,7 +16,7 @@ public partial class Main : Node
         }
         else if (options.Paint)
         {
-            await Studio.PaintAll(this);
+            await Studio.PaintAll(this, options.PaintOnly);
             GetTree().Quit(0);
         }
         else if (options.SpeedTestSeconds is not null)

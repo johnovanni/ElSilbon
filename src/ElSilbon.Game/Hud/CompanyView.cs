@@ -7,7 +7,7 @@ namespace ElSilbon.Game.Hud;
 /// <summary>What Juan carries, each with its key.</summary>
 public partial class BelongingsView : PanelContainer
 {
-    private readonly Label[] _lines = [.. Enumerable.Range(0, 4).Select(_ => Style.Text("", 26, Style.White))];
+    private readonly Label[] _lines = [.. Enumerable.Range(0, 5).Select(_ => Style.Text("", 26, Style.White))];
 
     public BelongingsView()
     {
@@ -20,10 +20,11 @@ public partial class BelongingsView : PanelContainer
 
     public void Show(Belongings have)
     {
-        Put(0, have.HasWhip, "1   WHIP", have.InHand == DefenseKind.Whip);
+        Put(0, true, have.HasWhip ? "1   WHIP" : "     NO WHIP", have.InHand == DefenseKind.Whip);
         Put(1, have.CatStrikes > 0, $"2   NINE TAILS: {have.CatStrikes}", have.InHand == DefenseKind.CatONineTails);
         Put(2, true, $"3   CHILI: {have.Chili}", false);
         Put(3, true, $"     AREPAS: {have.Arepas}", false);
+        Put(4, true, $"     BOLÍVARES: {have.Money}", false);
     }
 
     private void Put(int line, bool there, string words, bool inHand)
@@ -65,6 +66,8 @@ public partial class DogsView : PanelContainer
                 { State: DogState.Following, IsFallingBehind: true } => ("TIRED! DON'T RUN", Style.Warm),
                 { State: DogState.Following, Rested: > 0.02 } dog => ($"RESTED {dog.Rested * 100:0}%", Style.Pale),
                 { State: DogState.Following } => ("TIRED", Style.Pale),
+                { State: DogState.Riding } dog => (dog.IsTired ? $"RIDES, RESTED {dog.Rested * 100:0}%" : "RIDES WITH YOU", Style.Green),
+                { State: DogState.WaitsAhead } => ("WAITS IN NEXT VILLAGE", Style.Pale),
                 { State: DogState.LeftBehind } => ("LEFT BEHIND", Style.Warm),
                 _ => ("RAN OFF", Style.Warm),
             };

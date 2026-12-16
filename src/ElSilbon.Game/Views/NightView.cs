@@ -13,9 +13,11 @@ public partial class NightView : Node
     private readonly World _world;
     private readonly SilbonView _silbon = new();
     private readonly FiguresView _figures = new();
+    private readonly RidesView _rides = new();
     private double _sinceLooked = 99;
     private double _view = 250;
     private double _walked;
+    private double _swaying;
     private Vec2? _last;
     private Vec2 _lookedFrom;
     private double _lookedAsFar;
@@ -37,6 +39,7 @@ public partial class NightView : Node
 
         Scene.AddChild(new PlacesView { World = _world });
         Scene.AddChild(_figures);
+        Scene.AddChild(_rides);
         Scene.AddChild(_silbon);
     }
 
@@ -50,11 +53,21 @@ public partial class NightView : Node
             _walked += last.DistanceTo(now.Player);
         _last = now.Player;
         // The view dips a little with every step.
-        double dip = 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6));
-        Scene.LookFrom(now.Player, now.Heading, 1.65 - dip, now.Lift);
+        _swaying += dt;
+        (double eyes, double dip) = now.Riding?.Kind switch
+        {
+            RideKind.Horse => (2.35, 0.07 * Math.Abs(Math.Sin(_walked * Math.PI / 2.6))),
+            RideKind.Motorcycle => (1.4, 0.006 * Math.Sin(_walked * 2)),
+            RideKind.Bus => (2.1, 0.015 * Math.Sin(_walked * 0.4)),
+            _ => (1.65, 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6))),
+        };
+        Scene.LookFrom(now.Player, now.Heading, eyes - dip, now.Lift, Haze.Sway(now.Drunk, settled ? 1.6 : _swaying));
+        Scene.SetHaze(Haze.Of(now.Drunk));
+        SceneView.SetHeadlight(now.Riding?.Kind == RideKind.Motorcycle);
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null);
         _figures.Show(now.Dogs, now.Finds, now.Player, dt);
+        _rides.Show(now.Rides, now.Player, now.ViewDistance);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);

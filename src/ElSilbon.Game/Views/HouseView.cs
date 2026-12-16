@@ -9,6 +9,8 @@ public partial class HouseView : Node3D
 {
     // Each side has its own light, as if from the moon. That is what makes it look solid.
     private const float FrontLight = 1, RightLight = 0.82f, LeftLight = 0.66f, BackLight = 0.56f;
+    // Beyond the mist there is nothing to draw.
+    private const float SeenFrom = 330;
     private readonly Dictionary<string, ShaderMaterial> _paints;
 
     /// <param name="paints">Those already made. All houses share them.</param>
@@ -37,8 +39,12 @@ public partial class HouseView : Node3D
         Add("house-roof", 0.2f, [h, g, f, e]);
     }
 
+    private void Add(string picture, float light, Vector3[] corners) => AddChild(Side(picture, light, corners, _paints));
+
+    /// <summary>One flat side of something solid.</summary>
     /// <param name="corners">Seen from outside: along the bottom from left to right, and back along the top.</param>
-    private void Add(string picture, float light, Vector3[] corners)
+    /// <param name="paints">Those already made, to be shared.</param>
+    public static MeshInstance3D Side(string picture, float light, Vector3[] corners, Dictionary<string, ShaderMaterial>? paints = null)
     {
         Vector3 along = (corners[1] - corners[0]).Normalized();
         float wide = corners[0].DistanceTo(corners[1]), high = corners.Max(p => (p - corners[0]).Slide(along).Length());
@@ -53,8 +59,11 @@ public partial class HouseView : Node3D
                 surface.AddVertex(p);
             }
 
-        if (!_paints.TryGetValue(picture, out ShaderMaterial? paint))
-            _paints[picture] = paint = Space.Material("house", ("picture", Space.Picture(picture)));
-        AddChild(new MeshInstance3D { Mesh = surface.Commit(), MaterialOverride = paint });
+        ShaderMaterial? paint = null;
+        if (paints?.TryGetValue(picture, out paint) != true)
+            paint = Space.Material("house", ("picture", Space.Picture(picture)));
+        if (paints is not null)
+            paints[picture] = paint!;
+        return new MeshInstance3D { Mesh = surface.Commit(), MaterialOverride = paint, VisibilityRangeEnd = SeenFrom };
     }
 }

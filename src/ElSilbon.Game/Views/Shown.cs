@@ -21,6 +21,15 @@ public sealed record DogShown(string Name, int Look, DogState State, Vec2 Positi
         new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, dog.IsPointing) { Rested = dog.Rested, IsFallingBehind = dog.IsFallingBehind };
 }
 
+/// <summary>One horse, motorcycle or bus, as it is now.</summary>
+public sealed record RideShown(RideKind Kind, Vec2 Position, double Heading, double Speed = 0, bool IsThere = true);
+
+/// <summary>What Juan rides, as he sees it from the saddle or the seat.</summary>
+/// <param name="Ears">Where the horse's ears point, if it feels him: how far from straight ahead, to the right, in radians.</param>
+/// <param name="MetersLeft">Of fuel, or to the bus's last stop.</param>
+/// <param name="BrokenFor">Seconds until the bus goes on.</param>
+public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears = null, double MetersLeft = 0, double BrokenFor = 0, string Where = "", bool IsAfraid = false);
+
 /// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
 public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false);
@@ -43,6 +52,18 @@ public sealed record Shown(
     public IReadOnlyList<Find> Finds { get; init; } = [];
 
     public required Belongings Belongings { get; init; }
+
+    /// <summary>Those that Juan isn't on.</summary>
+    public IReadOnlyList<RideShown> Rides { get; init; } = [];
+
+    /// <summary>Null when he is on foot.</summary>
+    public RidingShown? Riding { get; init; }
+
+    /// <summary>How drunk Juan is, from 0 to 100.</summary>
+    public double Drunk { get; init; }
+
+    /// <summary>Points that are his, and party points that are still at risk.</summary>
+    public (int Safe, int Carried) Points { get; init; }
 
     /// <summary>What the E key does here.</summary>
     public string? Prompt { get; init; }
@@ -76,5 +97,16 @@ public sealed record Shown(
         Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded) : null,
         GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
         CanSendDogs = game.CanSendDogs,
+        Rides = [.. game.Rides.All.Where(r => !r.IsRidden).Select(r => new RideShown(r.Kind, r.Position, r.Heading, r.Speed, r.IsThere))],
+        Riding = game.Rides.Current switch
+        {
+            Horse horse => new(RideKind.Horse, horse.Speed, game.HorseEars is null ? null : Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading),
+                IsAfraid: game.Silbon.Position.DistanceTo(game.Player.Position) < game.Balance.HorseShiesDistance && game.HorseEars is not null),
+            Motorcycle motorcycle => new(RideKind.Motorcycle, motorcycle.Speed, MetersLeft: motorcycle.Fuel),
+            Bus bus => new(RideKind.Bus, bus.Speed, MetersLeft: bus.MetersLeft, BrokenFor: bus.BrokenFor, Where: game.World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant()),
+            _ => null,
+        },
+        Drunk = game.Drink.Level,
+        Points = (game.Score.Total, game.Score.Carried),
     };
 }

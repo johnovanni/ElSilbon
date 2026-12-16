@@ -6,7 +6,7 @@ namespace ElSilbon.Game.Hud;
 /// <summary>The map, held up in front of Juan while the night goes on. The scene shows through it.</summary>
 public partial class MapPanel : PanelContainer
 {
-    private readonly MapView _map = new() { Ground = 0.3f, CustomMinimumSize = new Vector2(1120, 480) };
+    private readonly MapView _map = new() { Ground = 0.3f, CustomMinimumSize = new Vector2(1120, 400) };
 
     public override void _Ready()
     {
@@ -20,7 +20,7 @@ public partial class MapPanel : PanelContainer
             8, _map,
             Style.Loose("Wide line: road.   Thin line: dark trail.   Dots: where you have been.   He is not on any map.", 26, Style.Pale, false),
             Style.Loose("The night goes on while you look.   M closes the map.", 28, Style.Whistle)));
-        Style.Pin(this, LayoutPreset.CenterTop, 164);
+        Style.Pin(this, LayoutPreset.CenterTop, 262);
     }
 
     public void Show(Shown now) => _map.Follow(now.World, now.Player, now.Heading, now.Route);

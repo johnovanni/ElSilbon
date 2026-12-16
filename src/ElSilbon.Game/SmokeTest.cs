@@ -12,7 +12,7 @@ namespace ElSilbon.Game;
 /// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
 public partial class SmokeTest : Node
 {
-    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "pause", "end-home", "end-captured", "end-dawn"];
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -20,16 +20,31 @@ public partial class SmokeTest : Node
     {
         try
         {
+            Say("CheckWords");
             await CheckWords();
+            Say("CheckNotices");
             await CheckNotices();
+            Say("CheckJourney");
             await CheckJourney();
+            Say("CheckVillage");
+            await CheckVillage();
+            Say("CheckRides");
+            await CheckRides();
+            Say("CheckMouse");
             await CheckMouse();
+            Say("CheckCapture");
             await CheckCapture();
+            Say("CheckKeys");
             await CheckKeys();
+            Say("CheckMapStopsNothing");
             await CheckMapStopsNothing();
+            Say("CheckShiftShortcuts");
             CheckShiftShortcuts();
+            Say("CheckSwitchingWindows");
             await CheckSwitchingWindows();
+            Say("CheckSounds");
             CheckSounds();
+            Say("CheckWholeNights");
             CheckWholeNights();
         }
         catch (Exception e)
@@ -42,6 +57,9 @@ public partial class SmokeTest : Node
         GD.Print($"SMOKE {(_failures.Count == 0 ? "OK" : "FAILED")}: {_checks} checks, {_failures.Count} failed, .NET {System.Environment.Version}");
         GetTree().Quit(_failures.Count == 0 ? 0 : 1);
     }
+
+    /// <summary>So that one can see how far it has come.</summary>
+    private void Say(string part) => GD.Print($"smoke: {part}, {_checks} checks and {_failures.Count} failed so far, {Time.GetTicksMsec() / 1000} s");
 
     private void Check(bool good, string what)
     {
@@ -68,11 +86,13 @@ public partial class SmokeTest : Node
             room.AddChild(menu);
             await Frames(3);
             CheckWordsIn(menu, name);
+            CheckNothingCovered(menu, name);
+            await Awake(menu);
             Check(menu.Buttons.Count > 0 && menu.Buttons[0].HasFocus(), $"{name}: the first choice is not ready for Enter");
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-motorcycle-him", "ride-bus-broken", "rides", "coins" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -174,6 +194,10 @@ public partial class SmokeTest : Node
         Check(journey.CurrentMenu is HowToPlayScreen, "How to play doesn't open by keys");
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is HowToFightScreen, "the page about fighting doesn't open by keys");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is HowToPartyScreen, "the page about parties doesn't open by keys");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is HowToFightScreen, "Esc doesn't lead back to the second page");
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is HowToPlayScreen, "Esc doesn't lead back to the first page");
         await Tap(Key.Escape);
@@ -182,6 +206,8 @@ public partial class SmokeTest : Node
         Check(journey.CurrentMenu is DifficultyScreen, "Start doesn't ask for the difficulty");
         await Tap(Key.Enter);
         await Settle(journey);
+        Check(journey.CurrentMenu is VillageScreen, "the night doesn't start at the party");
+        await WalkOn(journey);
         Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "the night doesn't start");
         await Tap(Key.M);
         Core.Game game = journey.Night!.Game;
@@ -258,6 +284,208 @@ public partial class SmokeTest : Node
         Check(ends[0] == ends[1], $"the map changes the night: {ends[0]} without it, {ends[1]} with it");
     }
 
+    /// <summary>Waits until a menu takes keys.</summary>
+    private async Task Awake(Menu menu)
+    {
+        ulong until = Time.GetTicksMsec() + 3000;
+        while (menu.Buttons[0].Disabled && Time.GetTicksMsec() < until)
+            await Frames(1);
+        await Frames(1);
+    }
+
+    /// <summary>Leaves the village on foot, by keys.</summary>
+    private async Task WalkOn(Journey journey)
+    {
+        var village = (VillageScreen)journey.CurrentMenu!;
+        await Awake(village);
+        village[VillageChoice.Walk].GrabFocus();
+        await Tap(Key.Enter);
+    }
+
+    /// <summary>T-VIL-10: everything in a village by arrow keys, Enter and mouse, with a pause and another window in between.</summary>
+    private async Task CheckVillage()
+    {
+        var journey = new Journey();
+        AddChild(journey);
+        await Settle(journey);
+        journey.AskDifficulty("jungle");
+        journey.StartNight();
+        await Settle(journey);
+        var village = (VillageScreen)journey.CurrentMenu!;
+        NightScreen night = journey.Night!;
+        Core.Game game = night.Game;
+        // Enter that is still down from the menu before chooses nothing.
+        await Tap(Key.Enter);
+        Check(game.Score.Carried == 0 && !night.Hud.Visible, "a key from the menu before buys a drink, or the signs of the road are still there");
+        await Awake(village);
+
+        // By arrow keys from one to the other.
+        await Tap(Key.Right);
+        Check(village[VillageChoice.Chili].HasFocus(), "Right doesn't lead from the party to the shop");
+        await Tap(Key.Down);
+        Check(village[VillageChoice.Whip].HasFocus(), "Down doesn't lead from chili to the whip");
+        await Tap(Key.Enter);
+        Check(game.Belongings is { HasWhip: true, Money: 25 } && village.Says == "THE WHIP IS YOURS" && night.Sounds.LastDeed is not null, $"Enter doesn't buy the whip: \"{village.Says}\"");
+        await Tap(Key.Enter);
+        Check(game.Belongings.Money == 25 && village.Says == "YOU HAVE A WHIP", $"a second whip: \"{village.Says}\"");
+        await Tap(Key.Right);
+        Check(GetViewport().GuiGetFocusOwner() is Button, "nothing is chosen any more");
+        await Click(village[VillageChoice.Drink], true);
+        Check(game.Score.Carried == 200 && game.Clock.Text == "7:20 PM" && village[VillageChoice.Drink].Text.Contains("+250"), "a click doesn't pour a drink");
+        CheckWordsIn(village, "village after a drink");
+
+        // The other window, and Esc.
+        night.Notification((int)NotificationWMWindowFocusOut);
+        await Frames(2);
+        Check(journey.CurrentMenu == village, "another window closes the village");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is PauseScreen, "Esc doesn't pause in the village");
+        await Tap(Key.Enter);
+        await Frames(3);
+        village = (VillageScreen)journey.CurrentMenu!;
+        Check(game.Score.Carried == 200, "a pause changes the village");
+        await Awake(village);
+
+        // The dance, by keys, with another window in the middle.
+        village[VillageChoice.Dance].GrabFocus();
+        await Tap(Key.Enter);
+        Check(game.Village!.Dance is not null, "the dance doesn't begin");
+        await Frames(2);
+        Check(village.Dance.Visible && !village[VillageChoice.Drink].IsVisibleInTree(), "the dance isn't shown");
+        CheckWordsIn(village, "dance");
+        bool away = false;
+        int pressed = 0;
+        village.SetProcess(false);
+        while (game.Village!.Dance is { } dance)
+        {
+            village._Process(1 / 60.0);
+            if (!away && dance.Time > 4.2)
+            {
+                away = true;
+                night.Notification((int)NotificationWMWindowFocusOut);
+                await Frames(2);
+                double time = dance.Time;
+                Check(journey.CurrentMenu is PauseScreen, "another window doesn't stop the dance");
+                await Frames(10);
+                Check(dance.Time == time, "the dance goes on in a pause");
+                journey.GoOn();
+                await Frames(3);
+                village = (VillageScreen)journey.CurrentMenu!;
+                village.SetProcess(false);
+                Check(game.Village.Dance == dance, "after the pause there is another dance");
+                continue;
+            }
+
+            if (dance.Steps.FirstOrDefault(s => s.Mark is null) is { } step && Math.Abs(step.At - dance.Time) < 0.06)
+            {
+                Key key = step.Key switch { Answer.StrikeLeft => pressed % 2 == 0 ? Key.Left : Key.A, Answer.StrikeRight => Key.Right, Answer.Duck => Key.S, _ => Key.Up };
+                await Tap(key);
+                pressed++;
+                village._Process(1 / 60.0);
+                Check(step.Mark == DanceMark.Great && village.Dance.How.StartsWith("¡ESO!", StringComparison.Ordinal), $"step {pressed} is {step.Mark}, and says \"{village.Dance.How}\"");
+            }
+        }
+
+        village.SetProcess(true);
+        await Frames(3);
+        Check(pressed >= 11 && game.Score.Carried >= 200 + 11 * 25, $"{pressed} steps gave {game.Score.Carried - 200} points");
+        Check(village[VillageChoice.Dance].IsVisibleInTree() && village.Says.StartsWith("THE DANCE IS OVER", StringComparison.Ordinal), $"after the dance it says \"{village.Says}\"");
+
+        // By bus to the next one, and in again with E.
+        await Awake(village);
+        village[VillageChoice.Bus].GrabFocus();
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is null && game.Rides.Current is Bus && night.Hud.Visible, "the bus doesn't leave");
+        night.SetProcess(false);
+        night._Process(0.1);
+        Check(night.Hud.Notice.Contains("THE BUS LEAVES FOR"), $"nothing says that the bus leaves: \"{night.Hud.Notice}\"");
+        Check(night.Sounds.Engine.Stream == night.Sounds.SoundCalled("bus"), "the bus makes no sound");
+        while (game.Rides.Current is Bus && game.Status == GameStatus.Playing)
+            night._Process(0.1);
+        for (int i = 0; i < 3; i++)
+            night._Process(0.1);
+        Check(night.Hud.Notice.Contains("PARTY POINTS ARE SAFE NOW"), $"nothing says that the points are safe: \"{night.Hud.Notice}\"");
+        await Tap(Key.E);
+        night._Process(0.1);
+        night._Process(0.1);
+        await Frames(2);
+        Check(journey.CurrentMenu is VillageScreen && game.Village?.Index == 1, "E doesn't stop in the next village");
+
+        // Dawn at the bar.
+        village = (VillageScreen)journey.CurrentMenu!;
+        game.Clock.Spend(615 - game.Clock.Minutes);
+        await Awake(village);
+        night.SetProcess(true);
+        village[VillageChoice.Drink].GrabFocus();
+        await Tap(Key.Enter);
+        await Frames(5);
+        Check(journey.CurrentMenu is EndScreen && game.Status == GameStatus.Dawn, "dawn in a village doesn't end the night");
+        journey.QueueFree();
+        await Frames(2);
+    }
+
+    /// <summary>T-MOV-13: each ride through the real screens, on and off, with its picture, words and sound.</summary>
+    private async Task CheckRides()
+    {
+        foreach (VillageChoice ride in new[] { VillageChoice.Horse, VillageChoice.Motorcycle, VillageChoice.Bus })
+        {
+            NightScreen night;
+            for (int i = 0; ; i++)
+            {
+                night = new NightScreen(new GameOptions($"smoke {i}", Difficulty.Normal, SilbonOn: false));
+                if (night.Game.Village![ride].WhyNot is null)
+                    break;
+                night.Free();
+            }
+
+            AddChild(night);
+            night.SetProcess(false);
+            Core.Game game = night.Game;
+            game.Village!.Choose(ride);
+            night._Process(0.1);
+            Check(night.Hud.RideWords.Words != "" && night.Hud.Notice != "", $"{ride}: nothing says that Juan rides");
+            AudioStream? engine = ride switch { VillageChoice.Motorcycle => night.Sounds.SoundCalled("motorcycle"), VillageChoice.Bus => night.Sounds.SoundCalled("bus"), _ => null };
+            Check(night.Sounds.Engine.Playing == (engine is not null) && (engine is null || night.Sounds.Engine.Stream == engine), $"{ride}: the wrong engine runs");
+            Check(night.Sounds.Engine.VolumeDb < -30, "an engine is loud");
+            for (int i = 0; i < 200; i++)
+            {
+                Vec2 here = game.Player.Position;
+                double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 18).Place) - game.Player.Heading);
+                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+                night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+                night._Process(0.1);
+            }
+
+            await Frames(1);
+            CheckWordsIn(night.Hud, $"{ride}");
+            CheckNothingCovered(night.Hud, $"{ride}");
+            night.Stop();
+            Check(!night.Sounds.Engine.Playing, $"{ride}: the engine runs in a pause");
+            night.GoOn();
+            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
+            night._Process(0.1);
+            Check(game.Rides.Current is null && night.Hud.RideWords.Words == "" && !night.Sounds.Engine.Playing, $"{ride}: E doesn't get off");
+            night._Process(0.1);
+            if (ride != VillageChoice.Bus)
+                Check(game.Prompt?.StartsWith("E   GET ON", StringComparison.Ordinal) == true, $"{ride}: it doesn't wait");
+            night.QueueFree();
+            await Frames(2);
+        }
+
+        // The ears follow him all the way round.
+        var view = new RideView();
+        AddChild(view);
+        foreach (double ears in new[] { 0.0, 1.5, 3.0, -3.0, -1.5 })
+        {
+            for (int i = 0; i < 60; i++)
+                view.Show(new RidingShown(RideKind.Horse, 5, ears), 1 / 60.0, false);
+            Check(Math.Abs(Vec2.WrapAngle(view.EarsTurned - ears)) < 0.01, $"the ears point {view.EarsTurned:0.0} and not {ears:0.0}");
+        }
+
+        view.QueueFree();
+        await Frames(2);
+    }
+
     private async Task Click(Button button, bool moveFirst)
     {
         Vector2 at = button.GetViewport().GetFinalTransform() * button.GetGlobalRect().GetCenter();
@@ -321,7 +549,7 @@ public partial class SmokeTest : Node
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
         while (!until() && night.Game.Status == GameStatus.Playing)
         {
-            if (takes && night.Game.Prompt is not null)
+            if (takes && night.Game.Prompt is { } prompt && !prompt.Contains("STOP IN"))
                 night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
             Vec2 here = night.Game.Player.Position;
             double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
@@ -606,7 +834,7 @@ public partial class SmokeTest : Node
         Input.FlushBufferedEvents();
         Check(journey.IsBusy && journey.GetChildren().OfType<Veil>().Any(), "nothing shows at once that the click was taken");
         await Settle(journey);
-        Check(journey.CurrentMenu is null && journey.Night is { Game.Paused: false }, "one click on Normal isn't enough when the mouse hasn't moved");
+        Check(journey.CurrentMenu is VillageScreen { Says: var says } && says.StartsWith("Your friend", StringComparison.Ordinal), "one click on Normal isn't enough when the mouse hasn't moved, or it chooses something in the village");
         Check(!journey.GetChildren().OfType<Veil>().Any(), "the waiting words stay");
         journey.ShowTitle();
         await Settle(journey);
@@ -663,6 +891,8 @@ public partial class SmokeTest : Node
         File.Copy(Path.Combine(ours, "step-road-1.wav"), Path.Combine(folder, "whistle-1.wav"));
         File.WriteAllText(Path.Combine(folder, "whistle-2.wav"), new string('x', 500));
         File.WriteAllBytes(Path.Combine(folder, "whistle-3.wav"), []);
+        foreach (string name in new[] { "hoof-1", "hoof-2", "coin", "glass", "stamp", "motorcycle", "bus" })
+            Check(File.Exists(Path.Combine(ours, name + ".wav")), $"there is no sound {name}");
         var sounds = new SoundPlayer(folder);
         AddChild(sounds);
         GameBalance b = GameBalance.For(Difficulty.Normal);
@@ -705,16 +935,35 @@ public partial class SmokeTest : Node
     /// <summary>Walks whole nights through the real screens, as fast as they go, to find anything that breaks on the way.</summary>
     private void CheckWholeNights()
     {
-        foreach ((string word, Difficulty difficulty) in new[] { ("1", Difficulty.Easy), ("jungle", Difficulty.Normal), ("ñ", Difficulty.Hard) })
+        foreach (GameOptions options in new[]
+                 {
+                     GameOptions.Short("1", Difficulty.Easy, silbonOn: false), GameOptions.Short("jungle", Difficulty.Normal), GameOptions.Short("ñ", Difficulty.Hard),
+                     new GameOptions("1", Difficulty.Easy, SilbonOn: false), new GameOptions("jungle", Difficulty.Normal), new GameOptions("luna", Difficulty.Hard),
+                 })
         {
-            var night = new NightScreen(GameOptions.Short(word, difficulty, silbonOn: word != "1"));
+            string word = options.SeedText;
+            var night = new NightScreen(options);
             bool ended = false;
             string told = "";
             night.Ended += () => ended = true;
-            AddChild(night);
-            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
-            for (int i = 0; i < 12_000 && !ended; i++)
+            // Every village is tried, and every ride.
+            int stops = 0;
+            night.VillageWanted += () =>
             {
+                VillageStop village = night.Game.Village!;
+                village.Choose(VillageChoice.Drink);
+                foreach (VillageChoice ride in new[] { VillageChoice.Motorcycle, VillageChoice.Horse, VillageChoice.Bus, VillageChoice.Walk }.Skip(stops++ % 2))
+                    if (night.Game.Village is not null)
+                        village.Choose(ride);
+                night.GoOn();
+            };
+            AddChild(night);
+            var stoppedIn = new HashSet<string>();
+            for (int i = 0; i < 40_000 && !ended; i++)
+            {
+                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+                if (night.Game.Prompt?.StartsWith("E   STOP IN", StringComparison.Ordinal) == true && stoppedIn.Add(night.Game.Prompt))
+                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
                 Vec2 here = night.Game.Player.Position;
                 double off = Vec2.WrapAngle(here.HeadingTo(night.Game.World.Ahead(here, 14).Place) - night.Game.Player.Heading);
                 night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
@@ -723,8 +972,9 @@ public partial class SmokeTest : Node
             }
 
             Check(ended, $"the night \"{word}\" never ended");
-            Check(word != "1" || told.Contains($"{night.Game.World.Places[1].Name}. You are safe among the lamps."), "nothing on screen says that the village is safe");
-            Check(word != "1" || night.Game.Status == GameStatus.Home, "nobody hunted, and still Juan didn't get home");
+            Check(options.SilbonOn || told.Contains($"{night.Game.World.Places[1].Name}. You are safe among the lamps."), "nothing on screen says that the village is safe");
+            Check(options.SilbonOn || night.Game.Status == GameStatus.Home, "nobody hunted, and still Juan didn't get home");
+            Check(options is not { StartsAtParty: true, SilbonOn: false } || (stops >= 4 && night.Game.Score.Total > 5000), $"a whole night with {stops} stops gave {night.Game.Score.Total} points");
             night.QueueFree();
         }
     }
@@ -798,6 +1048,7 @@ public partial class SmokeTest : Node
         journey.AskDifficulty("1");
         journey.StartNight();
         await Settle(journey);
+        await WalkOn(journey);
         NightScreen night = journey.Night!;
         Vec2 start = night.Game.Player.Position;
         await Press(Key.W);

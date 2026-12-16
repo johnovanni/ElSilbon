@@ -26,6 +26,12 @@ public partial class HudView : CanvasLayer
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
     private readonly FightView _fight = new() { Visible = false };
+    private readonly RideView _ride = new();
+    private readonly RidePanel _ridePanel = new() { Visible = false };
+    private readonly Label _points = Style.Text("", 28, Style.White);
+    private readonly Label _carried = Style.Text("", 28, Style.Whistle);
+    private readonly Label _drunkWord = Style.Text("", 28, Style.Whistle);
+    private readonly ProgressBar _drunk = new() { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
     private readonly Control _walking = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private readonly List<Message> _messages = [];
 
@@ -41,22 +47,25 @@ public partial class HudView : CanvasLayer
         _walking.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         all.AddChild(_walking);
         // Under everything else, so that no sign of him is ever covered.
+        _walking.AddChild(_ride);
         _walking.AddChild(_map);
         _walking.AddChild(_band);
         _walking.AddChild(_notes);
 
-        _home.HorizontalAlignment = _time.HorizontalAlignment = HorizontalAlignment.Left;
+        _home.HorizontalAlignment = _time.HorizontalAlignment = _points.HorizontalAlignment = _carried.HorizontalAlignment = HorizontalAlignment.Left;
         var line = new HBoxContainer();
         line.AddThemeConstantOverride("separation", 20);
         line.AddChild(_arrow);
-        line.AddChild(Style.Column(0, _home, _time));
+        line.AddChild(Style.Column(0, _home, _time, _points, _carried));
         PanelContainer left = Style.Box(), right = Style.Box();
         left.AddChild(line);
-        right.AddChild(Style.Column(6, _breathWord, _breath));
+        right.AddChild(Style.Column(6, _breathWord, _breath, _drunkWord, _drunk));
+        _drunk.AddThemeStyleboxOverride("fill", Style.Bar(Style.Whistle));
+        _drunk.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _breath.AddThemeStyleboxOverride("fill", Style.Bar(Style.Green));
         _breath.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _hidden.AddChild(_hiddenWords);
-        _walking.AddChild(Style.Holder(Control.LayoutPreset.TopLeft, 44, 14, left, _dogs));
+        _walking.AddChild(Style.Holder(Control.LayoutPreset.TopLeft, 44, 14, left, _ridePanel, _dogs));
         _walking.AddChild(Style.Holder(Control.LayoutPreset.TopRight, 44, 14, right, _belongings));
         _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 44, 0, _hidden));
         _notice.AddChild(_noticeWords);
@@ -68,6 +77,10 @@ public partial class HudView : CanvasLayer
     public void Hear(WhistleNote note) => _notes.Add(note);
 
     public FightView Fight => _fight;
+
+    public RideView Ride => _ride;
+
+    public RidePanel RideWords => _ridePanel;
 
     public bool IsMapOpen
     {
@@ -122,9 +135,17 @@ public partial class HudView : CanvasLayer
         _walking.Visible = now.Fight is null;
         if (now.Fight is not null)
             IsMapOpen = false;
+        _points.Text = $"POINTS {now.Points.Safe:N0}";
+        _carried.Visible = now.Points.Carried > 0;
+        _carried.Text = $"CARRYING {now.Points.Carried:N0}, NOT SAFE YET";
+        _drunk.Visible = _drunkWord.Visible = now.Drunk >= 1;
+        _drunk.Value = now.Drunk;
+        _drunkWord.Text = now.Drunk > 60 ? $"VERY DRUNK {now.Drunk:0}" : now.Drunk >= 30 ? $"DRUNK {now.Drunk:0}" : $"TIPSY {now.Drunk:0}";
+        _ride.Show(now.Riding, dt, settled);
+        _ridePanel.Show(now.Riding);
         _belongings.Show(now.Belongings);
         _dogs.Show(now);
-        _caption.Say(now.Caption, now.Prompt);
+        _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind);
         _band.Show(now.Whistle, dt, settled);
         if (settled)
             _notes.AddAll(now.Whistle);

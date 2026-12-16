@@ -73,6 +73,7 @@ public partial class Journey : Node
     {
         var night = new NightScreen(new GameOptions(_word, _difficulty));
         night.PauseWanted += Pause;
+        night.VillageWanted += OpenVillage;
         night.Ended += () => Open(new EndScreen(night.Game, _word, StartNight, () =>
         {
             (_typed, _word) = ("", NewWord());
@@ -94,6 +95,12 @@ public partial class Journey : Node
         Night?.GoOn();
     }
 
+    private void OpenVillage()
+    {
+        NightScreen night = Night!;
+        Open(new VillageScreen(night.Game, GoOn, night.Sounds.Do) { Back = () => Pause("") });
+    }
+
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is not InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.F11 })
@@ -106,8 +113,10 @@ public partial class Journey : Node
 
     private void ShowHowToPlay(Action done)
     {
-        void Back() => ShowHowToPlay(done);
-        Open(new HowToPlayScreen(() => Open(new HowToFightScreen(Back) { Back = Back }), done) { Back = done });
+        void First() => Open(new HowToPlayScreen(Second, done) { Back = done });
+        void Second() => Open(new HowToFightScreen(Third, First) { Back = First });
+        void Third() => Open(new HowToPartyScreen(Second) { Back = Second });
+        First();
     }
 
     private void Quit() => GetTree().Quit();

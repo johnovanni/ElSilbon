@@ -34,6 +34,11 @@ public partial class NightScreen(GameOptions options) : Node
 
     public event Action? Ended;
 
+    /// <summary>Juan has stopped in a village.</summary>
+    public event Action? VillageWanted;
+
+    private bool _isInVillage;
+
     public override void _Ready()
     {
         _view = new NightView(Game.World, Game.Jungle);
@@ -42,6 +47,12 @@ public partial class NightScreen(GameOptions options) : Node
         AddChild(_hud);
         _view.Scene.AddChild(_sounds);
         GoOn();
+        if (Game.Village is null)
+            return;
+        // One look at the night, so that everything in it is made before it is needed.
+        Shown first = Shown.From(Game);
+        _view.Show(first, 0.01);
+        _hud.Show(first, 0.01);
     }
 
     /// <summary>Stops the night. Any key held down is let go.</summary>
@@ -50,6 +61,7 @@ public partial class NightScreen(GameOptions options) : Node
         Game.Paused = true;
         Keys.Forget();
         _hud.Visible = false;
+        _sounds.Quiet();
     }
 
     public void GoOn()
@@ -57,6 +69,7 @@ public partial class NightScreen(GameOptions options) : Node
         Keys.Forget();
         Game.Paused = false;
         _hud.Visible = true;
+        _isInVillage = false;
         ShowPointer();
     }
 
@@ -76,7 +89,7 @@ public partial class NightScreen(GameOptions options) : Node
             return;
         }
 
-        if (Game.Paused || _ended)
+        if (Game.Paused || _ended || Game.Village is not null)
             return;
         Keys.Notice(e, Game.Fight is null ? null : GetViewport().GetVisibleRect().Size);
         if (e is not InputEventKey { Pressed: true, Echo: false } key)
@@ -95,7 +108,7 @@ public partial class NightScreen(GameOptions options) : Node
 
     public override void _Notification(int what)
     {
-        if (what == NotificationWMWindowFocusOut && !Game.Paused && !_ended)
+        if (what == NotificationWMWindowFocusOut && !Game.Paused && !_ended && Game.Village is null or { Dance: not null })
             PauseWanted?.Invoke("You went to another window, so the night waited for you.");
     }
 
@@ -118,6 +131,19 @@ public partial class NightScreen(GameOptions options) : Node
         // A pause stops the messages too.
         if (Game.Paused)
             return;
+        if (Game.Village is not null)
+        {
+            // Its own screen is open, and the night waits.
+            if (_isInVillage)
+                return;
+            _isInVillage = true;
+            Keys.Forget();
+            (_hud.Visible, _hud.IsMapOpen) = (false, false);
+            _sounds.Quiet();
+            VillageWanted?.Invoke();
+            return;
+        }
+
         Game.Advance(delta, Keys.Read());
         foreach (GameEvent e in Game.TakeEvents())
         {
@@ -132,13 +158,14 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Tell(e.Caption!, 2.5, isRefusal: true);
             else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
                 continue; // It is drawn, with its name.
-            else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway)
+            else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway or RideDid)
                 _hud.Tell(e.Caption!, e is DogsChanged { News: DogNews.Tired, CanRest: true } ? 9 : HudView.NoticeSeconds, matters: e is DrivenAway);
         }
 
         if (HasPointer != Game.Fight is not null)
             ShowPointer();
         Shown now = Shown.From(Game);
+        _sounds.Run(now.Riding);
         _view.Show(now, delta);
         _hud.Show(now, delta);
         if (Game.Status == GameStatus.Playing || _ended)

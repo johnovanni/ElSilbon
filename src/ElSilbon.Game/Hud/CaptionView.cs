@@ -11,7 +11,8 @@ public partial class CaptionView : VBoxContainer
     private readonly Label _rule = Style.Text("Quiet means close", 30, Style.White);
     private readonly PanelContainer _prompt = Style.Box(40, 8);
     private readonly Label _promptWords = Style.Text("", 38, Style.Green);
-    private readonly Label _keys = Style.Text("W or ↑ walk     S or ↓ back     A D or ← → or mouse turn     Shift run     Space strike     M map     Esc pause", 26, Style.Pale, false);
+    private const string OnFoot = "W or ↑ walk     S or ↓ back     A D or ← → or mouse turn     Shift run     Space strike     M map     Esc pause";
+    private readonly Label _keys = Style.Text(OnFoot, 26, Style.Pale, false);
 
     public override void _Ready()
     {
@@ -34,8 +35,17 @@ public partial class CaptionView : VBoxContainer
     }
 
     /// <param name="prompt">What the E key does here, if it does anything.</param>
-    public void Say(CaptionText caption, string? prompt = null)
+    /// <param name="riding">What Juan rides. It has its own keys.</param>
+    public void Say(CaptionText caption, string? prompt = null, RideKind? riding = null)
     {
+        string keys = riding switch
+        {
+            null => OnFoot,
+            RideKind.Bus => "A D or ← → or mouse look about     E get off     M map     Esc pause",
+            _ => "W or ↑ ride     S or ↓ back     A D or ← → or mouse turn     E get off     M map     Esc pause",
+        };
+        if (_keys.Text != keys)
+            _keys.Text = keys;
         (_promptWords.Text, _prompt.Visible) = (prompt ?? "", prompt is not null);
         (_main.Text, _main.Visible) = (caption.Main, caption.Main != "");
         (_detail.Text, _detail.Visible) = (caption.Detail, caption.Detail != "");

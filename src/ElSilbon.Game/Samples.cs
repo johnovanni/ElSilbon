@@ -71,6 +71,21 @@ public static class Samples
             return At(way, along - 5, view: isMain ? 250 : 120) with { Prompt = prompt, Whistle = default, Caption = CaptionText.None };
         }
 
+        Shown Drunk(Shown now, int much) => now with { Drunk = much, Points = (700, 750) };
+
+        Shown Engine(Shown now, Direction? shows) => now with { Riding = new(RideKind.Motorcycle, 18, MetersLeft: 1240), Whistle = default, Caption = Captions.Engine(shows) };
+
+        // All three beside the road, turned this way.
+        static Shown WithRides(Shown now, double turned = 1.1)
+        {
+            Vec2 Near(double ahead, double right) => now.Player + Vec2.FromHeading(now.Heading) * ahead + Vec2.FromHeading(now.Heading + Math.PI / 2) * right;
+            return now with
+            {
+                Rides = [new(RideKind.Horse, Near(7, -2.6), now.Heading + turned), new(RideKind.Motorcycle, Near(6, 1.2), now.Heading + turned), new(RideKind.Bus, Near(24, 2.5), now.Heading + turned - 0.8)],
+                Prompt = "E   GET ON THE MOTORCYCLE",
+            };
+        }
+
         // Among the houses, looking along the ring of them.
         Shown Beside(RoadPath way, Vec2 village)
         {
@@ -121,6 +136,19 @@ public static class Samples
             {
                 Cover = Cover.Hidden, Caption = Captions.Whistle(new(WhistleLevel.Silent, Direction.Ahead, 0.2, 0), Direction.Behind, false, Difficulty.Normal, hidden: true),
             },
+            "coins" => Before(game.Finds.First(f => f.Kind == FindKind.Coins && world.NearestWay(f.Position).IsMain).Position, "E   PICK UP THE 4 COINS"),
+            "drunk-40" or "drunk-60" or "drunk-80" => Drunk(AheadOnRoad(75), int.Parse(scene[6..], System.Globalization.CultureInfo.InvariantCulture)),
+            "drunk-village" => Drunk(At(first.Main, first.Main.Length - 48), 65),
+            "ride-horse" => At(main, onRoad) with { Riding = new(RideKind.Horse, 10) },
+            "ride-horse-right" => At(main, onRoad, his: 180, hisBearing: 1.3) with { Riding = new(RideKind.Horse, 10, 1.3) },
+            "ride-horse-behind" => At(main, onRoad, his: 50, hisBearing: 2.9) with { Riding = new(RideKind.Horse, 0, 2.9, IsAfraid: true) },
+            "ride-motorcycle" => Engine(At(main, onRoad), null),
+            "ride-motorcycle-him" => Engine(AheadOnRoad(60), Direction.Ahead),
+            "ride-bus" => At(main, onRoad) with { Riding = new(RideKind.Bus, 14, MetersLeft: 640, Where: "EL SAMÁN") },
+            "ride-bus-broken" => At(main, onRoad, his: 150, hisBearing: 0.3) with { Riding = new(RideKind.Bus, MetersLeft: 640, BrokenFor: 31, Where: "EL SAMÁN"), Prompt = "E   GET OFF THE BUS (IT GOES ON IN 31 SECONDS)" },
+            "rides" => WithRides(At(main, onRoad)),
+            "rides-behind" => WithRides(At(main, onRoad), Math.PI * 0.8),
+            "map-long" => Shown.From(InVillage(2)),
             "map" => Shown.From(Halfway()),
             "map-near" => AheadOnRoad(14),
             _ => null,
@@ -158,13 +186,42 @@ public static class Samples
             "title" => new TitleScreen("", _ => { }, _ => { }, Nothing),
             "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
             "howto" => new HowToPlayScreen(Nothing, Nothing) { Back = Nothing },
-            "howto-fight" => new HowToFightScreen(Nothing) { Back = Nothing },
+            "howto-fight" => new HowToFightScreen(Nothing, Nothing) { Back = Nothing },
+            "howto-party" => new HowToPartyScreen(Nothing) { Back = Nothing },
+            "party" => new VillageScreen(InVillage(0), Nothing) { Back = Nothing },
+            "party-late" => new VillageScreen(InVillage(3), Nothing) { Back = Nothing },
+            "dance" => new VillageScreen(InVillage(0, true), Nothing) { Back = Nothing },
             "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
             "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
             "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),
             "end-dawn" => new EndScreen(Ended(GameStatus.Dawn), Seed, Nothing, Nothing, Nothing),
             _ => null,
         };
+    }
+
+    /// <summary>A night that has come to this village, by bus, with something to drink in each.</summary>
+    private static Core.Game InVillage(int village, bool dances = false)
+    {
+        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, SilbonOn: false));
+        game.Belongings.AddMoney(village * 8);
+        for (int i = 0; i < village; i++)
+        {
+            game.Village!.Choose(VillageChoice.Drink);
+            game.Village!.Choose(VillageChoice.Bus);
+            while (game.Village is null && game.Status == GameStatus.Playing)
+                game.Advance(0.05, new PlayerInput(0, 0, 0, false, game.Rides.Current is null ? PlayerActions.Use : PlayerActions.None));
+        }
+
+        if (village > 0)
+            game.Village!.Choose(VillageChoice.Drink);
+        if (dances)
+        {
+            game.Village!.Choose(VillageChoice.Dance);
+            for (int i = 0; i < 60 * 3.6; i++)
+                game.Village!.StepDance(1 / 60.0, PlayerActions.None);
+        }
+
+        return game;
     }
 
     private static Core.Game Halfway()

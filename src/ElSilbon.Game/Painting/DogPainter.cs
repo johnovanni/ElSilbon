@@ -26,8 +26,7 @@ public static class DogPainter
         new(new("#1d2750"), new("#9cbcff"), new("#7f9fe6"), new("#141b3a"), new("#ffd94a")),
     ];
 
-    /// <summary>From straight behind it, through its right side, to straight before it. The other side is the same in a mirror.</summary>
-    public const int Views = 9;
+    public const int Views = SolidPainter.Views;
 
     /// <summary>The picture of a dog that looks this way.</summary>
     /// <param name="turned">How far its nose is turned from straight away from the eye, in radians. To the right is more than 0.</param>
@@ -36,9 +35,7 @@ public static class DogPainter
     {
         if (pose == DogPose.Lunge)
             return (NameOf(look, pose, 0), turned < 0);
-        int view = (int)Math.Round(Math.Abs(turned) / Math.PI * (Views - 1));
-        // Straight from behind or before there is no left or right, and a hair's breadth must not turn the picture over.
-        return (NameOf(look, pose, view), turned < 0 && view is > 0 and < Views - 1);
+        return SolidPainter.Seen($"dog-{look}-{pose.ToString().ToLowerInvariant()}", turned);
     }
 
     public static string NameOf(int look, DogPose pose, int view = 0) =>
@@ -51,7 +48,7 @@ public static class DogPainter
         if (pose == DogPose.Lunge)
             Lunge(c, Coats[look]);
         else
-            new Body(c, Coats[look], Mathf.Pi * view / (Views - 1)).Paint(pose);
+            new Body(c, Coats[look], SolidPainter.TurnOf(view)).Paint(pose);
     }
 
     private static void Lunge(Canvas c, Coat coat)
@@ -72,21 +69,8 @@ public static class DogPainter
         c.DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>
-    /// A dog in space: forward, to its right and up, in the picture's own units. It is seen from one direction, and what is farther away is painted first.
-    /// </summary>
-    /// <param name="turn">From 0, seen from behind, to half a circle, seen from before.</param>
-    private sealed class Body(Canvas c, Coat coat, float turn)
+    private sealed class Body(Canvas c, Coat coat, float turn) : SolidPainter(c, coat.Line, new Vector2(320, 485), turn)
     {
-        private const float Edge = 6;
-        private readonly float _sin = Mathf.Sin(turn), _cos = Mathf.Cos(turn);
-        private readonly List<(float Depth, Action Light, Action Paint)> _parts = [];
-
-        private Vector2 On(Vector3 p) => new(320 + p.X * _sin + p.Y * _cos, 485 - p.Z - Depth(p) * 0.04f);
-
-        /// <summary>How far away a point is. The eye looks down a little, so what is farther stands higher.</summary>
-        private float Depth(Vector3 p) => p.X * _cos - p.Y * _sin;
-
         public void Paint(DogPose pose)
         {
             Vector3 neck, head;
@@ -103,7 +87,7 @@ public static class DogPainter
 
                 Tail(new(-118, 0, 40), new(-176, 20, 14), new(-206, 64, 30));
                 (neck, head) = (new(30, 0, 228), new(70, 0, 336));
-                Spots(new(-30, 0, 144), new(104, 64, 62), 0.95f);
+                Spots(coat.Dots, new(-30, 0, 144), new(104, 64, 62), 0.95f);
             }
             else
             {
@@ -125,49 +109,22 @@ public static class DogPainter
                     Tail(new(-166, 0, 256), new(-226, 0, 290), new(-232, 0, 378));
                 (neck, head) = (new(105, 0, 250), points ? new(184, 0, 306) : new(176, 0, 336));
                 nod = points ? -4 : 0;
-                Spots(new(-12, 0, back), new(128, 58, 58), 1);
+                Spots(coat.Dots, new(-12, 0, back), new(128, 58, 58), 1);
             }
 
             Limb(coat.Body, 92, 72, neck, neck.Lerp(head, 0.5f) + new Vector3(6, 0, 4), head);
             Face(head, nod);
-            // The light edge goes behind all of it first, so that the parts grow together.
-            foreach ((_, Action light, _) in _parts)
-                light();
-            foreach ((_, _, Action paint) in _parts.OrderByDescending(p => p.Depth))
-                paint();
+            PaintParts();
         }
 
         /// <summary>The legs on the far side are darker.</summary>
-        private Color Shade(int side) => side * _sin < -0.3f ? coat.Body.Darkened(0.3f) : coat.Body.Darkened(_sin < 0.3f ? 0.12f : 0);
-
-        private void Add(float depth, Action light, Action paint) => _parts.Add((depth, light, paint));
-
-        private void Limb(Color color, float thick, float thin, Vector3 from, Vector3 bend, Vector3 to) =>
-            Add((Depth(from) + Depth(bend) + Depth(to)) / 3,
-                () => c.Limb(coat.Line, thick + 2 * Edge, thin + 2 * Edge, On(from), On(bend), On(to)),
-                () => c.Limb(color, thick, thin, On(from), On(bend), On(to)));
+        private Color Shade(int side) => side * Sin < -0.3f ? coat.Body.Darkened(0.3f) : coat.Body.Darkened(Sin < 0.3f ? 0.12f : 0);
 
         private void Tail(Vector3 from, Vector3 bend, Vector3 to) =>
             Add((Depth(from) + Depth(to)) / 2 - 20, () => { }, () =>
             {
-                c.Limb(coat.Line, 32, 17, On(from), On(bend), On(to));
-                c.Limb(coat.Body, 22, 8, On(from), On(bend), On(to));
-            });
-
-        /// <summary>Dots all over an egg, as far as they can be seen from here.</summary>
-        private void Spots(Vector3 middle, Vector3 half, float share) =>
-            Add(Depth(middle) - 45, () => { }, () =>
-            {
-                const int many = 90;
-                for (int i = 0; i < many; i++)
-                {
-                    // Evenly over a ball, and then stretched.
-                    float up = 1 - 2 * (i + 0.5f) / many, round = Mathf.Sqrt(1 - up * up), a = i * 2.4f;
-                    var way = new Vector3(round * Mathf.Cos(a), round * Mathf.Sin(a), up);
-                    Vector3 outward = new Vector3(way.X / half.X, way.Y / half.Y, way.Z / half.Z).Normalized();
-                    if (Depth(outward) < -0.35f && way.Z > -0.75f)
-                        c.Dot(On(middle + way * half * 0.9f * share).X, On(middle + way * half * 0.9f * share).Y, 4 + i % 3 * 2.2f, coat.Dots);
-                }
+                C.Limb(coat.Line, 32, 17, On(from), On(bend), On(to));
+                C.Limb(coat.Body, 22, 8, On(from), On(bend), On(to));
             });
 
         private void Face(Vector3 at, float nod)
@@ -177,17 +134,17 @@ public static class DogPainter
             // Round for the head, with an edge of its own: seen from before, it stands against the chest.
             Add(near, () => { }, () =>
             {
-                c.Dot(On(at).X, On(at).Y, 54, coat.Line);
-                c.Dot(On(at).X, On(at).Y, 49, coat.Body);
+                C.Dot(On(at).X, On(at).Y, 54, coat.Line);
+                C.Dot(On(at).X, On(at).Y, 49, coat.Body);
             });
-            Add(near + (_cos < 0 ? -20 : 20) + 0.1f * Depth(nose), () => { }, () =>
+            Add(near + (Cos < 0 ? -20 : 20) + 0.1f * Depth(nose), () => { }, () =>
             {
-                c.Limb(coat.Line, 60, 48, On(root), On(root.Lerp(nose, 0.5f)), On(nose));
-                c.Limb(coat.Body, 50, 38, On(root), On(root.Lerp(nose, 0.5f)), On(nose));
+                C.Limb(coat.Line, 60, 48, On(root), On(root.Lerp(nose, 0.5f)), On(nose));
+                C.Limb(coat.Body, 50, 38, On(root), On(root.Lerp(nose, 0.5f)), On(nose));
                 // The edge between the muzzle and the head is only wanted from before.
-                if (_cos > -0.6f)
-                    c.Dot(On(at).X, On(at).Y, 48, coat.Body);
-                c.Dot(On(nose).X + 12 * _sin, On(nose).Y - 4, 13, new Color("#120c14"));
+                if (Cos > -0.6f)
+                    C.Dot(On(at).X, On(at).Y, 48, coat.Body);
+                C.Dot(On(nose).X + 12 * Sin, On(nose).Y - 4, 13, new Color("#120c14"));
             });
             foreach (int side in new[] { -1, 1 })
             {
@@ -195,15 +152,15 @@ public static class DogPainter
                 if (Depth(new Vector3(0.75f, side * 0.66f, 0)) < 0.12f)
                     Add(near - 40, () => { }, () =>
                     {
-                        c.Dot(On(eye).X, On(eye).Y, 11, new Color("#fff8e6"));
-                        c.Dot(On(eye).X + 3 * _sin, On(eye).Y + 1, 7, coat.Eye);
+                        C.Dot(On(eye).X, On(eye).Y, 11, new Color("#fff8e6"));
+                        C.Dot(On(eye).X + 3 * Sin, On(eye).Y + 1, 7, coat.Eye);
                     });
                 // A hanging ear. The far one is half hidden behind the head.
-                Add(near + (side * _sin > 0.3f ? -50 : side * _sin < -0.3f ? 30 : -50), () => { }, () =>
+                Add(near + (side * Sin > 0.3f ? -50 : side * Sin < -0.3f ? 30 : -50), () => { }, () =>
                 {
                     Vector3 tip = ear + new Vector3(-22, side * 16, -74);
-                    c.Limb(coat.Line, 40, 34, On(ear), On(ear.Lerp(tip, 0.5f) + new Vector3(0, side * 12, 6)), On(tip));
-                    c.Limb(coat.Ear, 33, 27, On(ear), On(ear.Lerp(tip, 0.5f) + new Vector3(0, side * 12, 6)), On(tip));
+                    C.Limb(coat.Line, 40, 34, On(ear), On(ear.Lerp(tip, 0.5f) + new Vector3(0, side * 12, 6)), On(tip));
+                    C.Limb(coat.Ear, 33, 27, On(ear), On(ear.Lerp(tip, 0.5f) + new Vector3(0, side * 12, 6)), On(tip));
                 });
             }
         }

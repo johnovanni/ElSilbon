@@ -25,7 +25,7 @@ public partial class FiguresView : Node3D
             if (_dogs.Count <= i)
                 _dogs.Add(Make(DogPictureHeight, DogPainter.Size));
             Card card = _dogs[i];
-            card.Board.Visible = dog.State != DogState.Away;
+            card.Board.Visible = dog.State is not (DogState.Away or DogState.Riding or DogState.WaitsAhead);
             if (!card.Board.Visible)
                 continue;
             DogPose pose = dog.State == DogState.Lost ? DogPose.Sit
@@ -48,7 +48,7 @@ public partial class FiguresView : Node3D
             if (_finds.Count <= i)
             {
                 _finds.Add(Make(FindHeight, PlantPainter.FlowerSize));
-                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Kind == FindKind.Chili ? "chili" : "cat-o-nine-tails"));
+                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Kind switch { FindKind.Chili => "chili", FindKind.Coins => "coins", _ => "cat-o-nine-tails" }));
                 _finds[i].Board.Position = Space.ToGodot(finds[i].Position, 0);
             }
 

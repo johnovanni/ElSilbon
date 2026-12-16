@@ -32,6 +32,10 @@ texture={
 
 [shader_globals]
 
+headlight={
+"type": "float",
+"value": 0.0
+}
 haze={
 "type": "color",
 "value": Color(0.095, 0.2, 0.36, 1)

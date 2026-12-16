@@ -18,6 +18,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     // Blows and dogs: between his loud whistle and his faint one.
     private const float DeedLoudness = -26;
     private const double FadeSeconds = 0.05;
+    // Engines go on for minutes, so they are the softest of all.
+    private const float MotorcycleLoudness = -34, BusLoudness = -37;
+    private readonly AudioStreamPlayer _engine = new() { VolumeDb = MotorcycleLoudness };
     private readonly string _customFolder = customFolder ?? ProjectSettings.GlobalizePath("res://sounds/custom");
     private readonly Dictionary<string, AudioStream> _sounds = [];
     private readonly AudioStreamPlayer3D[] _whistles = new AudioStreamPlayer3D[3];
@@ -37,6 +40,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
 
     public override void _Ready()
     {
+        AddChild(_engine);
         for (int i = 0; i < _deeds.Length; i++)
             AddChild(_deeds[i] = new AudioStreamPlayer { VolumeDb = DeedLoudness });
         for (int i = 0; i < _whistles.Length; i++)
@@ -50,8 +54,35 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             AddChild(_steps[i] = new AudioStreamPlayer());
         foreach (string name in Enumerable.Range(1, 7).Select(i => $"whistle-{i}").Concat(
                      from ground in new[] { "road", "leaves" } from i in Enumerable.Range(1, 4) select $"step-{ground}-{i}")
-                     .Concat(["whip", "nine-tails", "chili", "struggle", "bark-1", "bark-2", "growl", "bone"]))
+                     .Concat(["whip", "nine-tails", "chili", "struggle", "bark-1", "bark-2", "growl", "bone", "hoof-1", "hoof-2", "motorcycle", "bus", "coin", "glass", "stamp"]))
             _sounds[name] = Load(name);
+        foreach (string name in new[] { "motorcycle", "bus" })
+            if (_sounds[name] is AudioStreamWav wav)
+                (wav.LoopMode, wav.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, (int)(wav.GetLength() * wav.MixRate));
+    }
+
+    /// <summary>The engine that runs now.</summary>
+    public AudioStreamPlayer Engine => _engine;
+
+    /// <summary>Stops everything that goes on by itself.</summary>
+    public void Quiet() => _engine.Stop();
+
+    /// <summary>Lets the engine run that Juan rides behind, or none.</summary>
+    public void Run(RidingShown? on)
+    {
+        string? name = on switch { { Kind: RideKind.Motorcycle } => "motorcycle", { Kind: RideKind.Bus, BrokenFor: <= 0 } => "bus", _ => null };
+        if (name is null)
+        {
+            if (_engine.Playing)
+                _engine.Stop();
+            return;
+        }
+
+        _engine.PitchScale = name == "bus" ? 1 : Mathf.Lerp(_engine.PitchScale, 0.8f + 0.03f * (float)Math.Abs(on!.Speed), 0.06f);
+        if (_engine.Playing && _engine.Stream == _sounds[name])
+            return;
+        (_engine.Stream, _engine.VolumeDb) = (_sounds[name], name == "bus" ? BusLoudness : MotorcycleLoudness);
+        _engine.Play();
     }
 
     public AudioStream SoundCalled(string name) => _sounds[name];
@@ -72,7 +103,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             case Footstep step:
                 AudioStreamPlayer foot = LastStep = _steps[_nextStep++ % _steps.Length];
                 foot.VolumeDb = StepLoudness;
-                foot.Stream = _sounds[$"step-{(step.On == Terrain.Jungle ? "leaves" : "road")}-{_stepSound++ % 4 + 1}"];
+                foot.Stream = _sounds[step.IsHoof ? $"hoof-{_stepSound++ % 2 + 1}" : $"step-{(step.On == Terrain.Jungle ? "leaves" : "road")}-{_stepSound++ % 4 + 1}"];
                 foot.Play();
                 break;
             case Struck blow:
@@ -96,7 +127,8 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     /// <summary>One of his bones falls into the sack.</summary>
     public void CountBone() => Do("bone");
 
-    private void Do(string name)
+    /// <summary>Plays one sound, as loud as a blow or a dog.</summary>
+    public void Do(string name)
     {
         LastDeed = _deeds[_nextDeed++ % _deeds.Length];
         LastDeed.Stream = _sounds[name];

@@ -69,7 +69,7 @@ public sealed partial class HowToPlayScreen(Action next, Action done) : Menu
             Line("To hide, step off the road among the bushes and stand still until you see HIDDEN. Then he can't find you.", Style.Green),
             Line("He may come and look for you. Turn and watch him, but don't walk until he has gone.", Style.Green),
             Line("You run faster than he walks, but not for long, and he gets faster the longer he hunts."),
-            Line("Villages are safe. The dark trail is shorter than the road, but he starts closer there.")));
+            Line("Villages are safe, and E stops in one. The dark trail is shorter than the road, but he starts closer there.")));
         Add(box);
         Choice("Next: how to fight him off", next);
         Choice("Back", done);
@@ -83,7 +83,7 @@ public sealed partial class HowToPlayScreen(Action next, Action done) : Menu
     }
 }
 
-public sealed partial class HowToFightScreen(Action done) : Menu
+public sealed partial class HowToFightScreen(Action next, Action done) : Menu
 {
     protected override float Shade => 0.78f;
 
@@ -104,6 +104,32 @@ public sealed partial class HowToFightScreen(Action done) : Menu
             HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm and slows it. Sometimes one runs off."),
             HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind. Go back for them, or they find you later."),
             HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
+        Add(box);
+        Choice("Next: parties, points and rides", next);
+        Choice("Back", done);
+    }
+}
+
+public sealed partial class HowToPartyScreen(Action done) : Menu
+{
+    protected override float Shade => 0.78f;
+
+    protected override void Fill()
+    {
+        Add(Style.Loose("Parties, points and rides", 56, Style.Whistle));
+        PanelContainer box = Style.Box(40, 18);
+        box.AddChild(Style.Column(
+            12,
+            HowToPlayScreen.Line("Among a village's lamps you are safe. E stops there, and the night waits while you choose. Each choice takes its time.", Style.Whistle),
+            HowToPlayScreen.Line("Drinking and dancing give party points. You only carry them until you reach the next village. If he catches you they are lost.", Style.Green),
+            HowToPlayScreen.Line("Drink blurs your eyes, shortens your breath, and he notices you from farther away. It wears off on the way. Coffee helps."),
+            HowToPlayScreen.Line("You also get points for each village, for driving him off, and for coming home early. If you don't get home, half of all is lost."),
+            HowToPlayScreen.Line("Bolívares are money. You begin with 40, and find more by the way. Buy a whip first."),
+            HowToPlayScreen.Line("Horse: free, for one stretch. Its ears turn toward him. It goes no nearer to him than 60 meters, and at 25 it throws you.", Style.Green),
+            HowToPlayScreen.Line("Motorcycle: the fastest, but not into the jungle. The engine hides every sign of him. Only the headlight shows him, and a dog.", Style.Green),
+            HowToPlayScreen.Line("Bus: leaves once an hour, and drives by itself. He can't stop it while it moves. It may break down.", Style.Green),
+            HowToPlayScreen.Line("E gets off, anywhere. A horse or motorcycle waits for you there. You can't hide on a ride."),
+            HowToPlayScreen.Line("Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
         Add(box);
         Choice("Back", done);
     }
@@ -148,9 +174,10 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
                 Texture = GD.Load<Texture2D>("res://art/silbon-pale.png"),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(280, 370),
+                CustomMinimumSize = new Vector2(250, 370),
             });
-        var map = new MapView { CustomMinimumSize = new Vector2(720, 370) };
+        row.AddChild(Points());
+        var map = new MapView { CustomMinimumSize = new Vector2(game.World.Stretches.Count > 2 ? 820 : 720, 370) };
         map.Follow(game.World, game.Player.Position, null, game.Route);
         row.AddChild(map);
         Add(row);
@@ -158,5 +185,44 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
         Choice("A new road", another);
         Choice("Back to the title", title);
         Add(Style.Loose($"Map word: {word}", 28, Style.Pale, false));
+    }
+
+    /// <summary>Where the points came from.</summary>
+    private PanelContainer Points()
+    {
+        ScoreKeeper score = game.Score;
+        var table = new GridContainer { Columns = 2 };
+        table.AddThemeConstantOverride("h_separation", 30);
+        table.AddThemeConstantOverride("v_separation", 2);
+        void Line(string what, int points, Color? color = null, int size = 26)
+        {
+            foreach ((string text, HorizontalAlignment side) in new[] { (what, HorizontalAlignment.Left), (points.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment.Right) })
+            {
+                Label label = Style.Text(text, size, color ?? Style.White, size > 26);
+                label.HorizontalAlignment = side;
+                table.AddChild(label);
+            }
+        }
+
+        Line($"Villages reached: {score.Villages}", score.ForVillages);
+        Line($"Driven off: {score.TimesDrivenOff}", score.ForDrivingOff);
+        Line("Parties", score.Kept);
+        if (score.Lost > 0)
+            Line($"Parties: {score.Lost:N0} lost on the way", 0, Style.Warm);
+        if (game.Status == GameStatus.Home)
+        {
+            Line("Home", score.ForHome);
+            Line("Time left before dawn", score.ForTime);
+        }
+        else
+        {
+            Line("Not home: half is lost", score.Total - score.Kept - score.ForVillages - score.ForDrivingOff, Style.Warm);
+        }
+
+        Line("POINTS", score.Total, Style.Whistle, 40);
+        PanelContainer box = Style.Box(26, 14);
+        box.AddChild(table);
+        box.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        return box;
     }
 }

@@ -43,7 +43,8 @@ public class DogTests
     public void T_DOG_1_ThreeFollowForAnArepaEach()
     {
         Game game = new(GameOptions.Short("dogs", Difficulty.Normal, silbonOn: false));
-        var lost = new Queue<Dog>(game.Dogs.All.Where(d => d.State == DogState.Lost).Take(4));
+        // Those by the way: in a village a dog that can't be won gives way to the shop.
+        var lost = new Queue<Dog>(game.Dogs.All.Where(d => d.State == DogState.Lost && game.World.VillageAt(d.Position) is null).Take(4));
         Assert.Equal(4, lost.Count);
         for (int i = 1; i <= 4; i++)
         {

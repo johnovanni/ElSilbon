@@ -34,14 +34,14 @@ public partial class SpeedTest : Node
         if (int.TryParse(System.Environment.GetEnvironmentVariable("ELSILBON_LINES"), out int lines))
             SceneView.MostLines = lines;
         // Set ELSILBON_SCENE to "fight-cat" to measure the fight with three dogs.
-        _moment = Samples.Make(System.Environment.GetEnvironmentVariable("ELSILBON_SCENE") ?? "whistle-faint")!;
+        // Far things soft, everything soft and double, or clear.
+        _moment = Samples.Make(System.Environment.GetEnvironmentVariable("ELSILBON_SCENE") ?? "whistle-faint")! with { Drunk = Options.Blur switch { 1 => 49, 2 => 90, _ => 0 } };
         _road = _moment.World.Stretches[0].Main;
         _edgeHeading = _road.HeadingAt(0) + Math.PI;
         _edge = _road.PointAt(0) + Vec2.FromHeading(_edgeHeading) * 285;
         _view = new NightView(_moment.World, _moment.Jungle);
         AddChild(_view);
         AddChild(_hud);
-        _view.Scene.SetBlur(Options.Blur == 1, Options.Blur == 2 ? 1.6f : 0, Options.Blur == 2 ? 1 : 0);
     }
 
     public override async void _Process(double delta)

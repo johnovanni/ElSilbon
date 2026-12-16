@@ -24,6 +24,13 @@ Save("bark-1", Bark(new SeededRandom(64), 310));
 Save("bark-2", Bark(new SeededRandom(65), 250));
 Save("growl", Growl(new SeededRandom(66)));
 Save("bone", Bone(new SeededRandom(67)));
+Save("hoof-1", Step(new SeededRandom(68), 0.2, 0.12, 0.34));
+Save("hoof-2", Step(new SeededRandom(69), 0.2, 0.2, 0.28));
+Save("motorcycle", Engine(new SeededRandom(70), 26, 0.014, 95));
+Save("bus", Engine(new SeededRandom(71), 18, 0.03, 62));
+Save("coin", Chime(0.35, 2100, 3150));
+Save("glass", Chime(0.4, 1250, 2080));
+Save("stamp", Step(new SeededRandom(72), 0.16, 0.05, 0.45));
 
 // A short swish and then a snap, or nine small ones.
 static double[] Crack(SeededRandom random, double seconds, int tails)
@@ -91,6 +98,38 @@ static double[] Growl(SeededRandom random)
     }
 
     return Level(sound, 0.4);
+}
+
+// One second of an engine, made to go round and round: so many strokes a second, each a short thump. The end of the last runs into the first.
+static double[] Engine(SeededRandom random, int strokes, double fades, double pitch)
+{
+    var sound = new double[Rate];
+    for (int k = 0; k < strokes; k++)
+    {
+        double strength = k % 2 == 0 ? 1 : 0.72, low = 0;
+        int from = k * Rate / strokes;
+        for (int i = 0; i < Rate / 6; i++)
+        {
+            double t = i / (double)Rate;
+            low += 0.09 * (random.Range(-1, 1) - low);
+            sound[(from + i) % Rate] += strength * Math.Min(1, t / 0.002) * Math.Exp(-t / fades) * (Math.Sin(2 * Math.PI * pitch * t) + 2.2 * low);
+        }
+    }
+
+    return Level(sound, 0.4);
+}
+
+// Two clear tones that fade.
+static double[] Chime(double seconds, double low, double high)
+{
+    var sound = new double[(int)(seconds * Rate)];
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        sound[i] = Math.Min(1, t / 0.002) * Math.Exp(-t / 0.09) * (Math.Sin(2 * Math.PI * low * t) + 0.6 * Math.Sin(2 * Math.PI * high * t)) * Math.Min(1, (seconds - t) / 0.03);
+    }
+
+    return Level(sound, 0.3);
 }
 
 // A dry knock.

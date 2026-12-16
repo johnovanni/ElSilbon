@@ -10,10 +10,13 @@ uniform float rut_light = 0.62;
 global uniform vec3 haze : source_color;
 global uniform float view_distance;
 global uniform float moonlight;
+global uniform float headlight;
 varying vec3 at;
+varying vec3 seen;
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	seen = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -28,4 +31,8 @@ void fragment() {
 	}
 	float mist = smoothstep(0.12, 1.0, distance(at, CAMERA_POSITION_WORLD) / view_distance);
 	ALBEDO = moonlight * mix(paint, haze, mist);
+	// The motorcycle's lamp.
+	float ahead = max(0.5, -seen.z);
+	float lit = headlight * step(0.5, -seen.z) * (1.0 - smoothstep(0.16, 0.42, abs(seen.x) / ahead)) * smoothstep(1.0, 7.0, ahead) * (1.0 - smoothstep(25.0, 150.0, ahead));
+	ALBEDO += paint * vec3(1.0, 0.8, 0.48) * lit * 2.6;
 }

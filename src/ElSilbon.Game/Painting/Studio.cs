@@ -5,8 +5,12 @@ namespace ElSilbon.Game.Painting;
 /// <summary>Paints every picture the game uses and saves them as PNG files in res://art.</summary>
 public static class Studio
 {
-    public static async Task PaintAll(Node host)
+    private static string[] _only = [];
+
+    /// <param name="only">The beginnings of the names of the pictures to paint. With none, all are painted.</param>
+    public static async Task PaintAll(Node host, params string[] only)
     {
+        _only = only;
         for (int p = 0; p < PlantPainter.PaletteCount; p++)
         {
             int palette = p;
@@ -51,6 +55,24 @@ public static class Studio
                     await Save(host, DogPainter.NameOf(look, pose, v), DogPainter.Size, c => DogPainter.Paint(c, which, pose, view), pose == DogPose.Lunge ? 1 : 0.625f);
                 }
 
+        for (int v = 0; v < SolidPainter.Views; v++)
+        {
+            int view = v;
+            await Save(host, $"horse-stand-{v}", RidePainter.HorseSize, c => RidePainter.Horse(c, false, view), 0.75f);
+            await Save(host, $"horse-run-{v}", RidePainter.HorseSize, c => RidePainter.Horse(c, true, view), 0.75f);
+            await Save(host, $"motorcycle-{v}", RidePainter.MotorcycleSize, c => RidePainter.Motorcycle(c, view), 0.75f);
+        }
+
+        await Save(host, "horse-neck", RidePainter.NeckSize, RidePainter.Neck);
+        await Save(host, "horse-ear", RidePainter.EarSize, c => RidePainter.Ear(c, true));
+        await Save(host, "horse-ear-back", RidePainter.EarSize, c => RidePainter.Ear(c, false));
+        await Save(host, "motorcycle-bars", RidePainter.BarsSize, RidePainter.Bars);
+        await Save(host, "bus-window", RidePainter.WindowSize, RidePainter.Window);
+        await Save(host, "bus-side", RidePainter.BusSideSize, RidePainter.BusSide);
+        await Save(host, "bus-front", RidePainter.BusEndSize, RidePainter.BusFront);
+        await Save(host, "bus-back", RidePainter.BusEndSize, RidePainter.BusBack);
+        await Save(host, "coins", PlantPainter.FlowerSize, RidePainter.Coins);
+        await Save(host, "party", PartyPainter.Size, PartyPainter.Paint);
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);
@@ -74,6 +96,8 @@ public static class Studio
     /// <param name="scale">Smaller than 1 for pictures that are never seen large. There are many of those.</param>
     private static async Task Save(Node host, string name, Vector2I size, Action<Canvas> paint, float scale = 1)
     {
+        if (_only.Length > 0 && !_only.Any(o => name.StartsWith(o, StringComparison.Ordinal)))
+            return;
         var room = new SubViewport
         {
             Size = (Vector2I)((Vector2)size * scale),
