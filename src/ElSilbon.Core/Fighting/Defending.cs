@@ -59,14 +59,16 @@ public sealed class Defending(Belongings have, GameBalance balance)
                 break;
             case Outcome.Right:
                 bool ducks = answer == Answer.Duck;
-                fight.Loosen(ducks ? balance.DuckGrip : balance.PushGrip);
-                // Without a weapon in Juan's hand, missing him frightens him no more than a push does.
-                him.Frighten(Math.Min(way.Courage, ducks ? balance.DuckCourage : balance.PushCourage));
+                // Without a weapon in Juan's hand, ducking and pushing impress him no more than bare hands do.
+                (double grip, double courage) = way.Kind == DefenseKind.Struggle ? (way.Grip, way.Courage)
+                    : ducks ? (balance.DuckGrip, balance.DuckCourage) : (balance.PushGrip, balance.PushCourage);
+                fight.Loosen(grip);
+                him.Frighten(courage);
                 events.Add(new Escaped(attack!, him.Courage));
                 break;
             case Outcome.Wrong:
                 him.TakeHeart(balance.ClosedCourage);
-                events.Add(new AttackLanded(attack!, true));
+                events.Add(new AttackLanded(attack!, answer));
                 break;
             case Outcome.TooSoon or Outcome.Fooled:
                 events.Add(new StruckTooSoon(answer, outcome == Outcome.Fooled));

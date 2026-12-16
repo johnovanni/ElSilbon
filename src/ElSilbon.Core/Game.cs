@@ -199,6 +199,8 @@ public sealed class Game
         if (_isDrivenOff && !wasGone)
         {
             _tricks.DrivenOff();
+            // Now there is time to let them rest.
+            _areDogsTired = true;
             _events.Add(new DrivenAway());
         }
 
@@ -215,7 +217,7 @@ public sealed class Game
         if (Fight?.Step(dt, Silbon.Courage, Silbon.IsBlinded, Dogs.HeldArm) is { } landed)
         {
             Silbon.TakeHeart(Balance.ClosedCourage);
-            _events.Add(new AttackLanded(landed, false));
+            _events.Add(new AttackLanded(landed));
         }
 
         double distance = _isDrivenOff ? double.MaxValue : Silbon.Position.DistanceTo(Player.Position);
@@ -237,17 +239,22 @@ public sealed class Game
     /// <summary>Tired dogs are named all together, and not in the middle of a fight, where nobody has time to read.</summary>
     private void TellOfDogs(IReadOnlyList<GameEvent> news)
     {
-        Dog[] rested = [.. news.OfType<DogDid>().Where(d => d.Deed == DogDeed.Rested).Select(d => d.Dog)];
         _areDogsTired |= news.Any(e => e is DogDid { Deed: DogDeed.Tired });
-        _events.AddRange(news.Where(e => e is not DogDid { Deed: DogDeed.Tired or DogDeed.Rested }));
-        if (rested.Length > 0)
-            _events.Add(new DogsChanged([.. rested.Select(d => d.Name)], false));
+        _events.AddRange(news.Where(e => e is not DogDid { Deed: DogDeed.Tired or DogDeed.Rested or DogDeed.FellBehind }));
+        foreach ((DogDeed deed, DogNews what) in new[] { (DogDeed.Rested, DogNews.Rested), (DogDeed.FellBehind, DogNews.LeftBehind) })
+        {
+            string[] names = [.. news.OfType<DogDid>().Where(d => d.Deed == deed).Select(d => d.Dog.Name)];
+            if (names.Length > 0)
+                _events.Add(new DogsChanged(names, what));
+        }
+
         if (!_areDogsTired || Fight is not null)
             return;
         _areDogsTired = false;
-        string[] tired = [.. Dogs.Friends.Where(d => d.IsTired).Select(d => d.Name)];
+        string[] tired = [.. Dogs.Friends.Where(d => d is { IsTired: true, State: DogState.Following }).Select(d => d.Name)];
+        // Nobody should be told to stand still while he is after the player.
         if (tired.Length > 0)
-            _events.Add(new DogsChanged(tired, true));
+            _events.Add(new DogsChanged(tired, DogNews.Tired, _isDrivenOff || Silbon.Position.DistanceTo(Player.Position) > Balance.DogWarnDistance));
     }
 
     private void Notice(Terrain on)

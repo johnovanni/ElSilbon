@@ -16,12 +16,10 @@ public sealed class Tricks(GameBalance balance, SeededRandom random)
 
     public void DrivenOff() => TimesDrivenOff++;
 
-    /// <param name="held">The arm that a dog hangs on to.</param>
-    public Attack Next(Side? held)
+    public Attack Next()
     {
-        AttackKind kind = KindFor(held);
-        Side side = held is { } arm ? Opposite(arm)
-            : _last is not null && _sameSide >= MostRunning ? Opposite(_last.Side)
+        AttackKind kind = NextKind();
+        Side side = _last is not null && _sameSide >= MostRunning ? Opposite(_last.Side)
             : random.NextDouble() < 0.5 ? Side.Left : Side.Right;
         _sameSide = _last?.Side == side ? _sameSide + 1 : 1;
         _sameKind = _last?.Kind == kind ? _sameKind + 1 : 1;
@@ -30,7 +28,7 @@ public sealed class Tricks(GameBalance balance, SeededRandom random)
         return _last = new Attack(kind, side, _met.Add(kind) && kind != AttackKind.Hand);
     }
 
-    private AttackKind KindFor(Side? held)
+    private AttackKind NextKind()
     {
         (AttackKind Kind, int After, double Share)[] all =
         [
@@ -38,7 +36,7 @@ public sealed class Tricks(GameBalance balance, SeededRandom random)
             (AttackKind.BothHands, balance.BothHandsAfter, balance.BothHandsShare),
             (AttackKind.Trick, balance.TrickAfter, balance.TrickShare),
         ];
-        var can = all.Where(a => _made >= a.After && (a.Kind != AttackKind.BothHands || held is null)).ToArray();
+        var can = all.Where(a => _made >= a.After).ToArray();
         // A new one comes as soon as it is time for it, but not two new ones in a row.
         if (_last is not { IsFirst: true } && can.FirstOrDefault(a => !_met.Contains(a.Kind)) is { After: >= 0, Share: > 0 } fresh)
             return fresh.Kind;

@@ -150,7 +150,7 @@ public class FightTests(ITestOutputHelper output)
         Side side = WaitForHand(game);
         game.Silbon.Frighten(50);
         Assert.Equal((b.ClosedGrip, b.ClosedCourage), Change(game, Toward(Other(side))));
-        Assert.True(game.TakeEvents().OfType<AttackLanded>().Single() is { WasWrong: true } wrong && wrong.Attack.Side == side);
+        Assert.True(game.TakeEvents().OfType<AttackLanded>().Single() is { Given: not null, Caption: "WRONG SIDE! HIS GRIP TIGHTENS" } wrong && wrong.Attack.Side == side);
 
         side = WaitForHand(game, 0.9);
         game.Silbon.Frighten(50);
@@ -160,7 +160,7 @@ public class FightTests(ITestOutputHelper output)
         Wait(game, 0.3);
         Assert.InRange(game.Silbon.Courage - courage, b.ClosedCourage, b.ClosedCourage + 1);
         Assert.InRange(game.Fight!.Grip - grip, b.ClosedGrip, b.ClosedGrip + 2);
-        Assert.True(game.TakeEvents().OfType<AttackLanded>().Single() is { WasWrong: false } late && late.Attack.Side == side);
+        Assert.True(game.TakeEvents().OfType<AttackLanded>().Single() is { Given: null, Caption: "TOO LATE! HIS GRIP TIGHTENS" } late && late.Attack.Side == side);
 
         // Both keys at once are no answer.
         side = WaitForHand(game);
@@ -243,28 +243,49 @@ public class FightTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void T_FIG_3e_AnArmThatADogHoldsDoesNothing()
+    public void T_FIG_3e_AnArmThatADogHangsOnToIsSlow()
     {
         GameBalance b = GameBalance.For(Difficulty.Hard) with { GripPerSecond = 0, ClosedGrip = 0 };
-        foreach (Side held in Enum.GetValues<Side>())
-            foreach (AttackKind kind in Enum.GetValues<AttackKind>())
-            {
-                Fight fight = NewFight(b, 9);
-                while (!(fight.Now is { } first && first.Kind == kind && first.Uses(held)))
-                    fight.Step(Dt);
-                // The dog takes hold in the middle of it.
-                Assert.Null(fight.Step(Dt, held: held));
-                Assert.Null(fight.Now);
-                int others = 0;
-                for (int i = 0; i < 60 * 20; i++)
-                {
-                    fight.Step(Dt, held: held);
-                    Assert.False(fight.Now is { } now && now.Uses(held));
-                    others += fight.Now is not null ? 1 : 0;
-                }
+        Fight fight = NewFight(b, 9);
+        var seen = new List<(Attack Attack, double Seconds)>();
+        double lasted = 0;
+        for (int i = 0; i < 60 * 1500; i++)
+        {
+            Attack? before = fight.Now;
+            fight.Step(Dt, held: Side.Left);
+            lasted += Dt;
+            if (before is null)
+                lasted = 0;
+            else if (fight.Now is null)
+                seen.Add((before, lasted));
+        }
 
-                Assert.True(others > 120);
-            }
+        foreach (var kind in seen.Where(a => !a.Attack.IsFirst).GroupBy(a => a.Attack.Kind).Where(k => k.Key != AttackKind.BothHands))
+            Assert.InRange(kind.Where(a => a.Attack.Side == Side.Left).Average(a => a.Seconds) / kind.Where(a => a.Attack.Side == Side.Right).Average(a => a.Seconds), 1.7, 1.9);
+        // Both sides must still be watched.
+        Assert.InRange(seen.Average(a => a.Attack.Side == Side.Left ? 1.0 : 0), 0.4, 0.6);
+    }
+
+    [Fact]
+    public void T_FIG_3f_ALatePressIsNotMeantForTheNextAttack()
+    {
+        GameBalance b = GameBalance.For(Difficulty.Hard) with { GripPerSecond = 0, AtOnceChance = 1, ClosedGrip = 0 };
+        Fight fight = NewFight(b, 4);
+        int followed = 0;
+        for (int n = 0; n < 200; n++)
+        {
+            Attack? landed = null;
+            while (landed is null)
+                landed = fight.Step(Dt);
+            for (int i = 0; i < 12; i++)
+                fight.Step(Dt);
+            // 0.2 seconds late, and the next one is already coming.
+            followed += fight.Now is not null ? 1 : 0;
+            if (fight.Now?.Wanted != landed.Wanted)
+                Assert.Equal(Outcome.Ignored, fight.Try(landed.Wanted!.Value));
+        }
+
+        Assert.True(followed > 150);
     }
 
     [Theory]
@@ -299,7 +320,13 @@ public class FightTests(ITestOutputHelper output)
         WaitFor(game, kind, 0.95);
         game.TakeEvents();
         Wait(game, 0.2);
-        Assert.False(game.TakeEvents().OfType<AttackLanded>().Single().WasWrong);
+        Assert.Null(game.TakeEvents().OfType<AttackLanded>().Single().Given);
+
+        // Ducking under a single hand is no wrong side, but a wrong key.
+        WaitForHand(game);
+        game.TakeEvents();
+        game.Advance(Dt, Press(key));
+        Assert.Equal("WRONG KEY! HIS GRIP TIGHTENS", game.TakeEvents().OfType<AttackLanded>().Single().Caption);
     }
 
     [Fact]
@@ -331,16 +358,23 @@ public class FightTests(ITestOutputHelper output)
         Assert.Equal(1, tricks.Pace);
         tricks.DrivenOff();
         tricks.DrivenOff();
-        Assert.Equal(0.81, tricks.Pace, 6);
+        Assert.Equal(b.PaceAfterEach * b.PaceAfterEach, tricks.Pace, 6);
+        Assert.InRange(tricks.Pace, 0.8, 0.95);
 
         // In a game, from one fight to the next.
-        Game game = Held(difficulty: Difficulty.Easy);
-        WaitFor(game, AttackKind.Trick);
-        game.Silbon.Frighten(100);
-        game.Advance(Dt, default);
-        new Walker().Play(game, g => g.Paused = g.Fight is not null, untilPaused: true);
-        if (game.Fight is null)
-            return;
+        Game game;
+        for (int i = 0; ; i++)
+        {
+            Assert.True(i < 20, "Value: there is never a second fight");
+            game = Held($"again {i}", Difficulty.Easy);
+            WaitFor(game, AttackKind.Trick);
+            game.Silbon.Frighten(100);
+            game.Advance(Dt, default);
+            new Walker().Play(game, g => g.Paused = g.Fight is not null, untilPaused: true);
+            if (game.Fight is not null)
+                break;
+        }
+
         game.Paused = false;
         var kinds = new HashSet<AttackKind>();
         for (int i = 0; i < 60 * 20 && game.Fight is not null && game.Status == GameStatus.Playing; i++)
@@ -563,13 +597,16 @@ public class FightTests(ITestOutputHelper output)
     /// <param name="bravery">Of all of them. By chance, if not given.</param>
     /// <param name="chili">Thrown one second apart.</param>
     /// <param name="chiliFrom">How tight his grip must be before any is thrown.</param>
-    private static (bool Won, double Share, double Seconds) Play(int seed, Difficulty difficulty, IHands hands, bool whip = true, int dogs = 0, int chili = 0, double? bravery = null, double chiliFrom = 0)
+    private static (bool Won, double Share, double Seconds) Play(int seed, Difficulty difficulty, IHands hands, bool whip = true, int dogs = 0, int chili = 0, double? bravery = null, double chiliFrom = 0, int fightsBefore = 0)
     {
         GameBalance b = GameBalance.For(difficulty);
         var random = new SeededRandom((ulong)seed);
         var player = new Vec2(0, 0);
         var him = new Silbon(new Vec2(0, 2), WorldGenerator.Create(1, 1, b), b, new SeededRandom(1));
-        var fight = new Fight(b, random);
+        var tricks = new Tricks(b, random);
+        for (int i = 0; i < fightsBefore; i++)
+            tricks.DrivenOff();
+        var fight = new Fight(b, random, tricks);
         var have = new Belongings(b);
         have.AddChili(chili);
         if (!whip)
@@ -631,7 +668,8 @@ public class FightTests(ITestOutputHelper output)
 
     private static readonly (string, PlayerActions[])[] Hammers =
     [
-        ("both sides", [PlayerActions.StrikeLeft, PlayerActions.StrikeRight]), ("one side", [PlayerActions.StrikeLeft]),
+        ("both sides", [PlayerActions.StrikeLeft, PlayerActions.StrikeRight]), ("left only", [PlayerActions.StrikeLeft]), ("right only", [PlayerActions.StrikeRight]),
+        ("right and sometimes down", [PlayerActions.StrikeRight, PlayerActions.StrikeRight, PlayerActions.StrikeRight, PlayerActions.Duck]),
         ("all four keys", [PlayerActions.StrikeLeft, PlayerActions.Push, PlayerActions.StrikeRight, PlayerActions.Duck]),
     ];
 
@@ -743,8 +781,12 @@ public class FightTests(ITestOutputHelper output)
             double Rate(double seconds) => Enumerable.Range(0, 500).Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i))).Won ? 1.0 : 0);
             (double Seconds, double Won)[] all = [.. new[] { 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2 }.Select(s => (s, Rate(s)))];
             output.WriteLine($"PEOPLE {d}, whip only: " + string.Join(", ", all.Select(a => $"{a.Seconds} s {a.Won:P0}")));
+            double Later(double seconds, int before) => Enumerable.Range(0, 300).Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i)), fightsBefore: before).Won ? 1.0 : 0);
+            output.WriteLine($"PEOPLE {d}, fight by fight: " + string.Join("; ", new[] { 0.7, 0.8, 0.9 }.Select(s => $"{s} s " + string.Join(" ", Enumerable.Range(0, 4).Select(n => $"{Later(s, n):P0}")))));
+            if (d == Difficulty.Normal)
+                Assert.True(all.Single(a => a.Seconds == 0.9).Won < 0.4);
             if (d == Difficulty.Easy)
-                Assert.True(all.Single(a => a.Seconds == 0.9).Won > 0.9);
+                Assert.True(all.Single(a => a.Seconds == 0.9).Won > 0.9 && Later(0.8, 2) > 0.85);
             if (d == Difficulty.Normal)
                 Assert.True(all.Single(a => a.Seconds == 0.6).Won > 0.9);
         }

@@ -17,7 +17,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
 
     // A player who stops for a moment isn't resting.
     private const double RestsAfter = 1;
-    private const double NearEnough = 5, WellAway = 15;
+    private const double NearEnough = 6, WellAway = 15;
 
     // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
@@ -26,7 +26,6 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     private Vec2 _playerBefore;
     private bool _isPlayerMoving;
     private bool _wasGrowling;
-    private Vec2 _restingPlace;
     private double _atRest;
 
     public IReadOnlyList<Dog> All => _all;
@@ -96,10 +95,11 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         double pace = player.DistanceTo(_playerBefore) / dt;
         _isPlayerMoving = pace > 0.5;
         _playerBefore = player;
+        _atRest = _isPlayerMoving ? 0 : _atRest + dt;
         Warn(player, him, events);
         // Nobody rests while he holds the player.
         if (fight is null)
-            TireOrRest(player, pace > (balance.WalkSpeed + balance.RunJungle) / 2, events, dt);
+            TireOrRest(pace > (balance.WalkSpeed + balance.RunJungle) / 2, events, dt);
         for (int i = 0; i < _friends.Count; i++)
             if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
                 events.Add(new DogDid(_friends[i], deed));
@@ -109,11 +109,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     }
 
     /// <summary>A tired dog rests while the player stays in one place, and can't keep up for long when the player runs.</summary>
-    private void TireOrRest(Vec2 player, bool runs, List<GameEvent> events, double dt)
+    private void TireOrRest(bool runs, List<GameEvent> events, double dt)
     {
-        if (player.DistanceTo(_restingPlace) > balance.DogRestRoom)
-            (_restingPlace, _atRest) = (player, 0);
-        _atRest += dt;
         foreach (Dog dog in _friends.Where(d => d.IsTired && d.State == DogState.Following))
         {
             if (_atRest > RestsAfter && dog.Rest(dt / balance.DogRestSeconds))
@@ -184,7 +181,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         dog.TimeLeft -= dt;
         // Rested when its time is up.
         dog.Rest(dt / Math.Max(dt, dog.TimeLeft + dt) * (1 - dog.Rested));
-        bool isFound = dog.IsAlone && away < NearEnough;
+        // The player has come back for it, or has stopped beside it.
+        bool isFound = away < NearEnough && (dog.IsAlone || _atRest > RestsAfter);
         if (dog.TimeLeft > 0 && !isFound)
             return null;
         if (!isFound)

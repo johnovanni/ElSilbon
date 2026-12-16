@@ -448,13 +448,11 @@ public class DogTests
         Scene scene = Tired(2);
         scene.Go(20);
         Assert.All(scene.Pack.Friends, d => Assert.InRange(d.Rested, 0.3, 0.6));
-        // A few steps to and fro are still the same place. Walking on keeps what they have.
-        scene.Player += new Vec2(1, 1);
-        scene.Go(5);
+        // Walking on keeps what they have, however slowly.
         double before = scene.First.Rested;
         for (int i = 0; i < 60 * 20; i++)
         {
-            scene.Player += new Vec2(0, 4 * Dt);
+            scene.Player += new Vec2(0, 1.2 * Dt);
             scene.Go(Dt);
         }
 
@@ -489,7 +487,7 @@ public class DogTests
         Assert.True(scene.First is { State: DogState.Following, IsFallingBehind: true });
         Run(scene, 2, B.RunSpeed);
         Assert.Equal(DogState.LeftBehind, scene.First.State);
-        Assert.Contains("STAYS BEHIND", Assert.Single(scene.Events.OfType<DogDid>()).Caption);
+        Assert.Equal(DogDeed.FellBehind, Assert.Single(scene.Deeds));
         Vec2 place = scene.First.Position;
         Run(scene, 30, B.WalkSpeed);
         Assert.Equal(place, scene.First.Position);
@@ -524,9 +522,15 @@ public class DogTests
         Scene scene = Tired(1);
         Run(scene, 7, B.RunSpeed);
         Assert.Equal(DogState.LeftBehind, scene.First.State);
-        // Standing beside it, it doesn't jump up again at once.
+        // Running on past it, it stays. Whoever stops beside it has it back.
+        scene.Player = scene.First.Position + new Vec2(2, 0);
         Run(scene, 0.5, B.WalkSpeed);
         Assert.Equal(DogState.LeftBehind, scene.First.State);
+        scene.Go(1.5);
+        Assert.Equal(DogState.Following, scene.First.State);
+
+        scene = Tired(1);
+        Run(scene, 7, B.RunSpeed);
         Run(scene, 10, B.WalkSpeed);
         Run(scene, 11, -B.WalkSpeed);
         Assert.Equal(DogState.Following, scene.First.State);
@@ -551,12 +555,14 @@ public class DogTests
             {
                 foreach (GameEvent e in g.TakeEvents())
                 {
-                    Assert.False(e is DogDid { Deed: DogDeed.Tired or DogDeed.Rested });
-                    if (e is not DogsChanged { AreTired: true } news)
+                    Assert.False(e is DogDid { Deed: DogDeed.Tired or DogDeed.Rested or DogDeed.FellBehind });
+                    if (e is not DogsChanged { News: DogNews.Tired } news)
                         continue;
                     // Never in the middle of a fight, and then everyone who is tired.
                     Assert.Null(g.Fight);
-                    Assert.Equal(g.Dogs.Friends.Where(d => d.IsTired).Select(d => d.Name), news.Names);
+                    Assert.Equal(g.Dogs.Friends.Where(d => d.IsTired && d.State == DogState.Following).Select(d => d.Name), news.Names);
+                    // Nobody is told to stand still while he is near.
+                    Assert.Equal(g.Silbon.State == SilbonStateKind.DrivenOff || g.Silbon.Position.DistanceTo(g.Player.Position) > 200, news.CanRest);
                     together += news.Names.Count > 1 && inFight ? 1 : 0;
                 }
 
@@ -565,8 +571,10 @@ public class DogTests
         }
 
         Assert.True(together > 0);
-        Assert.Equal("MIEL IS TIRED.\nStay in one place to let it rest. Don't run.", new DogsChanged(["MIEL"], true).Caption);
-        Assert.Equal("MIEL, RAYO AND PINTO ARE TIRED.\nStay in one place to let them rest. Don't run.", new DogsChanged(["MIEL", "RAYO", "PINTO"], true).Caption);
-        Assert.Equal("MIEL AND RAYO ARE RESTED AND READY", new DogsChanged(["MIEL", "RAYO"], false).Caption);
+        Assert.Equal("MIEL IS TIRED.\nStay in one place to let it rest. Don't run.", new DogsChanged(["MIEL"], DogNews.Tired).Caption);
+        Assert.Equal("MIEL, RAYO AND PINTO ARE TIRED.\nStay in one place to let them rest. Don't run.", new DogsChanged(["MIEL", "RAYO", "PINTO"], DogNews.Tired).Caption);
+        Assert.Equal("MIEL AND RAYO ARE RESTED AND READY", new DogsChanged(["MIEL", "RAYO"], DogNews.Rested).Caption);
+        Assert.Equal("MIEL AND RAYO ARE TOO TIRED TO RUN, AND STAY BEHIND.\nThey will find you again.", new DogsChanged(["MIEL", "RAYO"], DogNews.LeftBehind).Caption);
+        Assert.Equal("MIEL IS TIRED.", new DogsChanged(["MIEL"], DogNews.Tired, false).Caption);
     }
 }

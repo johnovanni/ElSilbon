@@ -63,7 +63,7 @@ public sealed record GameBalance
     public double FirstTimeFactor { get; init; } = 1.5;
 
     /// <summary>Each time he has been driven off, this much of the time is left.</summary>
-    public double PaceAfterEach { get; init; } = 0.9;
+    public double PaceAfterEach { get; init; } = 0.93;
 
     // Each comes when he has attacked so often this night, and then makes up this share of his attacks.
     public int SackAfter { get; init; } = 3;
@@ -90,6 +90,9 @@ public sealed record GameBalance
     public double TooSoonGrip { get; init; } = 7;
     public double BlindSeconds { get; init; } = 4;
     public double BlindFactor { get; init; } = 1.6;
+
+    /// <summary>With a dog hanging on to that arm.</summary>
+    public double HeldFactor { get; init; } = 1.8;
     public double CourageBackPerSecond { get; init; } = 2;
     public double CalmAfterSeconds { get; init; } = 2.5;
     public double HeldTurnSpeed { get; init; } = 7;
@@ -135,7 +138,6 @@ public sealed record GameBalance
 
     /// <summary>In one place with Juan, until a tired dog is fresh again.</summary>
     public double DogRestSeconds { get; init; } = 40;
-    public double DogRestRoom { get; init; } = 3;
 
     /// <summary>How long a tired one keeps up with a runner.</summary>
     public double DogKeepsUpSeconds { get; init; } = 6;
@@ -177,8 +179,8 @@ public sealed record GameBalance
 
     public static GameBalance For(Difficulty difficulty) => difficulty switch
     {
-        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 2, ClosedGrip = 16, ReachSeconds = 1.35, SackAfter = 4, BothHandsAfter = 7, TrickAfter = 10, AtOnceChance = 0.1, NightRealMinutes = 45 },
-        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 5, ClosedGrip = 26, ReachSeconds = 0.95, SackAfter = 0, BothHandsAfter = 0, TrickAfter = 0, AtOnceChance = 0.3, NightRealMinutes = 30 },
+        Difficulty.Easy => new() { HuntStart = 4.5, HuntGain = 0.05, HuntMost = 7.5, GripPerSecond = 2, ClosedGrip = 16, ReachSeconds = 1.35, SackAfter = 4, BothHandsAfter = 7, TrickAfter = 10, AtOnceChance = 0.1, PaceAfterEach = 0.95, NightRealMinutes = 45 },
+        Difficulty.Hard => new() { HuntStart = 5.5, HuntGain = 0.15, HuntMost = 8.5, GripPerSecond = 5, ClosedGrip = 26, ReachSeconds = 0.95, SackAfter = 0, BothHandsAfter = 0, TrickAfter = 0, AtOnceChance = 0.3, PaceAfterEach = 0.9, NightRealMinutes = 30 },
         _ => new(),
     };
 }

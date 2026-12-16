@@ -40,25 +40,23 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     public double Reach { get; private set; }
 
     /// <param name="courage">His. The less he has, the faster he is.</param>
-    /// <param name="held">The arm that a dog hangs on to.</param>
+    /// <param name="held">The arm that a dog hangs on to. Whatever he does with it is slow.</param>
     /// <returns>The attack that has reached Juan in this step, if one has.</returns>
     public Attack? Step(double dt, double courage = Silbon.CourageMost, bool blinded = false, Side? held = null)
     {
         _armOut -= dt;
         _sinceAttack += dt;
         Tighten(balance.GripPerSecond * dt);
-        if (held is { } arm && Now?.Uses(arm) == true)
-            End();
         if (Now is not { } now)
         {
             _wait -= dt;
             // Whatever Juan's arm was doing, it is ready for what comes.
             if (_wait <= 0)
-                (Now, Reach, _hasBegun, _armOut) = (_tricks.Next(held), 0, true, 0);
+                (Now, Reach, _hasBegun, _armOut) = (_tricks.Next(), 0, true, 0);
             return null;
         }
 
-        Reach += dt / SecondsFor(now, courage, blinded);
+        Reach += dt / SecondsFor(now, courage, blinded, held is { } arm && now.Uses(arm));
         if (Reach < 1)
             return null;
         if (now.Wanted is null)
@@ -73,7 +71,10 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
 
     public Outcome Try(Answer answer)
     {
-        if (!_hasBegun || _armOut > 0 || (Now is null && _sinceAttack < AfterAnAttack))
+        if (!_hasBegun || _armOut > 0)
+            return Outcome.Ignored;
+        // Too late for the last attack, when the next has followed at once: it wasn't meant for this one.
+        if (_sinceAttack < AfterAnAttack && answer != Now?.Wanted)
             return Outcome.Ignored;
         if (Now?.Wanted is not { } wanted)
         {
@@ -97,11 +98,11 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     public void Loosen(double by) => Grip = Math.Max(0, Grip - by);
 
     /// <summary>How long this attack takes to reach Juan.</summary>
-    private double SecondsFor(Attack attack, double courage, bool blinded)
+    private double SecondsFor(Attack attack, double courage, bool blinded, bool isHeld)
     {
         double share = attack.Kind switch { AttackKind.Hand => 1, AttackKind.Trick => balance.TrickTime, _ => balance.LargeAttackTime };
         double seconds = balance.ReachSeconds * share * _tricks.Pace * (balance.DesperateFactor + (1 - balance.DesperateFactor) * courage / Silbon.CourageMost);
-        return Math.Max(balance.ReachLeast, seconds) * (attack.IsFirst ? balance.FirstTimeFactor : 1) * (blinded ? balance.BlindFactor : 1);
+        return Math.Max(balance.ReachLeast, seconds) * (attack.IsFirst ? balance.FirstTimeFactor : 1) * (blinded ? balance.BlindFactor : 1) * (isHeld ? balance.HeldFactor : 1);
     }
 
     private void Tighten(double by)

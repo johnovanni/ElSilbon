@@ -88,6 +88,8 @@ public static class Samples
             "fight-sack-near" => Held(44, 70, new Attack(AttackKind.Sack, Side.Left), 0.85, Carrying(1, false)),
             "fight-both" => Held(35, 60, new Attack(AttackKind.BothHands, Side.Left, true), 0.5, Carrying(0, false), new DogShown("CANELO", 0, DogState.Following, default, 0)),
             "fight-trick" => Held(35, 60, new Attack(AttackKind.Trick, Side.Right, true), 0.5, Carrying(0, false)),
+            "fight-held" => Held(52, 48, new Attack(AttackKind.Hand, Side.Left), 0.7, Carrying(1, false), new DogShown("CANELO", 0, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true }, new DogShown("RAYO", 3, DogState.Following, default, 0)),
+            "fight-sack-held" => Held(52, 48, new Attack(AttackKind.Sack, Side.Right), 0.6, Carrying(1, false), new DogShown("CAPITÁN", 2, DogState.Attacking, default, 0, 0, false, true) { HoldsArm = true, Side = Side.Right }),
             "fight-cat" => Held(72, 30, new Attack(AttackKind.Hand, Side.Left), 0.6, Carrying(4, true), [.. new[] { 3, 1, 5 }.Select((look, i) => new DogShown(look == 5 ? "TURECO" : "PIMIENTA", look, DogState.Attacking, default, 0, 0, false, true) { Side = i == 1 ? Side.Right : Side.Left, HoldsArm = i == 1 })]),
             "dogs" => WithDogs(At(main, onRoad, his: 30, hisBearing: 0.5), true),
             "dogs-behind" => WithDogs(At(main, onRoad, his: 60, hisBearing: 2.9), true),

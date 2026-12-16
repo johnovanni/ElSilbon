@@ -8,7 +8,7 @@ public sealed record DogShown(string Name, int Look, DogState State, Vec2 Positi
     /// <summary>On which side of him it attacks, as the player sees it.</summary>
     public Side Side { get; init; }
 
-    /// <summary>It hangs on to his arm, which can't reach then.</summary>
+    /// <summary>It hangs on to his arm, which is slow then.</summary>
     public bool HoldsArm { get; init; }
 
     /// <summary>How far a tired dog has rested, from 0 to 1.</summary>

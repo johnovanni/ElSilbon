@@ -57,24 +57,31 @@ public sealed record DogDid(Dog Dog, DogDeed Deed) : GameEvent
         DogDeed.Tired => $"{Dog.Name} IS TIRED NOW",
         DogDeed.RanOff => $"{Dog.Name} RAN OFF! It will come back.",
         DogDeed.Rested => $"{Dog.Name} IS RESTED",
-        DogDeed.FellBehind => $"{Dog.Name} IS TOO TIRED TO RUN, AND STAYS BEHIND.\nIt will find you again.",
+        DogDeed.FellBehind => $"{Dog.Name} STAYS BEHIND",
         _ => $"{Dog.Name} IS BACK",
     };
 
     public override bool HasPictureSign => true;
 }
 
-/// <summary>All the dogs that are tired now, or all that have just rested, in one message.</summary>
-public sealed record DogsChanged(IReadOnlyList<string> Names, bool AreTired) : GameEvent
+public enum DogNews { Tired, Rested, LeftBehind }
+
+/// <summary>All the dogs that are tired now, or that have just rested or stayed behind, in one message.</summary>
+/// <param name="CanRest">He is far enough away to stay in one place.</param>
+public sealed record DogsChanged(IReadOnlyList<string> Names, DogNews News, bool CanRest = true) : GameEvent
 {
     public override string? Caption
     {
         get
         {
             bool one = Names.Count == 1;
-            string all = one ? Names[0] : $"{string.Join(", ", Names.SkipLast(1))} AND {Names[^1]}";
-            return AreTired ? $"{all} {(one ? "IS" : "ARE")} TIRED.\nStay in one place to let {(one ? "it" : "them")} rest. Don't run."
-                : $"{all} {(one ? "IS" : "ARE")} RESTED AND READY";
+            string all = one ? Names[0] : $"{string.Join(", ", Names.SkipLast(1))} AND {Names[^1]}", are = one ? "IS" : "ARE";
+            return News switch
+            {
+                DogNews.Rested => $"{all} {are} RESTED AND READY",
+                DogNews.LeftBehind => $"{all} {are} TOO TIRED TO RUN, AND {(one ? "STAYS" : "STAY")} BEHIND.\n{(one ? "It" : "They")} will find you again.",
+                _ => $"{all} {are} TIRED." + (CanRest ? $"\nStay in one place to let {(one ? "it" : "them")} rest. Don't run." : ""),
+            };
         }
     }
 
@@ -129,14 +136,19 @@ public sealed record Escaped(Attack Attack, double CourageLeft) : GameEvent
 }
 
 /// <summary>One of his attacks has reached Juan.</summary>
-/// <param name="WasWrong">Juan did something else. Otherwise he was too late.</param>
-public sealed record AttackLanded(Attack Attack, bool WasWrong) : GameEvent
+/// <param name="Given">What Juan did instead. Null: nothing, and then it was too late.</param>
+public sealed record AttackLanded(Attack Attack, Answer? Given = null) : GameEvent
 {
     public override string? Caption => Attack.Kind switch
     {
         AttackKind.Sack => "HIS SACK HITS YOU! DUCK WITH ↓",
         AttackKind.BothHands => "BOTH HANDS CLOSE! PUSH WITH ↑",
-        _ => WasWrong ? "WRONG SIDE! HIS GRIP TIGHTENS" : "TOO LATE! HIS GRIP TIGHTENS",
+        _ => Given switch
+        {
+            null => "TOO LATE! HIS GRIP TIGHTENS",
+            Answer.StrikeLeft or Answer.StrikeRight => "WRONG SIDE! HIS GRIP TIGHTENS",
+            _ => "WRONG KEY! HIS GRIP TIGHTENS",
+        },
     };
 
     public override bool HasPictureSign => true;

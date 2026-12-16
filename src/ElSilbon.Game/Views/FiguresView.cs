@@ -39,7 +39,7 @@ public partial class FiguresView : Node3D
             card.Paint.SetShaderParameter("mirror", mirrored ? -1f : 1f);
             double hop = dog.Speed > 0.6 ? 0.09 * Math.Abs(Math.Sin(_time * 9 + i)) : dog.IsBiting ? 0.12 * Math.Abs(Math.Sin(_time * 6 + i)) : 0;
             card.Board.Position = Space.ToGodot(dog.Position, hop);
-            card.Light.Visible = dog.State == DogState.Lost;
+            card.Light.Visible = dog.State is DogState.Lost or DogState.LeftBehind;
             card.Shadow.Position = new Vector3(0, 0.05f - (float)hop, 0);
         }
 

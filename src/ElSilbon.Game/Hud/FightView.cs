@@ -102,7 +102,7 @@ public partial class FightView : Control
         Put(_where, fight.Attack switch
         {
             { Wanted: Answer.Duck } => new Vector2(Size.X / 2, Size.Y * 0.6f),
-            { Wanted: Answer.Push } => new Vector2(Size.X / 2, Size.Y * 0.36f),
+            { Wanted: Answer.Push } => new Vector2(Size.X / 2, Size.Y * 0.47f),
             { } one => new Vector2(Size.X / 2 + Way(one.Side) * Size.X * 0.4f, Size.Y * 0.24f),
             _ => default,
         });
@@ -114,9 +114,9 @@ public partial class FightView : Control
             _names[i].Visible = i < biting.Length;
             if (i >= biting.Length)
                 continue;
-            _names[i].Text = $"{biting[i].Name} {(biting[i] is { HoldsArm: true } ? "HOLDS HIS ARM" : biting[i].IsBiting ? "BITES HIM" : "ATTACKS")}";
+            _names[i].Text = $"{biting[i].Name} {(biting[i] is { HoldsArm: true } ? "HANGS ON HIS ARM" : biting[i].IsBiting ? "BITES HIM" : "ATTACKS")}";
             Rect2 at = DogPlace(biting, i);
-            Put(_names[i], new Vector2(Math.Clamp(at.GetCenter().X, 210, Size.X - 210), at.Position.Y - 22));
+            Put(_names[i], new Vector2(Math.Clamp(at.GetCenter().X, 210, Size.X - 210), HangsInside(biting[i]) ? at.End.Y - 60 : at.Position.Y - 22));
         }
 
         QueueRedraw();
@@ -126,7 +126,7 @@ public partial class FightView : Control
     public void Tell(GameEvent what)
     {
         // A worn-out reach is already gone from the rules when this comes.
-        (_sinceBlow, _last, _reachedAtBlow) = (0, what, what is AttackLanded { WasWrong: false } ? 1 : _reach);
+        (_sinceBlow, _last, _reachedAtBlow) = (0, what, what is AttackLanded { Given: null } ? 1 : _reach);
         (_blow.Text, Color color) = what switch
         {
             AttackLanded => (what.Caption!, Style.Warm),
@@ -178,6 +178,10 @@ public partial class FightView : Control
         return him.Position + new Vector2(SilbonPainter.BustSize.X / 2 + Way(side) * at.X, at.Y) * scale;
     }
 
+    /// <summary>While the arm it hangs on to reaches for Juan, the dog is on the inner side of it, where the large hand doesn't hide it.</summary>
+    private bool HangsInside(DogShown dog) =>
+        dog.HoldsArm && _shown?.Fight?.Attack is { Kind: not AttackKind.Sack } attack && attack.Uses(dog.Side);
+
     /// <summary>The dog that holds his arm is at that arm. The others come from below, each on its own side.</summary>
     private Rect2 DogPlace(DogShown[] biting, int i)
     {
@@ -185,7 +189,15 @@ public partial class FightView : Control
         Side side = biting[i].Side;
         if (biting[i].HoldsArm)
         {
-            Vector2 mouth = OnHim(SilbonPainter.Forearm, side);
+            // It stays on it, wherever he moves it.
+            Vector2 shoulder = OnHim(SilbonPainter.Shoulder, side);
+            if (HangsInside(biting[i]))
+            {
+                Vector2 arm = shoulder.Lerp(HandAt(side, (float)_shown!.Fight!.Reach), 0.45f) + new Vector2(0, 45);
+                return new Rect2(side == Side.Left ? arm.X - 50 : arm.X - 350, arm.Y - 100, size);
+            }
+
+            Vector2 mouth = _shown?.Fight?.Attack is { Kind: AttackKind.Sack } attack && attack.Side == side ? shoulder + new Vector2(Way(side) * 190, 10) : OnHim(SilbonPainter.Forearm, side);
             return new Rect2(side == Side.Left ? mouth.X - 350 : mouth.X - 50, mouth.Y - 120, size);
         }
 
@@ -231,16 +243,22 @@ public partial class FightView : Control
 
         DogShown[] biting = Biting(now);
         for (int i = biting.Length - 1; i >= 0; i--)
-        {
-            Rect2 at = DogPlace(biting, i);
-            at.Position -= new Vector2(0, biting[i].IsBiting ? 12 * Math.Abs(Mathf.Sin((float)_time * 6 + i)) : 0);
-            DrawTextureRect(Space.Picture(DogPainter.NameOf(biting[i].Look, DogPose.Lunge)), new Rect2(at.Position, new Vector2(biting[i].Side == Side.Right ? -400 : 400, 320)), false);
-        }
-
+            if (!HangsInside(biting[i]))
+                DrawDog(biting, i);
         if (fight.Attack is { } attack)
             DrawAttack(attack, (float)fight.Reach, Far.Lerp(Near, (float)fight.Reach));
+        if (biting.Length > 0 && HangsInside(biting[0]))
+            DrawDog(biting, 0);
         if (_last is not null && _sinceBlow < BackSeconds + 0.1)
             DrawBlow((float)(_sinceBlow / (BackSeconds + 0.1)));
+    }
+
+    private void DrawDog(DogShown[] biting, int i)
+    {
+        Rect2 at = DogPlace(biting, i);
+        at.Position -= new Vector2(0, biting[i].IsBiting ? 12 * Math.Abs(Mathf.Sin((float)_time * 6 + i)) : 0);
+        bool looksLeft = biting[i].Side == Side.Right != HangsInside(biting[i]);
+        DrawTextureRect(Space.Picture(DogPainter.NameOf(biting[i].Look, DogPose.Lunge)), new Rect2(at.Position, new Vector2(looksLeft ? -400 : 400, 320)), false);
     }
 
     /// <summary>For a moment after it was answered, or has come through, the attack is still to be seen.</summary>
@@ -350,7 +368,8 @@ public partial class FightView : Control
         Side? struckAt = _last switch
         {
             Struck { Side: { } side } => side,
-            AttackLanded { WasWrong: true, Attack: { Kind: AttackKind.Hand } closed } => closed.Side == Side.Left ? Side.Right : Side.Left,
+            AttackLanded { Given: Answer.StrikeLeft } => Side.Left,
+            AttackLanded { Given: Answer.StrikeRight } => Side.Right,
             StruckTooSoon { Answer: Answer.StrikeLeft } => Side.Left,
             StruckTooSoon { Answer: Answer.StrikeRight } => Side.Right,
             _ => null,

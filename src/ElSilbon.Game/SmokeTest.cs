@@ -72,7 +72,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -513,6 +513,14 @@ public partial class SmokeTest : Node
         await Frames(3);
         CheckWordsIn(hud, "fight with messages");
         CheckNothingCovered(hud, "fight with messages");
+        // As many lines as there can be, over the attack whose word stands highest.
+        hud.Show(Samples.Make("fight-both")!, 0.1, settled: true);
+        hud.Tell("MIEL, RAYO AND PINTO ARE TOO TIRED TO RUN, AND STAY BEHIND.\nThey will find you again.");
+        hud.Show(Samples.Make("fight-both")!, 0.1, settled: true);
+        await Frames(3);
+        Rect2 notice = hud.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.IsVisibleInTree() && l.Text == hud.Notice).GetGlobalRect();
+        Rect2 push = hud.FindChildren("*", "Label", true, false).OfType<Label>().Single(l => l.IsVisibleInTree() && l.Text == "↑ PUSH").GetGlobalRect();
+        Check(!notice.Intersects(push), $"messages {notice} cover the word PUSH {push}");
         for (int i = 0; i < 6; i++)
             hud.Tell($"MESSAGE {i}");
         Check(hud.Notice.Split('\n').Length == 4 && hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal) && hud.Notice.EndsWith("MESSAGE 5", StringComparison.Ordinal), $"too many messages: {hud.Notice}");
@@ -678,7 +686,7 @@ public partial class SmokeTest : Node
         foreach (GameEvent deed in new GameEvent[]
                  {
                      new Struck(DefenseKind.Whip), new Struck(DefenseKind.CatONineTails), new Struck(DefenseKind.Chili),
-                     new Struck(DefenseKind.Struggle), new DogsGrowl(1), new AttackLanded(new Attack(AttackKind.Hand, Core.Side.Left), false), new StruckTooSoon(Answer.StrikeRight),
+                     new Struck(DefenseKind.Struggle), new DogsGrowl(1), new AttackLanded(new Attack(AttackKind.Hand, Core.Side.Left)), new StruckTooSoon(Answer.StrikeRight),
                  })
         {
             AudioStream? before = sounds.LastDeed?.Stream;

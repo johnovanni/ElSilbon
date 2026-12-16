@@ -182,13 +182,21 @@ The player can get off anywhere. Steering on a road gently helps to keep to it.
 He takes hold and the view fills with him. Two large bars show **his grip** and **his courage**. Grip rises slowly by itself. At 100 Juan is captured. When courage falls from
 100 to 0, he is driven off. Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds.
 
-**His hands** reach for Juan, one at a time, from the left or the right. The hand lights up and grows as it comes. Strike that side before it closes. The wrong side, or too late,
-and his grip tightens. The more frightened he is, the faster he reaches.
+**His attacks** **[Owner, 2026-12-16]**. What must be answered lights up, grows as it comes, and is named on screen with its arrow:
+
+| Attack | Answer |
+|---|---|
+| One hand, from the left or the right | Strike that side (← →) |
+| His sack, at head height | Duck (↓): −5 grip, −8 courage |
+| Both hands | Push him back (↑): −10 grip, −8 courage |
+| A hand that stays dark | A trick. Do nothing |
+
+The wrong answer, or too late, and his grip tightens. New kinds come one by one over the night. The more frightened he is, the faster he attacks, and each time he is driven off he comes back a tenth quicker.
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
-| A hand takes | 1.6 s, later 1.2 | 1.3 s, later 1.0 | 1.0 s, later 0.77 |
-| A hand that closes (he also takes heart: +8 courage) | +16 grip | +17 | +26 |
+| A hand takes | 1.35 s, later 1.0 | 1.1 s, later 0.8 | 0.95 s, later 0.7 |
+| An attack that comes through (he also takes heart: +5 courage) | +16 grip | +17 | +26 |
 | Grip by itself | +2 per s | +3 | +5 |
 
 | Defense | Grip | Courage | Limits |
@@ -211,12 +219,11 @@ wakes at the roadside with all his points, but his whip, cat-o'-nine-tails and c
 
 - Found along the roads and in villages. Feeding one an arepa makes it a friend. Up to three follow.
 - **They warn:** within 200 m they growl, stop in front of Juan and point at him with their noses. While he walks they run ahead and point again. A caption says it too.
-- **They attack and can drive him off:** by themselves when he grabs, or sent with one key when he is within 40 m.
-  Sent early, they can drive him off before he reaches Juan.
+- **They attack and can drive him off** when sent with one key, within 40 m or in a fight. Sent early, they can drive him off before he reaches Juan.
 - **Sometimes they run off:** each dog has a courage from 40% to 90%. When told or needing to attack, it either attacks
   or bolts. Every other dog present adds 10%. A dog that attacks stays 6–12 s.
-- **They tire:** a dog that has attacked still follows and warns, but won't attack again until the next village. The
-  screen shows each dog as READY or TIRED. So dogs can save Juan about once per stretch, not every time.
+- **They tire** **[Owner, 2026-12-16]**: a dog that has attacked still follows and warns, but won't attack again until it has rested. It rests while Juan stays in one place (40 seconds) or in a
+  village. If he runs, a tired dog stays behind after 6 seconds, and finds him again in 1–2 minutes.
 - A dog that bolts comes back in 1–2 minutes, or waits at the next village.
 - Dogs are never hurt.
 - **Tureco** is a rare black dog who never runs off and counts double. He tires like the others.

@@ -101,8 +101,8 @@ public sealed partial class HowToFightScreen(Action done) : Menu
             HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
             HowToPlayScreen.Line("A cat-o'-nine-tails hits nearly twice as hard as the whip, but only 8 times. Look for it beside the dark trails. 1 and 2 choose."),
             HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow. They growl and point when he is near."),
-            HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm. Sometimes one loses its nerve and runs off."),
-            HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind, and find you again later."),
+            HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm and slows it. Sometimes one runs off."),
+            HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind. Go back for them, or they find you later."),
             HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
         Add(box);
         Choice("Back", done);
