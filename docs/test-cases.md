@@ -98,7 +98,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-13 | FIG-5, FIG-9, FIG-12, FIG-13, CTL-2 | Engine | Play a whole fight by arrows, letters and clicks, hold a key down, answer wrongly and to nothing, leave the tricks alone, and pause in each kind of attack | Each press counts once; the words on screen always name the right answer; nothing goes on in a pause; the pointer is there only in the fight; he is driven off | Pass |
 | T-FIG-14 | FIG-14 | Auto | Duck and push; do anything else instead; wait too long | −8 courage, and the cat-o'-nine-tails doesn't wear; the attack comes through, and the screen says which key would have helped | Pass |
 | T-FIG-15 | FIG-15 | Auto | Leave a dark hand alone; strike at one | Nothing; +7 grip and "A TRICK!" | Pass |
-| T-FIG-16 | FIG-14, FIG-16 | Auto | Drive him off twice; go from one fight to the next | 81% of the time is left; what has been met is not introduced again | Pass |
+| T-FIG-16 | FIG-14, FIG-16 | Auto | Drive him off twice; go from one fight to the next | He is quicker by the stated share; what has been met is not introduced again | Pass |
 | T-SEE-8 | SEE-8 | Engine | Give five messages at once; pause for 10 seconds; win fights with dogs in them | None is lost but the oldest; "YOU DROVE HIM OFF!" is first | Pass |
 | T-FIG-10 | SIL-17, GEN-7 | Picture | Snapshots of the capture scene | Silhouettes and bones; no blood | Pass (pictures) |
 | T-DOG-1 | DOG-1 | Auto | Feed four dogs | Three follow; each costs one arepa; the fourth is refused with a reason | Pass |
@@ -109,7 +109,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-DOG-6 | DOG-6, DOG-7 | Auto | Let one run off and one attack | The first is back in 1–2 minutes; the second is TIRED until it has rested, here in the next village | Pass |
 | T-DOG-7 | DOG-9 | Auto | 1,000 orders to Tureco | Never runs off; counts double; tires | Pass |
 | T-DOG-8 | GEN-7 | Read | Check all dog and horse states and pictures | None is hurt | Pass. Also read by the reviewer |
-| T-DOG-11 | DOG-4 | Auto | Let three dogs attack | The first to bite holds the arm on its own side; that arm never reaches; then the next one holds | Pass |
+| T-DOG-11 | DOG-4 | Auto | Let three dogs attack; watch 1,500 seconds of attacks with a dog on one arm | The first to bite holds the arm on its own side, then the next one; that arm takes 1.8 times as long, and both sides must still be watched | Pass |
 | T-DOG-12 | DOG-2 | Auto, Engine, Picture | Stand, walk and run with him at the side and ahead; turn round, fast and slowly; look at a dog from 48 directions | They stop in front of the player and point straight at him; they don't dither; a running dog looks where it runs; the picture is never more than 12 degrees off | Pass |
 | T-DOG-13 | DOG-7 | Auto | Stay in one place, walk on, stay again; be held by him | Rested after 40 seconds together; walking keeps it; nobody rests in a fight | Pass |
 | T-DOG-14 | DOG-11 | Auto | Run and walk with tired and fresh dogs; go back for one; reach a village | The tired one stays behind after 6 seconds of running and is back in 1–2 minutes, rested; walking and fresh dogs lose nobody | Pass |

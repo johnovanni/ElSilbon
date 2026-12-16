@@ -191,7 +191,7 @@ He takes hold and the view fills with him. Two large bars show **his grip** and 
 | Both hands | Push him back (↑): −10 grip, −8 courage |
 | A hand that stays dark | A trick. Do nothing |
 
-The wrong answer, or too late, and his grip tightens. New kinds come one by one over the night. The more frightened he is, the faster he attacks, and each time he is driven off he comes back a tenth quicker.
+The wrong answer, or too late, and his grip tightens. New kinds come one by one over the night. The more frightened he is, the faster he attacks, and each time he is driven off he comes back a little quicker.
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
@@ -205,7 +205,7 @@ The wrong answer, or too late, and his grip tightens. New kinds come one by one 
 | Whip **[Owner]** | −7 | −10 | For each hand struck away |
 | Cat-o'-nine-tails **[Owner]** | −10 | −18 | Wears out after 8 strikes; rare, found off the road |
 | Chili | −20 | −3 | Blinds him for 4 s: his hands are slow. One use each; carry up to 5 |
-| Each attacking dog **[Owner]** | −2 per s | −2 per s | Until it stops or runs off. The first to bite holds one arm, which can't reach then |
+| Each attacking dog **[Owner]** | −2 per s | −2 per s | Until it stops or runs off. The first to bite hangs on to one arm and slows it |
 
 The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. There a lash costs him only 3 courage, and gives a hidden Juan away. Blinded in the open, he stands still.
 While a dog is attacking him in the open he stands still and loses 3 courage per second, so Juan can get away.

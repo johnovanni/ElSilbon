@@ -184,6 +184,39 @@ turn toward you. I left the plants because there are more than 5,000 of them, an
 **D33. What this review found.** A fresh reviewer found 12 points, none critical, and all are fixed. The ones you would have noticed: hammering the keys with dogs won most fights; he could be whipped away from a
 hiding place; a right blow just after one that came too soon was ignored without a word; and the dogs flickered between running and pointing when you turned slowly.
 
+### After your fights against his hands (2026-12-16)
+
+**D34. He varies his attacks.** You asked for variations, "like dodging or other things". He has four now:
+
+| Attack | What to do |
+|---|---|
+| One hand lights up | Strike that side: ← or A, → or D |
+| His sack swings round at head height | Duck: ↓ or S |
+| Both hands light up | Push him back: ↑ or W |
+| A hand comes but stays dark | Nothing. It is a trick |
+
+A click in that direction from the middle does the same. The screen always names the answer, except for tricks after the first one. New kinds come one by one (on Easy after 4, 7 and 10 attacks, on Normal
+after 3, 5 and 7, on Hard at once), the first time with half as much time again. Now and then one attack follows another at once. The sack is back because ducking under it makes sense, unlike the ring.
+
+**D35. Quicker, and he learns.** A hand takes 1.35 seconds on Easy (it was 1.6), 1.1 on Normal (1.3) and 0.95 on Hard (1), and less as he loses courage, but never under 0.7. Each time you drive him off he
+comes back quicker: 5% on Easy, 7% on Normal, 10% on Hard. So the game gets harder for exactly those who win. Measured with computer players, the share of fights won with the whip only:
+
+| Time from the light to the key | Easy: 1st, 2nd, 3rd, 4th fight | Normal |
+|---|---|---|
+| 0.7 seconds | 100%, 100%, 100%, 100% | 97%, 85%, 55%, 29% |
+| 0.8 seconds | 100%, 100%, 99%, 92% | 61%, 29%, 8%, 1% |
+| 0.9 seconds | 95%, 85%, 66%, 47% | 14%, 1%, 0%, 0% |
+
+Pressing keys without looking wins at most 19 fights in 100, with three dogs and two chilies, and under 5 without help.
+
+**D36. Dogs wait for F in a fight.** You noticed that they fought without a key. The design said so, but choosing the moment is more fun, and it fits "too easy". The fight screen shows F and how many are ready.
+
+**D37. Tired dogs, as you suggested.** They rest while you stand still: 40 seconds, and the list shows "RESTED 40%". Hiding counts too. Walking on keeps what they have. If you run, the list warns "TIRED! DON'T RUN",
+and after 6 seconds they stay behind, under a soft light. Go back for them, or they find you again after one or two minutes, rested. You were right about the missing name: each dog had its own message for six seconds,
+in the middle of the fight, so the first was gone before you could look. Now one message names them all after the fight.
+
+A fresh reviewer found 12 points, and all are fixed. The worst: the first dog blocked his left arm completely, so hammering → with three dogs won most fights. Now a dog slows the arm instead.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.

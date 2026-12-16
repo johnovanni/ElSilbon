@@ -37,6 +37,8 @@ rest up. I also think I saw that only one dog was named as tired by the text, wh
 | Least time for any lit attack | 0.7 seconds |
 | A trick struck at | Always said in words |
 
+*(Changed by the review: a dog slows the arm it hangs on to instead of blocking it, and he learns 5, 7 or 10% by level. See D37.)*
+
 ## Review focus
 
 - A key held for walking when he grabs; W and S pressed just then. Two keys in one frame.
