@@ -151,6 +151,39 @@ stretch; NOW! appeared when a strike couldn't work; and Space pressed once too o
 
 **D28. Speed with the fight on screen:** average 90 on the directly connected screen and 66 on a USB screen, with the slowest moments at 38 and 34. The goal is 60 and 30.
 
+### After your first fights (2026-12-15)
+
+**D29. His hands instead of his sack.** You said that a swinging sack is a poor target, and I agree: it had little to do with him grabbing you. Now his hands reach for you, one at a time, from the
+left or the right. Strike the hand that lights up: ← or A, → or D, or a click on that side. During a fight the mouse pointer is shown for that. A hand takes 1.6 seconds on Easy, 1.3 on
+Normal and 1 on Hard, and a little less as he gets desperate. Space no longer strikes in a fight, because your left or right is the whole point; it only says which keys to use.
+
+**D30. Skill decides, not help alone.** Your fight, with two chilies and the dogs and no blow, won 43, 81 or 97 times in 100 with one, two or three dogs, the same on every level. That was my mistake.
+Now it never wins. Measured with computer players:
+
+| Whip only, time from the light to the key | Easy | Normal | Hard |
+|---|---|---|---|
+| 0.6 seconds | 100% of fights won | 100% | 91% |
+| 0.8 seconds | 100% | 99% | 6% |
+| 1 second | 98% | 30% | 0% |
+| 1.2 seconds | 44% | 0% | 0% |
+
+- **Chili** blinds him for 4 seconds: his hands are slow, or he stands still if he doesn't hold you yet. For somebody a little too slow for the level, two chilies raise the wins from about 40 to 80 in 100.
+- **Dogs:** the first to bite hangs on to one arm, and that arm can't reach. Together they wear him down slowly.
+- **Three brave dogs sent early,** before he takes hold, can still drive him off alone, as you asked, but rarely. In a fight they can't do it without you. I had told you they sometimes could; that made
+  blind hammering on the keys win too often.
+- **Hammering both keys** wins at most 3 fights in 100. With three dogs and two chilies it is up to 35 in 100, because that much help is worth something.
+- **When one of his hands closes,** he also takes heart (+8 courage).
+- **The whip before he takes hold** only stings (3 courage), and it gives you away if you are hidden. Otherwise he could be whipped away from a bush without any fight. Chili from a hiding place is still safe (D25).
+
+**D31. Dogs that really point.** You were right to ask. The game knew where he was, but the pictures could only look left or right, and you only saw the pointing dog when you stood still. Now each dog is
+painted from nine directions. When he is near, the dogs stop in front of you and point straight at him, with one paw lifted. While you walk they run ahead and point again.
+
+**D32. Solid houses.** Walls and roofs have real sides, with the moon on one side. Nobody walks through them, and the dogs go round. Plants, and El Silbón himself, are still flat paintings that
+turn toward you. I left the plants because there are more than 5,000 of them, and him because a flat black shape is what makes him look wrong.
+
+**D33. What this review found.** A fresh reviewer found 12 points, none critical, and all are fixed. The ones you would have noticed: hammering the keys with dogs won most fights; he could be whipped away from a
+hiding place; a right blow just after one that came too soon was ignored without a word; and the dogs flickered between running and pointing when you turned slowly.
+
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.
 - A careful player who never runs often meets dawn on Hard.

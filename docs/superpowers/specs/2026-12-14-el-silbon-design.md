@@ -188,19 +188,19 @@ and his grip tightens. The more frightened he is, the faster he reaches.
 | | Easy | Normal | Hard |
 |---|---|---|---|
 | A hand takes | 1.6 s, later 1.2 | 1.3 s, later 1.0 | 1.0 s, later 0.77 |
-| A hand that closes | +16 grip | +17 | +26 |
+| A hand that closes (he also takes heart: +8 courage) | +16 grip | +17 | +26 |
 | Grip by itself | +2 per s | +3 | +5 |
 
 | Defense | Grip | Courage | Limits |
 |---|---|---|---|
 | Bare hands (always available) | −1 | −1 | Win time but not the fight |
-| Whip **[Owner]** | −7 | −9 | For each hand struck away |
-| Cat-o'-nine-tails **[Owner]** | −10 | −17 | Wears out after 8 strikes; rare, found off the road |
+| Whip **[Owner]** | −7 | −10 | For each hand struck away |
+| Cat-o'-nine-tails **[Owner]** | −10 | −18 | Wears out after 8 strikes; rare, found off the road |
 | Chili | −20 | −3 | Blinds him for 4 s: his hands are slow. One use each; carry up to 5 |
-| Each attacking dog **[Owner]** | −2 per s | −3 per s | Until it stops or runs off. The first to bite holds one arm, which can't reach then |
+| Each attacking dog **[Owner]** | −2 per s | −2 per s | Until it stops or runs off. The first to bite holds one arm, which can't reach then |
 
-The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. Blinded in the open, he stands still.
-While a dog is attacking him in the open he stands still and fights it, so Juan can get away.
+The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. There a lash costs him only 3 courage, and gives a hidden Juan away. Blinded in the open, he stands still.
+While a dog is attacking him in the open he stands still and loses 3 courage per second, so Juan can get away.
 
 **Capture:** El Silbón kills Juan and puts his bones in his sack **[Owner]**. It is told with a dark silhouette scene
 and bones being counted. No blood.

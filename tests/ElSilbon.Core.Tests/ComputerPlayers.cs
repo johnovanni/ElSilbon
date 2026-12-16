@@ -185,9 +185,11 @@ internal sealed class Hider(double slowness = 0, Route route = Route.Road) : Com
     private double Onward(Game game)
     {
         Vec2 here = game.Player.Position;
-        // Among houses one keeps to the road.
-        if (route == Route.Road || game.World.VillageAt(here) is not null)
+        if (route == Route.Road)
             return OnAlong(game);
+        // Among houses one goes to the road, round whatever stands in the way.
+        if (game.World.VillageAt(here) is not null)
+            return here.HeadingTo(game.World.WayRoundHouses(here, game.World.Ahead(here, 14).Place, 0.5));
         Stretch stretch = game.World.NearestWay(here).Stretch;
         RoadPath way = route == Route.Trail ? stretch.Trail : stretch.Main;
         double ahead = way.Nearest(here).Along + 14;

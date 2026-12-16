@@ -61,7 +61,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds. **[Owner]** | 3 |
 | MOV-11 | El Silbón can't catch the bus while it moves. | 3 |
 | MOV-12 | The player can get off a ride anywhere. | 3 |
-| MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall. | 2 |
+| MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall, and dogs go round. | 2 |
 
 ## SIL: El Silbón
 
@@ -108,15 +108,15 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | FIG-1 | Two large bars show his grip, from 0 to 100, and his courage, from 100 to 0. | 2 |
-| FIG-2 | Grip rises by itself, 3 per second on Normal (Easy 2, Hard 5), and by 17 (16, 26) each time one of his hands closes. At 100 the player is captured. At courage 0 he is driven off. | 2 |
+| FIG-2 | Grip rises by itself, 3 per second on Normal (Easy 2, Hard 5). Each time one of his hands closes, grip rises by 17 (16, 26) and he takes heart: +8 courage. At grip 100 the player is captured. At courage 0 he is driven off. | 2 |
 | FIG-3 | Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds. | 2 |
 | FIG-4 | Bare hands: pushing his hand away costs him 1 grip and 1 courage. It only wins time. | 2 |
-| FIG-5 | Whip: each hand struck away in time costs him 7 grip and 9 courage. **[Owner]** | 2 |
-| FIG-6 | Cat-o'-nine-tails: 10 grip and 17 courage. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
+| FIG-5 | Whip: each hand struck away in time costs him 7 grip and 10 courage. **[Owner]** | 2 |
+| FIG-6 | Cat-o'-nine-tails: 10 grip and 18 courage. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
 | FIG-7 | Chili: grip −20, courage −3, and he is blind for 4 seconds: his hands are slow in a fight, and in the open he stands still. One use each, at most 5 carried. | 2 |
-| FIG-8 | The whip (Space) reaches 5 m and chili 12 m before he takes hold, with the same effect on courage. | 2 |
+| FIG-8 | Before he takes hold, the whip (Space) reaches 5 m and costs him 3 courage; it gives a hidden player away. Chili reaches 12 m and doesn't. | 2 |
 | FIG-9 | One press is one blow, however long the key is held. Keys pressed for walking just as he takes hold do nothing. | 2 |
-| FIG-10 | Skill decides the fight, not help alone **[Owner, 2026-12-15]**. With the whip only, Easy turns at about 6 or 7 hands in 10 struck away, Normal at 7 and Hard at 8. Hammering the keys, or bare hands, hardly ever wins. Two chilies and three dogs without one blow win less than one fight in ten on every level. | 2 |
+| FIG-10 | Skill decides the fight, not help alone **[Owner, 2026-12-15]**. With the whip only, Easy turns at about 65 hands in 100 struck away, Normal at 70 and Hard at 80. Hammering the keys wins under 5 in 100 alone, and with three dogs and two chilies at most 4 in 10. Bare hands never win. Chili and dogs without one blow never win a fight, but three brave dogs sent early can drive him off before it begins. | 2 |
 | FIG-13 | His hands reach one at a time, from the left or the right, never more than three times running from the same side. The hand lights up, grows as it comes, and the screen names the side and the keys. It takes 1.3 seconds on Normal (Easy 1.6, Hard 1), down to three quarters of that as his courage fails. **[Owner, 2026-12-15]** | 2 |
 | FIG-12 | ← or A, → or D, or a click on that side strikes at that hand. The wrong side, or too late, and the hand closes. A blow when no hand comes costs 7 grip. Each is said in words. | 2 |
 | FIG-11 | One rescue: if the player has danced that night, musicians arrive the first time he would be captured. He keeps his points and loses whip, cat-o'-nine-tails and chili. | 4 |
@@ -128,7 +128,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | DOG-1 | Dogs are found along the way and in villages. An arepa makes one a friend. Up to three follow. **[Owner]** | 2 |
 | DOG-2 | Within 200 m of him they growl, with a caption, stop in front of the player and point at him with their noses. While the player walks they run ahead and point again. The picture shows the true direction from any side. | 2 |
 | DOG-3 | They attack by themselves when he takes hold, and when sent with F within 40 m. **[Owner]** | 2 |
-| DOG-4 | Each attacking dog takes 2 grip and 3 courage per second, for 6–12 seconds. The first to bite holds one of his arms, which can't reach then. Three brave dogs can drive him off alone, but rarely. **[Owner]** | 2 |
+| DOG-4 | Each attacking dog takes 3 courage per second, for 6–12 seconds; in a fight 2 courage and 2 grip. The first to bite holds one of his arms, which can't reach then. Three brave dogs sent early can drive him off alone, but rarely. **[Owner]** | 2 |
 | DOG-5 | Sometimes a dog runs off instead. Its courage is 40–90%, plus 10% for each other dog. **[Owner]** | 2 |
 | DOG-6 | A dog that runs off comes back in 1–2 minutes or waits at the next village. | 2 |
 | DOG-7 | A dog that has attacked won't attack again until the next village. The screen shows each as READY or TIRED. | 2 |
