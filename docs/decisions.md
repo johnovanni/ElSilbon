@@ -142,7 +142,7 @@ In about one map in seven one of the dogs is Tureco. A cat-o'-nine-tails hangs b
 
 **D25. You can throw chili or send the dogs while you hide,** and it doesn't give you away. The story might say otherwise, but HIDDEN must keep its promise (D18).
 
-**D26. The capture scene.** He looms larger, it grows dark, and then he sits before the moon and counts your bones into his sack, from uno (one) to diez (ten). Only dark shapes; Juan's
+**D26. The capture scene.** He looms larger, it grows dark, and then he sits before the moon and counts your bones into his bag, from uno (one) to diez (ten). Only dark shapes; Juan's
 hat lies on the ground. After the first second, Space goes on.
 
 **D27. What the review of stage 2 found.** A fresh reviewer read everything. Nothing was critical, and all 11 points are fixed, each with a check. The ones you would have noticed: hitting him before
@@ -191,12 +191,12 @@ hiding place; a right blow just after one that came too soon was ignored without
 | Attack | What to do |
 |---|---|
 | One hand lights up | Strike that side: ← or A, → or D |
-| His sack swings round at head height | Duck: ↓ or S |
+| His bag of bones swings round at head height | Duck: ↓ or S |
 | Both hands light up | Push him back: ↑ or W |
 | A hand comes but stays dark | Nothing. It is a trick |
 
 A click in that direction from the middle does the same. The screen always names the answer, except for tricks after the first one. New kinds come one by one (on Easy after 4, 7 and 10 attacks, on Normal
-after 3, 5 and 7, on Hard at once), the first time with half as much time again. Now and then one attack follows another at once. The sack is back because ducking under it makes sense, unlike the ring.
+after 3, 5 and 7, on Hard at once), the first time with half as much time again. Now and then one attack follows another at once. The bag is back because ducking under it makes sense, unlike the ring.
 
 **D35. Quicker, and he learns.** A hand takes 1.35 seconds on Easy (it was 1.6), 1.1 on Normal (1.3) and 0.95 on Hard (1), and less as he loses courage, but never under 0.7. Each time you drive him off he
 comes back quicker: 5% on Easy, 7% on Normal, 10% on Hard. So the game gets harder for exactly those who win. Measured with computer players, the share of fights won with the whip only:
@@ -216,6 +216,8 @@ and after 6 seconds they stay behind, under a soft light. Go back for them, or t
 in the middle of the fight, so the first was gone before you could look. Now one message names them all after the fight.
 
 A fresh reviewer found 12 points, and all are fixed. The worst: the first dog blocked his left arm completely, so hammering → with three dogs won most fights. Now a dog slows the arm instead.
+
+**D38. "Bag of bones", not "sack" (2026-12-16).** You pointed out that "sack" has another meaning in English. The game now says "bag of bones" everywhere. Older notes, and names inside the code that no player sees, still say sack.
 
 **Known and left as they are:**
 - On the dark trail, "he stands in the road" can't be seen before he starts to hunt, because you see only 120 m there. You still get the whistle.

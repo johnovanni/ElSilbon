@@ -130,7 +130,7 @@ public sealed record Struck(DefenseKind Kind, double CourageLeft = 0, Side? Side
 /// <param name="CourageLeft">His, after it.</param>
 public sealed record Escaped(Attack Attack, double CourageLeft) : GameEvent
 {
-    public override string? Caption => Attack.Kind == AttackKind.Sack ? "YOU DUCK UNDER HIS SACK!" : "YOU PUSH HIM BACK!";
+    public override string? Caption => Attack.Kind == AttackKind.Sack ? "YOU DUCK UNDER HIS BAG OF BONES!" : "YOU PUSH HIM BACK!";
 
     public override bool HasPictureSign => true;
 }
@@ -141,7 +141,7 @@ public sealed record AttackLanded(Attack Attack, Answer? Given = null) : GameEve
 {
     public override string? Caption => Attack.Kind switch
     {
-        AttackKind.Sack => "HIS SACK HITS YOU! DUCK WITH ↓",
+        AttackKind.Sack => "HIS BAG HITS YOU! DUCK WITH ↓",
         AttackKind.BothHands => "BOTH HANDS CLOSE! PUSH WITH ↑",
         _ => Given switch
         {

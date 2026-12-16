@@ -48,7 +48,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-SIL-9 | SIL-12, WHI-2 | Auto | Play 300 whole games by computer and list the whistle steps | Loud, medium, faint and silent are never skipped on the way in | Pass |
 | T-SIL-10 | SIL-13 | Auto | Stand in a village for 10 minutes with him hunting | He never comes nearer than 60 m to the lamps | Pass |
 | T-SIL-11 | SIL-14, SIL-18 | Auto, engine, picture | Let him reach 3 m from behind; snapshots `caught-12`, `caught-20` and `caught-38` | The game ends as Captured (stage 1 only). First he stands in front of the player with "HE HAS YOU", and the last page comes after 4–7 seconds | Pass |
-| T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, sack with bones, plain black | Pass (picture) |
+| T-SIL-12 | SIL-16, ART-4 | Picture | Snapshot `silbon` | Tall, thin, wide hat, bag with bones, plain black | Pass (picture) |
 | T-WHI-1 | WHI-1, WHI-2 | Auto | Read the whistle at 401, 400, 251, 250, 121, 120, 40 and 39 m | None, loud, loud, medium, medium, faint, faint, silent; loudness only falls as he nears | Pass |
 | T-WHI-2 | WHI-5 | Auto | Put him ahead, right, behind and left, at several headings | The caption has the right word each time | Pass |
 | T-WHI-3 | WHI-5, WHI-6, SIL-18 | Auto | Bring him from 50 m to 39 m behind the player, then to 12 m, hidden and not | The caption has the exact words of WHI-6 and SIL-18, with "Last heard: behind you." After half a turn it says "straight ahead" | Pass |

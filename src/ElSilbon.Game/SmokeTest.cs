@@ -433,7 +433,7 @@ public partial class SmokeTest : Node
             right++;
             double taken = attack.Kind switch { AttackKind.Hand => game.Balance.WhipCourage, AttackKind.Sack => game.Balance.DuckCourage, _ => game.Balance.PushCourage };
             Check(Math.Abs(Math.Max(0, before - taken) - game.Silbon.Courage) < 0.5, $"answer {right} to {attack.Kind} took {before - game.Silbon.Courage:0.0} courage");
-            string said = attack.Kind switch { AttackKind.Hand => "HIT!", AttackKind.Sack => "YOU DUCK UNDER HIS SACK!", _ => "YOU PUSH HIM BACK!" };
+            string said = attack.Kind switch { AttackKind.Hand => "HIT!", AttackKind.Sack => "YOU DUCK UNDER HIS BAG OF BONES!", _ => "YOU PUSH HIM BACK!" };
             Check(game.Fight is null || night.Hud.Fight.Blow == said, $"answer {right} to {attack.Kind} says \"{night.Hud.Fight.Blow}\"");
         }
 

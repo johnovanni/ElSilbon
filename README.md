@@ -24,7 +24,7 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 
 To hide, step off the road among the bushes and stand still until the screen says HIDDEN. Then he can't find you. Don't walk until he has gone.
 
-If he takes hold of you, answer what lights up before it reaches you: strike a hand on its side (← or A, → or D), duck under his sack (↓ or S), push him back when both hands come (↑ or W).
+If he takes hold of you, answer what lights up before it reaches you: strike a hand on its side (← or A, → or D), duck under his bag of bones (↓ or S), push him back when both hands come (↑ or W).
 A hand that stays dark is a trick: do nothing.
 When his courage reaches 0 he runs, and stays away for two minutes.
 When his grip reaches 100 he has you. Dogs warn you, and attack when you send them with F. Tired dogs rest while you stay in one place, and stay behind if you run.

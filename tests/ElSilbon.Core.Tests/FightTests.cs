@@ -289,7 +289,7 @@ public class FightTests(ITestOutputHelper output)
     }
 
     [Theory]
-    [InlineData(AttackKind.Sack, PlayerActions.Duck, "YOU DUCK UNDER HIS SACK!", "HIS SACK HITS YOU! DUCK WITH ↓")]
+    [InlineData(AttackKind.Sack, PlayerActions.Duck, "YOU DUCK UNDER HIS BAG OF BONES!", "HIS BAG HITS YOU! DUCK WITH ↓")]
     [InlineData(AttackKind.BothHands, PlayerActions.Push, "YOU PUSH HIM BACK!", "BOTH HANDS CLOSE! PUSH WITH ↑")]
     public void T_FIG_14_DuckAndPush(AttackKind kind, PlayerActions key, string escaped, string landed)
     {

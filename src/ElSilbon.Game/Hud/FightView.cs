@@ -81,7 +81,7 @@ public partial class FightView : Control
             { Kind: AttackKind.Trick, IsFirst: true } => ("WAIT", "A DARK HAND IS A TRICK. DO NOTHING"),
             { Wanted: Answer.StrikeLeft } => ("← LEFT", "STRIKE LEFT:   ←  OR  A"),
             { Wanted: Answer.StrikeRight } => ("RIGHT →", "STRIKE RIGHT:   →  OR  D"),
-            { Wanted: Answer.Duck } => ("↓ DUCK", "HIS SACK! DUCK:   ↓  OR  S"),
+            { Wanted: Answer.Duck } => ("↓ DUCK", "HIS BAG OF BONES! DUCK:   ↓  OR  S"),
             { Wanted: Answer.Push } => ("↑ PUSH", "BOTH HANDS! PUSH:   ↑  OR  W"),
             _ when fight.IsBlinded => ("", "HE CAN'T SEE. HE IS SLOW"),
             _ => ("", "WATCH FOR WHAT LIGHTS UP"),

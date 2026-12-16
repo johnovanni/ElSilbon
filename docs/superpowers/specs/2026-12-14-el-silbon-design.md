@@ -40,7 +40,7 @@ Gamepad, phone version, multiplayer, voices, story missions, installer, GitHub.
 |---|---|
 | Near whistle means far, far whistle means near | Traditional; told in most versions |
 | He whistles do, re, mi, fa, sol, la, si | Traditional |
-| Very tall, thin, wide hat, sack of bones | Traditional |
+| Very tall, thin, wide hat, bag of bones | Traditional |
 | He goes after drunkards and partygoers | Traditional |
 | Dogs, chili and the whip drive him off | Traditional (the whip appears in fewer versions) |
 | He sits by a house and counts bones | Traditional |
@@ -80,7 +80,7 @@ Inspired by these, never copied from a particular work. The in-game page credits
 
 - **The danger band** copies the whistle: wide and bright when he is far, thin and dim as he nears, dark and still when
   he is upon you. It is strongest on the side he is on. It moves slowly and never flickers.
-- **El Silbón** is the one thing with no pattern: a plain black shape with pale bones in his sack.
+- **El Silbón** is the one thing with no pattern: a plain black shape with pale bones in his bag.
 - **Left out on purpose:** the Dancing Devils masks of Yare (a religious tradition from another region) and Ye'kuana
   basket designs (an indigenous people's own designs, not ours to reuse without knowing their meaning).
 - **How it becomes 3D:** plants and people are flat paintings standing up in a real 3D scene, like a paper theater. Houses are solid, and dogs are painted from nine directions
@@ -187,7 +187,7 @@ He takes hold and the view fills with him. Two large bars show **his grip** and 
 | Attack | Answer |
 |---|---|
 | One hand, from the left or the right | Strike that side (← →) |
-| His sack, at head height | Duck (↓): −5 grip, −8 courage |
+| His bag of bones, at head height | Duck (↓): −5 grip, −8 courage |
 | Both hands | Push him back (↑): −10 grip, −8 courage |
 | A hand that stays dark | A trick. Do nothing |
 
@@ -210,7 +210,7 @@ The wrong answer, or too late, and his grip tightens. New kinds come one by one 
 The whip and chili also work before he grabs: whip to 5 m, chili to 12 m. There a lash costs him only 3 courage, and gives a hidden Juan away. Blinded in the open, he stands still.
 While a dog is attacking him in the open he stands still and loses 3 courage per second, so Juan can get away.
 
-**Capture:** El Silbón kills Juan and puts his bones in his sack **[Owner]**. It is told with a dark silhouette scene
+**Capture:** El Silbón kills Juan and puts his bones in his bag **[Owner]**. It is told with a dark silhouette scene
 and bones being counted. No blood.
 **One rescue:** if Juan has danced at a party that night, musicians arrive the first time he would be captured. He
 wakes at the roadside with all his points, but his whip, cat-o'-nine-tails and chili are gone. (At home he wakes by the fence.) It never happens twice.
@@ -285,7 +285,7 @@ before and after it. Between them El Silbón follows his own rules.
 
 ## 9. Home
 
-El Silbón sits by the door, counting the bones in his sack. The count starts when Juan comes through the gate, 60 m away.
+El Silbón sits by the door, counting the bones in his bag. The count starts when Juan comes through the gate, 60 m away.
 It runs for 50 seconds on Easy, 40 on Normal and 35 on Hard, as large numbers on screen and bones laid in a row.
 
 - **Drive him off before the count ends** and the full home bonus is yours. If he finishes, the bonus is halved, and the

@@ -95,7 +95,7 @@ public sealed partial class HowToFightScreen(Action done) : Menu
             12,
             HowToPlayScreen.Line("If he comes within reach he takes hold of you. When his grip reaches 100 he has you. When his courage reaches 0 he runs.", Style.Whistle),
             HowToPlayScreen.Line("A hand lights up on the left or the right: strike that side before it closes.  ← or A, → or D", Style.Green),
-            HowToPlayScreen.Line("His sack swings round: duck.  ↓ or S          Both hands light up: push him back.  ↑ or W", Style.Green),
+            HowToPlayScreen.Line("His bag of bones swings round: duck.  ↓ or S          Both hands light up: push him back.  ↑ or W", Style.Green),
             HowToPlayScreen.Line("A hand that stays dark is a trick. Do nothing. Too soon, too late or the wrong key, and his grip tightens.", Style.Green),
             HowToPlayScreen.Line("With the mouse, click to the left, to the right, above or below. Each time he is driven off he comes back quicker."),
             HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
@@ -135,7 +135,7 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
         (string head, string line) = game.Status switch
         {
             GameStatus.Home => ("YOU ARE HOME", $"You closed the door at {game.Clock.Text}."),
-            GameStatus.Captured => ("EL SILBÓN HAS YOUR BONES", $"He put them in his sack at {game.Clock.Text}, and walked on."),
+            GameStatus.Captured => ("EL SILBÓN HAS YOUR BONES", $"He put them in his bag at {game.Clock.Text}, and walked on."),
             _ => ("DAWN", "He reached your house first."),
         };
         Add(Style.Loose(head, 80, Style.Whistle));

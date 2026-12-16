@@ -82,8 +82,8 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SIL-13 | He stops 60 m from a village's lamps. Villages are safe. **[Owner]** | 1 |
 | SIL-14 | Within 3 m he takes hold and the fight starts. In stage 1, before there are fights, the player is captured. | 1 |
 | SIL-15 | Driven off, he is moved at least 500 m away and stays gone for 2 minutes. | 2 |
-| SIL-16 | He is tall and thin with a wide hat and a sack of bones, drawn as a plain black shape. | 1 |
-| SIL-17 | When he captures the player he kills him and puts his bones in his sack **[Owner]**, told as a dark silhouette scene with no blood. | 2 |
+| SIL-16 | He is tall and thin with a wide hat and a bag of bones, drawn as a plain black shape. | 1 |
+| SIL-17 | When he captures the player he kills him and puts his bones in his bag **[Owner]**, told as a dark silhouette scene with no blood. | 2 |
 | SIL-18 | Capture is never sudden. Within 15 m the screen says "HE IS REACHING FOR YOU!". When he catches the player, the view turns round to him, wherever he came from, with the words "HE HAS YOU", and then goes dark before the last page. **[Owner, 2026-12-15]** | 1 |
 
 ## WHI: the whistle
@@ -118,7 +118,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | FIG-9 | One press is one blow, however long the key is held. Keys pressed for walking just as he takes hold do nothing. | 2 |
 | FIG-10 | Skill decides the fight, not help alone **[Owner, 2026-12-15]**. With the whip only, Easy turns at about 65 right answers in 100, Normal at 70 and Hard at 80. Hammering keys wins under 5 in 100 alone, and at most 4 in 10 with three dogs and two chilies. Bare hands never win. Chili and dogs alone never win a fight, but three brave dogs sent early can drive him off before it begins. | 2 |
 | FIG-13 | His hands reach from the left or the right, never more than three times running from the same side. What must be answered lights up and grows, and the screen names the answer with its arrow and keys. A hand takes 1.1 seconds on Normal (Easy 1.35, Hard 0.95), down to three quarters of that as his courage fails, but never under 0.7. **[Owner, 2026-12-15]** | 2 |
-| FIG-14 | He varies his attacks **[Owner, 2026-12-16]**: one hand (strike that side), his sack at head height (duck), both hands (push him back). New kinds come one by one over the night, the first time with half as much time again. On Hard all come from the start. Sometimes one attack follows another at once. | 2 |
+| FIG-14 | He varies his attacks **[Owner, 2026-12-16]**: one hand (strike that side), his bag of bones at head height (duck), both hands (push him back). New kinds come one by one over the night, the first time with half as much time again. On Hard all come from the start. Sometimes one attack follows another at once. | 2 |
 | FIG-15 | A hand that stays dark is a trick and goes back by itself. The first is explained. | 2 |
 | FIG-16 | Each time he is driven off he comes back quicker: 7% on Normal, 5% on Easy, 10% on Hard. The screen says so. | 2 |
 | FIG-12 | ← or A, → or D, ↓ or S, ↑ or W, or a click in that direction from the middle. The wrong answer, or too late, and the attack comes through. An answer to nothing, or to a trick, costs 7 grip. Each is said in words. | 2 |

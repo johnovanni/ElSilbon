@@ -14,7 +14,7 @@ public partial class BonesView : Control
     private static readonly string[] Numbers =
         ["uno: one", "dos: two", "tres: three", "cuatro: four", "cinco: five", "seis: six", "siete: seven", "ocho: eight", "nueve: nine", "diez: ten"];
 
-    private readonly Label _head = Style.Loose("HE COUNTS YOUR BONES INTO HIS SACK", 52, Style.Whistle);
+    private readonly Label _head = Style.Loose("HE COUNTS YOUR BONES INTO HIS BAG", 52, Style.Whistle);
     private readonly Label _number = Style.Loose("", 60, Style.White);
     private readonly Label _skip = Style.Loose("Space: go on", 30, Style.Pale, false);
     private double _time;
