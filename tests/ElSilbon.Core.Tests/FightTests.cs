@@ -15,7 +15,8 @@ public class FightTests(ITestOutputHelper output)
             walker.Play(game, g => g.Paused = g.Fight is not null, untilPaused: true);
             game.Paused = false;
             game.TakeEvents();
-            if (game.Fight is not null)
+            // A fight on the road: the one at Juan's door has its own tests.
+            if (game.Fight is { FixedReach: null })
                 return game;
         }
     }
