@@ -761,6 +761,73 @@ public class FightTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>As if Juan had danced in the first village this night.</summary>
+    private static void HasDanced(Game game)
+    {
+        var pasts = (System.Collections.IDictionary)typeof(Game).GetField("_pasts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(game)!;
+        var past = new VillagePast();
+        typeof(VillagePast).GetProperty("HasDanced")!.SetValue(past, true);
+        pasts[0] = past;
+    }
+
+    /// <summary>Lets him close his hands until he has Juan, or something happens.</summary>
+    private static void Lose(Game game)
+    {
+        for (int i = 0; i < 60 * 60 && game.Fight is not null && game.Status == GameStatus.Playing; i++)
+            game.Advance(Dt, default);
+    }
+
+    [Fact]
+    public void T_FIG_17_TheMusiciansRescueADancer()
+    {
+        Game game = Held("rescue");
+        HasDanced(game);
+        game.Belongings.AddChili(2);
+        game.Score.Carry(300);
+        int points = game.Score.TimesDrivenOff;
+        Lose(game);
+        Assert.Equal(GameStatus.Playing, game.Status);
+        Assert.Null(game.Fight);
+        IReadOnlyList<GameEvent> told = game.TakeEvents();
+        Assert.Contains(told, e => e is Rescued);
+        Assert.DoesNotContain(told, e => e is DrivenAway);
+        Assert.Equal("MUSICIANS COMING HOME FROM A JOROPO FIND YOU. HE FLEES FROM THEIR MUSIC.", new Rescued().Caption);
+        Assert.Equal((false, 0, 0, DefenseKind.Struggle), (game.Belongings.HasWhip, game.Belongings.GarrochaStrikes, game.Belongings.Chili, game.Belongings.InHand));
+        Assert.Equal((300, points), (game.Score.Carried, game.Score.TimesDrivenOff));
+        Assert.NotNull(game.Musicians);
+        game.Advance(Dt, default);
+        Assert.Equal(SilbonStateKind.DrivenOff, game.Silbon.State);
+        // Gone, for as long as if he had been driven off.
+        for (int i = 0; i < 60 * 12; i++)
+            game.Advance(Dt, default);
+        Assert.True(game.Silbon.Position.DistanceTo(game.Player.Position) >= 450);
+    }
+
+    [Fact]
+    public void T_FIG_17_OnlyOnce()
+    {
+        // Twice in a night: the second time he has him.
+        Game game = Held("rescue twice");
+        HasDanced(game);
+        Lose(game);
+        Assert.Contains(game.TakeEvents(), e => e is Rescued);
+        typeof(Silbon).GetMethod("TakeHeart")!.Invoke(game.Silbon, [100.0]);
+        for (int i = 0; i < 60 * 600 && game.Fight is null && game.Status == GameStatus.Playing; i++)
+            game.Advance(Dt, new PlayerInput(0, 0, 0, false));
+        if (game.Fight is not null)
+        {
+            Lose(game);
+            Assert.Equal(GameStatus.Captured, game.Status);
+            Assert.DoesNotContain(game.TakeEvents(), e => e is Rescued);
+        }
+
+        // And never without a dance.
+        Game sober = Held("rescue none");
+        Lose(sober);
+        Assert.Equal(GameStatus.Captured, sober.Status);
+        Assert.DoesNotContain(sober.TakeEvents(), e => e is Rescued);
+    }
+
     [Fact]
     public void T_FIG_8b_HeFleesRoundAVillage()
     {

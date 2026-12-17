@@ -104,6 +104,14 @@ public sealed record EdgeReached(bool IsRiver = false, bool IsCreek = false) : G
         : IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
 }
 
+/// <summary>Musicians found Juan in his hands, and he fled from their music. It happens once a night, to somebody who has danced.</summary>
+public sealed record Rescued : GameEvent
+{
+    public override string? Caption => "MUSICIANS COMING HOME FROM A JOROPO FIND YOU. HE FLEES FROM THEIR MUSIC.";
+
+    public override bool HasPictureSign => true;
+}
+
 /// <summary>The dog that cries among the trees. Where it is changes as Juan turns, so it is told again.</summary>
 public sealed record DogWhimpers(Direction Where) : GameEvent
 {

@@ -95,6 +95,13 @@ public sealed class Silbon
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
 
+    /// <summary>He lets go and flees, as if he had been driven off.</summary>
+    internal void FleeNow()
+    {
+        Courage = 0;
+        _state = new DrivenOff();
+    }
+
     /// <summary>A lost dog cries, and he comes nearer than usual while it does.</summary>
     public bool IsDrawn { get; internal set; }
 

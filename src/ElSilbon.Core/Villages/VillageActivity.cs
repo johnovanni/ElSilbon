@@ -73,7 +73,7 @@ public sealed class DanceJoropo(VillageStop at) : VillageActivity(at)
 
     public override int Points => Balance.DancePoints * Balance.DanceSteps;
 
-    public override string Gives => $"up to +{Points} points";
+    public override string Gives => $"up to +{Points}, and friends among musicians";
 
     protected override string? Obstacle => At.Past.HasDanced ? "YOU HAVE DANCED HERE ALREADY" : null;
 

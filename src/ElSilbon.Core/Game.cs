@@ -50,6 +50,9 @@ public sealed class Game
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
+    private bool _wasRescued;
+    private MusiciansWalk? _rescuers;
+    private double _rescuersLeft;
     private bool _areDogsTired;
     private double _lastHeardHeading;
     private Direction _lastHeard = Direction.Behind;
@@ -119,7 +122,22 @@ public sealed class Game
     private Direction TowardHim => WhistleModel.DirectionOf(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading));
 
     /// <summary>The musicians on the road, if any are there.</summary>
-    public MusiciansWalk? Musicians => (_encounter as Musicians)?.Walk;
+    public MusiciansWalk? Musicians => (_encounter as Musicians)?.Walk ?? _rescuers;
+
+    /// <summary>Once a night, the musicians may find a dancer in his hands.</summary>
+    private bool CanBeRescued => !_wasRescued && _pasts.Values.Any(p => p.HasDanced);
+
+    /// <summary>He lets go and flees from their music. Juan keeps his points, but not his weapons.</summary>
+    private void Rescue()
+    {
+        (_wasRescued, Fight) = (true, null);
+        Belongings.LoseWeapons();
+        Silbon.FleeNow();
+        _isDrivenOff = true;
+        _rescuers = new MusiciansWalk { Position = Player.Position + Vec2.FromHeading(Player.Heading + Math.PI / 2) * 4, Heading = Player.Heading + Math.PI, IsWithJuan = true, IsLeaving = true };
+        _rescuersLeft = 40;
+        _events.Add(new Rescued());
+    }
 
     /// <summary>What the E key does here, if it does anything.</summary>
     public string? Prompt { get; private set; }
@@ -212,7 +230,9 @@ public sealed class Game
         LookAround(input.Pressed);
         Listen();
         Sing(dt);
-        if (Fight is { IsLost: true })
+        if (Fight is { IsLost: true } && CanBeRescued)
+            Rescue();
+        else if (Fight is { IsLost: true })
             End(GameStatus.Captured);
         else if (Clock.IsDawn)
             End(GameStatus.Dawn);
@@ -266,6 +286,13 @@ public sealed class Game
     private void Defend(PlayerActions pressed, double dt)
     {
         _defending.Step(dt);
+        if (_rescuers is not null)
+        {
+            _rescuers.Position += Vec2.FromHeading(_rescuers.Heading) * (Balance.MusiciansSpeed * dt);
+            if ((_rescuersLeft -= dt) <= 0)
+                _rescuers = null;
+        }
+
         if (!_options.SilbonOn)
             return;
         bool wasGone = _isDrivenOff;
