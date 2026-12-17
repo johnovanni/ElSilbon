@@ -51,7 +51,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | MOV-1 | Walking is 4 m/s, or 2.5 in jungle. | 1 |
 | MOV-2 | Running is 7 m/s, or 5.5 in jungle. It lasts 15 seconds and takes 15 seconds of not running to recover. | 1 |
-| MOV-3 | With drunkenness of 30 or more, running lasts only 10 seconds. From 50 he weaves when he walks, and from 70 he may stumble when he runs, and is down for 2 seconds. | 3 |
+| MOV-3 | With drunkenness of 30 or more, running lasts only 10 seconds. From 50 he weaves when he walks, and sways now and then while he hides: the leaves rustle, the screen says so, and he must stand still again. From 70 he may stumble when he runs, and is down for 2 seconds. | 3 |
 | MOV-4 | On a road, steering gently helps to follow it when no turn key is held. | 1 |
 | MOV-5 | Horse: 10 m/s, or 6 in jungle. Free, in about half the villages, for one stretch. Then it goes home, and can be had there again. Nobody can hide on it. **[Owner]** | 3 |
 | MOV-6 | The horse turns its ears toward El Silbón within 250 m, and the screen says where. Within 60 m it goes no nearer to him, and says so. It throws the rider if he gets within 25 m, then runs to the next village and can be ridden again from there. | 3 |
@@ -157,7 +157,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | VIL-10 | A cup in every village can be survived. Drinking on nearly always ends badly, as the legend warns. | 3 |
 | VIL-11 | Verses (*contrapunteo*): once per village, 25 minutes, three rounds, 100 points each. The singer sings two lines; the player chooses the two that rhyme and make sense. No time limit. All in Spanish with English beside it. | 3 |
 | VIL-12 | With drunkenness of 30 or more the wrong answers come nearer, and from 50 there is one more of them. The cup also comes round again after every dance and song. | 3 |
-| VIL-13 | At 85 the host pours no more, says so, and offers a hammock. An hour in it takes 10 points of drunkenness away. | 3 |
+| VIL-13 | At 85 the host pours no more, says so, and offers a hammock. An hour in it takes 10 points of drunkenness away. From 70 nobody puts Juan on a horse, a mule or a boat until he has slept. | 3 |
 | VIL-14 | The villagers are good hosts and proper company. Nobody but Juan is drunk. Everybody is an individual, dressed as `culture.md` documents. **[Owner]** | 3 |
 
 ## DRK: drunkenness

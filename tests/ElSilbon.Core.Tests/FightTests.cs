@@ -501,8 +501,12 @@ public class FightTests(ITestOutputHelper output)
         Assert.NotEqual("HE CAN'T SEE! RUN OR HIDE!", game.Caption.Main);
     }
 
-    [Fact]
-    public void T_FIG_6c_ALashGivesAHiddenPlayerAway()
+    private static void Set(object on, string property, object value) => on.GetType().GetProperty(property)!.SetValue(on, value);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void T_FIG_6c_ALashGivesAHiddenPlayerAway(bool isPole)
     {
         Game game = new(GameOptions.Short("lash", Difficulty.Normal));
         new Hider().Play(game, g => g.Paused = g.Player.IsHidden && g.Silbon.State == SilbonStateKind.Searching, untilPaused: true);
@@ -512,7 +516,15 @@ public class FightTests(ITestOutputHelper output)
         Assert.True(game.Silbon.Position.DistanceTo(game.Player.Position) > 5.5);
         game.Advance(Dt, Press(PlayerActions.Strike));
         Assert.True(game.Player.IsHidden);
-        game.Player.GiveAway();
+        // Within reach, a whip or a pole leads back to the hand that holds it.
+        if (isPole)
+            game.Belongings.TakeGarrocha();
+        Set(game.Silbon, "Position", game.Player.Position + new Vec2(4.5, 0));
+        game.TakeEvents();
+        double courage = game.Silbon.Courage;
+        game.Advance(Dt, Press(PlayerActions.Strike));
+        Assert.True(game.Silbon.Courage < courage);
+        Assert.Contains(game.TakeEvents(), e => e is Told t && t.What.Contains(isPole ? "SEEN YOUR POLE" : "SEEN YOUR WHIP"));
         Assert.False(game.Player.IsHidden);
         Assert.True(game.Player.IsMoving);
         // A moment without moving, and one is hidden again.

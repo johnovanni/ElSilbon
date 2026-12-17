@@ -82,7 +82,13 @@ public class RiverTests
             Game game = new(new GameOptions($"bank {i}", (Difficulty)(i % 3)));
             VillageTests.NoCup(game);
             new Traveler(new Habits(i % 3), new Person(0.75, 0.06, new SeededRandom((ulong)i))).Play(game, g =>
-                Assert.True(g.Silbon.Position.DistanceTo(g.World.OnLand(g.Silbon.Position, 0.5)) < 1e-6, $"Value: {g.Silbon.State} {g.World.River!.Nearest(g.Silbon.Position).Distance:0.0} m from the middle of the river"));
+            {
+                // Measured here, and not by the rule that keeps him there.
+                (double distance, double along) = g.World.River!.Nearest(g.Silbon.Position);
+                Vec2 from = g.Silbon.Position - g.World.River.PointAt(along);
+                bool isBeyond = from.Dot(Vec2.FromHeading(g.World.River.HeadingAt(along) + g.World.RiverSide * Math.PI / 2)) > 0;
+                Assert.True(distance > 7 && (!isBeyond || distance > 700), $"Value: {g.Silbon.State} {distance:0.0} m from the middle of the river, beyond: {isBeyond}");
+            });
         });
     }
 

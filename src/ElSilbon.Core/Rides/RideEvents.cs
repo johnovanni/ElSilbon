@@ -4,7 +4,8 @@ public enum RideDeed { GotOn, GotOff, Afraid, Threw, RanOff, WontMove, MovesAgai
 
 /// <param name="Where">The village that matters, if one does.</param>
 /// <param name="Seconds">How long a boat is stuck.</param>
-public sealed record RideDid(RideKind Kind, RideDeed Deed, string Where = "", int Seconds = 0) : GameEvent
+/// <param name="IsLast">No boat goes on from here.</param>
+public sealed record RideDid(RideKind Kind, RideDeed Deed, string Where = "", int Seconds = 0, bool IsLast = false) : GameEvent
 {
     public override string? Caption => (Kind, Deed) switch
     {
@@ -22,7 +23,7 @@ public sealed record RideDid(RideKind Kind, RideDeed Deed, string Where = "", in
         (_, RideDeed.Fell) => $"HE PULLS YOU OFF THE {Name}!",
         (_, RideDeed.Grounded) => $"THE BOAT HAS RUN ONTO A SANDBANK!\nThe boatman needs {Seconds} seconds to push it free.",
         (_, RideDeed.Floats) => "THE BOAT IS FREE AGAIN",
-        _ => $"{Where}. The boat goes no farther tonight.",
+        _ => $"{Where}. The boat lands here. {(IsLast ? "None goes farther tonight." : "Another leaves every hour.")}",
     };
 
     public override bool HasPictureSign => true;

@@ -66,34 +66,44 @@ public class VerseTests
             Assert.True(CanBeSungInEight(line), $"Value: {line}");
     }
 
-    /// <summary>Counts as singers do: vowels that meet may be joined or kept apart, and a last stressed syllable counts as two.</summary>
+    /// <summary>The vowels of one word that are sung by themselves. A weak one, i or u without an accent, belongs to its neighbor.</summary>
+    private static int Syllables(string word)
+    {
+        word = word.ToLowerInvariant().Replace("que", "ke").Replace("qui", "ki").Replace("gue", "ge").Replace("gui", "gi");
+        bool IsWeak(char c) => c is 'i' or 'u' or 'y';
+        bool Sings(int i) => "aeiouáéíóúü".Contains(word[i]) || (word[i] == 'y' && (i == word.Length - 1));
+        int count = 0;
+        for (int i = 0; i < word.Length; i++)
+            if (Sings(i) && !(i > 0 && Sings(i - 1) && (IsWeak(word[i]) || IsWeak(word[i - 1]))))
+                count++;
+        return count;
+    }
+
+    /// <summary>Counts as singers do: where one word ends with a vowel and the next begins with one, they may be joined, and a last stressed syllable counts as two.</summary>
     private static bool CanBeSungInEight(string line)
     {
-        string accents = new([.. line.ToLowerInvariant().Where(c => char.IsLetter(c) || c == ' ')]);
-        string text = Plain(line).Replace("que", "ke").Replace("qui", "ki").Replace("gue", "ge").Replace("gui", "gi").Replace("h", "");
-        // A y that stands alone or ends a word is a vowel.
-        string[] words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        text = string.Join(' ', words.Select(w => w.EndsWith('y') ? w[..^1] + "i" : w));
-        int apart = 0, groups = 0;
-        bool inGroup = false;
-        foreach (char c in text)
+        string[] words = [.. new string([.. line.ToLowerInvariant().Where(c => char.IsLetter(c) || c == ' ')]).Split(' ', StringSplitOptions.RemoveEmptyEntries)];
+        int apart = words.Sum(Syllables), joins = 0;
+        for (int i = 1; i < words.Length; i++)
         {
-            if (c == ' ')
-                continue;
-            if (IsVowel(c))
-            {
-                apart++;
-                groups += inGroup ? 0 : 1;
-            }
-
-            inGroup = IsVowel(c);
+            string before = Plain(words[i - 1]), after = Plain(words[i]).TrimStart('h');
+            if ((IsVowel(before[^1]) || before[^1] == 'y') && (after == "y" || IsVowel(after[0])))
+                joins++;
         }
 
-        string last = accents.Trim().Split(' ')[^1];
-        bool endsStressed = last.Length > 1 && (last[^1] is 'á' or 'é' or 'í' or 'ó' or 'ú' || (!IsVowel(Plain(last)[^1]) && last[^1] is not ('n' or 's') && last.IndexOfAny(['á', 'é', 'í', 'ó', 'ú']) < 0));
+        string last = words[^1];
+        bool endsStressed = Syllables(last) == 1 || (last[^1] is 'á' or 'é' or 'í' or 'ó' or 'ú' || (!IsVowel(Plain(last)[^1]) && last[^1] is not ('n' or 's') && last.IndexOfAny(['á', 'é', 'í', 'ó', 'ú']) < 0));
         int more = endsStressed ? 1 : 0;
-        return groups + more <= 8 && apart + more >= 8;
+        return apart - joins + more <= 8 && apart + more >= 8;
     }
+
+    [Theory]
+    [InlineData("Tiene la puerta blanca", false)]
+    [InlineData("Tiene la puerta muy blanca", true)]
+    [InlineData("detrás de aquel morichal", true)]
+    [InlineData("detrás de aquel gran morichal", false)]
+    [InlineData("Una copita, don Juan,", true)]
+    public void T_VRS_1c_TheCountingIsRight(string line, bool fits) => Assert.Equal(fits, CanBeSungInEight(line));
 
     [Fact]
     public void T_VRS_2_EveryVerseHasItsEnglishAndIsThereOnce()
@@ -118,9 +128,13 @@ public class VerseTests
             Assert.Equal((round, false), (verses.Round, verses.IsDecline));
             Assert.True(sung.Add(verses.Now.Sung));
             bool isRight = round != 2;
+            Verse good = verses.Now.Choices[verses.Now.RightOne];
             VillageAnswer said = village.AnswerVerse(isRight ? verses.Now.RightOne : (verses.Now.RightOne + 1) % verses.Now.Choices.Count);
             Assert.Equal(isRight, said.IsDone);
-            Assert.Contains(isRight ? "BIEN DICHO" : "IT SHOULD END", said.Words);
+            Assert.Contains(isRight ? "BIEN DICHO" : "IT SHOULD BE", said.Words);
+            // Never Spanish alone.
+            if (!isRight)
+                Assert.Contains(good.English, said.Words);
             Assert.Equal(round == 1 ? 100 : round == 2 ? 100 : 200, game.Score.Carried);
         }
 
@@ -151,6 +165,18 @@ public class VerseTests
     }
 
     [Fact]
+    public void T_VRS_6_TheFirstCupIsNotOneMore()
+    {
+        var drink = new Drunkenness(GameBalance.For(Difficulty.Normal));
+        for (int i = 0; i < 60; i++)
+        {
+            var deck = new VerseDeckReader((ulong)i);
+            for (int k = 0; k < 8; k++)
+                Assert.DoesNotContain("Otra más", deck.Deal(true, drink).Sung.First);
+        }
+    }
+
+    [Fact]
     public void T_VRS_5_TheRightOneIsNotAlwaysInTheSamePlace()
     {
         var places = new int[3];
@@ -164,6 +190,6 @@ public class VerseTests
     {
         private readonly object _deck = Activator.CreateInstance(typeof(Game).Assembly.GetType("ElSilbon.Core.VerseDeck")!, new SeededRandom(seed))!;
 
-        public Riddle Deal(bool isDecline, Drunkenness drink) => (Riddle)_deck.GetType().GetMethod("Deal")!.Invoke(_deck, [isDecline, drink])!;
+        public Riddle Deal(bool isDecline, Drunkenness drink) => (Riddle)_deck.GetType().GetMethod("Deal")!.Invoke(_deck, [isDecline, drink, false])!;
     }
 }

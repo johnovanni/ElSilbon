@@ -27,7 +27,7 @@ Páez and Sachs look down on poor and dark-skinned people in places. We take fro
 | Men, for feast days | The white *liquiliqui*, in fashion from the second half of the century | Aretz |
 | Women | On the plains a loose blouse to the waist and a plain long skirt, of flowered or striped cotton; older women a wide skirt with one ruffle, and a jacket with long sleeves; a shawl | Aretz; the engraving; Palacios |
 | **Guess** | The exact colors. All pictures are black and white | |
-| **Wrong in the first version** | Matching colored suits, flaring short skirts, a flower in every woman's hair | No source |
+| **Wrong in the first version, and gone** | Matching colored suits, flaring short skirts, a flower in every woman's hair | No source |
 
 ## Houses
 
@@ -36,7 +36,7 @@ Páez and Sachs look down on poor and dark-skinned people in places. We take fro
 | On the plains | A steep roof of palm leaves almost to the ground, on strong posts; often open on two or three sides, the others of cane filled with clay; hammocks tied to the posts; a cooking fire on three stones; dogs, hens and pigs going in and out | Páez, Sachs |
 | In a village | Mud-plastered cottages with palm roofs; only some with doors and shutters | Páez, of Apurito |
 | In a town | White walls, red tile roofs, barred windows without glass, at the street | Avril, Guanare 1896; Sachs |
-| **Wrong in the first version** | Glass windows, strings of paper lamps, painted bands with dots on every house | No source |
+| **Wrong in the first version, and gone** | Glass windows, strings of paper lamps, painted bands with dots on every house | No source |
 
 ## Gatherings
 
@@ -73,6 +73,21 @@ Both witnesses were guests at dances and liked what they saw.
 - People of the plains told of *espantos*, ghosts, and feared them. Páez names the wandering ball of fire (1862).
 - El Silbón himself was first printed, as far as we found, in 1948 and 1950. Sources that date him to the 1800s don't say how they know.
 - In most versions he goes after drunkards and womanizers. The story warns; it doesn't celebrate drinking.
+
+## What in the game is ours, and not a source's
+
+| In the game | What it is |
+|---|---|
+| All the verses | **Invented** by Claude, in the documented form: four lines of eight syllables, the second and the fourth rhyming. No Venezuelan has read them yet |
+| The names of the villages | **Invented**: trees, birds and a tortoise of the region |
+| Reales as money, and the prices | Reales were an everyday word for small money; the prices are **invented** |
+| Nobody swims or crosses the river, and he can't reach a boat | **Invented** for the game |
+| He grows with what Juan has drunk | **Invented** by the owner, from the legend's warning. Tellings differ about his height |
+| The host sings his offer, and takes a good verse as an answer | **Invented**, from the documented singing contests and hospitality |
+| A river boat that leaves once an hour, at night | **Invented**. Boats with a pole are documented; a timetable isn't |
+| Clothes and patterns in the paintings | Kinds of clothes documented above; colors and patterns are a **guess** |
+| The boatman: rolled trousers, loose shirt, straw hat | From the clothes above; no picture of a *bonguero* was found |
+| The inside and the furniture of houses | Not shown |
 
 ## Still missing
 

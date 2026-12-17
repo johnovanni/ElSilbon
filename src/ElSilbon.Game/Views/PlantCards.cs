@@ -7,7 +7,7 @@ public sealed class PlantCards(JungleGenerator jungle, World world)
 {
     private const double Everything = 75;
 
-    // Squares are made this far beyond what can be seen, so that they are ready in time even on a motorcycle.
+    // Squares are made this far beyond what can be seen, so that they are ready in time even at a gallop.
     private const double Ahead = 70;
     private readonly Dictionary<(int, int), (PlantCard[] All, PlantCard[] Far)> _squares = [];
     private readonly Queue<(int X, int Y)> _missing = new();

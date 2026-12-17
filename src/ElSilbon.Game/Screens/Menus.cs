@@ -99,7 +99,7 @@ public sealed partial class HowToFightScreen(Action next, Action done) : Menu
             HowToPlayScreen.Line("A hand that stays dark is a trick. Do nothing. Too soon, too late or the wrong key, and his grip tightens.", Style.Green),
             HowToPlayScreen.Line("With the mouse, click to the left, to the right, above or below. Each time he is driven off he comes back quicker."),
             HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
-            HowToPlayScreen.Line("A garrocha, the long pole of the cattlemen, reaches 8 meters and hits hard, but only 8 times. Look beside the dark trails. 2 takes it, 1 the whip."),
+            HowToPlayScreen.Line("A garrocha, the long pole of the cattlemen, reaches 8 meters and hits hard, but only 8 times. Look by the dark trails. Keys 1 and 2 choose."),
             HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow. They growl and point when he is near."),
             HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm and slows it. Sometimes one runs off."),
             HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind. Go back for them, or they find you later."),
@@ -130,7 +130,7 @@ public sealed partial class HowToPartyScreen(Action done) : Menu
             HowToPlayScreen.Line("Horse: free, for one stretch. Its ears turn toward him. It goes no nearer to him than 60 meters, and at 25 it throws you.", Style.Green),
             HowToPlayScreen.Line("Mule: slower, for two stretches. It throws nobody, but when he is near it won't take a step. Get off and hide.", Style.Green),
             HowToPlayScreen.Line("River boat: leaves once an hour. He can't reach you on the water. It may run onto a sandbank, and then you wait.", Style.Green),
-            HowToPlayScreen.Line("E gets off, anywhere. You can't hide on an animal. Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
+            HowToPlayScreen.Line("Outside a village, E gets off. You can't hide on an animal. Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
         Add(box);
         Choice("Back", done);
     }

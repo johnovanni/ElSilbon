@@ -140,7 +140,7 @@ public partial class HudView : CanvasLayer
         _carried.Text = $"CARRYING {now.Points.Carried:N0}, NOT SAFE YET";
         _drunk.Visible = _drunkWord.Visible = now.Drunk >= 1;
         _drunk.Value = now.Drunk;
-        _drunkWord.Text = now.Drunk > 70 ? $"VERY DRUNK {now.Drunk:0}" : now.Drunk > 50 ? $"DRUNK {now.Drunk:0}" : now.Drunk >= 30 ? $"TIPSY {now.Drunk:0}" : $"DRINK {now.Drunk:0}";
+        _drunkWord.Text = now.Drunk >= 70 ? $"VERY DRUNK {now.Drunk:0}" : now.Drunk >= 50 ? $"DRUNK {now.Drunk:0}" : now.Drunk >= 30 ? $"TIPSY {now.Drunk:0}" : $"DRINK {now.Drunk:0}";
         _ride.Show(now.Riding, dt, settled);
         _ridePanel.Show(now.Riding);
         _belongings.Show(now.Belongings);

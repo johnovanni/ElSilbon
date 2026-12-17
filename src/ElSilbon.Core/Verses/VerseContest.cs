@@ -8,12 +8,16 @@ internal sealed class VerseDeck(SeededRandom random)
 {
     private readonly List<Exchange> _contest = [], _decline = [];
 
-    public Riddle Deal(bool isDecline, Drunkenness drink)
+    /// <param name="isAnother">Juan has had a cup here already.</param>
+    public Riddle Deal(bool isDecline, Drunkenness drink, bool isAnother = false)
     {
         (List<Exchange> left, IReadOnlyList<Exchange> all) = isDecline ? (_decline, VerseBook.Decline) : (_contest, VerseBook.Contest);
         if (left.Count == 0)
             left.AddRange(all);
-        Exchange one = left[(int)(random.NextDouble() * left.Count)];
+        Exchange[] fit = [.. left.Where(e => isAnother || !e.IsForAnother)];
+        if (fit.Length == 0)
+            fit = [.. all.Where(e => isAnother || !e.IsForAnother)];
+        Exchange one = fit[(int)(random.NextDouble() * fit.Length)];
         left.Remove(one);
         Exchange[] others = [.. all.Where(e => e.Vowels != one.Vowels)];
         Exchange other = others[(int)(random.NextDouble() * others.Length)];

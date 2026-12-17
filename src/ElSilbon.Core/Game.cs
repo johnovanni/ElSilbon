@@ -306,14 +306,14 @@ public sealed class Game
         if (pressed == PlayerActions.None)
             return;
         IReadOnlyList<GameEvent> did = _defending.Press(pressed, Silbon, Fight, distance);
-        // Chili may come out of the dark (D25), but a whip leads back to the hand that holds it.
-        bool seen = Player.IsHidden && did.Any(e => e is Struck { Kind: DefenseKind.Whip, IsFight: false });
+        // Chili may come out of the dark (D25), but a whip or a pole leads back to the hand that holds it.
+        Struck? seen = Player.IsHidden ? did.OfType<Struck>().FirstOrDefault(s => s is { Kind: not DefenseKind.Chili, IsFight: false }) : null;
         _events.AddRange(did);
-        if (!seen)
+        if (seen is null)
             return;
         Player.GiveAway();
         _events.Add(new HiddenChanged(false));
-        _events.Add(new Told("HE HAS SEEN YOUR WHIP. HE KNOWS WHERE YOU ARE!"));
+        _events.Add(new Told($"HE HAS SEEN YOUR {(seen.Kind == DefenseKind.Whip ? "WHIP" : "POLE")}. HE KNOWS WHERE YOU ARE!"));
     }
 
     /// <summary>Tired dogs are named all together, and not in the middle of a fight, where nobody has time to read.</summary>
@@ -481,7 +481,7 @@ public sealed class Game
             GetOff(false);
         }
 
-        Tell(RideKind.Boat, deed, World.Places[boat.Stretch + 1].Name, (int)Math.Ceiling(boat.StuckFor));
+        Tell(RideKind.Boat, deed, World.Places[boat.Stretch + 1].Name, (int)Math.Ceiling(boat.StuckFor), boat.Stretch + 2 >= World.Places.Count - 1);
     }
 
     /// <summary>When he is near, a mule takes no step, whatever its rider wants.</summary>
@@ -489,7 +489,7 @@ public sealed class Game
     {
         if (Rides.Current is not Mule)
             return;
-        bool stands = IsHeNear(Balance.MuleStandsDistance + (_isMuleStanding ? 20 : 0));
+        bool stands = IsHeNear(_isMuleStanding ? Balance.MuleWalksOnDistance : Balance.MuleStandsDistance);
         if (stands != _isMuleStanding)
             Tell(RideKind.Mule, stands ? RideDeed.WontMove : RideDeed.MovesAgain);
         _isMuleStanding = stands;
@@ -518,7 +518,7 @@ public sealed class Game
         }
     }
 
-    private void Tell(RideKind kind, RideDeed deed, string where = "", int seconds = 0) => _events.Add(new RideDid(kind, deed, where, seconds));
+    private void Tell(RideKind kind, RideDeed deed, string where = "", int seconds = 0, bool isLast = false) => _events.Add(new RideDid(kind, deed, where, seconds, isLast));
 
     private bool IsHeNear(double meters) =>
         _options.SilbonOn && Silbon.State != SilbonStateKind.DrivenOff && Silbon.Position.DistanceTo(Player.Position) <= meters;
@@ -534,7 +534,8 @@ public sealed class Game
         // In a village, a dog that can't be won now doesn't stand between Juan and the shop.
         bool canFeed = village is null || (Belongings.Arepas > 0 && Dogs.Friends.Count < Balance.DogsMost);
         _dogHere = passes || !canFeed ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
-        _rideHere = passes ? null : Rides.WaitingNear(Player.Position);
+        // Who is too drunk for the saddle can still go in and sleep.
+        _rideHere = passes || (village is not null && Drink.MayFall) ? null : Rides.WaitingNear(Player.Position);
         if (pressed.HasFlag(PlayerActions.Use))
         {
             if (_dogHere is not null)
@@ -552,7 +553,7 @@ public sealed class Game
             else if (Fight is null)
                 GetOff();
             (_dogHere, _findHere) = (_dogHere is { State: DogState.Lost } ? _dogHere : null, _findHere is { IsTaken: false } ? _findHere : null);
-            _rideHere = Rides.WaitingNear(Player.Position);
+            _rideHere = village is not null && Drink.MayFall ? null : Rides.WaitingNear(Player.Position);
         }
 
         Prompt = _dogHere is not null ? $"E   GIVE THE DOG AN AREPA (YOU HAVE {Belongings.Arepas})"

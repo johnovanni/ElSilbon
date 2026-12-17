@@ -251,6 +251,7 @@ public sealed record GameBalance
 
     /// <summary>So near to him a mule doesn't move at all.</summary>
     public double MuleStandsDistance { get; init; } = 60;
+    public double MuleWalksOnDistance { get; init; } = 80;
     public int BoatPrice { get; init; } = 8;
     public double BoatSpeed { get; init; } = 7;
     public int BoatEvery { get; init; } = 60;

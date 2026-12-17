@@ -204,7 +204,8 @@ public partial class FightView : Control
             }
 
             Vector2 mouth = _shown?.Fight?.Attack is { Kind: AttackKind.Sack } attack && attack.Side == side ? shoulder + new Vector2(Way(side) * 190, 10) : OnHim(SilbonPainter.Forearm, side);
-            return new Rect2(side == Side.Left ? mouth.X - 350 : mouth.X - 50, mouth.Y - 120, size);
+            // However large he has grown, the dog on his arm stays in sight.
+            return new Rect2(Math.Clamp(side == Side.Left ? mouth.X - 350 : mouth.X - 50, -40, Size.X - size.X + 40), Math.Clamp(mouth.Y - 120, Size.Y * 0.2f, Size.Y - size.Y), size);
         }
 
         // A second one on the same side comes from farther up and out.

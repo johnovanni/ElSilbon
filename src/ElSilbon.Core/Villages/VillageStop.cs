@@ -148,18 +148,20 @@ public sealed class VillageStop
             if (isRight)
                 return new VillageAnswer(true, "WELL SAID! THEY LAUGH, AND BRING YOU COFFEE INSTEAD");
             Game.PassInVillage(_choices[VillageChoice.Cup].Minutes);
-            return new VillageAnswer(false, Game.Status != GameStatus.Playing ? "" : $"THEY LAUGH KINDLY, AND HAND YOU THE CUP. {DrinkCup()}");
+            return new VillageAnswer(false, Game.Status != GameStatus.Playing ? "" : $"THEY LAUGH KINDLY, AND HAND YOU THE CUP. {DrinkCup()}\n{ShouldBe(good)}");
         }
 
         if (isRight)
             Game.Score.Carry(Game.Balance.VersePoints);
-        string words = isRight ? $"¡BIEN DICHO! (Well said!)  +{Game.Balance.VersePoints}" : $"IT SHOULD END: \"{good.Second}\"";
+        string words = isRight ? $"¡BIEN DICHO! (Well said!)  +{Game.Balance.VersePoints}" : ShouldBe(good);
         if (!contest.IsOver)
             return new VillageAnswer(isRight, words);
         Verses = null;
         OfferAgain();
-        return new VillageAnswer(isRight, $"{words}     {contest.Right} OF {contest.Rounds} ANSWERED WELL");
+        return new VillageAnswer(isRight, $"{words}\n{contest.Right} OF {contest.Rounds} ANSWERED WELL");
     }
+
+    private static string ShouldBe(Verse good) => $"IT SHOULD BE: \"{good.First} {good.Second}\" ({good.English})";
 
     /// <summary>It goes down, and the time for it has passed.</summary>
     internal string DrinkCup()
@@ -175,7 +177,7 @@ public sealed class VillageStop
     internal void StartDance() => Dance = new Dance(Game.Balance, _random.Fork($"dance {Index}"), Game.Drink.IsClumsy);
 
     internal void StartVerses(bool isDecline) =>
-        Verses = new VerseContest(isDecline, isDecline ? 1 : Game.Balance.VerseRounds, () => _verses.Deal(isDecline, Game.Drink));
+        Verses = new VerseContest(isDecline, isDecline ? 1 : Game.Balance.VerseRounds, () => _verses.Deal(isDecline, Game.Drink, Past.Cups > 0));
 
     internal void Leave() => Game.LeaveVillage();
 

@@ -288,7 +288,7 @@ public partial class SmokeTest : Node
     private async Task Awake(Menu menu)
     {
         ulong until = Time.GetTicksMsec() + 3000;
-        while (menu.Buttons[0].Disabled && Time.GetTicksMsec() < until)
+        while ((menu.Buttons[0].Disabled || menu is VillageScreen { IsListening: false }) && Time.GetTicksMsec() < until)
             await Frames(1);
         await Frames(1);
     }
@@ -300,7 +300,7 @@ public partial class SmokeTest : Node
         await Awake(village);
         // The host's cup first, and it is drunk with Enter.
         await Tap(Key.Enter);
-        await Frames(2);
+        await Awake(village);
         village[VillageChoice.Walk].GrabFocus();
         await Tap(Key.Enter);
     }
@@ -331,6 +331,8 @@ public partial class SmokeTest : Node
         Check(village[CupAnswer.Decline].HasFocus(), "the arrow keys don't lead to the verse");
         await Tap(Key.Enter);
         await Frames(2);
+        // Enter twice in a hurry: the second isn't an answer.
+        await Tap(Key.Enter);
         Check(game.Village!.Verses is { IsDecline: true } && village.Answers.Count == 3 && village.Answers[0].HasFocus(), "no verse is sung");
         Verse sung = game.Village!.Verses!.Now.Sung;
         await Tap(Key.Escape);
@@ -348,6 +350,7 @@ public partial class SmokeTest : Node
         Check(village.Says.StartsWith("WELL SAID", StringComparison.Ordinal) && game.Drink.Level == 0 && game.Clock.Text == "7:05 PM" && village[VillageChoice.Dance].HasFocus(), $"the right verse doesn't decline the cup: \"{village.Says}\"");
 
         // By arrow keys from one to the other.
+        await Awake(village);
         await Tap(Key.Right);
         Check(village[VillageChoice.Eat].HasFocus(), "Right doesn't lead from the music to the shop");
         await Tap(Key.Down);
@@ -364,16 +367,17 @@ public partial class SmokeTest : Node
         CheckWordsIn(village, "village after a cup");
 
         // Three verses, by mouse. Two are right.
+        await Awake(village);
         await Click(village[VillageChoice.Verses], true);
         for (int round = 1; round <= 3; round++)
         {
-            await Frames(2);
+            await Awake(village);
             VerseContest verses = game.Village!.Verses!;
             Check(verses.Round == round && village.Answers.Count == verses.Now.Choices.Count, $"verse {round} isn't shown");
             CheckWordsIn(village, $"verse {round}");
             CheckNothingCovered(village, $"verse {round}");
             await Click(village.Answers[round == 2 ? (verses.Now.RightOne + 1) % verses.Now.Choices.Count : verses.Now.RightOne], true);
-            Check(village.Says.Contains(round == 2 ? "IT SHOULD END" : "BIEN DICHO"), $"after verse {round} it says \"{village.Says}\"");
+            Check(village.Says.Contains(round == 2 ? "IT SHOULD BE" : "BIEN DICHO"), $"after verse {round} it says \"{village.Says}\"");
         }
 
         await Frames(2);
@@ -454,7 +458,7 @@ public partial class SmokeTest : Node
             night._Process(0.1);
         for (int i = 0; i < 3; i++)
             night._Process(0.1);
-        Check(night.Hud.Notice.Contains("PARTY POINTS ARE SAFE NOW"), $"nothing says that the points are safe: \"{night.Hud.Notice}\"");
+        Check(night.Hud.Notice.Contains("YOU CARRIED ARE SAFE NOW"), $"nothing says that the points are safe: \"{night.Hud.Notice}\"");
         await Tap(Key.E);
         night._Process(0.1);
         night._Process(0.1);
@@ -540,7 +544,7 @@ public partial class SmokeTest : Node
         hud.Tell(new VillageReached(new Place("El Samán", default, false), 250, 750).Caption!, matters: true);
         foreach (string words in new[] { "A IS BACK", "B IS BACK", "THE HORSE TURNS BACK FOR HOME." })
             hud.Tell(words);
-        Check(hud.Notice.Contains("750 PARTY POINTS ARE SAFE NOW"), $"that the points are safe is lost: \"{hud.Notice}\"");
+        Check(hud.Notice.Contains("THE 750 YOU CARRIED ARE SAFE NOW"), $"that the points are safe is lost: \"{hud.Notice}\"");
         hud.QueueFree();
         await Frames(2);
     }

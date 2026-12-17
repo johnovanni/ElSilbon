@@ -181,6 +181,35 @@ public class VillageTests
     }
 
     [Fact]
+    public void T_DRK_6c_TooDrunkForHisMuleHeCanStillGoInAndSleep()
+    {
+        for (int i = 0; ; i++)
+        {
+            Game game = New($"mule {i}");
+            if (game.Village![VillageChoice.Mule].WhyNot is not null)
+                continue;
+            game.Village!.Choose(VillageChoice.Mule);
+            while (game.World.VillageAt(game.Player.Position) != game.World.Places[1])
+            {
+                double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 18).Place) - game.Player.Heading);
+                game.Advance(Game.StepSeconds, new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+            }
+
+            Step(game, 30);
+            Step(game, 1, PlayerActions.Use);
+            NoCup(game);
+            game.Drink.Add(80);
+            game.Village!.Choose(VillageChoice.Walk);
+            Assert.Null(game.Rides.Current);
+            Step(game);
+            Assert.StartsWith("E   STOP IN", game.Prompt);
+            Step(game, 1, PlayerActions.Use);
+            Assert.NotNull(game.Village);
+            return;
+        }
+    }
+
+    [Fact]
     public void T_DRK_1b_PassesOut()
     {
         Game game = New();
@@ -342,7 +371,7 @@ public class VillageTests
         Goer.Go(game, game.World.Places[1].Position);
         Assert.Equal((0, 550), (game.Score.Carried, game.Score.Total));
         VillageReached reached = game.TakeEvents().OfType<VillageReached>().Single();
-        Assert.Contains("300 PARTY POINTS ARE SAFE", reached.Caption);
+        Assert.Contains("THE 300 YOU CARRIED ARE SAFE", reached.Caption);
     }
 
     [Fact]

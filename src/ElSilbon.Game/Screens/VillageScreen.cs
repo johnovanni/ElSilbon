@@ -23,13 +23,14 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     private readonly Label _way = Style.Text("", 28, Style.White);
     private readonly DanceView _dance = new() { Visible = false };
     private readonly VBoxContainer _host = Style.Column(10), _song = Style.Column(10);
-    private readonly Label _hostSays = Style.Text("", 34, Style.Whistle), _cupWords = Style.Text("", 28, Style.White);
+    private readonly Label _hostSays = Style.Text("", 34, Style.Whistle), _cupWords = Style.Text("", 28, Style.White), _cupTime = Style.Text("", 28, Style.White);
     private readonly Label _songTitle = Style.Text("", 28, Style.Whistle), _sung = Style.Text("", 38, Style.White), _sungEnglish = Style.Text("", 26, Style.Pale, false), _ask = Style.Text("", 28, Style.Green);
     private readonly Dictionary<CupAnswer, Button> _cup = [];
     private readonly Button[] _answers = new Button[4];
     private readonly PlayerKeys _keys = new();
     private VillageChoice _looked = VillageChoice.Dance;
     private Part _shown = Part.None;
+    private ulong _deafUntil;
     private double _getReady = game.Village!.Dance is { Time: > 0 } ? ReadySeconds : 0;
 
     private enum Part { None, Choices, Cup, Song, Dance }
@@ -121,7 +122,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     private void FillCup()
     {
         PanelContainer words = Style.Box(50, 12);
-        words.AddChild(Style.Column(4, _hostSays, _cupWords));
+        words.AddChild(Style.Column(4, _hostSays, _cupWords, _cupTime));
         _host.AddChild(words);
         foreach (CupAnswer answer in Enum.GetValues<CupAnswer>())
             _cup[answer] = Choice("", () => AnswerCup(answer), null, _host, 1100, 30, 9);
@@ -157,12 +158,29 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         }
     }
 
-    private void Choose(VillageChoice choice) => After(_village.Choose(choice),
-        choice switch { VillageChoice.Cup or VillageChoice.Eat => "glass", VillageChoice.Dance or VillageChoice.Verses => "stamp", VillageChoice.Hammock => null, _ => "coin" });
+    /// <summary>Something else has come up where the last choice was. A second click of a double click isn't meant for it.</summary>
+    private void BeDeafAMoment() => _deafUntil = Time.GetTicksMsec() + (ulong)(1000 * DeafSeconds);
 
-    private void AnswerCup(CupAnswer answer) => After(_village.AnswerCup(answer), answer == CupAnswer.Decline ? null : "glass");
+    /// <summary>Choices are taken now.</summary>
+    public bool IsListening => Time.GetTicksMsec() >= _deafUntil;
 
-    private void Sing(int which) => After(_village.AnswerVerse(which), "stamp");
+    private void Choose(VillageChoice choice)
+    {
+        if (IsListening)
+            After(_village.Choose(choice), choice switch { VillageChoice.Cup or VillageChoice.Eat => "glass", VillageChoice.Dance or VillageChoice.Verses => "stamp", VillageChoice.Hammock => null, _ => "coin" });
+    }
+
+    private void AnswerCup(CupAnswer answer)
+    {
+        if (IsListening)
+            After(_village.AnswerCup(answer), answer == CupAnswer.Decline ? null : "glass");
+    }
+
+    private void Sing(int which)
+    {
+        if (IsListening)
+            After(_village.AnswerVerse(which), "stamp");
+    }
 
     /// <summary>Says what came of it, and goes on.</summary>
     /// <param name="noise">What can be heard of it, if it was done.</param>
@@ -193,8 +211,10 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
             ShowSong();
         if (wanted == _shown)
         {
-            if (wanted == Part.Song)
-                _answers[0].GrabFocus();
+            if (wanted != Part.Song)
+                return;
+            _answers[0].GrabFocus();
+            BeDeafAMoment();
             return;
         }
 
@@ -202,8 +222,10 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         _shown = wanted;
         (Column.Visible, _host.Visible, _song.Visible, _dance.Visible) = (wanted == Part.Choices, wanted == Part.Cup, wanted == Part.Song, wanted == Part.Dance);
         ShowKeys();
-        if (!isFirst && wanted != Part.Dance)
-            First.GrabFocus();
+        if (isFirst || wanted == Part.Dance)
+            return;
+        First.GrabFocus();
+        BeDeafAMoment();
     }
 
     private void ShowCup()
@@ -211,13 +233,15 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         Outlook drinks = _village.After(VillageChoice.Cup);
         bool isFirst = !_village.Past.WasWelcomed;
         _hostSays.Text = isFirst ? "Your host holds out a cup: \"Bienvenido, Juan. Tómese uno.\" (Welcome, Juan. Have one.)" : "The cup comes round again: \"¿Otro más, Juan?\" (Another one, Juan?)";
-        Style.Say(_cupWords, drinks.PassesOut ? $"You are {game.Drink.Level:0} drunk. This one would be too many: you would pass out for 90 minutes!"
-            : $"It would make you {drinks.Drunk:0} drunk, of 100. Now you are {game.Drink.Level:0}. It gives no points, and wears off slowly: 10 in an hour.", drinks.PassesOut ? Style.Warm : Style.White);
+        Style.Say(_cupWords, drinks.PassesOut ? $"You are {game.Drink.Level:0} drunk. This one would be too many: you would pass out for {game.Balance.PassedOutMinutes} minutes!"
+            : $"It would make you {drinks.Drunk:0} drunk, of 100. Now you are {game.Drink.Level:0}. It gives no points, and wears off slowly: {60 / game.Balance.MinutesPerDrunkPoint:0} in an hour.", drinks.PassesOut ? Style.Warm : Style.White);
         VillageActivity cup = _village[VillageChoice.Cup], meal = _village[VillageChoice.Eat];
-        _cup[CupAnswer.Drink].Text = $"DRINK IT   {cup.Minutes} min\nthe easy way";
-        _cup[CupAnswer.EatFirst].Text = _village.WhyNotEatFirst is { } why ? $"EAT FIRST, AND THEN DRINK\n{why}" : $"EAT FIRST, AND THEN DRINK   {cup.Minutes + meal.Minutes} min, {meal.Price} reales\nthen it is only half as strong";
+        Style.Say(_cupTime, $"It is {game.Clock.Text}. Dawn comes in {Hours(_village.MinutesLeft)}. Going home on foot takes about {Hours(_village.MinutesHomeOnFoot)}.", _village.MinutesLeft < _village.MinutesHomeOnFoot ? Style.Warm : Style.White);
+        string Until(double minutes) => minutes >= _village.MinutesLeft ? "DAWN WOULD COME FIRST!" : $"until {GameClock.TextAt(game.Clock.Minutes + minutes)}";
+        _cup[CupAnswer.Drink].Text = $"DRINK IT   {cup.Minutes} min, {Until(cup.Minutes + (drinks.PassesOut ? game.Balance.PassedOutMinutes : 0))}\nthe easy way";
+        _cup[CupAnswer.EatFirst].Text = _village.WhyNotEatFirst is { } why ? $"EAT FIRST, AND THEN DRINK\n{why}" : $"EAT FIRST, AND THEN DRINK   {cup.Minutes + meal.Minutes} min, {meal.Price} reales, {Until(cup.Minutes + meal.Minutes)}\nthen it is only half as strong";
         _cup[CupAnswer.EatFirst].AddThemeColorOverride("font_color", _village.WhyNotEatFirst is null ? Style.White : Style.Pale);
-        _cup[CupAnswer.Decline].Text = $"DECLINE WITH A VERSE   {game.Balance.DeclineMinutes} min\nif it doesn't rhyme or makes no sense, they laugh and hand you the cup";
+        _cup[CupAnswer.Decline].Text = $"DECLINE WITH A VERSE   {game.Balance.DeclineMinutes} min, {Until(game.Balance.DeclineMinutes)}\nif it doesn't rhyme or makes no sense, they laugh and hand you the cup";
     }
 
     private void ShowSong()

@@ -44,7 +44,7 @@ public sealed record HiddenChanged(bool IsHidden) : GameEvent
 public sealed record VillageReached(Place Place, int Points = 0, int Kept = 0) : GameEvent
 {
     public override string? Caption => $"{Place.Name}. You are safe among the torches."
-        + (Points > 0 ? $"\n+{Points} POINTS" + (Kept > 0 ? $", AND YOUR {Kept} PARTY POINTS ARE SAFE NOW" : "") : "");
+        + (Points > 0 ? $"\n+{Points} POINTS" + (Kept > 0 ? $", AND THE {Kept} YOU CARRIED ARE SAFE NOW" : "") : "");
 }
 
 public enum DogDeed { Joined, Attacked, Tired, RanOff, CameBack, Rested, FellBehind }

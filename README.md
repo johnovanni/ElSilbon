@@ -13,9 +13,9 @@ Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 | S or ↓ | Go back |
 | A D or ← →, or the mouse | Turn |
 | Shift | Run, for up to 15 seconds |
-| E | Do what the screen names: stop in a village, pick something up, give a dog an arepa, get on a ride. On a ride: get off |
+| E | Do what the screen names: stop in a village, pick something up, give a dog an arepa, get on an animal. On an animal: get off. In the boat: go ashore |
 | Space, or a click | Strike with what is in hand |
-| 1, 2 | Take the whip, or the cat-o'-nine-tails, in hand |
+| 1, 2 | Take the whip, or the garrocha (the cattlemen's long pole), in hand |
 | 3 | Throw chili in his eyes |
 | F | Send the dogs at him, within 40 meters |
 | M | Map |
@@ -31,12 +31,15 @@ When his grip reaches 100 he has you. Dogs warn you, and attack when you send th
 
 ## What is here
 
-This is stage 3, villages and rides: the whole way home, five stretches from 7:00 PM to dawn. Villages have parties, a shop, horses, motorcycles and a bus.
+This is stage 3, villages and rides: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
 
-- **Party points** from drinking and dancing are only carried until you reach the next village. If he catches you, or dawn comes, they are lost.
-- **Drink** blurs your eyes, shortens your breath and draws him. It wears off on the way. Coffee helps.
-- **Horse:** free, for one stretch. Its ears turn toward him. **Motorcycle:** fastest, but its engine hides his whistle. Stop to listen. **Bus:** once an hour, and he can't stop it.
+- **Drink is the trap**, as the legend warns. Every host offers a cup. Drink it, or decline with a verse that rhymes. It never gives points. It blurs your eyes, takes your breath, time and balance, and wears off
+  slowly. And the more you have drunk, the taller, faster and stronger he is, or seems.
+- **Dance, and answer the singer's verses** for points. You only carry them until the next village. If he catches you, or dawn comes, they are lost.
+- **Horse:** free, for one stretch. Its ears turn toward him. **Mule:** slower, for two stretches, and it won't take a step when he is near. **River boat:** once an hour. He can't reach you on the water.
 - There isn't time for everything before dawn.
+
+What is documented about the people, houses and music, and what we invented, is in [docs/culture.md](docs/culture.md). It still needs a reader from Venezuela.
 
 Still to come in stage 4: more encounters, jungle animals, the count at home, saving, scores and settings.
 

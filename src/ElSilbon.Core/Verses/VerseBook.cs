@@ -8,7 +8,8 @@ public sealed record Verse(string First, string Second, string English);
 /// <param name="OnlyRhymes">Rhymes, and is nonsense.</param>
 /// <param name="OnlyFits">Makes sense, and doesn't rhyme.</param>
 /// <param name="Vowels">Those of the rhyme. Another verse that ends with the same ones nearly rhymes.</param>
-public sealed record Exchange(Verse Sung, Verse Answer, Verse OnlyRhymes, Verse OnlyFits, string Vowels);
+/// <param name="IsForAnother">It speaks of one more cup, so it isn't sung with the first.</param>
+public sealed record Exchange(Verse Sung, Verse Answer, Verse OnlyRhymes, Verse OnlyFits, string Vowels, bool IsForAnother = false);
 
 /// <summary>
 /// The verses. They are our own, in the form that plains singers improvise in: four lines of eight syllables, of which the second and the fourth rhyme.
@@ -50,7 +51,7 @@ public static class VerseBook
         new(new("La garza cruzó el estero,", "blanca, blanca y sin apuro,", "The heron crossed the marsh, white, so white and in no hurry,"),
             new("y yo la seguí mirando", "contra el cielo medio oscuro.", "and I kept on watching her against the half-dark sky."),
             new("y mi suegro en la cocina", "come el queso que está duro.", "and my father-in-law in the kitchen eats the cheese that is hard."),
-            new("y yo la seguí mirando", "hasta perderse en la tarde.", "and I kept on watching her till she was lost in the evening."), "uo"),
+            new("y yo la seguí mirando", "hasta perderla en la tarde.", "and I kept on watching her till I lost her in the evening."), "uo"),
         new(new("Quien no saluda al que llega", "no merece visitante.", "Who doesn't greet those who arrive does not deserve a guest."),
             new("Gracias por su cortesía;", "que siga el baile adelante.", "Thank you for your courtesy; let the dance go on."),
             new("Mi burro come papeles", "y se cree un estudiante.", "My donkey eats papers, and thinks he is a student."),
@@ -61,7 +62,7 @@ public static class VerseBook
             new("Busco el techo de mi casa", "y el café de mi cocina.", "I seek the roof of my own house, and the coffee of my kitchen."), "ao"),
         new(new("Si oye un silbido en la noche", "no confíe en la distancia.", "If you hear a whistle at night, don't trust how far away it is."),
             new("Si suena cerca, está lejos:", "lo aprendí desde la infancia.", "If it sounds near, he is far: I learned that as a child."),
-            new("La sopa de calabaza", "tiene muy buena fragancia.", "The pumpkin soup has a very good smell."),
+            new("Una sopita de auyama", "tiene muy buena fragancia.", "A little pumpkin soup has a very good smell."),
             new("Si suena cerca, está lejos:", "lo sabe toda mi gente.", "If it sounds near, he is far: all my people know it."), "aa"),
     ];
 
@@ -69,21 +70,21 @@ public static class VerseBook
     public static readonly IReadOnlyList<Exchange> Decline =
     [
         new(new("Tómese un trago, compadre,", "que la noche viene fría.", "Have a drink, my friend, for the night is turning cold."),
-            new("Se lo agradezco, compadre,", "pero el monte no se fía.", "I thank you for it, my friend, but the woods are not to be trusted."),
+            new("Se lo agradezco, compadre,", "del monte uno no se fía.", "I thank you for it, my friend, but one can't trust the woods."),
             new("Se me perdió la camisa", "un domingo al mediodía.", "I lost my shirt one Sunday at noon."),
             new("Se lo agradezco, compadre,", "pero me espera el camino.", "I thank you for it, my friend, but the road is waiting for me."), "ia"),
         new(new("Una copita, don Juan,", "para alegrar el camino.", "A little cup, Don Juan, to cheer you on the road."),
             new("Con su música me alegro", "mucho más que con buen vino.", "Your music cheers me much more than any good wine."),
             new("En la torre de la iglesia", "hay un nido de pollino.", "In the tower of the church there is a donkey's nest."),
             new("Con su música me alegro", "y no me hace falta nada.", "Your music cheers me, and I don't need anything more."), "io"),
-        new(new("El que no bebe en mi casa", "me desprecia la amistad.", "Whoever doesn't drink in my house scorns my friendship."),
+        new(new("Una copa entre vecinos", "es señal de la amistad.", "A cup among neighbors is a sign of friendship."),
             new("No la desprecio, la guardo", "para volver de verdad.", "I don't scorn it, I keep it, so that I truly come back."),
             new("Las arañas en el techo", "viven con tranquilidad.", "The spiders in the roof live in peace and quiet."),
             new("No la desprecio, la guardo", "para la próxima fiesta.", "I don't scorn it, I keep it for the next celebration."), "a"),
         new(new("Otra más, que está servida,", "no me la deje en la mesa.", "One more, it is poured already, don't leave it on my table."),
             new("Quien bebe más de la cuenta", "pierde el rumbo y la cabeza.", "Who drinks more than he should loses his way and his head."),
             new("La tortuga de mi abuelo", "tiene fama de traviesa.", "My grandfather's turtle is known to be naughty."),
-            new("Quien bebe más de la cuenta", "no regresa con su gente.", "Who drinks more than he should doesn't come back to his people."), "ea"),
+            new("Quien bebe más de la cuenta", "no regresa con su gente.", "Who drinks more than he should doesn't come back to his people."), "ea", IsForAnother: true),
         new(new("Brinde conmigo, valiente,", "que la vida es un instante.", "Drink with me, brave man, for life is but a moment."),
             new("Por eso mismo, mi amigo,", "quiero seguir adelante.", "For that very reason, my friend, I want to go on."),
             new("El sapo de la laguna", "quiere ser un elefante.", "The toad of the lagoon wants to be an elephant."),

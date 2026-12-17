@@ -274,3 +274,48 @@ instant a pause ended.
 - A careful player who never runs often meets dawn on Hard.
 - The ground just outside a village's lamps is safe too, because he stays 60 m away from them.
 - At the very edge of the world on a USB screen, double vision fell just short of the speed goal in stage 1 (55 on average, 28 in the slowest moments). Everything is faster since D47, but that one place was not measured again.
+
+## A night around 1890 (2026-12-16)
+
+You asked that the game honor Venezuelan culture and not turn it into a caricature, and set the time in the late 1800s. This replaces D44 and the parts of D39, D42, D45 and D46 about money, drinks and the bus.
+
+**D49. What changed, and why.** No motorcycle, no bus, no cat-o'-nine-tails, no bolívares. Instead a mule, a river boat, the cattlemen's pole and reales. The village is a new painting, made from what eyewitnesses wrote and drew, and so are
+the clay houses with palm roofs, the torches and the cart road. [culture.md](culture.md) says what is documented, what is a guess and what we invented.
+
+**D50. Drink is a trap, never a reward.** This is your point about the legend. A cup gives nothing at all. Every host offers one, and a good verse is the way out. I added three things of my own, so that drinking on really is the
+end of a night:
+- From 50, Juan sways now and then while he hides, and **the leaves rustle**. The screen says so, and you stand still again. One cup in each village keeps you below 50.
+- From 70, **nobody puts him on a horse, a mule or a boat** until he has slept. The villagers look after him.
+- Once he has had a few, the cup comes round again after every dance and song.
+
+**D51. The river.** It runs beside the whole way, and the road always swings to the other side. He never goes onto or over it. That is what makes the boat safe. At first he got stuck in the corner between the river and a village, and stood
+there whistling softly until dawn. Computer players found that, and now he goes off along the bank.
+
+**D52. In the boat you can look all around**, at the water, the boatman and your dogs. E puts you ashore on the side where the road is, and the boat goes on without you. On about half of the trips it runs onto a sandbank for 30 seconds.
+You can wait there in safety; it only costs time.
+
+**D53. How the nights end.** Whole nights on Normal, 24 each, by computer players who are careful and hide at once:
+
+| Player | Gets home | Points, on average |
+|---|---|---|
+| No cup, on foot | 100% | 4,766 |
+| No cup, with rides | 100% | 5,213 |
+| No cup, verses in every village, with rides | 100% | 6,077 |
+| No cup, a dance in every village, with rides | 92% | 5,228 |
+| One cup in every village, on foot | 100% | 4,565 |
+| One cup in every village, with rides | 100% | 5,028 |
+| Two cups in every village, with rides | 42%, the rest meet dawn | 2,093 |
+| Two cups in every village, on foot | none, all meet dawn | 525 |
+| Every cup there is, with rides | none, all meet dawn | 517 |
+| Dance and verses in every village, with rides | 4%, there isn't time | 1,806 |
+
+These players hide perfectly and are never caught. People are slower, so your own nights are the real test.
+
+**D54. The verses.** There are 17, and they are mine, in the form that the singers of the plains use. You choose the answer, and there is no hurry. A sober man is offered answers that plainly don't fit; a drunk one gets answers that nearly do. My
+Spanish has been checked by tests for rhyme and for eight syllables, but **no Venezuelan has read them**. Before you share the game, somebody should.
+
+**D55. Words.** The last help page is now "Villages, drink and rides". The points are called "dances and verses" at the end of the night.
+
+**D56. What the review found.** A fresh reviewer found 14 points, and all are fixed. The ones you would have noticed: you could strike him again and again from hiding with the pole, and he never found you; a double click answered the next
+question too; the cup screen didn't say how late it was; too drunk for your own mule, you couldn't get back into the village to sleep; one verse was wrong in Spanish ("the woods don't trust"), and another had a host who took offense at a man
+who doesn't drink. That one is gone.

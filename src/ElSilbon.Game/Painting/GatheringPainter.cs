@@ -79,10 +79,10 @@ public static class GatheringPainter
         for (int i = 0; i < 90; i++)
             c.Dot(Between(0, Size.X), Between(0, 300), Between(1.4, 3.2), new Color("#dfe8ff"));
         for (int i = 7; i > 0; i--)
-            c.Dot(1655, 240, 56 + i * 15, new Color(0.75f, 0.83f, 1, 0.05f));
-        c.Dot(1655, 240, 56, new Color("#f3f1dc"));
-        c.Dot(1635, 224, 11, new Color("#d8d6c0"));
-        c.Dot(1675, 256, 8, new Color("#d8d6c0"));
+            c.Dot(1592, 236, 56 + i * 15, new Color(0.75f, 0.83f, 1, 0.05f));
+        c.Dot(1592, 236, 56, new Color("#f3f1dc"));
+        c.Dot(1572, 220, 11, new Color("#d8d6c0"));
+        c.Dot(1612, 252, 8, new Color("#d8d6c0"));
     }
 
     private static void Palm(Canvas c, float x, float foot, float tall)

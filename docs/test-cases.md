@@ -131,7 +131,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-JRN-12 | JRN-2 | Auto | Make 200 full maps; let computer players play whole nights in eight ways | 5 villages and home; main roads total 6.5–7.5 km; every night ends; most careful travelers get home | Pass |
 | T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village, drunk | He never enters | Pass |
 | T-VIL-2 | VIL-3 | Auto | Start a game | 40 reales, no weapon, a whip for sale; the night waits | Pass |
-| T-VIL-3 | VIL-4, VIL-13 | Auto | Drink the host's cup, eat first, decline with a good verse and with a bad one; go on at 85 | +20, +10, nothing, +20; never a point; nothing else happens before he is answered; at 85 no more | Pass |
+| T-VIL-3 | VIL-4, VIL-13 | Auto | Drink the host's cup, eat first, decline with a good verse and with a bad one; go on at 85 | +20, +10, nothing, +20; never a point; nothing else happens before he is answered; at 85 no more; from 70 no horse, mule or boat | Pass |
 | T-VIL-4 | VIL-5, DRK-7 | Auto | Dance well, late and not at all, sober and drunk, and twice; hammer the keys | 40 minutes, or 60 drunk; 300, 180 and 0 points, and drunk the time for a step is shorter; then refused; hammering gives under 80 | Pass |
 | T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason | Pass |
 | T-VIL-6 | VIL-8 | Auto | Carry points to the next village; go out and in again; be captured; meet dawn; open the home door | Kept, not kept, lost, lost, kept | Pass |
@@ -143,7 +143,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-DRK-1 | DRK-1, DRK-5 | Auto | Let two hours pass; walk; reach 100 | −20; the same by the clock on every difficulty; passed out, 90 minutes lost | Pass |
 | T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots `drunk-40`, `drunk-60`, `drunk-80`, `drunk-village` | Far blur, soft with halos, double; all words sharp | Pass (pictures) |
 | T-DRK-3 | SIL-5, MOV-3, DRK-6 | Auto | Drunkenness 0, 29, 30, 50 and 100 | Hunting distance 120 to 240, running 15 or 10 seconds, height 3.5 to 6 m, speed +0 to 15%, grip +0 to 50%; on no difficulty as fast as a horse | Pass |
-| T-DRK-4 | MOV-3 | Auto | Walk and run four minutes at 0, 45, 65, 90 and 95 | Straight up to 45; weaves at 90; falls only when running from 70 | Pass |
+| T-DRK-4 | MOV-3 | Auto | Walk and run four minutes at 0, 45, 65, 90 and 95; hide 35 minutes at 0, 45, 60 and 99 | Straight up to 45; weaves at 90; falls only when running from 70; rustles never, never, about once in 40 seconds, about once in 17 seconds | Pass |
 | T-MOV-4 | MOV-5, MOV-6 | Auto | Ride one stretch; ride at him; try to hide | 10 m/s; ears, then a refusal, then thrown at 25 m, never within 3.5 seconds of the refusal; the horse is safe in the next village; no hiding | Pass |
 | T-MOV-5 | MOV-7, MOV-8 | Auto | Ride a mule two stretches; hold him at 62, 55, 30, 75 and 85 m | 6.5 m/s; goes home after two; stands from 60 m and walks on from 80; throws nobody | Pass |
 | T-MOV-6 | MOV-9 | Auto | Make 150 maps; walk into the river; whole nights with him; drive him off beside it | Past every village, never near a road, no house or plant in it; nobody gets in; he stays on this side, reaches Juan along the bank and gets away | Pass |
