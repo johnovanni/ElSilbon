@@ -11,6 +11,11 @@ public partial class SilbonView : MeshInstance3D
     public const float Tall = 3.5f;
     private readonly ShaderMaterial _paint = Space.Material("silbon", ("picture", Space.Picture("silbon")));
 
+    // Sitting, he is not much less tall than a man standing.
+    private static readonly QuadMesh SittingMesh = new() { Size = new Vector2(2.3f * 1024 / 800, 2.3f), CenterOffset = new Vector3(0, 1.15f, 0) };
+    private Mesh? _standing;
+    private bool _isSitting;
+
     public override void _Ready()
     {
         float height = Tall / SilbonPainter.FilledHeight;
@@ -19,14 +24,23 @@ public partial class SilbonView : MeshInstance3D
             Size = new Vector2(height * SilbonPainter.Size.X / SilbonPainter.Size.Y, height),
             CenterOffset = new Vector3(0, height / 2, 0),
         };
+        _standing = Mesh;
         MaterialOverride = _paint;
         CustomAabb = new Aabb(new Vector3(-5, 0, -5), new Vector3(10, 9, 10));
     }
 
     /// <param name="tall">His height now, in meters.</param>
-    public void ShowAt(Vec2? place, double tall = Tall)
+    /// <param name="isSitting">At a hut's door, counting his bones.</param>
+    public void ShowAt(Vec2? place, double tall = Tall, bool isSitting = false)
     {
         _paint.SetShaderParameter("grown", (float)(tall / Tall));
+        if (isSitting != _isSitting)
+        {
+            _isSitting = isSitting;
+            _paint.SetShaderParameter("picture", Space.Picture(isSitting ? "silbon-sitting" : "silbon"));
+            Mesh = isSitting ? SittingMesh : _standing;
+        }
+
         Visible = place is not null;
         if (place is { } p)
             Position = Space.ToGodot(p, 0);

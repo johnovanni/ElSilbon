@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-public enum SilbonStateKind { Wandering, Stalking, Hunting, Searching, Withdrawing, Standing, Holding, DrivenOff }
+public enum SilbonStateKind { Wandering, Stalking, Hunting, Searching, Withdrawing, Standing, Holding, DrivenOff, Counting }
 
 /// <summary>One way El Silbón behaves. Each step returns the state to be in next.</summary>
 internal abstract class SilbonState

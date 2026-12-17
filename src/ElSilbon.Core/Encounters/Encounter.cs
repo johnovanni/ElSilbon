@@ -29,6 +29,7 @@ public abstract class Encounter
     {
         EncounterKind.LongStraight when isMain => new LongStraight(),
         EncounterKind.Cano => new Cano(),
+        EncounterKind.EmptyHouse => new EmptyHouse(),
         _ => new StandingInRoad(),
     };
 

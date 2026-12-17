@@ -22,6 +22,8 @@ public partial class HudView : CanvasLayer
     private readonly Label _hiddenWords = Style.Text("", 44, Style.Green);
     private readonly PanelContainer _notice = Style.Box(40, 10);
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
+    private readonly PanelContainer _count = Style.Box(40, 8);
+    private readonly Label _countWords = Style.Text("", 36, Style.Whistle);
     private readonly MapPanel _map = new() { Visible = false };
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
@@ -70,7 +72,9 @@ public partial class HudView : CanvasLayer
         _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 44, 0, _hidden));
         _notice.AddChild(_noticeWords);
         _notice.Visible = false;
-        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 0, _notice));
+        _count.AddChild(_countWords);
+        _count.Visible = false;
+        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _notice, _count));
         _walking.AddChild(_caption);
     }
 
@@ -147,6 +151,11 @@ public partial class HudView : CanvasLayer
         _dogs.Show(now);
         _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind);
         _band.Show(now.Whistle, dt, settled);
+        // He counts aloud, and the count can be read wherever he can be seen.
+        bool counts = now.BonesCounted > 0 && now.Silbon is { } him && him.DistanceTo(now.Player) <= now.ViewDistance;
+        _count.Visible = counts && now.Fight is null;
+        if (counts)
+            Style.Say(_countWords, $"HE SITS AT THE HUT, COUNTING HIS BONES: {now.BonesCounted}\u2026", Style.Whistle);
         if (settled)
             _notes.AddAll(now.Whistle);
         else

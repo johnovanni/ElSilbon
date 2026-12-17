@@ -48,8 +48,20 @@ public static class FindGenerator
         }
 
         finds.AddRange(CoinsOn(world, b));
+        foreach (Hut hut in world.Huts)
+        {
+            SeededRandom inside = new SeededRandom(world.Seed).Fork($"inside {hut.Stretch} {hut.IsOnTrail}");
+            (FindKind kind, int count) = (int)(inside.NextDouble() * 3) switch
+            {
+                0 => (FindKind.Chili, 2),
+                1 => (FindKind.Arepas, 2),
+                _ => (FindKind.Coins, (int)inside.Range(6, 10)),
+            };
+            finds.Add(new Find(kind, hut.Loot, count) { IsInHut = true });
+        }
+
         // Nothing lies in a caño: whatever would, lies on its bank.
-        finds = [.. finds.Select(f => new Find(f.Kind, Dry(world, f.Position), f.Count))];
+        finds = [.. finds.Select(f => f.IsInHut ? f : new Find(f.Kind, Dry(world, f.Position), f.Count))];
         homes = [.. homes.Select(h => Dry(world, h))];
         int first = (int)(random.NextDouble() * Names.Length);
         int tureco = random.NextDouble() < b.TurecoChance ? (int)(random.NextDouble() * homes.Count) : -1;

@@ -5,7 +5,8 @@ public enum Terrain { Road, Trail, Jungle, Village, ThickJungle, Water }
 /// <summary>The map of one night: places joined by stretches of road and trail, with jungle everywhere else.</summary>
 /// <param name="river">Beside the whole way. Null on a map without one.</param>
 /// <param name="riverSide">1 if it is to the right of the way home, -1 if to the left.</param>
-public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, GameBalance balance, RoadPath? river = null, int riverSide = 1)
+/// <param name="huts">The lone huts beside the ways.</param>
+public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, GameBalance balance, RoadPath? river = null, int riverSide = 1, IReadOnlyList<Hut>? huts = null)
 {
     private const double LookAhead = 60;
     private const double SquareSize = 24;
@@ -23,7 +24,12 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     public IReadOnlyList<Place> Places => places;
 
-    public IReadOnlyList<House> Houses { get; } = House.Around(seed, stretches, places, river is null ? 0 : riverSide);
+    public IReadOnlyList<House> Houses { get; } = [.. House.Around(seed, stretches, places, river is null ? 0 : riverSide), .. (huts ?? []).Select(h => h.House)];
+
+    public IReadOnlyList<Hut> Huts => huts ?? [];
+
+    /// <summary>Near a house that stands by itself, where walls must be looked for too.</summary>
+    private bool IsNearHut(Vec2 p) => huts is { Count: > 0 } && huts.Any(h => h.House.Door.DistanceTo(p) < 16);
 
     public RoadPath? River => river;
 
@@ -82,8 +88,8 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
     /// <summary>The same place, or the nearest one that is not inside a house.</summary>
     public Vec2 OutsideHouses(Vec2 p, double around)
     {
-        // They all stand among the lamps.
-        if (VillageAt(p) is null)
+        // They all stand among the lamps, but for the huts.
+        if (VillageAt(p) is null && !IsNearHut(p))
             return p;
         foreach (House house in Houses)
             p = house.Outside(p, around);
@@ -92,12 +98,12 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     /// <summary>Whether one can walk straight between these places, and stand at the second.</summary>
     public bool IsFree(Vec2 from, Vec2 to, double around) =>
-        (VillageAt(from) is null && VillageAt(to) is null) || !Houses.Any(h => h.Contains(to, around) || h.Blocks(from, to, 0));
+        (VillageAt(from) is null && VillageAt(to) is null && !IsNearHut(from) && !IsNearHut(to)) || !Houses.Any(h => h.Contains(to, around) || h.Blocks(from, to, 0));
 
     /// <summary>Where to go first on the way from one place to another: there, or to the corner of a house that stands between.</summary>
     public Vec2 WayRoundHouses(Vec2 from, Vec2 to, double around)
     {
-        if (VillageAt(from) is null && VillageAt(to) is null)
+        if (VillageAt(from) is null && VillageAt(to) is null && !IsNearHut(from) && !IsNearHut(to))
             return to;
         House? between = Houses.Where(h => h.Blocks(from, to, around)).MinBy(h => h.Door.DistanceTo(from));
         if (between is null)

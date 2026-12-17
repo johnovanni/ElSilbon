@@ -75,7 +75,7 @@ public partial class NightView : Node
         Scene.LookFrom(now.Player, now.Heading, eyes - dip, now.Lift, Haze.Sway(now.Drunk, settled ? 1.6 : _swaying));
         Scene.SetHaze(Haze.Of(now.Drunk));
         // While he holds Juan he is drawn larger than life, over the scene.
-        _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight);
+        _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight, now.BonesCounted > 0);
         _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
         _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);
 

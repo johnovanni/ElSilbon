@@ -67,6 +67,9 @@ public sealed record Shown(
     /// <summary>How tall he is, or seems, to somebody as drunk as that.</summary>
     public double HisHeight => SilbonView.Tall * (1 + (Core.GameBalance.For(Difficulty.Normal) is var b ? b.HisHeightMost / b.HisHeight - 1 : 0) * Drunk / Drunkenness.Most);
 
+    /// <summary>The bone he is counting at a hut's door, or 0.</summary>
+    public int BonesCounted { get; init; }
+
     /// <summary>Juan has stumbled, and lies on the ground.</summary>
     public bool IsDown { get; init; }
 
@@ -115,6 +118,7 @@ public sealed record Shown(
             _ => null,
         },
         IsDown = game.Player.IsDown,
+        BonesCounted = game.Silbon.BonesCounted,
         Drunk = game.Drink.Level,
         Points = (game.Score.Total, game.Score.Carried),
     };

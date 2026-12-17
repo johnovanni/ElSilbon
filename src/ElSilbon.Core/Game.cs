@@ -199,7 +199,7 @@ public sealed class Game
             Silbon.Step(
                 new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
                     Player.IsHidden, village is not null, _sinceVillage, ViewDistance,
-                    Drink.Share, Rides.Current is Boat), dt);
+                    Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }), dt);
             FrightenHorses();
             HoldMule();
         }
@@ -560,6 +560,7 @@ public sealed class Game
             : _findHere is not null ? _findHere.Kind switch
             {
                 FindKind.Chili => $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})",
+                _ when _findHere.IsInHut => "E   LOOK INSIDE THE HUT",
                 FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
                 _ => "E   TAKE THE GARROCHA (CATTLE POLE)",
             }
@@ -589,7 +590,21 @@ public sealed class Game
 
     private void Take(Find find)
     {
-        if (find.Kind == FindKind.Garrocha)
+        if (find.IsInHut)
+        {
+            string what = find.Kind switch
+            {
+                FindKind.Chili => $"{Belongings.AddChili(find.Count)} CHILI",
+                FindKind.Arepas => $"{find.Count} AREPAS (corn cakes)",
+                _ => $"{find.Count} REALES",
+            };
+            if (find.Kind == FindKind.Arepas)
+                Belongings.AddArepas(find.Count);
+            else if (find.Kind == FindKind.Coins)
+                Belongings.AddMoney(find.Count);
+            _events.Add(new Told($"INSIDE THE HUT: {what}. Somebody left them here."));
+        }
+        else if (find.Kind == FindKind.Garrocha)
         {
             Belongings.TakeGarrocha();
             _events.Add(new Told($"A GARROCHA, the plainsman's cattle pole!\nIt reaches {Balance.GarrochaReach:0} meters and hits hard, but splinters after {Balance.GarrochaStrikes} blows."));

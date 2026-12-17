@@ -34,7 +34,19 @@ public static class WorldGenerator
                 // Where no caño fits, he stands in the road instead.
                 made[i] = Creek(made[i], places, river, riverSide, balance, new SeededRandom(seed).Fork($"creek {i}")) is { } creek
                     ? made[i] with { Creek = creek } : made[i] with { Encounter = EncounterKind.StandingInRoad };
-        return new World(seed, made, places, balance, river, riverSide);
+        var huts = new List<Hut>();
+        for (int i = 0; i < made.Count; i++)
+            if (made[i].Encounter == EncounterKind.EmptyHouse)
+            {
+                SeededRandom near = new SeededRandom(seed).Fork($"hut {i}");
+                Hut? road = HutBeside(made[i], false, river, riverSide, places, balance, near), trail = HutBeside(made[i], true, river, riverSide, places, balance, near);
+                if (road is null || trail is null)
+                    made[i] = made[i] with { Encounter = EncounterKind.StandingInRoad };
+                else
+                    huts.AddRange([road, trail]);
+            }
+
+        return new World(seed, made, places, balance, river, riverSide, huts);
     }
 
     // Both ways start and end on the same line. Each is drawn as a list of headings whose second half mirrors the
@@ -127,6 +139,28 @@ public static class WorldGenerator
                 || places.Any(p => water.Nearest(p.Position).Distance < b.LampReach + 35) || stretch.Main.Nearest(points[0]).Distance < 150)
                 continue;
             return new Creek(water, half, stretch.Trail.PointAt(log), stretch.Trail.HeadingAt(log), stretch.Main.PointAt(ford));
+        }
+
+        return null;
+    }
+
+    /// <summary>A dark hut 10 m beside the road or the trail, away from the river, its door toward the way.</summary>
+    private static Hut? HutBeside(Stretch stretch, bool onTrail, RoadPath river, int riverSide, List<Place> places, GameBalance b, SeededRandom random)
+    {
+        RoadPath way = onTrail ? stretch.Trail : stretch.Main, other = onTrail ? stretch.Main : stretch.Trail;
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            double along = way.Length * random.Range(0.36, 0.64);
+            Vec2 away = Vec2.FromHeading(way.HeadingAt(along) - riverSide * Math.PI / 2 * (attempt % 2 == 0 ? 1 : -1));
+            Vec2 door = way.PointAt(along) + away * 10;
+            var house = new House(door, Math.Atan2(-away.X, -away.Y), House.EmptyLook, 4.6);
+            Vec2[] corners = [.. house.Corners(1)];
+            if (corners.Append(door).Any(c => way.Nearest(c).Distance < b.RoadHalfWidth + 1.5 || other.Nearest(c).Distance < b.RoadHalfWidth + 4
+                    || river.Nearest(c).Distance < b.RiverHalfWidth + 3 || (stretch.Creek is { } creek && creek.Water.Nearest(c).Distance < creek.HalfWidth + 4))
+                || places.Any(p => p.Position.DistanceTo(door) < b.LampReach + 60))
+                continue;
+            Vec2 ahead = Vec2.FromHeading(house.Facing), aside = Vec2.FromHeading(house.Facing + Math.PI / 2);
+            return new Hut(stretch.Index, onTrail, house, door + ahead * 1.6 + aside * 0.4, door + ahead * 0.8 - aside * 0.9);
         }
 
         return null;

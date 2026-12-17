@@ -62,7 +62,8 @@ public partial class FiguresView : Node3D
                 _finds[i].Board.Position = Space.ToGodot(finds[i].Position, 0);
             }
 
-            _finds[i].Board.Visible = !finds[i].IsTaken;
+            // What lies inside a hut is not seen from outside.
+            _finds[i].Board.Visible = !finds[i].IsTaken && !finds[i].IsInHut;
         }
     }
 

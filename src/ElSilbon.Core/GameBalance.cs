@@ -297,6 +297,12 @@ public sealed record GameBalance
     public double RiverHalfWidth { get; init; } = 7;
     public double CreekHalfWidth { get; init; } = 3.5;
 
+    // At the empty hut: how long he counts, and what makes him look up.
+    public double CountSeconds { get; init; } = 60;
+    public double SecondsPerBone { get; init; } = 1.5;
+    public double CountNoticesWalking { get; init; } = 25;
+    public double CountNoticesRunning { get; init; } = 60;
+
     /// <summary>He waits this far beyond the crossing of a caño.</summary>
     public double CanoWaitsBeyond { get; init; } = 12;
 

@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-public enum FindKind { Chili, Garrocha, Coins }
+public enum FindKind { Chili, Garrocha, Coins, Arepas }
 
 /// <summary>Something useful beside the way.</summary>
 public sealed class Find(FindKind kind, Vec2 position, int count)
@@ -13,4 +13,7 @@ public sealed class Find(FindKind kind, Vec2 position, int count)
     public int Count => count;
 
     public bool IsTaken { get; internal set; }
+
+    /// <summary>Inside a hut, out of sight until somebody looks in.</summary>
+    public bool IsInHut { get; init; }
 }

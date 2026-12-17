@@ -11,11 +11,12 @@ public static class Samples
 
     public static Shown? Make(string scene)
     {
-        Core.Game game = scene.StartsWith("cano", StringComparison.Ordinal) ? WithCreek() : new(GameOptions.Short(Seed, Difficulty.Normal));
+        Core.Game game = scene.StartsWith("cano", StringComparison.Ordinal) ? WithCreek() : scene.StartsWith("hut", StringComparison.Ordinal) ? WithHut()
+            : new(GameOptions.Short(Seed, Difficulty.Normal));
         World world = game.World;
         Stretch first = world.Stretches[0], last = world.Stretches[^1];
-        Stretch stretch = world.Stretches.First(s => s.Encounter == EncounterKind.StandingInRoad);
-        Stretch bare = world.Stretches.First(s => s.Straight is not null);
+        Stretch stretch = world.Stretches.FirstOrDefault(s => s.Encounter == EncounterKind.StandingInRoad) ?? world.Stretches[0];
+        Stretch bare = world.Stretches.FirstOrDefault(s => s.Straight is not null) ?? stretch;
         RoadPath main = stretch.Main, trail = stretch.Trail;
         double onRoad = StraightestPiece(main, 110);
 
@@ -115,6 +116,16 @@ public static class Samples
             return now with { Silbon = him, Whistle = new WhistleReading(WhistleLevel.Faint, Direction.Ahead, 0, 0.3), Caption = new EdgeReached(IsCreek: true).Caption is { } words ? new CaptionText("WHISTLE: faint, straight ahead", words) : CaptionText.None };
         }
 
+        // On the road toward the hut, with him at its door, or not.
+        Shown AtTheHut(bool isCounting)
+        {
+            Hut hut = world.Huts.First(h => !h.IsOnTrail);
+            RoadPath way = world.Stretches[hut.Stretch].Main;
+            double along = way.Nearest(hut.House.Door).Along - 34;
+            Shown now = At(way, along) with { Silbon = isCounting ? hut.Seat : null, Whistle = default, Caption = CaptionText.None, BonesCounted = isCounting ? 23 : 0 };
+            return now with { Heading = now.Player.HeadingTo(hut.House.Door) };
+        }
+
         // Both beside the road, turned this way.
         static Shown WithRides(Shown now, double turned = 1.1)
         {
@@ -198,6 +209,7 @@ public static class Samples
             "rides" => WithRides(At(main, onRoad)),
             "rides-behind" => WithRides(At(main, onRoad), Math.PI * 0.8),
             "cano-trail" or "cano-road" => AtTheCreek(scene == "cano-trail"),
+            "hut" or "hut-counting" => AtTheHut(scene == "hut-counting"),
             "map-long" => Shown.From(InVillage(2)),
             "map" => Shown.From(Halfway()),
             "map-near" => AheadOnRoad(14),
@@ -212,6 +224,17 @@ public static class Samples
         {
             Core.Game game = new(new GameOptions($"{Seed} {i}", Difficulty.Normal, SilbonOn: false));
             if (game.World.Creeks.Count > 0)
+                return game;
+        }
+    }
+
+    /// <summary>A whole night whose map has an empty hut.</summary>
+    private static Core.Game WithHut()
+    {
+        for (int i = 0; ; i++)
+        {
+            Core.Game game = new(new GameOptions($"{Seed} {i}", Difficulty.Normal, SilbonOn: false));
+            if (game.World.Huts.Count > 0)
                 return game;
         }
     }

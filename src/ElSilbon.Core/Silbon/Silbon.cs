@@ -95,6 +95,16 @@ public sealed class Silbon
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
 
+    /// <summary>The bone he is counting, at a hut. 0 when he isn't.</summary>
+    public int BonesCounted => _state is Counting counting ? counting.Bones : 0;
+
+    /// <summary>Sits him down at a hut's door to count his bones. He must be out of sight.</summary>
+    internal void CountAt(Vec2 seat, Vec2 player, double nearest)
+    {
+        PlaceAt(seat, player, nearest);
+        _state = new Counting(this);
+    }
+
     /// <summary>Makes him wait beyond a caño until Juan has crossed, or the time is up.</summary>
     internal void WaitAcross(double seconds, Creek creek) => _state = new WaitingAcross(seconds, creek);
 
