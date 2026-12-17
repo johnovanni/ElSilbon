@@ -2,22 +2,35 @@ using Godot;
 
 namespace ElSilbon.Game.Painting;
 
-/// <summary>The horse, the motorcycle and the bus: as they stand in the world, and as Juan sees them when he is on them.</summary>
+/// <summary>The horse, the mule and the river boat: as they are in the world, and as Juan sees them when he is on them.</summary>
 public static class RidePainter
 {
-    public static readonly Vector2I HorseSize = new(1080, 900), MotorcycleSize = new(960, 560);
+    public static readonly Vector2I HorseSize = new(1080, 900), BoatmanSize = new(900, 1000), WoodSize = new(1024, 256);
 
     /// <summary>How high these pictures are in the world, in meters.</summary>
-    public const float HorseHeight = 2.8f, MotorcycleHeight = 1.5f;
+    public const float HorseHeight = 2.8f, MuleHeight = 2.55f, BoatmanHeight = 3.4f;
 
-    private static readonly Color Coat = new("#9a5730"), CoatLight = new("#e8b07a"), Mane = new("#3a2018"), Red = new("#c2483a"), Gold = new("#f2b63c"), Cream = new("#fff0c8"), Ink = new("#120c14");
+    private static readonly Color Coat = new("#9a5730"), CoatLight = new("#e8b07a"), Mane = new("#3a2018"), Red = new("#8f3f34"), Gold = new("#f2b63c"), Cream = new("#fff0c8"), Ink = new("#120c14"), Leather = new("#7a4c2c");
 
-    public static void Horse(Canvas c, bool runs, int view) => new HorseBody(c, SolidPainter.TurnOf(view)).Paint(runs);
+    /// <param name="Ears">How long, where a horse has 1.</param>
+    private sealed record Breed(Color Coat, Color Light, Color Mane, Color Muzzle, float Ears);
 
-    public static void Motorcycle(Canvas c, int view) => new MotorcycleBody(c, SolidPainter.TurnOf(view)).Paint();
+    private static readonly Breed HorseBreed = new(Coat, CoatLight, Mane, Coat.Darkened(0.35f), 1), MuleBreed = new(new("#5f4a44"), new("#b9a08a"), new("#2a1d1e"), new("#c9b49a"), 1.75f);
 
-    private sealed class HorseBody(Canvas c, float turn) : SolidPainter(c, CoatLight, new Vector2(500, 868), turn)
+    public static void Horse(Canvas c, bool runs, int view) => new HorseBody(c, SolidPainter.TurnOf(view), HorseBreed).Paint(runs);
+
+    public static void Mule(Canvas c, bool runs, int view) => new HorseBody(c, SolidPainter.TurnOf(view), MuleBreed).Paint(runs);
+
+    public static void Boatman(Canvas c, int view) => new BoatmanBody(c, SolidPainter.TurnOf(view)).Paint();
+
+    private sealed class HorseBody(Canvas c, float turn, Breed breed) : SolidPainter(c, breed.Light, new Vector2(500, 868), turn)
     {
+        private Color Coat => breed.Coat;
+
+        private Color CoatLight => breed.Light;
+
+        private Color Mane => breed.Mane;
+
         public void Paint(bool runs)
         {
             Limb(Coat, 176, 168, new(-170, 0, 400), new(0, 0, 382), new(160, 0, 404));
@@ -43,9 +56,9 @@ public static class RidePainter
             {
                 C.Limb(CoatLight, 96, 66, On(head), On(head.Lerp(nose, 0.5f)), On(nose));
                 C.Limb(Coat, 84, 54, On(head), On(head.Lerp(nose, 0.5f)), On(nose));
-                C.Dot(On(nose).X, On(nose).Y, 24, Coat.Darkened(0.35f));
+                C.Dot(On(nose).X, On(nose).Y, 24, breed.Muzzle);
                 // A white blaze, as far as it can be seen.
-                if (Cos < 0.2f)
+                if (Cos < 0.2f && breed == HorseBreed)
                     C.Limb(Cream, 16, 11, On(head + new Vector3(44, 0, 22)), On(head.Lerp(nose, 0.5f) + new Vector3(30, 0, 22)), On(nose + new Vector3(16, 0, 12)));
                 foreach (int side in new[] { -1, 1 })
                     if (Depth(new Vector3(0.4f, side * 0.92f, 0)) < 0.25f)
@@ -56,13 +69,13 @@ public static class RidePainter
                     }
             });
             foreach (int side in new[] { -1, 1 })
-                Limb(Coat.Darkened(0.1f), 30, 9, head + new Vector3(-16, side * 26, 40), head + new Vector3(-20, side * 34, 78), head + new Vector3(-10, side * 32, 114));
+                Limb(Coat.Darkened(0.1f), 30, 9, head + new Vector3(-16, side * 26, 40), head + new Vector3(-20, side * 34 * breed.Ears, 40 + 38 * breed.Ears), head + new Vector3(-10, side * 32 * breed.Ears, 40 + 74 * breed.Ears));
 
             // The saddle, its blanket and the bridle.
             // From behind nothing of the horse stands before it. From before, the neck does.
             Add(Cos > 0 ? -500 : Depth(new Vector3(20, 0, 470)) - 130, () => { }, () =>
             {
-                C.Limb(Gold, 128, 128, On(new(10, -78, 420)), On(new(10, 0, 560)), On(new(10, 78, 420)));
+                C.Limb(Cream.Darkened(0.2f), 128, 128, On(new(10, -78, 420)), On(new(10, 0, 560)), On(new(10, 78, 420)));
                 C.Limb(Red, 112, 112, On(new(10, -78, 420)), On(new(10, 0, 560)), On(new(10, 78, 420)));
                 C.Limb(Mane, 70, 70, On(new(14, -44, 478)), On(new(14, 0, 530)), On(new(14, 44, 478)));
                 C.Limb(Mane, 34, 24, On(new(52, 0, 500)), On(new(60, 0, 530)), On(new(64, 0, 552)));
@@ -74,50 +87,61 @@ public static class RidePainter
         private void Tail(bool runs) => Limb(Mane, 48, 16, new(-252, 0, 452), runs ? new(-350, 0, 470) : new(-322, 0, 360), runs ? new(-430, 0, 390) : new(-300, 0, 170));
     }
 
-    private sealed class MotorcycleBody(Canvas c, float turn) : SolidPainter(c, new Color("#dfe7ff"), new Vector2(480, 530), turn)
+    /// <summary>The man who pushes the boat with a pole, the palanca. He stands at the bow.</summary>
+    private sealed class BoatmanBody(Canvas c, float turn) : SolidPainter(c, new Color("#c8d4f4"), new Vector2(450, 960), turn)
     {
-        private static readonly Color Steel = new("#8a94b4"), Dark = new("#262c4c");
+        private static readonly Color Skin = new("#7d5138"), Shirt = new("#d3c8ae"), Trousers = new("#a8977a"), Straw = new("#c9ae74");
 
         public void Paint()
         {
-            foreach (float x in new[] { -262f, 268 })
-                Wheel(new Vector3(x, 0, 122));
-            Limb(Dark, 126, 112, new(-40, 0, 160), new(10, 0, 150), new(60, 0, 170));
-            Limb(Steel, 70, 60, new(0, 0, 214), new(22, 0, 226), new(46, 0, 236));
-            Limb(Red, 88, 74, new(-6, 0, 322), new(70, 0, 336), new(146, 0, 330));
-            Limb(Ink, 58, 64, new(-232, 0, 318), new(-140, 0, 310), new(-40, 0, 316));
-            Limb(Red, 34, 28, new(-350, 0, 218), new(-290, 0, 282), new(-200, 0, 262));
-            Limb(Red, 30, 26, new(190, 0, 254), new(262, 0, 280), new(340, 0, 218));
             foreach (int side in new[] { -1, 1 })
             {
-                Limb(Steel, 17, 17, new(268, side * 26, 122), new(236, side * 26, 250), new(202, side * 24, 388));
-                Limb(Steel, 15, 13, new(206, 0, 396), new(212, side * 70, 420), new(168, side * 142, 412));
-                Limb(Ink, 22, 22, new(168, side * 142, 412), new(152, side * 152, 408), new(134, side * 162, 404));
+                float ahead = side * 46;
+                // Trousers rolled to the knee, and bare feet.
+                Limb(Skin, 26, 22, new(ahead, side * 36, 130), new(ahead + 4, side * 38, 70), new(ahead - 2, side * 38, 14));
+                Limb(Skin, 24, 18, new(ahead - 6, side * 38, 12), new(ahead + 12, side * 38, 8), new(ahead + 34, side * 38, 6));
+                Limb(Trousers.Darkened(side < 0 ? 0.12f : 0), 62, 50, new(0, side * 24, 262), new(ahead * 0.7f, side * 32, 190), new(ahead, side * 36, 122));
             }
 
-            Limb(new Color("#c8cfe4"), 28, 34, new(20, 62, 104), new(-120, 66, 92), new(-300, 66, 108));
-            float lamp = Depth(new Vector3(250, 0, 356)) - 10;
-            Add(lamp, () => { }, () =>
+            Limb(Shirt, 104, 118, new(0, 0, 238), new(8, 0, 330), new(22, 0, 408));
+            // The pole goes down into the water beside the bow.
+            Limb(new Color("#8a6238"), 15, 13, new(150, 120, -30), new(96, 84, 330), new(44, 48, 690));
+            Limb(Shirt.Darkened(0.06f), 46, 36, new(24, 56, 424), new(70, 84, 380), new(86, 78, 410));
+            Limb(Shirt.Darkened(0.1f), 46, 36, new(24, -56, 424), new(80, -24, 350), new(104, 44, 316));
+            Limb(Skin, 28, 26, new(84, 78, 408), new(84, 78, 430), new(82, 76, 452));
+            Limb(Skin, 28, 26, new(100, 40, 318), new(106, 60, 312), new(112, 76, 306));
+            // The neck and the head, gray hair cut short below the hat, and an ear on each side.
+            Limb(Skin, 40, 44, new(24, 0, 424), new(27, 0, 450), new(30, 0, 478));
+            Limb(Skin, 62, 64, new(32, 0, 482), new(33, 0, 496), new(33, 0, 512));
+            Limb(new Color("#5a5352"), 50, 58, new(16, 0, 494), new(17, 0, 504), new(18, 0, 516));
+            foreach (int side in new[] { -1, 1 })
+                Limb(Skin.Darkened(0.1f), 13, 12, new(30, side * 31, 486), new(30, side * 32, 492), new(30, side * 32, 499));
+            float hat = Depth(new Vector3(34, 0, 530)) - 60;
+            Add(hat, () => { }, () =>
             {
-                Vector2 at = On(new Vector3(244, 0, 352));
-                C.Dot(at.X, at.Y, 40, Steel);
-                if (Cos < -0.1f)
-                    C.Ellipse(On(new Vector3(268, 0, 352)).X, at.Y, 12 + 22 * -Cos, 32, 0, new Color("#ffe9a8"));
+                Vector2 brim = On(new Vector3(30, 0, 524));
+                C.Ellipse(brim.X, brim.Y, 80, 19, 0, Straw.Darkened(0.35f));
+                C.Ellipse(brim.X, brim.Y - 5, 80, 17, 0, Straw);
+                C.Limb(Straw, 62, 50, brim + new Vector2(0, -10), brim + new Vector2(0, -22), brim + new Vector2(0, -34));
+                C.Line(Straw.Darkened(0.4f), 6, brim + new Vector2(-32, -14), brim + new Vector2(32, -14));
             });
             PaintParts();
         }
+    }
 
-        private void Wheel(Vector3 middle) => Add(Depth(middle) + 6, () => { }, () =>
+    /// <summary>The side of a boat made of one trunk: long marks of the adze, and wet below.</summary>
+    public static void Wood(Canvas c)
+    {
+        var random = new Core.SeededRandom(91);
+        float Between(double a, double b) => (float)random.Range(a, b);
+        c.DrawRect(new Rect2(Vector2.Zero, WoodSize), new Color("#6b4a34"));
+        for (int i = 0; i < 620; i++)
         {
-            Vector2[] Ring(float radius, float aside) =>
-                [.. Enumerable.Range(0, 33).Select(i => On(middle + new Vector3(radius * Mathf.Cos(i * Mathf.Pi / 16), aside, radius * Mathf.Sin(i * Mathf.Pi / 16))))];
-            C.Line(new Color("#dfe7ff"), 46, Ring(98, 0));
-            C.Line(Ink, 36, Ring(98, 0));
-            C.Line(Steel, 5, Ring(76, 0));
-            for (int i = 0; i < 12; i++)
-                C.Line(Steel, 3, On(middle), On(middle + new Vector3(76 * Mathf.Cos(i * Mathf.Pi / 6), 0, 76 * Mathf.Sin(i * Mathf.Pi / 6))));
-            C.Dot(On(middle).X, On(middle).Y, 14, Gold);
-        });
+            float x = Between(-40, WoodSize.X), y = Between(0, WoodSize.Y), wide = Between(30, 120);
+            c.Line(new Color(new Color("#8e6847").Lerp(new Color("#3f2a22"), Between(0, 1)), 0.55f), Between(3, 8), new(x, y), new(x + wide, y + Between(-4, 4)));
+        }
+
+        c.DrawRect(new Rect2(0, 0, WoodSize.X, 18), new Color("#a98258"));
     }
 
     public static readonly Vector2I NeckSize = new(900, 700), EarSize = new(150, 260);
@@ -126,8 +150,13 @@ public static class RidePainter
     public static readonly Vector2 EarFoot = new(52, 92);
 
     /// <summary>The horse's neck and head, as its rider sees them. The ears are drawn by themselves, because they turn.</summary>
-    public static void Neck(Canvas c)
+    public static void Neck(Canvas c) => Neck(c, HorseBreed);
+
+    public static void MuleNeck(Canvas c) => Neck(c, MuleBreed);
+
+    private static void Neck(Canvas c, Breed breed)
     {
+        (Color Coat, Color CoatLight, Color Mane) = (breed.Coat, breed.Light, breed.Mane);
         Vector2[] neck = Canvas.Smooth(new(150, 760), new(250, 520), new(342, 300), new(384, 150), new(398, 92), new(450, 70), new(502, 92), new(516, 150), new(558, 300), new(650, 520), new(750, 760), new(450, 800));
         c.Shape(Coat, neck);
         c.Line(CoatLight, 6, [.. neck, neck[0]]);
@@ -150,16 +179,21 @@ public static class RidePainter
 
         // The reins.
         foreach (int side in new[] { -1, 1 })
-            c.Line(Red, 9, Canvas.Curve(new(450 + side * 66, 150), new(450 + side * 150, 420), new(450 + side * 96, 700), 20));
-        c.Line(Red, 10, Canvas.Curve(new(386, 152), new(450, 176), new(514, 152), 10));
+            c.Line(Leather, 9, Canvas.Curve(new(450 + side * 66, 150), new(450 + side * 150, 420), new(450 + side * 96, 700), 20));
+        c.Line(Leather, 10, Canvas.Curve(new(386, 152), new(450, 176), new(514, 152), 10));
         c.Dot(386, 152, 9, Gold);
         c.Dot(514, 152, 9, Gold);
     }
 
     /// <summary>One ear, upright, with its foot at the middle of the bottom edge.</summary>
     /// <param name="open">Its dark inside is seen.</param>
-    public static void Ear(Canvas c, bool open)
+    public static void Ear(Canvas c, bool open) => Ear(c, open, HorseBreed);
+
+    public static void MuleEar(Canvas c, bool open) => Ear(c, open, MuleBreed);
+
+    private static void Ear(Canvas c, bool open, Breed breed)
     {
+        (Color Coat, Color CoatLight, Color Mane) = (breed.Coat, breed.Light, breed.Mane);
         Vector2[] ear = Canvas.Smooth(new(48, 246), new(30, 160), new(50, 70), new(78, 14), new(106, 72), new(120, 160), new(102, 246));
         c.Shape(Coat, ear);
         c.Line(CoatLight, 7, [.. ear, ear[0]]);
@@ -170,150 +204,6 @@ public static class RidePainter
         }
 
         c.Shape(Mane, Canvas.Smooth(new(64, 226), new(56, 150), new(66, 90), new(78, 54), new(90, 92), new(96, 150), new(88, 226)));
-    }
-
-    public static readonly Vector2I BarsSize = new(1500, 460);
-
-    /// <summary>The handlebars with Juan's hands on them, the lamp from behind, and the red tank.</summary>
-    public static void Bars(Canvas c)
-    {
-        var steel = new Color("#aab4d4");
-        c.Shape(Red, Canvas.Smooth(new(560, 470), new(600, 330), new(690, 268), new(810, 268), new(900, 330), new(940, 470)));
-        c.Line(Gold, 7, Canvas.Curve(new(610, 350), new(750, 262), new(890, 350), 20));
-        c.Dot(750, 340, 22, new Color("#7f2c24"));
-        c.Limb(steel, 24, 22, new(750, 236), new(480, 168), new(250, 262));
-        c.Limb(steel, 24, 22, new(750, 236), new(1020, 168), new(1250, 262));
-        c.Dot(750, 190, 84, new Color("#2b3358"));
-        c.Dot(750, 190, 70, new Color("#10142c"));
-        for (int i = 0; i < 11; i++)
-        {
-            float a = Mathf.Pi * (0.8f + i * 0.14f);
-            c.Line(Cream, 4, new Vector2(750, 190) + Vector2.FromAngle(a) * 52, new Vector2(750, 190) + Vector2.FromAngle(a) * 63);
-        }
-
-        c.Line(new Color("#ff9a76"), 6, new(750, 190), new(790, 150));
-        c.Dot(750, 190, 8, Cream);
-        foreach (int side in new[] { -1, 1 })
-        {
-            Vector2 At(float x, float y) => new(750 + side * x, y);
-            c.Limb(Ink, 40, 40, At(480, 254), At(540, 280), At(610, 304));
-            // The cream sleeve and a brown hand.
-            c.Limb(new Color("#efe6cc"), 92, 74, At(610, 470), At(590, 400), At(566, 336));
-            c.Ellipse(750 + side * 540, 288, 50, 40, side * 0.35f, new Color("#8a5636"));
-            for (int i = 0; i < 4; i++)
-                c.Limb(new Color("#9a6340"), 24, 19, At(508 + i * 24, 268 + i * 9), At(502 + i * 24, 290 + i * 9), At(506 + i * 24, 314 + i * 8));
-        }
-    }
-
-    public static readonly Vector2I WindowSize = new(1920, 1080);
-
-    /// <summary>The bus around its window. The middle is left open.</summary>
-    public static void Window(Canvas c)
-    {
-        var wall = new Color("#2f6f9a");
-        c.DrawRect(new Rect2(0, 0, 1920, 64), wall);
-        c.DrawRect(new Rect2(0, 900, 1920, 180), wall.Darkened(0.25f));
-        c.DrawRect(new Rect2(0, 0, 70, 1080), wall.Darkened(0.12f));
-        c.DrawRect(new Rect2(1850, 0, 70, 1080), wall.Darkened(0.12f));
-        // Round corners.
-        foreach ((float x, float y, float sx, float sy) in new[] { (70f, 64f, 1f, 1f), (1850f, 64f, -1f, 1f), (70f, 900f, 1f, -1f), (1850f, 900f, -1f, -1f) })
-        {
-            var corner = new List<Vector2> { new(x, y) };
-            for (int i = 0; i <= 10; i++)
-                corner.Add(new Vector2(x + sx * 70, y + sy * 70) + new Vector2(-sx * Mathf.Cos(i * Mathf.Pi / 20), -sy * Mathf.Sin(i * Mathf.Pi / 20)) * 70);
-            c.Shape(wall.Darkened(sy > 0 ? 0.06f : 0.2f), [.. corner]);
-        }
-
-        c.Line(new Color("#dfe7ff"), 6, new(70, 899), new(1850, 899));
-        for (int x = 34; x < 1920; x += 62)
-        {
-            c.Dot(x, 930, 9, Gold);
-            c.Dot(x + 31, 946, 6, Cream);
-        }
-
-        // A little curtain with pompons, as the drivers like it.
-        for (int i = 0; i < 24; i++)
-        {
-            float x = i * 80;
-            c.Shape(i % 2 == 0 ? Red : Red.Darkened(0.18f), [.. Canvas.Curve(new(x, 60), new(x + 40, 150), new(x + 80, 60), 10)]);
-            c.Dot(x + 40, 112, 10, Gold);
-        }
-
-        c.Line(Gold, 8, new(0, 62), new(1920, 62));
-    }
-
-    public static readonly Vector2I BusSideSize = new(1536, 512), BusEndSize = new(480, 512);
-
-    public static void BusSide(Canvas c)
-    {
-        Body(c, BusSideSize.X);
-        for (int i = 0; i < 7; i++)
-        {
-            float x = 90 + i * 196;
-            bool door = i == 6;
-            c.DrawRect(new Rect2(x, 96, 150, door ? 344 : 136), new Color("#10142c"));
-            c.DrawRect(new Rect2(x + 10, 106, 130, door ? 200 : 116), new Color("#ffd884").Darkened(door ? 0.35f : 0.08f));
-            if (!door && i % 2 == 1)
-                c.Ellipse(x + 76, 190, 26, 36, 0, new Color("#6f4229").Darkened(0.4f));
-        }
-
-        for (int x = 40; x < 1260; x += 68)
-            for (int k = 0; k < 5; k++)
-                c.Dot(x + 11 * Mathf.Cos(k * 1.257f), 330 + 11 * Mathf.Sin(k * 1.257f), 8, k % 2 == 0 ? Gold : new Color("#e0558c"));
-        foreach (float x in new[] { 250f, 1180f })
-        {
-            c.Dot(x, 452, 66, new Color("#10142c"));
-            c.Dot(x, 452, 34, new Color("#8a94b4"));
-            c.Dot(x, 452, 12, Gold);
-        }
-    }
-
-    public static void BusFront(Canvas c)
-    {
-        Body(c, BusEndSize.X);
-        Wheels(c);
-        c.DrawRect(new Rect2(44, 92, 392, 160), new Color("#10142c"));
-        c.DrawRect(new Rect2(56, 104, 368, 136), new Color("#ffd884").Darkened(0.25f));
-        c.Ellipse(150, 206, 30, 42, 0, new Color("#3a2018"));
-        c.DrawRect(new Rect2(170, 300, 140, 74), new Color("#10142c"));
-        for (int i = 0; i < 6; i++)
-            c.Line(new Color("#dfe7ff"), 5, new(178, 310 + i * 11), new(302, 310 + i * 11));
-        foreach (float x in new[] { 96f, 384f })
-        {
-            c.Dot(x, 350, 38, new Color("#dfe7ff"));
-            c.Dot(x, 350, 30, new Color("#fff3c4"));
-        }
-
-        c.DrawRect(new Rect2(20, 440, 440, 30), new Color("#dfe7ff"));
-    }
-
-    public static void BusBack(Canvas c)
-    {
-        Body(c, BusEndSize.X);
-        Wheels(c);
-        c.DrawRect(new Rect2(80, 100, 320, 130), new Color("#10142c"));
-        c.DrawRect(new Rect2(92, 112, 296, 106), new Color("#ffd884").Darkened(0.3f));
-        foreach (float x in new[] { 70f, 410f })
-            c.Dot(x, 372, 24, new Color("#ff5a4a"));
-        c.DrawRect(new Rect2(20, 440, 440, 30), new Color("#dfe7ff").Darkened(0.2f));
-    }
-
-    /// <summary>The wheels under its front or back.</summary>
-    private static void Wheels(Canvas c)
-    {
-        foreach (float x in new[] { 24f, 386 })
-            c.DrawRect(new Rect2(x, 470, 70, 42), new Color("#10142c"));
-    }
-
-    private static void Body(Canvas c, float wide)
-    {
-        c.DrawRect(new Rect2(0, 0, wide, 480), new Color("#2f6f9a"));
-        c.DrawRect(new Rect2(0, 0, wide, 50), new Color("#efe6cc"));
-        c.DrawRect(new Rect2(0, 270, wide, 120), Red);
-        c.Line(Gold, 8, new(0, 268), new(wide, 268));
-        c.Line(Gold, 8, new(0, 392), new(wide, 392));
-        for (int x = 16; x < wide; x += 34)
-            c.Dot(x, 62, 6, Gold);
     }
 
     /// <summary>A little purse with coins before it, on a flat stone.</summary>

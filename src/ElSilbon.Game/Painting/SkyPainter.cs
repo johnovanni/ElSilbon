@@ -48,7 +48,7 @@ public static class SkyPainter
     }
 
     public static void Road(Canvas c) =>
-        Strokes(c, 7, new Color("#4c4c60"), [new(0.69f, 0.7f, 0.78f, 0.17f), new(0.12f, 0.1f, 0.17f, 0.24f)], 900, 60);
+        Strokes(c, 7, new Color("#574a4c"), [new(0.74f, 0.63f, 0.55f, 0.17f), new(0.15f, 0.1f, 0.12f, 0.24f), new(0.52f, 0.5f, 0.62f, 0.12f)], 900, 60);
 
     public static void Ground(Canvas c) =>
         Strokes(c, 8, new Color("#0d2a30"), [new(0.12f, 0.36f, 0.32f, 0.3f), new(0.02f, 0.08f, 0.1f, 0.4f), new(0.16f, 0.3f, 0.45f, 0.2f)], 1500, 40);

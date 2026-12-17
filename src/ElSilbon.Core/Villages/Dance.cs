@@ -22,10 +22,13 @@ public sealed class Dance
     private const double RestAfterThree = 1.7;
     private const double EndsAfter = 0.9;
     private readonly GameBalance _balance;
+    private readonly double _great, _good;
 
-    internal Dance(GameBalance balance, SeededRandom random)
+    /// <param name="isClumsy">Juan has drunk too much to step just in time.</param>
+    internal Dance(GameBalance balance, SeededRandom random, bool isClumsy = false)
     {
-        _balance = balance;
+        (_balance, IsClumsy) = (balance, isClumsy);
+        (_great, _good) = isClumsy ? (balance.DanceGreat * balance.ClumsyStepFactor, balance.DanceGood * balance.ClumsyStepFactor) : (balance.DanceGreat, balance.DanceGood);
         var steps = new List<DanceStep>();
         double at = balance.DanceLead;
         Answer[] keys = balance.DanceTurns ? [Answer.StrikeLeft, Answer.StrikeRight, Answer.Duck, Answer.Push] : [Answer.StrikeLeft, Answer.StrikeRight, Answer.Duck];
@@ -42,6 +45,9 @@ public sealed class Dance
 
     public IReadOnlyList<DanceStep> Steps { get; }
 
+    /// <summary>The ring is smaller for somebody who can't walk straight.</summary>
+    public bool IsClumsy { get; }
+
     /// <summary>Seconds since the beginning.</summary>
     public double Time { get; private set; }
 
@@ -55,16 +61,16 @@ public sealed class Dance
         Time += dt;
         var marks = new List<DanceMark>();
         Answer[] given = [.. Answers.In(pressed)];
-        DanceStep? near = Steps.FirstOrDefault(s => s.Mark is null && Math.Abs(s.At - Time) <= _balance.DanceGood);
+        DanceStep? near = Steps.FirstOrDefault(s => s.Mark is null && Math.Abs(s.At - Time) <= _good);
         if (given.Length > 0 && near is not null)
         {
             // Several at once are never right.
             near.Mark = given.Length > 1 || given[0] != near.Key ? DanceMark.Missed
-                : Math.Abs(near.At - Time) <= _balance.DanceGreat ? DanceMark.Great : DanceMark.Good;
+                : Math.Abs(near.At - Time) <= _great ? DanceMark.Great : DanceMark.Good;
             marks.Add(near.Mark.Value);
         }
 
-        foreach (DanceStep late in Steps.Where(s => s.Mark is null && Time - s.At > _balance.DanceGood))
+        foreach (DanceStep late in Steps.Where(s => s.Mark is null && Time - s.At > _good))
         {
             late.Mark = DanceMark.Missed;
             marks.Add(DanceMark.Missed);

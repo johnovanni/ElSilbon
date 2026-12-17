@@ -51,7 +51,7 @@ public sealed class Silbon
         if (stays)
             return;
         _state = _state.Step(this, senses, dt);
-        if (!senses.InVillage && !senses.OnMovingBus && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
+        if (!senses.InVillage && !senses.OnWater && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
             _state = new Holding();
     }
 
@@ -110,11 +110,11 @@ public sealed class Silbon
 
     /// <summary>How near the player must be for a hunt to start.</summary>
     public double HuntDistance(SilbonSenses senses) =>
-        Math.Min(Balance.HuntDistanceMost, Balance.HuntDistance * senses.Lure) * (senses.InJungle ? Balance.JungleHuntFactor : 1);
+        Math.Min(Balance.HuntDistanceMost, Balance.HuntDistance * (1 + senses.Drunk)) * (senses.InJungle ? Balance.JungleHuntFactor : 1);
 
     /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
     internal bool MayHunt(SilbonSenses senses) =>
-        !senses.InVillage && !senses.OnMovingBus && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
+        !senses.InVillage && !senses.OnWater && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
 
     /// <summary>A hidden player is never found, however near he is.</summary>
     internal bool StartsHunt(SilbonSenses senses) => !senses.Hidden && MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);
@@ -128,31 +128,72 @@ public sealed class Silbon
     {
         Vec2 way = place - Position;
         double step = speed > 0 ? Math.Min(speed * dt, way.Length) : speed * dt;
-        Position += way.Normalized() * step;
-        Speed = Math.Abs(step) / dt;
-        Position = OutsideVillages(Position);
+        Vec2 to = Along(place, way.Normalized() * step, speed > 0);
+        (Position, Speed) = (to, to.DistanceTo(Position) / dt);
     }
 
-    /// <summary>Away from the player, through trees, but round the villages.</summary>
-    internal void Flee(Vec2 player, double speed, double dt)
+    /// <summary>One step. Where the river or the lamps stop him, he goes along them, whichever way leads nearer to this place, or farther from it.</summary>
+    private Vec2 Along(Vec2 place, Vec2 step, bool nearer)
     {
-        Vec2 away = Position == player ? new Vec2(0, 1) : (Position - player).Normalized();
-        Vec2 to = Position + away * (speed * dt);
+        Vec2 to = Allowed(Position + step);
+        if (to.DistanceTo(Position) >= step.Length * 0.5)
+            return to;
+        var aside = new Vec2(-step.Y, step.X);
+        return new[] { to, Allowed(Position + aside), Allowed(Position - aside) }.MinBy(p => p.DistanceTo(place) * (nearer ? 1 : -1));
+    }
+
+    /// <summary>He goes neither among the lamps of a village nor into the river.</summary>
+    internal Vec2 Allowed(Vec2 p) => World.OnLand(OutsideVillages(World.OnLand(p)));
+
+    // Which way round a village he has begun to go, and for how long he still keeps to it.
+    private int _round;
+    private double _roundFor;
+
+    /// <summary>A place this far from the player that he can stand on: straight away if there is land, or else as nearly so as possible.</summary>
+    internal Vec2 FarFrom(Vec2 player, double meters)
+    {
+        double away = Position == player ? 0 : player.HeadingTo(Position);
+        for (int i = 0; i < 24; i++)
+        {
+            Vec2 place = player + Vec2.FromHeading(away + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * Math.PI / 12) * meters;
+            if (IsAllowed(place))
+                return place;
+        }
+
+        return Position;
+    }
+
+    /// <summary>Straight to a place, through trees, but round the villages and along the river.</summary>
+    internal void RushTo(Vec2 goal, double speed, double dt)
+    {
+        _roundFor -= dt;
+        Vec2 way = (goal - Position).Normalized(), to = Position + way * Math.Min(speed * dt, Position.DistanceTo(goal));
         Speed = speed;
         double limit = Balance.LampReach + Balance.VillageLimit;
         if (World.Places.FirstOrDefault(p => p.Position.DistanceTo(to) < limit) is { } village)
         {
             Vec2 middle = village.Position;
             double at = middle.HeadingTo(Position);
-            // Whichever way round is the shorter to where he is going.
-            double onward = Vec2.WrapAngle(Math.Atan2(away.X, away.Y) - at);
-            to = middle + Vec2.FromHeading(at + (onward < 0 ? -1 : 1) * speed * dt / limit) * limit;
+            Vec2 Round(int side) => middle + Vec2.FromHeading(at + side * speed * dt / limit) * limit;
+            // The shorter way round to where he is going, if the river doesn't stop him there.
+            if (_roundFor <= 0)
+                _round = Vec2.WrapAngle(middle.HeadingTo(goal) - at) < 0 ? -1 : 1;
+            if (World.OnLand(Round(_round)) != Round(_round))
+                _round = -_round;
+            _roundFor = 1;
+            to = Round(_round);
+        }
+
+        if (World.OnLand(to) != to)
+        {
+            double along = World.RiverHeading(Position);
+            to = World.OnLand(Position + Vec2.FromHeading(along) * (Math.Sign(Vec2.FromHeading(along).Dot(way)) * speed * dt));
         }
 
         Position = to;
     }
 
-    internal bool IsOutsideVillages(Vec2 p) => OutsideVillages(p) == p;
+    internal bool IsAllowed(Vec2 p) => Allowed(p) == p;
 
     private Vec2 OutsideVillages(Vec2 p)
     {

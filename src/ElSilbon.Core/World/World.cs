@@ -1,9 +1,11 @@
 namespace ElSilbon.Core;
 
-public enum Terrain { Road, Trail, Jungle, Village, ThickJungle }
+public enum Terrain { Road, Trail, Jungle, Village, ThickJungle, Water }
 
 /// <summary>The map of one night: places joined by stretches of road and trail, with jungle everywhere else.</summary>
-public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, GameBalance balance)
+/// <param name="river">Beside the whole way. Null on a map without one.</param>
+/// <param name="riverSide">1 if it is to the right of the way home, -1 if to the left.</param>
+public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, GameBalance balance, RoadPath? river = null, int riverSide = 1)
 {
     private const double LookAhead = 60;
     private const double SquareSize = 24;
@@ -13,13 +15,62 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
     // It saves measuring every road at every step.
     private readonly Dictionary<(int X, int Y), ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast)> _squares = [];
 
+    private readonly Dictionary<(int X, int Y), (bool IsBeyond, double AtLeast)> _wet = [];
+
     public ulong Seed => seed;
 
     public IReadOnlyList<Stretch> Stretches => stretches;
 
     public IReadOnlyList<Place> Places => places;
 
-    public IReadOnlyList<House> Houses { get; } = House.Around(seed, stretches, places);
+    public IReadOnlyList<House> Houses { get; } = House.Around(seed, stretches, places, river is null ? 0 : riverSide);
+
+    public RoadPath? River => river;
+
+    /// <summary>1 if the river is to the right of the way home, -1 to the left, 0 if there is none.</summary>
+    public int RiverSide => river is null ? 0 : riverSide;
+
+    /// <summary>How far along the river the boats land in this village.</summary>
+    public double LandingAt(int place) => river!.Nearest(places[place].Position).Along;
+
+    /// <summary>The same place, or the nearest one on the bank, on the side where the villages are.</summary>
+    /// <param name="around">How far from the water it must be.</param>
+    public Vec2 OnLand(Vec2 p, double around = 0.6)
+    {
+        if (river is null || !IsRiverNear(p, around))
+            return p;
+        (_, double along) = river.Nearest(p);
+        Vec2 middle = river.PointAt(along), land = Vec2.FromHeading(river.HeadingAt(along) - riverSide * Math.PI / 2);
+        double away = balance.RiverHalfWidth + around, off = p.DistanceTo(middle);
+        // Beyond the middle of the river, it is the bank opposite.
+        return (p - middle).Dot(land) < 0.1 ? middle + land * away : off >= away ? p : middle + (p - middle) * (away / off);
+    }
+
+    /// <summary>The heading of the river beside this place.</summary>
+    internal double RiverHeading(Vec2 p) => river!.HeadingAt(river.Nearest(p).Along);
+
+    /// <summary>In the river, or this near to its edge.</summary>
+    public bool IsInRiver(Vec2 p, double around = 0) =>
+        river is not null && IsRiverNear(p, around, false) && river.Nearest(p).Distance < balance.RiverHalfWidth + around;
+
+    /// <summary>Whether the river, or what lies beyond it, may be here. It saves measuring the river at every step.</summary>
+    private bool IsRiverNear(Vec2 p, double around, bool orBeyond = true)
+    {
+        (bool isBeyond, double atLeast) = RiverFrom(p);
+        return (orBeyond && isBeyond) || atLeast < balance.RiverHalfWidth + around;
+    }
+
+    /// <summary>For the square of the map that this place is in: whether its middle is beyond the river, and how near the river is at best.</summary>
+    private (bool IsBeyond, double AtLeast) RiverFrom(Vec2 p)
+    {
+        (int, int) square = ((int)Math.Floor(p.X / SquareSize), (int)Math.Floor(p.Y / SquareSize));
+        if (_wet.TryGetValue(square, out (bool, double) known))
+            return known;
+        var middle = new Vec2((square.Item1 + 0.5) * SquareSize, (square.Item2 + 0.5) * SquareSize);
+        (double distance, double along) = river!.Nearest(middle);
+        bool isBeyond = (middle - river.PointAt(along)).Dot(Vec2.FromHeading(river.HeadingAt(along) - riverSide * Math.PI / 2)) < 0;
+        return _wet[square] = (isBeyond, distance - s_reach);
+    }
 
     /// <summary>The same place, or the nearest one that is not inside a house.</summary>
     public Vec2 OutsideHouses(Vec2 p, double around)
@@ -53,6 +104,8 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     public Terrain TerrainAt(Vec2 p)
     {
+        if (IsInRiver(p))
+            return Terrain.Water;
         foreach (Place place in places)
             if (place.Position.DistanceTo(p) <= balance.LampReach)
                 return Terrain.Village;
@@ -117,28 +170,6 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
         }
 
         return (way.PointAt(at), way.HeadingAt(at));
-    }
-
-    /// <summary>Keeps something with wheels on roads, trails and village ground. At the side of the road it slides along.</summary>
-    /// <returns>Where it gets to, or null if it can't move that way.</returns>
-    public Vec2? OnWays(Vec2 from, Vec2 to, double around)
-    {
-        to = OutsideHouses(to, around);
-        if (TerrainAt(to) is Terrain.Road or Terrain.Trail or Terrain.Village)
-            return to;
-        Vec2 place = EdgeOfWay(to);
-        return place.DistanceTo(from) <= from.DistanceTo(to) * 1.5 + 0.1 ? place : null;
-    }
-
-    /// <summary>The nearest place that is on a road or trail.</summary>
-    public Vec2 EdgeOfWay(Vec2 p)
-    {
-        (Stretch stretch, bool isMain, double distance, double along) = NearestWay(p);
-        double half = isMain ? balance.RoadHalfWidth : balance.TrailHalfWidth;
-        if (distance <= half)
-            return p;
-        Vec2 middle = (isMain ? stretch.Main : stretch.Trail).PointAt(along);
-        return middle + (p - middle).Normalized() * (half - 0.02);
     }
 
     private ((Stretch Stretch, bool IsMain)[] Ways, double AtLeast) WaysNear(Vec2 p)

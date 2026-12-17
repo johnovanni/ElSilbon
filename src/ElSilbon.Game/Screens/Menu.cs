@@ -13,6 +13,9 @@ public abstract partial class Menu : CanvasLayer
 
     protected Menu() => Layer = 3;
 
+    /// <summary>The choice that is ready for Enter when the screen opens.</summary>
+    protected virtual Button? First => _buttons.FirstOrDefault();
+
     /// <summary>What Esc does.</summary>
     public Action? Back { get; init; }
 
@@ -44,7 +47,7 @@ public abstract partial class Menu : CanvasLayer
         all.AddChild(keys);
         Style.Pin(keys, Control.LayoutPreset.CenterBottom, 24);
         Input.MouseMode = Input.MouseModeEnum.Visible;
-        _buttons.FirstOrDefault()?.GrabFocus();
+        First?.GrabFocus();
         if (DeafSeconds > 0)
             BeDeaf();
     }
@@ -58,7 +61,7 @@ public abstract partial class Menu : CanvasLayer
             return;
         foreach (Button button in _buttons)
             button.Disabled = false;
-        _buttons.FirstOrDefault()?.GrabFocus();
+        First?.GrabFocus();
     }
 
     public override void _UnhandledInput(InputEvent e)

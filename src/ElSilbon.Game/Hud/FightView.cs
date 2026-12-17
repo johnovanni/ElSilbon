@@ -87,14 +87,14 @@ public partial class FightView : Control
             _ => ("", "WATCH FOR WHAT LIGHTS UP"),
         };
         Style.Say(_act, act, arrow == "" ? Style.Pale : Style.Whistle);
-        bool cat = have.InHand == DefenseKind.CatONineTails;
+        bool pole = have.InHand == DefenseKind.Garrocha;
         _ways.Text = string.Join("          ", new[]
         {
-            cat ? $"CAT-O'-NINE-TAILS: {have.CatStrikes} LEFT" : null,
+            pole ? $"GARROCHA: {have.GarrochaStrikes} LEFT" : null,
             have.Chili > 0 ? $"3:  THROW CHILI ({have.Chili})" : null,
             now.Dogs.Count(d => d is { State: DogState.Following, IsTired: false }) is > 0 and var ready ? $"F:  SEND THE DOGS ({ready})" : null,
-            cat && have.HasWhip ? "1:  TAKE THE WHIP" : null,
-            !cat && have.CatStrikes > 0 ? "2:  TAKE THE CAT-O'-NINE-TAILS" : null,
+            pole && have.HasWhip ? "1:  TAKE THE WHIP" : null,
+            !pole && have.GarrochaStrikes > 0 ? "2:  TAKE THE GARROCHA (CATTLE POLE)" : null,
         }.Where(w => w is not null));
         _ways.Visible = _ways.Text != "";
         _where.Visible = arrow != "";
@@ -149,6 +149,12 @@ public partial class FightView : Control
 
     private static int Way(Side side) => side == Side.Left ? -1 : 1;
 
+    /// <summary>How much larger than life he is, because of what Juan has drunk.</summary>
+    private float Grown => (float)((_shown?.Drunk ?? 0) / Drunkenness.Most);
+
+    /// <summary>The part of the window's height that he fills.</summary>
+    public float HisShare => Him.Size.Y / Size.Y;
+
     /// <summary>Where he is drawn now.</summary>
     private Rect2 Him
     {
@@ -166,7 +172,7 @@ public partial class FightView : Control
             float near = (float)((_shown?.Fight?.Grip ?? 0) / 100);
             if (_last is Escaped { Attack.Kind: AttackKind.BothHands } && _sinceBlow < DuckSeconds)
                 near -= 1.2f * Mathf.Sin(Mathf.Pi * (float)(_sinceBlow / DuckSeconds));
-            return PlaceOf(Size, near, new Vector2(8 * Mathf.Sin((float)_time * 1.3f), moved));
+            return PlaceOf(Size, near, new Vector2(8 * Mathf.Sin((float)_time * 1.3f), moved), Grown);
         }
     }
 
@@ -207,17 +213,17 @@ public partial class FightView : Control
     }
 
     /// <param name="near">From 0, when he takes hold, to 1, when he has won. He can come nearer still.</param>
-    public static Vector2 HisSize(float near) => new Vector2(1180, 885) * (1 + 0.22f * near);
+    /// <param name="grown">From 0, when Juan is sober, to 1, when he has drunk all he can.</param>
+    public static Vector2 HisSize(float near, float grown = 0) => new Vector2(1180, 885) * (1 + 0.22f * near) * (1 + 0.5f * grown);
 
-    private static Rect2 PlaceOf(Vector2 window, float near, Vector2 moved)
+    private static Rect2 PlaceOf(Vector2 window, float near, Vector2 moved, float grown)
     {
-        Vector2 size = HisSize(near);
-        return new Rect2(new Vector2((window.X - size.X) / 2, window.Y * 0.15f) + moved, size);
+        Vector2 size = HisSize(near, grown);
+        return new Rect2(new Vector2((window.X - size.X) / 2, window.Y * (0.15f - 0.03f * grown)) + moved, size);
     }
 
     /// <summary>Him, large and black before a pale light.</summary>
-    /// <param name="picture">With both his arms, or without them.</param>
-    public static void DrawHim(Control on, float near, Vector2 moved, string picture = "silbon-reaching") => DrawHim(on, PlaceOf(on.Size, near, moved), picture);
+    public static void DrawHim(Control on, float near, Vector2 moved, float grown = 0) => DrawHim(on, PlaceOf(on.Size, near, moved, grown), "silbon-reaching");
 
     private static void DrawHim(Control on, Rect2 at, string picture)
     {
@@ -340,7 +346,7 @@ public partial class FightView : Control
     private void DrawHand(Side side, float reach, Color light)
     {
         Vector2 shoulder = OnHim(SilbonPainter.Shoulder, side), hand = HandAt(side, reach);
-        float size = 190 + 400 * reach;
+        float size = (190 + 400 * reach) * (1 + 0.15f * Grown);
         Vector2[] arm = Canvas.Curve(shoulder, shoulder + new Vector2(Way(side) * 230, 60 + 60 * reach), hand + new Vector2(Way(side) * 0.07f, 0.33f) * size, 18);
         DrawLimb(arm, 24, size * 0.1f, light, 4 + size * 0.018f);
 
@@ -384,9 +390,12 @@ public partial class FightView : Control
                 for (int i = 0; i < 30; i++)
                     DrawCircle(new Vector2(Size.X / 2, Size.Y * 0.36f) + Vector2.FromAngle(i * 2.4f) * (30 + i * 7) * (0.4f + t), 13 - 6 * t, new Color(i % 3 == 0 ? "#ff9a2e" : "#f03a22", 1 - t * 0.6f));
                 break;
-            case Struck { Kind: DefenseKind.CatONineTails }:
-                for (int i = -4; i <= 4; i++)
-                    DrawPolyline(Canvas.Curve(hand, hand.Lerp(target, 0.5f) + new Vector2(i * 44, -60), target + new Vector2(i * 40, Math.Abs(i) * 12), 16), leather, 7, true);
+            case Struck { Kind: DefenseKind.Garrocha }:
+                // A straight thrust, and back.
+                Vector2 point = hand.Lerp(target, 0.35f + 0.65f * Mathf.Sin(Mathf.Pi * Math.Min(1, t * 1.4f)));
+                DrawLine(hand, point, new Color("#6d4c34", 1 - t * 0.4f), 22, true);
+                DrawLine(hand, point, leather, 13, true);
+                DrawCircle(point, 13, new Color("#c8cfe4", 1 - t * 0.4f));
                 break;
             case Struck { Kind: DefenseKind.Struggle }:
                 break;

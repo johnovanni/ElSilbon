@@ -16,11 +16,8 @@ public enum DogState
     /// <summary>Too tired to keep up with a runner, it has sat down on the way. It finds the player again when it is rested.</summary>
     LeftBehind,
 
-    /// <summary>On the bus or the motorcycle with Juan.</summary>
+    /// <summary>In the boat with Juan.</summary>
     Riding,
-
-    /// <summary>There was no room. It has gone on to the next village and waits there.</summary>
-    WaitsAhead,
 }
 
 /// <param name="name">In Spanish, as a Venezuelan farm dog might be called.</param>

@@ -173,6 +173,15 @@ public class GameTests(ITestOutputHelper output)
         early.Advance(0.1, new PlayerInput(0, 0, 0, false, PlayerActions.Strike));
         foreach (GameEvent e in early.TakeEvents())
             seen[e.GetType()] = e;
+        Game drunk = New();
+        drunk.Drink.Add(99);
+        new Hider().Play(drunk, g =>
+        {
+            foreach (GameEvent e in g.TakeEvents())
+                seen[e.GetType()] = e;
+            g.Drink.Add(1);
+            g.Paused = seen.ContainsKey(typeof(Stumbled)) && seen.ContainsKey(typeof(Rustled));
+        }, untilPaused: true);
         Game edge = New(silbon: false);
         new EdgeWalker(edge.World).Play(edge, g =>
         {
@@ -336,7 +345,7 @@ public class GameTests(ITestOutputHelper output)
             from meters in new[] { -100.0, -50, 0, 50, 100 }
             let along = Vec2.FromHeading(world.Stretches[0].Main.HeadingAt(1e9))
             let aside = new Vec2(along.Y, -along.X)
-            select world.Places[1].Position + along * meters + aside * 60);
+            select world.Places[1].Position + along * meters - aside * (60 * world.RiverSide));
 
         protected override PlayerInput Decide(Game game)
         {

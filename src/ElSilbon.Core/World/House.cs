@@ -65,7 +65,8 @@ public sealed record House(Vec2 Door, double Facing, int Look, double Height)
     }
 
     /// <summary>A ring of houses round each village, with gaps where the roads go, and one house at home.</summary>
-    public static IReadOnlyList<House> Around(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places)
+    /// <param name="riverSide">1 if the river passes on the right of the way home, -1 on the left, 0 if there is none.</param>
+    public static IReadOnlyList<House> Around(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnlyList<Place> places, int riverSide = 0)
     {
         var houses = new List<House>();
         for (int index = 0; index < places.Count; index++)
@@ -82,12 +83,16 @@ public sealed record House(Vec2 Door, double Facing, int Look, double Height)
             for (int i = 0; i < 12; i++)
             {
                 double angle = i * Math.PI / 6 + 0.2;
-                if (ways.Min(w => Math.Abs(Vec2.WrapAngle(angle - w))) > 0.5)
+                bool isInRiver = riverSide != 0 && ways.Any(w => Math.Abs(Vec2.WrapAngle(angle - ToRiver(w, w == ways[^1]))) < 1.05);
+                if (!isInRiver && ways.Min(w => Math.Abs(Vec2.WrapAngle(angle - w))) > 0.5)
                     houses.Add(new House(place.Position + Vec2.FromHeading(angle) * random.Range(17, 22), angle + Math.PI, (int)random.Range(0, Looks), random.Range(5, 6.2)));
             }
         }
 
         return houses;
+
+        // The way back looks the other way, and the river is on its other side.
+        double ToRiver(double way, bool isOnward) => (isOnward ? way : way + Math.PI) + riverSide * Math.PI / 2;
     }
 
     /// <summary>The headings of the roads that leave this place: back first, and then onward.</summary>

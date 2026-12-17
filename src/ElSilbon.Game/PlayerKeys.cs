@@ -58,7 +58,7 @@ public sealed class PlayerKeys
     {
         Key.Space => PlayerActions.Strike,
         Key.Key1 or Key.Kp1 => PlayerActions.Whip,
-        Key.Key2 or Key.Kp2 => PlayerActions.CatONineTails,
+        Key.Key2 or Key.Kp2 => PlayerActions.Garrocha,
         Key.Key3 or Key.Kp3 => PlayerActions.Chili,
         Key.F => PlayerActions.SendDogs,
         Key.E => PlayerActions.Use,

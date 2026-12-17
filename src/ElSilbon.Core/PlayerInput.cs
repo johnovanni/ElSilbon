@@ -12,8 +12,8 @@ public enum PlayerActions
     /// <summary>Take the whip in hand.</summary>
     Whip = 2,
 
-    /// <summary>Take the cat-o'-nine-tails in hand.</summary>
-    CatONineTails = 4,
+    /// <summary>Take the garrocha in hand.</summary>
+    Garrocha = 4,
     Chili = 8,
     SendDogs = 16,
 

@@ -8,7 +8,11 @@ internal abstract class ComputerPlayer
     protected abstract PlayerInput Decide(Game game);
 
     /// <summary>Does what it wants in a village, and leaves it.</summary>
-    protected virtual void Visit(Game game, VillageStop village) => village.Choose(VillageChoice.Walk);
+    protected virtual void Visit(Game game, VillageStop village)
+    {
+        VillageTests.NoCup(game);
+        village.Choose(VillageChoice.Walk);
+    }
 
     public GameStatus Play(Game game, Action<Game>? watch = null, bool untilPaused = false)
     {
@@ -193,7 +197,7 @@ internal sealed class Hider(double slowness = 0, Route route = Route.Road) : Com
         if (_bush is null && _alarm > slowness && game.World.VillageAt(here) is null)
         {
             _bush = game.Jungle.Near(here, 60)
-                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle)
+                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle && game.World.OnLand(p.Position) == p.Position)
                 .Select(p => (Vec2?)p.Position).MinBy(p => p!.Value.DistanceTo(here));
             _calm = 0;
         }
@@ -222,31 +226,36 @@ internal sealed class Hider(double slowness = 0, Route route = Route.Road) : Com
         double ahead = way.Nearest(here).Along + 14;
         if (ahead > way.Length)
             return OnAlong(game);
-        Vec2 aside = route == Route.Jungle ? Vec2.FromHeading(way.HeadingAt(ahead) + Math.PI / 2) * 25 : default;
+        Vec2 aside = route == Route.Jungle ? Vec2.FromHeading(way.HeadingAt(ahead) - game.World.RiverSide * Math.PI / 2) * 25 : default;
         return here.HeadingTo(way.PointAt(ahead) + aside);
     }
 }
 
 /// <summary>How somebody spends a whole night: what to do in each village, and how to go on.</summary>
-/// <param name="Drinks">In each village.</param>
+/// <param name="Cups">In each village. None: every cup is declined with a verse.</param>
+/// <param name="Rhymes">How often a verse is answered well.</param>
 /// <param name="Rides">Those to take if they are there, the best first. Otherwise on foot.</param>
-internal sealed record Habits(int Drinks = 0, bool Dances = false, bool Arms = true, params VillageChoice[] Rides);
+internal sealed record Habits(int Cups = 0, bool Dances = false, bool Sings = false, bool Arms = true, double Rhymes = 0.8, params VillageChoice[] Rides);
 
-/// <summary>Goes all the way home, with parties and rides. On foot he runs and hides, and if he is held he fights.</summary>
+/// <summary>Goes all the way home, with songs, dances, cups and rides. On foot he runs and hides, and if he is held he fights.</summary>
 internal sealed class Traveler(Habits habits, IHands hands, double slowness = 1.5) : ComputerPlayer
 {
     private readonly Hider _hider = new(slowness);
+    private readonly SeededRandom _luck = new(99);
     private int _seen = -1;
     private double _warned;
 
     protected override void Visit(Game game, VillageStop village)
     {
         _seen = village.Index;
+        AnswerHost(village);
         if (habits.Arms)
         {
             village.Choose(VillageChoice.Whip);
-            while (game.Belongings.Chili < 2 && game.Belongings.Money >= 11)
-                village.Choose(VillageChoice.Chili);
+            while (game.Belongings.Chili < 2 && game.Belongings.Money >= 11 && village.Choose(VillageChoice.Chili).IsDone)
+            {
+            }
+
             if (game.Belongings.Arepas == 0 && game.Dogs.Friends.Count < 3)
                 village.Choose(VillageChoice.Arepa);
         }
@@ -254,13 +263,31 @@ internal sealed class Traveler(Habits habits, IHands hands, double slowness = 1.
         if (habits.Dances && village.Choose(VillageChoice.Dance).IsDone)
             while (village.Dance is { } dance)
                 village.StepDance(Frame, dance.Steps.FirstOrDefault(s => s.Mark is null) is { } next && dance.Time + Frame >= next.At + 0.1 ? Keys.For(next.Key) : PlayerActions.None);
-        for (int i = 0; i < habits.Drinks && game.Status == GameStatus.Playing; i++)
-            village.Choose(VillageChoice.Drink);
+        AnswerHost(village);
+        if (habits.Sings && village.Choose(VillageChoice.Verses).IsDone)
+            Sing(village);
+        AnswerHost(village);
+        while (village.Past.Cups < habits.Cups && village.Choose(VillageChoice.Cup).IsDone)
+            AnswerHost(village);
         foreach (VillageChoice ride in habits.Rides)
             if (game.Village is not null)
                 village.Choose(ride);
         if (game.Village is not null)
             village.Choose(VillageChoice.Walk);
+    }
+
+    private void AnswerHost(VillageStop village)
+    {
+        if (!village.IsCupOffered)
+            return;
+        village.AnswerCup(village.Past.Cups < habits.Cups ? CupAnswer.Drink : CupAnswer.Decline);
+        Sing(village);
+    }
+
+    private void Sing(VillageStop village)
+    {
+        while (village.Verses is { } verses && village.IsOpen)
+            village.AnswerVerse(_luck.NextDouble() < habits.Rhymes ? verses.Now.RightOne : (verses.Now.RightOne + 1) % verses.Now.Choices.Count);
     }
 
     protected override PlayerInput Decide(Game game)
@@ -270,10 +297,10 @@ internal sealed class Traveler(Habits habits, IHands hands, double slowness = 1.
         PlayerActions pressed = wants ? PlayerActions.Use : PlayerActions.None;
         if (game.Fight is { } fight)
             return new PlayerInput(0, 0, 0, false, hands.Decide(fight, Frame) | PlayerActions.SendDogs | (fight.Grip > 35 && !game.Silbon.IsBlinded && game.Belongings.Chili > 0 ? PlayerActions.Chili : 0));
-        if (game.Rides.Current is Bus)
+        if (game.Rides.Current is Boat)
             return new PlayerInput(0, 0, 0, false);
-        // The ears, the whistle or the headlight give him away. Better on foot and among the bushes now.
-        if (game.Rides.Current is not null && (game.Whistle.Level >= WhistleLevel.Faint || game.HeadlightShows is not null) && game.World.VillageAt(game.Player.Position) is null)
+        // The ears or the whistle give him away. Better on foot and among the bushes now.
+        if (game.Rides.Current is not null && game.Whistle.Level >= WhistleLevel.Faint && game.World.VillageAt(game.Player.Position) is null)
             _warned += Frame;
         else
             _warned = 0;
@@ -298,7 +325,7 @@ internal sealed class LateHider : ComputerPlayer
         Vec2 here = game.Player.Position;
         if (_bush is null && game.Whistle.Level == WhistleLevel.Silent && game.World.VillageAt(here) is null)
             (_bush, _calm) = (game.Jungle.Near(here, 60)
-                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle)
+                .Where(p => p.Kind == PlantKind.Bush && game.World.TerrainAt(p.Position) == Terrain.Jungle && game.World.OnLand(p.Position) == p.Position)
                 .Select(p => (Vec2?)p.Position).MinBy(p => p!.Value.DistanceTo(here)), 0);
         if (_bush is not { } bush)
             return Toward(game, OnAlong(game), false);

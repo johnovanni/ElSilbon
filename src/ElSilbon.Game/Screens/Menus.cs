@@ -99,13 +99,13 @@ public sealed partial class HowToFightScreen(Action next, Action done) : Menu
             HowToPlayScreen.Line("A hand that stays dark is a trick. Do nothing. Too soon, too late or the wrong key, and his grip tightens.", Style.Green),
             HowToPlayScreen.Line("With the mouse, click to the left, to the right, above or below. Each time he is driven off he comes back quicker."),
             HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
-            HowToPlayScreen.Line("A cat-o'-nine-tails hits nearly twice as hard as the whip, but only 8 times. Look for it beside the dark trails. 1 and 2 choose."),
+            HowToPlayScreen.Line("A garrocha, the long pole of the cattlemen, reaches 8 meters and hits hard, but only 8 times. Look beside the dark trails. 2 takes it, 1 the whip."),
             HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow. They growl and point when he is near."),
             HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm and slows it. Sometimes one runs off."),
             HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind. Go back for them, or they find you later."),
             HowToPlayScreen.Line("Hiding is still the safest. Fight when you can't.", Style.Whistle)));
         Add(box);
-        Choice("Next: parties, points and rides", next);
+        Choice("Next: villages, drink and rides", next);
         Choice("Back", done);
     }
 }
@@ -116,20 +116,21 @@ public sealed partial class HowToPartyScreen(Action done) : Menu
 
     protected override void Fill()
     {
-        Add(Style.Loose("Parties, points and rides", 56, Style.Whistle));
+        Add(Style.Loose("Villages, drink and rides", 56, Style.Whistle));
         PanelContainer box = Style.Box(40, 18);
         box.AddChild(Style.Column(
-            12,
-            HowToPlayScreen.Line("Among a village's lamps you are safe. E stops there, and the night waits while you choose. Each choice takes its time.", Style.Whistle),
-            HowToPlayScreen.Line("Drinking and dancing give party points. You only carry them until you reach the next village. If he catches you they are lost.", Style.Green),
-            HowToPlayScreen.Line("Drink blurs your eyes, shortens your breath, and he notices you from farther away. It wears off on the way. Coffee helps."),
+            11,
+            HowToPlayScreen.Line("Among a village's torches you are safe. E stops there, and the night waits while you choose. Each choice takes its time.", Style.Whistle),
+            HowToPlayScreen.Line("Dancing and answering the singer's verses give points. You only carry them until the next village. If he catches you they are lost.", Style.Green),
+            HowToPlayScreen.Line("Every host offers a cup. Drink it, or decline with a verse that rhymes and makes sense. Drink never gives points.", Style.Green),
+            HowToPlayScreen.Line("Drink blurs your eyes and takes your breath, your time and your balance: you weave, fall, and rustle when you hide. It wears off slowly."),
+            HowToPlayScreen.Line("And the more you have drunk, the sooner he comes, and the taller, faster and stronger he is. Or is it your eyes?", Style.Warm),
             HowToPlayScreen.Line("You also get points for each village, for driving him off, and for coming home early. If you don't get home, half of all is lost."),
-            HowToPlayScreen.Line("Bolívares are money. You begin with 40, and find more by the way. Buy a whip first."),
+            HowToPlayScreen.Line("Reales are money. You begin with 40, and find more by the way. Buy a whip first."),
             HowToPlayScreen.Line("Horse: free, for one stretch. Its ears turn toward him. It goes no nearer to him than 60 meters, and at 25 it throws you.", Style.Green),
-            HowToPlayScreen.Line("Motorcycle: the fastest, but not into the jungle. The engine hides his whistle: watch the headlight and your dog, or stop to listen.", Style.Green),
-            HowToPlayScreen.Line("Bus: leaves once an hour, and drives by itself. He can't stop it while it moves. It may break down.", Style.Green),
-            HowToPlayScreen.Line("E gets off, anywhere. A horse or motorcycle waits for you there. You can't hide on a ride."),
-            HowToPlayScreen.Line("Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
+            HowToPlayScreen.Line("Mule: slower, for two stretches. It throws nobody, but when he is near it won't take a step. Get off and hide.", Style.Green),
+            HowToPlayScreen.Line("River boat: leaves once an hour. He can't reach you on the water. It may run onto a sandbank, and then you wait.", Style.Green),
+            HowToPlayScreen.Line("E gets off, anywhere. You can't hide on an animal. Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
         Add(box);
         Choice("Back", done);
     }
@@ -206,9 +207,9 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
 
         Line($"Villages reached: {score.Villages}", score.ForVillages);
         Line($"Driven off: {score.TimesDrivenOff}", score.ForDrivingOff);
-        Line("Parties", score.Kept);
+        Line("Dances and verses", score.Kept);
         if (score.Lost > 0)
-            Line($"Parties: {score.Lost:N0} lost on the way", 0, Style.Warm);
+            Line($"Dances and verses: {score.Lost:N0} lost", 0, Style.Warm);
         if (game.Status == GameStatus.Home)
         {
             Line("Home", score.ForHome);

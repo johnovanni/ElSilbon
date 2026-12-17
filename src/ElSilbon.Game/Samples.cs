@@ -47,7 +47,7 @@ public static class Samples
             var have = new Belongings(game.Balance);
             have.AddChili(chili);
             if (cat)
-                have.TakeCatONineTails();
+                have.TakeGarrocha();
             return have;
         }
 
@@ -73,16 +73,44 @@ public static class Samples
 
         Shown Drunk(Shown now, int much) => now with { Drunk = much, Points = (700, 750) };
 
-        Shown Engine(Shown now, Direction? shows) => now with { Riding = new(RideKind.Motorcycle, 18, MetersLeft: 1240), Whistle = default, Caption = Captions.Engine(shows) };
+        // On the river, some way beyond the first village, looking this far to the side.
+        Shown Afloat(double turned, double stuck = 0, double? his = null)
+        {
+            RoadPath river = world.River!;
+            double at = world.LandingAt(0) + 330, heading = river.HeadingAt(at) + turned;
+            Vec2 player = river.PointAt(at);
+            Vec2? silbon = his is { } distance ? world.OnLand(player + Vec2.FromHeading(heading + 0.2) * distance, 2) : null;
+            WhistleReading whistle = silbon is { } s ? WhistleModel.Read(s, player, heading, game.Balance) : default;
+            return At(main, onRoad) with
+            {
+                Player = player, Heading = heading, Silbon = silbon, Whistle = whistle, Caption = Captions.Whistle(whistle, whistle.Direction, false, Difficulty.Normal),
+                Riding = new(RideKind.Boat, stuck > 0 ? 0 : 7, MetersLeft: 640, StuckFor: stuck, Where: "EL SAMÁN", Turned: turned),
+                Prompt = stuck > 0 ? $"STUCK: {stuck:0} SECONDS.   E   GO ASHORE HERE" : "E   GO ASHORE HERE",
+                Dogs = [new DogShown("CANELO", 0, DogState.Riding, default, 0), new DogShown("CAPITÁN", 2, DogState.Riding, default, 0, IsTired: true) { Rested = 0.6 }],
+            };
+        }
 
-        // All three beside the road, turned this way.
+        // On the bank at the landing of the second village.
+        Shown OnTheBank(double ahead)
+        {
+            RoadPath river = world.River!;
+            double at = world.LandingAt(1);
+            Vec2 player = world.OnLand(river.PointAt(at - ahead), 3);
+            return At(main, onRoad) with
+            {
+                Player = player, Heading = player.HeadingTo(river.PointAt(at + 2)),
+                Rides = [new(RideKind.Boat, river.PointAt(at + 45), river.HeadingAt(at + 45) + Math.PI)],
+            };
+        }
+
+        // Both beside the road, turned this way.
         static Shown WithRides(Shown now, double turned = 1.1)
         {
             Vec2 Near(double ahead, double right) => now.Player + Vec2.FromHeading(now.Heading) * ahead + Vec2.FromHeading(now.Heading + Math.PI / 2) * right;
             return now with
             {
-                Rides = [new(RideKind.Horse, Near(7, -2.6), now.Heading + turned), new(RideKind.Motorcycle, Near(6, 1.2), now.Heading + turned), new(RideKind.Bus, Near(24, 2.5), now.Heading + turned - 0.8)],
-                Prompt = "E   GET ON THE MOTORCYCLE",
+                Rides = [new(RideKind.Horse, Near(7, -2.6), now.Heading + turned), new(RideKind.Mule, Near(6, 1.6), now.Heading + turned)],
+                Prompt = "E   GET ON THE MULE",
             };
         }
 
@@ -112,7 +140,7 @@ public static class Samples
             "dogs-walk" => WithDogs(At(main, onRoad, his: 500), false),
             "lost-dog" => Before(game.Dogs.All[0].Position, "E   GIVE THE DOG AN AREPA (YOU HAVE 3)"),
             "chili" => Before(game.Finds.First(f => world.NearestWay(f.Position).IsMain).Position, "E   PICK THE CHILI (YOU HAVE 0 OF 5)"),
-            "cat" => WithCat(Before(trail.PointAt(trail.Length / 2), "E   TAKE THE CAT-O'-NINE-TAILS")),
+            "cat" => WithCat(Before(trail.PointAt(trail.Length / 2), "E   TAKE THE GARROCHA (CATTLE POLE)")),
             "title" => At(main, onRoad, his: 10, hisBearing: 0.42) with { Whistle = default, Caption = CaptionText.None },
             "road" => At(main, onRoad),
             "trail" => At(trail, trail.Length / 2, view: 120),
@@ -142,10 +170,19 @@ public static class Samples
             "ride-horse" => At(main, onRoad) with { Riding = new(RideKind.Horse, 10) },
             "ride-horse-right" => At(main, onRoad, his: 180, hisBearing: 1.3) with { Riding = new(RideKind.Horse, 10, 1.3) },
             "ride-horse-behind" => At(main, onRoad, his: 50, hisBearing: 2.9) with { Riding = new(RideKind.Horse, 0, 2.9, IsAfraid: true) },
-            "ride-motorcycle" => Engine(At(main, onRoad), null),
-            "ride-motorcycle-him" => Engine(AheadOnRoad(60), Direction.Ahead),
-            "ride-bus" => At(main, onRoad) with { Riding = new(RideKind.Bus, 14, MetersLeft: 640, Where: "EL SAMÁN") },
-            "ride-bus-broken" => At(main, onRoad, his: 150, hisBearing: 0.3) with { Riding = new(RideKind.Bus, MetersLeft: 640, BrokenFor: 31, Where: "EL SAMÁN"), Prompt = "E   GET OFF THE BUS (IT GOES ON IN 31 SECONDS)" },
+            "ride-mule" => At(main, onRoad) with { Riding = new(RideKind.Mule, 6) },
+            "ride-mule-stands" => At(main, onRoad, his: 48, hisBearing: 0.12) with { Riding = new(RideKind.Mule, IsAfraid: true) },
+            "ride-boat" => Afloat(0),
+            "ride-boat-side" => Afloat(-world.RiverSide * 1.2, his: 60),
+            "ride-boat-back" => Afloat(Math.PI * 0.9),
+            "ride-boat-stuck" => Afloat(0.3, 21),
+            "river" => OnTheBank(14),
+            "river-far" => OnTheBank(70),
+            "silbon-drunk" => Drunk(At(main, onRoad, his: 14, hisBearing: 0.06), 69),
+            "silbon-sober" => At(main, onRoad, his: 14, hisBearing: 0.06),
+            "fight-drunk" => Held(57, 64, new Attack(AttackKind.Hand, Side.Right), 0.6, Carrying(1, false)) with { Drunk = 100 },
+            "fight-drunk-sack" => Held(30, 64, new Attack(AttackKind.Sack, Side.Left), 0.55, Carrying(1, false)) with { Drunk = 60 },
+            "fallen" => Drunk(At(main, onRoad, his: 120, hisBearing: 0.4), 80) with { IsDown = true },
             "rides" => WithRides(At(main, onRoad)),
             "rides-behind" => WithRides(At(main, onRoad), Math.PI * 0.8),
             "map-long" => Shown.From(InVillage(2)),
@@ -157,7 +194,7 @@ public static class Samples
 
     private static Shown WithCat(Shown now) => now with
     {
-        Finds = [.. now.Finds, new Find(FindKind.CatONineTails, now.Player + Vec2.FromHeading(now.Heading + 0.45) * 5, 1)],
+        Finds = [.. now.Finds, new Find(FindKind.Garrocha, now.Player + Vec2.FromHeading(now.Heading + 0.45) * 5, 1)],
     };
 
     /// <summary>A night that has come to this end, by playing it.</summary>
@@ -189,8 +226,12 @@ public static class Samples
             "howto-fight" => new HowToFightScreen(Nothing, Nothing) { Back = Nothing },
             "howto-party" => new HowToPartyScreen(Nothing) { Back = Nothing },
             "party" => new VillageScreen(InVillage(0), Nothing) { Back = Nothing },
+            "cup" => new VillageScreen(InVillage(0, isWelcomed: false), Nothing) { Back = Nothing },
+            "cup-again" => new VillageScreen(InVillage(3, isWelcomed: false), Nothing) { Back = Nothing },
+            "verses" => new VillageScreen(InVillage(0, sings: true), Nothing) { Back = Nothing },
+            "verses-drunk" => new VillageScreen(InVillage(3, sings: true), Nothing) { Back = Nothing },
             "party-late" => new VillageScreen(InVillage(3), Nothing) { Back = Nothing },
-            "dance" => new VillageScreen(InVillage(0, true), Nothing) { Back = Nothing },
+            "dance" => new VillageScreen(InVillage(0, dances: true), Nothing) { Back = Nothing },
             "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
             "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
             "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),
@@ -199,21 +240,24 @@ public static class Samples
         };
     }
 
-    /// <summary>A night that has come to this village, by bus, with something to drink in each.</summary>
-    private static Core.Game InVillage(int village, bool dances = false)
+    /// <summary>A night that has come to this village, by boat, with two cups in each.</summary>
+    private static Core.Game InVillage(int village, bool dances = false, bool sings = false, bool isWelcomed = true)
     {
         Core.Game game = new(new GameOptions(Seed, Difficulty.Normal, SilbonOn: false));
         game.Belongings.AddMoney(village * 8);
         for (int i = 0; i < village; i++)
         {
-            game.Village!.Choose(VillageChoice.Drink);
-            game.Village!.Choose(VillageChoice.Bus);
+            game.Village!.AnswerCup(CupAnswer.Drink);
+            game.Village!.Choose(VillageChoice.Cup);
+            game.Village!.Choose(VillageChoice.Boat);
             while (game.Village is null && game.Status == GameStatus.Playing)
                 game.Advance(0.05, new PlayerInput(0, 0, 0, false, game.Rides.Current is null ? PlayerActions.Use : PlayerActions.None));
         }
 
-        if (village > 0)
-            game.Village!.Choose(VillageChoice.Drink);
+        if (isWelcomed)
+            game.Village!.AnswerCup(CupAnswer.Drink);
+        if (sings)
+            game.Village!.Choose(VillageChoice.Verses);
         if (dances)
         {
             game.Village!.Choose(VillageChoice.Dance);

@@ -18,9 +18,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     // Blows and dogs: between his loud whistle and his faint one.
     private const float DeedLoudness = -26;
     private const double FadeSeconds = 0.05;
-    // Engines go on for minutes, so they are the softest of all.
-    private const float MotorcycleLoudness = -34, BusLoudness = -37;
-    private readonly AudioStreamPlayer _engine = new() { VolumeDb = MotorcycleLoudness };
+    // The river goes on for minutes, so it is the softest of all.
+    private const float RiverLoudness = -38;
+    private readonly AudioStreamPlayer _river = new() { VolumeDb = RiverLoudness };
     private readonly string _customFolder = customFolder ?? ProjectSettings.GlobalizePath("res://sounds/custom");
     private readonly Dictionary<string, AudioStream> _sounds = [];
     private readonly AudioStreamPlayer3D[] _whistles = new AudioStreamPlayer3D[3];
@@ -40,7 +40,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
 
     public override void _Ready()
     {
-        AddChild(_engine);
+        AddChild(_river);
         for (int i = 0; i < _deeds.Length; i++)
             AddChild(_deeds[i] = new AudioStreamPlayer { VolumeDb = DeedLoudness });
         for (int i = 0; i < _whistles.Length; i++)
@@ -54,35 +54,29 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             AddChild(_steps[i] = new AudioStreamPlayer());
         foreach (string name in Enumerable.Range(1, 7).Select(i => $"whistle-{i}").Concat(
                      from ground in new[] { "road", "leaves" } from i in Enumerable.Range(1, 4) select $"step-{ground}-{i}")
-                     .Concat(["whip", "nine-tails", "chili", "struggle", "bark-1", "bark-2", "growl", "bone", "hoof-1", "hoof-2", "motorcycle", "bus", "coin", "glass", "stamp"]))
+                     .Concat(["whip", "garrocha", "chili", "struggle", "bark-1", "bark-2", "growl", "bone", "hoof-1", "hoof-2", "river", "coin", "glass", "stamp"]))
             _sounds[name] = Load(name);
-        foreach (string name in new[] { "motorcycle", "bus" })
-            if (_sounds[name] is AudioStreamWav wav)
-                (wav.LoopMode, wav.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, (int)(wav.GetLength() * wav.MixRate));
+        if (_sounds["river"] is AudioStreamWav wav)
+            (wav.LoopMode, wav.LoopEnd) = (AudioStreamWav.LoopModeEnum.Forward, (int)(wav.GetLength() * wav.MixRate));
+        _river.Stream = _sounds["river"];
     }
 
-    /// <summary>The engine that runs now.</summary>
-    public AudioStreamPlayer Engine => _engine;
+    /// <summary>The water along the boat.</summary>
+    public AudioStreamPlayer River => _river;
 
     /// <summary>Stops everything that goes on by itself.</summary>
-    public void Quiet() => _engine.Stop();
+    public void Quiet() => _river.Stop();
 
-    /// <summary>Lets the engine run that Juan rides behind, or none.</summary>
+    /// <summary>Lets the water run along the boat that Juan sits in, or along none.</summary>
     public void Run(RidingShown? on)
     {
-        string? name = on switch { { Kind: RideKind.Motorcycle, IsEngineOff: false } => "motorcycle", { Kind: RideKind.Bus, BrokenFor: <= 0 } => "bus", _ => null };
-        if (name is null)
-        {
-            if (_engine.Playing)
-                _engine.Stop();
+        bool runs = on is { Kind: RideKind.Boat, StuckFor: <= 0 };
+        if (runs == _river.Playing)
             return;
-        }
-
-        _engine.PitchScale = name == "bus" ? 1 : Mathf.Lerp(_engine.PitchScale, 0.8f + 0.03f * (float)Math.Abs(on!.Speed), 0.06f);
-        if (_engine.Playing && _engine.Stream == _sounds[name])
-            return;
-        (_engine.Stream, _engine.VolumeDb) = (_sounds[name], name == "bus" ? BusLoudness : MotorcycleLoudness);
-        _engine.Play();
+        if (runs)
+            _river.Play();
+        else
+            _river.Stop();
     }
 
     public AudioStream SoundCalled(string name) => _sounds[name];
@@ -107,7 +101,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
                 foot.Play();
                 break;
             case Struck blow:
-                Do(blow.Kind switch { DefenseKind.Whip => "whip", DefenseKind.CatONineTails => "nine-tails", DefenseKind.Chili => "chili", _ => "struggle" });
+                Do(blow.Kind switch { DefenseKind.Whip => "whip", DefenseKind.Garrocha => "garrocha", DefenseKind.Chili => "chili", _ => "struggle" });
                 break;
             case AttackLanded or Escaped:
                 Do("struggle");
@@ -117,6 +111,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
                 break;
             case DogDid { Deed: DogDeed.Attacked or DogDeed.Joined or DogDeed.CameBack } deed:
                 Do($"bark-{deed.Dog.Look % 2 + 1}");
+                break;
+            case Stumbled or Rustled:
+                Do("struggle");
                 break;
             case DogsGrowl:
                 Do("growl");

@@ -108,6 +108,8 @@ public sealed class JungleGenerator
     {
         if (_world.Places.Any(v => v.Position.DistanceTo(plant.Position) < _balance.LampReach - 2.5))
             return false;
+        if (_world.IsInRiver(plant.Position, 0.8))
+            return false;
         if (_world.NearestWay(plant.Position).Distance > BareDistance)
             return true;
         foreach (Stretch stretch in _world.Stretches)

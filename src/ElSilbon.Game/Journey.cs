@@ -166,11 +166,7 @@ public partial class StillScene(string sample) : Node
     private NightView _view = null!;
 
     /// <summary>The night changed how far one sees, so it is set again each time the title comes back.</summary>
-    public override void _EnterTree()
-    {
-        SceneView.SetViewDistance(_shown.ViewDistance);
-        SceneView.SetHeadlight(false);
-    }
+    public override void _EnterTree() => SceneView.SetViewDistance(_shown.ViewDistance);
 
     public override void _Ready()
     {

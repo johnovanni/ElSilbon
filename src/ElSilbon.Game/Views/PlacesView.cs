@@ -4,7 +4,7 @@ using Godot;
 
 namespace ElSilbon.Game.Views;
 
-/// <summary>Villages with their lamps, Juan's house, and the signs where the trail leaves the road.</summary>
+/// <summary>Villages with their torches, Juan's house, and the signs where the trail leaves the road.</summary>
 public partial class PlacesView : Node3D
 {
     private static readonly Color Wood = new("#3b2c2c");
@@ -29,7 +29,7 @@ public partial class PlacesView : Node3D
         foreach (double way in ways)
             foreach (double far in new[] { 10.0, 27.0 })
                 foreach (int side in new[] { -1, 1 })
-                    AddLamp(place.Position + Vec2.FromHeading(way) * far + Vec2.FromHeading(way + side * Math.PI / 2) * 5.5);
+                    AddTorch(place.Position + Vec2.FromHeading(way) * far + Vec2.FromHeading(way + side * Math.PI / 2) * 5.5);
         if (index > 0)
             AddBoard(place.Position + Vec2.FromHeading(ways[0]) * 33 + Vec2.FromHeading(ways[0] - Math.PI / 2) * 7.5, ways[0], 3f,
                 [place.IsHome ? "HOME" : place.Name.ToUpperInvariant()]);
@@ -71,14 +71,14 @@ public partial class PlacesView : Node3D
         }
     }
 
-    private void AddLamp(Vec2 place)
+    private void AddTorch(Vec2 place)
     {
-        AddChild(Box(new Vector3(0.1f, 2.6f, 0.1f), Space.ToGodot(place, 1.3), Wood));
+        AddChild(Box(new Vector3(0.09f, 2.1f, 0.09f), Space.ToGodot(place, 1.05), Wood));
         AddChild(new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = Vector2.One },
-            Position = Space.ToGodot(place, 2.7),
-            MaterialOverride = Space.Material("lamp"),
+            Position = Space.ToGodot(place, 2.25),
+            MaterialOverride = Space.Material("lamp", ("flame", 1f)),
             CustomAabb = new Aabb(new Vector3(-4, -4, -4), new Vector3(8, 8, 8)),
         });
     }

@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-public enum DefenseKind { Struggle, Whip, CatONineTails, Chili }
+public enum DefenseKind { Struggle, Whip, Garrocha, Chili }
 
 /// <summary>One way to fight him.</summary>
 public abstract class Defense
@@ -54,15 +54,22 @@ public sealed class Whip(GameBalance b) : Defense
     public override double? Reach => b.WhipReach;
 }
 
-public sealed class CatONineTails(GameBalance b) : Defense
+/// <summary>The long pole with which plainsmen turn cattle. It keeps him farther off than a whip does, until it splinters.</summary>
+public sealed class Garrocha(GameBalance b) : Defense
 {
-    public override DefenseKind Kind => DefenseKind.CatONineTails;
+    public override DefenseKind Kind => DefenseKind.Garrocha;
 
-    public override double Grip => b.CatGrip;
+    public override double Grip => b.GarrochaGrip;
 
-    public override double Courage => b.CatCourage;
+    public override double Courage => b.GarrochaCourage;
 
-    public override string? Spend(Belongings have) => have.WearCatONineTails() ? "THE CAT-O'-NINE-TAILS IS WORN OUT" : null;
+    public override double OpenCourage => b.GarrochaOpenCourage;
+
+    public override double? Reach => b.GarrochaReach;
+
+    public override double Seconds => b.GarrochaSeconds;
+
+    public override string? Spend(Belongings have) => have.WearGarrocha() ? "THE GARROCHA HAS SPLINTERED" : null;
 }
 
 public sealed class Chili(GameBalance b) : Defense

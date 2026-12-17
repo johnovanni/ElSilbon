@@ -18,7 +18,7 @@ public partial class MapPanel : PanelContainer
         AddThemeStyleboxOverride("panel", paper);
         AddChild(Style.Column(
             8, _map,
-            Style.Loose("Wide line: road.   Thin line: dark trail.   Dots: where you have been.   He is not on any map.", 26, Style.Pale, false),
+            Style.Loose("White: road.   Thin: dark trail.   Blue: river.   Dots: your way.   He is not on any map.", 26, Style.Pale, false),
             Style.Loose("The night goes on while you look.   M closes the map.", 28, Style.Whistle)));
         Style.Pin(this, LayoutPreset.CenterTop, 262);
     }

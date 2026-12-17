@@ -13,26 +13,28 @@ public static class WorldGenerator
         var made = new List<Stretch>();
         var places = new List<Place> { new(Names[0], new Vec2(0, 0), false) };
         double heading = 0;
+        // The river keeps to one side of the whole way, and the roads swing to the other.
+        int riverSide = new SeededRandom(seed).Fork("river").NextDouble() < 0.5 ? -1 : 1;
         bool straightFirst = random.NextDouble() < 0.5;
         for (int i = 0; i < stretches; i++)
         {
             heading = Math.Clamp(heading + random.Range(-0.5, 0.5), -0.6, 0.6);
             EncounterKind encounter = (i % 2 == 0) == straightFirst ? EncounterKind.LongStraight : EncounterKind.StandingInRoad;
-            Stretch stretch = MakeStretch(i, places[^1].Position, heading, encounter, random);
+            Stretch stretch = MakeStretch(i, places[^1].Position, heading, encounter, -riverSide, random);
             made.Add(stretch);
             bool isHome = i == stretches - 1;
             places.Add(new Place(isHome ? "Home" : Names[(i + 1) % Names.Length], stretch.Main.PointAt(stretch.Main.Length), isHome));
         }
 
-        return new World(seed, made, places, balance ?? GameBalance.For(Difficulty.Normal));
+        balance ??= GameBalance.For(Difficulty.Normal);
+        return new World(seed, made, places, balance, River(made, places, riverSide, balance), riverSide);
     }
 
     // Both ways start and end on the same line. Each is drawn as a list of headings whose second half mirrors the
     // first, so it always comes back to that line. The trail weaves gently; the road swings wide to one side.
-    private static Stretch MakeStretch(int index, Vec2 from, double heading, EncounterKind encounter, SeededRandom random)
+    private static Stretch MakeStretch(int index, Vec2 from, double heading, EncounterKind encounter, double side, SeededRandom random)
     {
         double fork = random.Range(110, 150), between = random.Range(685, 730);
-        double side = random.NextDouble() < 0.5 ? -1 : 1;
         double straight = encounter == EncounterKind.LongStraight ? StraightLength : 0;
 
         double weave = random.Range(0.35, 0.5);
@@ -58,6 +60,38 @@ public static class WorldGenerator
         var trail = new RoadPath(Walk(from, heading, fork, trailShape, trailLength));
         (double, double)? where = straight > 0 ? (main.Length / 2 - straight / 2, main.Length / 2 + straight / 2) : null;
         return new Stretch(index, main, trail, fork, encounter, where);
+    }
+
+    /// <summary>
+    /// The river passes each village at its edge, and between them keeps well away from road and trail. It comes from before the first village and goes on past the last.
+    /// </summary>
+    private static RoadPath River(List<Stretch> stretches, List<Place> places, int side, GameBalance balance)
+    {
+        const double step = 8, beyond = 400, room = 45, least = 100, level = 30, corner = 20;
+        double near = balance.RiverFromVillage;
+        var points = new List<Vec2>();
+        Vec2 asideBefore = default;
+        for (int i = 0; i < stretches.Count; i++)
+        {
+            Vec2 from = places[i].Position, to = places[i + 1].Position, ahead = (to - from).Normalized();
+            Vec2 aside = new Vec2(ahead.Y, -ahead.X) * side;
+            double length = from.DistanceTo(to);
+            double far = Math.Max(least, stretches[i].Main.Points.Concat(stretches[i].Trail.Points).Max(p => (p - from).Dot(aside)) + room);
+            // At a village the direction changes. There it passes one point between the two.
+            if (i > 0)
+                points.Add(from + (aside + asideBefore).Normalized() * near);
+            asideBefore = aside;
+            for (double s = i == 0 ? -beyond : corner; s < (i == stretches.Count - 1 ? length + beyond : length - corner + 0.1); s += step)
+            {
+                double fromVillage = Math.Min(Math.Abs(s), Math.Abs(length - s));
+                points.Add(from + ahead * s + aside * (near + (far - near) * Smooth((fromVillage - level) / (0.2 * length))));
+            }
+        }
+
+        // Water doesn't turn corners.
+        for (int round = 0; round < 6; round++)
+            points = [points[0], .. Enumerable.Range(1, points.Count - 2).Select(k => (points[k - 1] + points[k] * 2 + points[k + 1]) * 0.25), points[^1]];
+        return new RoadPath(points);
     }
 
     /// <summary>Rises over the first quarter, stays, and falls over the last third.</summary>

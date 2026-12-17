@@ -295,9 +295,9 @@ public class FightTests(ITestOutputHelper output)
     {
         Game game = Held();
         GameBalance b = game.Balance;
-        game.Belongings.TakeCatONineTails();
+        game.Belongings.TakeGarrocha();
         Assert.True(WaitFor(game, kind).IsFirst);
-        int cat = game.Belongings.CatStrikes;
+        int cat = game.Belongings.GarrochaStrikes;
         game.TakeEvents();
         (double grip, double courage) = Read(game);
         game.Advance(Dt, Press(key));
@@ -305,7 +305,7 @@ public class FightTests(ITestOutputHelper output)
         Assert.True(game.Silbon.Courage < courage && game.Fight!.Grip <= grip);
         Assert.Equal(b.DuckCourage, Math.Round(courage - game.Silbon.Courage, 1));
         // It is no blow, and wears nothing.
-        Assert.Equal(cat, game.Belongings.CatStrikes);
+        Assert.Equal(cat, game.Belongings.GarrochaStrikes);
 
         foreach (PlayerActions wrong in new[] { PlayerActions.StrikeLeft, PlayerActions.StrikeRight, key == PlayerActions.Duck ? PlayerActions.Push : PlayerActions.Duck, PlayerActions.Duck | PlayerActions.Push })
         {
@@ -314,7 +314,7 @@ public class FightTests(ITestOutputHelper output)
             game.TakeEvents();
             Assert.Equal((b.ClosedGrip, b.ClosedCourage), Change(game, wrong));
             Assert.Equal(landed, game.TakeEvents().OfType<AttackLanded>().Single().Caption);
-            game.Belongings.TakeCatONineTails();
+            game.Belongings.TakeGarrocha();
         }
 
         WaitFor(game, kind, 0.95);
@@ -391,24 +391,24 @@ public class FightTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void T_FIG_4_TheCatONineTailsWearsOut()
+    public void T_FIG_4_TheGarrochaWearsOut()
     {
         Game game = Held(difficulty: Difficulty.Easy);
-        game.Belongings.TakeCatONineTails();
+        game.Belongings.TakeGarrocha();
         GameBalance b = game.Balance;
-        Assert.True(b.CatCourage >= 1.8 * b.WhipCourage && b.CatGrip > b.WhipGrip);
+        Assert.True(b.GarrochaCourage >= 1.8 * b.WhipCourage && b.GarrochaGrip > b.WhipGrip);
         for (int i = 8; i > 1; i--)
         {
-            Assert.Equal((i, DefenseKind.CatONineTails), (game.Belongings.CatStrikes, game.Belongings.InHand));
+            Assert.Equal((i, DefenseKind.Garrocha), (game.Belongings.GarrochaStrikes, game.Belongings.InHand));
             game.Silbon.Recover(60);
-            Assert.Equal(-b.CatCourage, Change(game, Toward(WaitForHand(game))).Courage);
+            Assert.Equal(-b.GarrochaCourage, Change(game, Toward(WaitForHand(game))).Courage);
         }
 
         game.TakeEvents();
         // A blow on the wrong side wears it too.
         game.Advance(Dt, Press(Toward(Other(WaitForHand(game)))));
-        Assert.Contains(game.TakeEvents(), e => e.Caption == "THE CAT-O'-NINE-TAILS IS WORN OUT");
-        Assert.Equal((0, DefenseKind.Whip), (game.Belongings.CatStrikes, game.Belongings.InHand));
+        Assert.Contains(game.TakeEvents(), e => e.Caption == "THE GARROCHA HAS SPLINTERED");
+        Assert.Equal((0, DefenseKind.Whip), (game.Belongings.GarrochaStrikes, game.Belongings.InHand));
     }
 
     [Fact]
@@ -761,6 +761,9 @@ public class FightTests(ITestOutputHelper output)
             Vec2 toward = Vec2.FromHeading(i * Math.PI / 6);
             var him = new Silbon(village - toward * 110 + new Vec2(i % 3 - 1, 0), world, b, new SeededRandom(1));
             Vec2 player = village - toward * 113;
+            // Nobody stands in the river.
+            if (world.OnLand(him.Position, 3) != him.Position || world.OnLand(player, 3) != player)
+                continue;
             him.Frighten(100);
             for (int k = 0; k < 60 * 25; k++)
             {

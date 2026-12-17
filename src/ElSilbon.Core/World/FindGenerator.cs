@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-/// <summary>Puts chili bushes, coins, lost dogs and the cat-o'-nine-tails on a map. The same map always has the same ones.</summary>
+/// <summary>Puts chili bushes, coins, lost dogs and the garrocha on a map. The same map always has the same ones.</summary>
 public static class FindGenerator
 {
     private const double BesideRoad = 0.9;
@@ -19,7 +19,7 @@ public static class FindGenerator
         SeededRandom random = new SeededRandom(world.Seed).Fork("finds");
         var finds = new List<Find>();
         var homes = new List<Vec2>();
-        int withCat = random.NextDouble() < b.CatChance ? (int)(random.NextDouble() * world.Stretches.Count) : -1;
+        int withCat = random.NextDouble() < b.GarrochaChance ? (int)(random.NextDouble() * world.Stretches.Count) : -1;
         foreach (Stretch stretch in world.Stretches)
         {
             (RoadPath main, RoadPath trail) = (stretch.Main, stretch.Trail);
@@ -31,7 +31,7 @@ public static class FindGenerator
             finds.Add(new Find(FindKind.Chili, OnTrail(0.24), Bunch()));
             homes.Add(OnTrail(0.38));
             if (stretch.Index == withCat)
-                finds.Add(new Find(FindKind.CatONineTails, FarFromMain(), 1));
+                finds.Add(new Find(FindKind.Garrocha, FarFromMain(), 1));
             finds.Add(new Find(FindKind.Chili, OnTrail(0.74), Bunch()));
 
             // The road is easier, so there is less on it.

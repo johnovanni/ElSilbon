@@ -56,6 +56,7 @@ public partial class CaptureScene(Shown last) : CanvasLayer
         _bones.Visible = _time >= DarkFrom + DarkFor;
         _words.Visible = _him.Visible = !_bones.Visible;
         _him.Near = (float)Math.Min(1, _time / (DarkFrom + DarkFor));
+        _him.Grown = (float)(last.Drunk / Core.Drunkenness.Most);
         _him.QueueRedraw();
         if (_bones.Visible)
             _bones.Show(_time - DarkFrom - DarkFor);
@@ -67,7 +68,9 @@ public partial class CaptureScene(Shown last) : CanvasLayer
     {
         public float Near { get; set; }
 
-        public float Share => FightView.HisSize(1 + Near * 2).Y / Size.Y;
+        public float Grown { get; set; }
+
+        public float Share => FightView.HisSize(1 + Near * 2, Grown).Y / Size.Y;
 
         public override void _Ready()
         {
@@ -75,6 +78,6 @@ public partial class CaptureScene(Shown last) : CanvasLayer
             SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }
 
-        public override void _Draw() => FightView.DrawHim(this, 1 + Near * 2, Vector2.Zero);
+        public override void _Draw() => FightView.DrawHim(this, 1 + Near * 2, Vector2.Zero, Grown);
     }
 }

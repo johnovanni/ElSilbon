@@ -1,8 +1,8 @@
 namespace ElSilbon.Core;
 
 /// <summary>What El Silbón can tell about the player.</summary>
-/// <param name="Lure">How many times as far away he notices the player, because of drink or noise.</param>
-/// <param name="OnMovingBus">Nobody can be taken out of one.</param>
+/// <param name="Drunk">How drunk the player is, from 0 to 1. It draws him, and makes him faster.</param>
+/// <param name="OnWater">In a boat, where he can't follow.</param>
 public readonly record struct SilbonSenses(
     Vec2 Player, double PlayerHeading, bool InJungle, bool Hidden, bool InVillage, double SecondsSinceVillage, double ViewDistance,
-    double Lure = 1, bool OnMovingBus = false);
+    double Drunk = 0, bool OnWater = false);

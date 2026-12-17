@@ -3,7 +3,7 @@ using Godot;
 
 namespace ElSilbon.Game.Views;
 
-/// <summary>The dark ground, with roads laid on it as ribbons.</summary>
+/// <summary>The dark ground, with the roads and the river laid on it as ribbons.</summary>
 public partial class GroundView : Node3D
 {
     private MeshInstance3D _ground = null!;
@@ -18,7 +18,15 @@ public partial class GroundView : Node3D
         AddChild(_ground);
     }
 
-    public void AddRoad(IReadOnlyList<Vec2> middle, double halfWidth, float brightness, float height, bool wheelRuts = true)
+    public void AddRoad(IReadOnlyList<Vec2> middle, double halfWidth, float brightness, float height, bool wheelRuts = true) =>
+        AddRibbon(middle, halfWidth, height, Space.Material("ground", ("picture", Space.Picture("road")), ("tile", 6f),
+            ("ruts", (float)halfWidth * 2), ("brightness", brightness),
+            ("rut_light", wheelRuts ? 0.62f : 1f)));
+
+    public void AddRiver(IReadOnlyList<Vec2> middle, double halfWidth) =>
+        AddRibbon(middle, halfWidth, 0.04f, Space.Material("water", ("picture", Space.Picture("ground")), ("wide", (float)halfWidth * 2)));
+
+    private void AddRibbon(IReadOnlyList<Vec2> middle, double halfWidth, float height, ShaderMaterial paint)
     {
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.TriangleStrip);
@@ -36,13 +44,7 @@ public partial class GroundView : Node3D
             }
         }
 
-        AddChild(new MeshInstance3D
-        {
-            Mesh = tool.Commit(),
-            MaterialOverride = Space.Material("ground", ("picture", Space.Picture("road")), ("tile", 6f),
-                ("ruts", (float)halfWidth * 2), ("brightness", brightness),
-                ("rut_light", wheelRuts ? 0.62f : 1f)),
-        });
+        AddChild(new MeshInstance3D { Mesh = tool.Commit(), MaterialOverride = paint });
     }
 
     public void Follow(Vec2 player) => _ground.Position = Space.ToGodot(player, 0);

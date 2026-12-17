@@ -2,26 +2,20 @@ using Godot;
 
 namespace ElSilbon.Game.Painting;
 
-/// <summary>The cat-o'-nine-tails, hung on a post where somebody left it.</summary>
+/// <summary>The garrocha, the long pole with which plainsmen turn cattle, left leaning in a forked branch.</summary>
 public static class WeaponPainter
 {
-    public static void CatONineTails(Canvas c)
+    public static void Garrocha(Canvas c)
     {
-        c.Limb(new Color("#4a3430"), 54, 46, new(150, 508), new(146, 340), new(152, 170));
-        c.Line(new Color("#8a6a50"), 5, new(140, 480), new(138, 340), new(142, 200));
-        c.Line(new Color("#2a1d1c"), 14, new(150, 200), new(220, 176));
-        // Nine knotted tails.
-        for (int i = 0; i < 9; i++)
-        {
-            var end = new Vector2(176 + i * 36, 470 - Math.Abs(i - 4) * 14);
-            Vector2[] tail = Canvas.Curve(new(262, 236), new(230 + i * 24, 330), end, 16);
-            c.Line(new Color("#f0cf94"), 9, tail);
-            foreach (int k in new[] { 9, 13, 16 })
-                c.Dot(tail[k].X, tail[k].Y, 10, new Color("#ffe9a8"));
-        }
-
-        c.Limb(new Color("#b0503a"), 34, 30, new(206, 120), new(236, 180), new(264, 240));
-        foreach (float t in new[] { 0.15f, 0.4f, 0.65f, 0.9f })
-            c.Dot(Mathf.Lerp(206, 264, t), Mathf.Lerp(120, 240, t), 9, new Color("#f2b63c"));
+        c.Limb(new Color("#3c2c26"), 46, 38, new(330, 508), new(326, 400), new(332, 300));
+        c.Limb(new Color("#3c2c26"), 30, 18, new(332, 310), new(300, 260), new(268, 226));
+        c.Limb(new Color("#3c2c26"), 30, 16, new(332, 310), new(372, 258), new(398, 220));
+        // The pole, peeled and straight, with a small iron point.
+        c.Limb(new Color("#f2dca8"), 27, 22, new(96, 500), new(262, 270), new(410, 64));
+        c.Limb(new Color("#b98a4e"), 19, 15, new(96, 500), new(262, 270), new(410, 64));
+        foreach (float t in new[] { 0.16f, 0.34f, 0.55f, 0.78f })
+            c.Dot(Mathf.Lerp(96, 410, t), Mathf.Lerp(500, 64, t) - 4, 5, new Color("#7a5530"));
+        c.Shape(new Color("#dfe7ff"), new(402, 74), new(418, 84), new(440, 22));
+        c.Limb(new Color("#8a4a3c"), 24, 24, new(186, 376), new(196, 362), new(206, 348));
     }
 }

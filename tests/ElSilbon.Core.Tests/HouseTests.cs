@@ -8,7 +8,7 @@ public class HouseTests
     public void T_HOU_1_NobodyWalksThroughAHouse()
     {
         Game game = new(GameOptions.Short("houses", Difficulty.Easy, silbonOn: false));
-        Assert.True(game.World.Houses.Count >= 12);
+        Assert.True(game.World.Houses.Count >= 8);
         GameBalance b = game.Balance;
         Place village = game.World.Places[1];
         foreach (House house in game.World.Houses.Where(h => village.Position.DistanceTo(h.Door) < 30))

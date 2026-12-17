@@ -89,14 +89,14 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-1 | FIG-2, FIG-3, DIF-3 | Auto | Let him hold the player, who does nothing | Captured after 10–18 seconds on Easy, 8–14 on Normal, 4.5–10 on Hard; hurt courage returns at 2 per second after 2.5 seconds; once grip reached 100 no dog can save him | Pass |
 | T-FIG-2 | FIG-4 | Auto | Push a hand away with bare hands | −1 grip and −1 courage | Pass |
 | T-FIG-3 | FIG-2, FIG-5, FIG-9, FIG-12, FIG-13, FIG-14 | Auto | Strike the right side, the wrong side, two keys, too late, too soon, and just as he takes hold; watch 2,500 seconds of attacks on each level | −7/−10; three times the attack comes through; +7 grip; nothing. No lit attack takes less than 0.7 seconds, half come from each side, never four running from one, each new kind once with more time, and never two tricks in a row | Pass |
-| T-FIG-4 | FIG-6 | Auto | Strike 8 times with the cat-o'-nine-tails | −10/−18; then it is worn out, also by a blow on the wrong side | Pass |
+| T-FIG-4 | FIG-6 | Auto | Strike 8 times with the garrocha | −10/−18; then it splinters, also by a blow on the wrong side | Pass |
 | T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; throw one in a fight and one in the open; use one with none left | Five are carried; −20/−3; his hands are slow, or he stands still, for 4 seconds; using none does nothing and says so | Pass |
 | T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m; whip him while hidden; 160 nights by a player who holds him with dogs or chili and whips him | Works, doesn't, works, doesn't; the player is hidden no more; he is seldom driven off before he takes hold | Pass: never with one dog, 2 in 40 with two, 13 in 40 with three |
 | T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many hands they struck away; also by some who hammer the keys in four rhythms, alone and with help, one with bare hands, and one who only lets chili and dogs fight | As FIG-10 says; chili and dogs help somebody who is just too slow for the level | Pass: see D30 |
 | T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes | Pass |
 | T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshots `fight`, `fight-left`, `fight-right`, `fight-cat` | Two labeled bars with numbers, the lit hand, its side and the keys | Pass (pictures) |
 | T-FIG-13 | FIG-5, FIG-9, FIG-12, FIG-13, CTL-2 | Engine | Play a whole fight by arrows, letters and clicks, hold a key down, answer wrongly and to nothing, leave the tricks alone, and pause in each kind of attack | Each press counts once; the words on screen always name the right answer; nothing goes on in a pause; the pointer is there only in the fight; he is driven off | Pass |
-| T-FIG-14 | FIG-14 | Auto | Duck and push; do anything else instead; wait too long | −8 courage, and the cat-o'-nine-tails doesn't wear; the attack comes through, and the screen says which key would have helped | Pass |
+| T-FIG-14 | FIG-14 | Auto | Duck and push; do anything else instead; wait too long | −8 courage, and the garrocha doesn't wear; the attack comes through, and the screen says which key would have helped | Pass |
 | T-FIG-15 | FIG-15 | Auto | Leave a dark hand alone; strike at one | Nothing; +7 grip and "A TRICK!" | Pass |
 | T-FIG-16 | FIG-14, FIG-16 | Auto | Drive him off twice; go from one fight to the next | He is quicker by the stated share; what has been met is not introduced again | Pass |
 | T-SEE-8 | SEE-8 | Engine | Give five messages at once; pause for 10 seconds; win fights with dogs in them | None is lost but the oldest; "YOU DROVE HIM OFF!" is first | Pass |
@@ -117,7 +117,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-HOU-1 | MOV-13 | Auto | Walk at every house of a village, straight and at a slant, with dogs | Nobody is ever inside; at a slant one slides along the wall | Pass |
 | T-HOU-2 | MOV-13 | Auto | Make 60 maps | No road, dog or thing to find is in a house | Pass |
 | T-HOU-4 | MOV-13 | Auto | Put three dogs behind every house of five villages, with the player before it | They come round to the player within 12 seconds, and never run on the spot | Pass |
-| T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the cat-o'-nine-tails is only off the main road | Pass |
+| T-ENC-3 | ENC-12 | Auto | Make 200 maps | Every map has chili; the garrocha is only off the main road | Pass |
 | T-ENC-8 | ENC-14 | Auto | Start a short night | A whip and 3 arepas (stage 2; since stage 3 only for tests) | Pass |
 | T-OWN-5 | FIG-5, DOG-3 | Owner | Play five fights | Is the ring fair to time? Are the dogs fun? | 2026-12-15: Easy far too easy, won without one blow; the swinging sack is a poor target; the dogs seemed only to say that they point; dogs and houses look flat (D29–D32) |
 | T-ART-6 | ART-6 | Picture | Snapshots `village`, `village-side`, `home`, `dogs`, `dogs-behind`, `dogs-left` | Houses have sides and a roof; each dog looks the way it should | Pass (pictures) |
@@ -130,27 +130,29 @@ Unless a case says otherwise, it uses Normal difficulty.
 |---|---|---|---|---|---|
 | T-JRN-12 | JRN-2 | Auto | Make 200 full maps; let computer players play whole nights in eight ways | 5 villages and home; main roads total 6.5–7.5 km; every night ends; most careful travelers get home | Pass |
 | T-VIL-1 | VIL-1, SIL-13 | Auto | Stay 30 minutes in a village, drunk | He never enters | Pass |
-| T-VIL-2 | VIL-3 | Auto | Start a game | 40 bolívares, no weapon, a whip for sale; the night waits | Pass |
-| T-VIL-3 | VIL-4 | Auto | Drink five times | 200, 250, 300, 350; 80 minutes; +80; the fifth is refused | Pass |
-| T-VIL-4 | VIL-5 | Auto | Dance well, late and not at all, and twice; hammer the keys | 40 minutes; 300, 180 and 0 points; then refused; hammering gives under 80 | Pass |
+| T-VIL-2 | VIL-3 | Auto | Start a game | 40 reales, no weapon, a whip for sale; the night waits | Pass |
+| T-VIL-3 | VIL-4, VIL-13 | Auto | Drink the host's cup, eat first, decline with a good verse and with a bad one; go on at 85 | +20, +10, nothing, +20; never a point; nothing else happens before he is answered; at 85 no more | Pass |
+| T-VIL-4 | VIL-5, DRK-7 | Auto | Dance well, late and not at all, sober and drunk, and twice; hammer the keys | 40 minutes, or 60 drunk; 300, 180 and 0 points, and drunk the time for a step is shorter; then refused; hammering gives under 80 | Pass |
 | T-VIL-5 | VIL-6, VIL-7 | Auto | Buy each thing with enough and with too little money | Bought at the right price; refused with the reason | Pass |
 | T-VIL-6 | VIL-8 | Auto | Carry points to the next village; go out and in again; be captured; meet dawn; open the home door | Kept, not kept, lost, lost, kept | Pass |
 | T-VIL-7 | VIL-2, VIL-9, CTL-5 | Picture | Snapshots `party`, `party-late`, `dance`, also 1280×720 and 1200×1600 | Large labels, costs, and what each choice would lead to | Pass (pictures) |
 | T-VIL-9 | CTL-1 | Auto | Hold keys while a village opens | Nothing happens in it, or after it | Pass |
-| T-VIL-10 | VIL-2, CTL-6 | Engine | Use a whole village by keys and mouse; pause; another window in the dance; dawn at the bar | Everything does what it says; the dance waits; the night ends properly | Pass |
+| T-VIL-10 | VIL-2, VIL-4, VIL-11, CTL-6 | Engine | Use a whole village by keys and mouse: decline, buy, drink, three verses, dance; pause in between; another window in the dance; dawn with the cup in hand | Everything does what it says; the dance and the verses wait; the night ends properly | Pass |
+| T-VRS-1 | VIL-11, VIL-12 | Auto | Check every verse; sing three rounds, sober and drunk | Each line can be sung in eight syllables; the right answer rhymes fully, the sensible wrong one not at all; 100 points each; harder when drunk | Pass |
 | T-ENC-9 | ENC-13 | Auto | Make 200 maps and pick up the coins | Every stretch has coins, and they are counted once | Pass |
-| T-DRK-1 | DRK-1, DRK-5 | Auto | Travel 50 seconds at 50; reach 100 | 40; asleep, 90 minutes lost, then 50 | Pass |
+| T-DRK-1 | DRK-1, DRK-5 | Auto | Let two hours pass; walk; reach 100 | −20; the same by the clock on every difficulty; passed out, 90 minutes lost | Pass |
 | T-DRK-2 | DRK-2, DRK-3, DRK-4 | Picture | Snapshots `drunk-40`, `drunk-60`, `drunk-80`, `drunk-village` | Far blur, soft with halos, double; all words sharp | Pass (pictures) |
-| T-DRK-3 | SIL-5, MOV-3 | Auto | Drunkenness 0, 50 and 100 | Hunting distance 120, 180 and 240; running 15, 15 and 10 seconds | Pass |
+| T-DRK-3 | SIL-5, MOV-3, DRK-6 | Auto | Drunkenness 0, 29, 30, 50 and 100 | Hunting distance 120 to 240, running 15 or 10 seconds, height 3.5 to 6 m, speed +0 to 15%, grip +0 to 50%; on no difficulty as fast as a horse | Pass |
+| T-DRK-4 | MOV-3 | Auto | Walk and run four minutes at 0, 45, 65, 90 and 95 | Straight up to 45; weaves at 90; falls only when running from 70 | Pass |
 | T-MOV-4 | MOV-5, MOV-6 | Auto | Ride one stretch; ride at him; try to hide | 10 m/s; ears, then a refusal, then thrown at 25 m, never within 3.5 seconds of the refusal; the horse is safe in the next village; no hiding | Pass |
-| T-MOV-5 | MOV-7, MOV-9 | Auto | Ride a motorcycle until the fuel ends; steer it anyhow | 18 m/s, 2 km; never in the jungle, and it says so; hunting distance 180 m, at most 270 | Pass |
-| T-MOV-6 | MOV-8 | Auto | Ride with him at each whistle step, behind and in the light | Sound, notes, caption and band are all hidden together; the light shows him to 150 m; a standing engine goes off, and "HE IS REACHING FOR YOU!" always comes before he takes hold | Pass |
-| T-MOV-7 | MOV-10, MOV-11 | Auto | Take the bus on every stretch in 100 nights; get off a broken one and on again | Never caught while moving; never on the last stretch; at most one breakdown; leaves at the same minute each hour | Pass |
+| T-MOV-5 | MOV-7, MOV-8 | Auto | Ride a mule two stretches; hold him at 62, 55, 30, 75 and 85 m | 6.5 m/s; goes home after two; stands from 60 m and walks on from 80; throws nobody | Pass |
+| T-MOV-6 | MOV-9 | Auto | Make 150 maps; walk into the river; whole nights with him; drive him off beside it | Past every village, never near a road, no house or plant in it; nobody gets in; he stays on this side, reaches Juan along the bank and gets away | Pass |
+| T-MOV-7 | MOV-10, MOV-11, MOV-12 | Auto | Take the boat on every stretch in 100 nights; go ashore anywhere | Never caught; never on the last stretch; aground on about half; leaves at the same minute of each hour; ashore on the right side | Pass |
 | T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
-| T-MOV-13 | MOV-8, MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-motorcycle-him`, `ride-bus-broken`, `rides` | Right picture, words and engine; silent in a pause; the ears follow him | Pass |
+| T-MOV-13 | MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-mule-stands`, `ride-boat`, `ride-boat-side`, `river`, `rides` | Right picture and words; the water is soft, and silent in a pause | Pass |
 | T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
-| T-TEC-5 | TEC-1 | Measured | Ride a motorcycle and a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 64 or more on average, 32 or more in the slowest 1% (D47) |
-| T-OWN-8 | VIL-4, MOV-5, MOV-7, DRK-3 | Owner | Play two or three whole nights | Is "one more drink?" a real temptation? Is the dance fun by eye alone? Does the blur go too far? Is each ride worth it? | To be played |
+| T-TEC-5 | TEC-1 | Measured | Ride in the boat and on a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 64 or more on average, 32 or more in the slowest 1% (D47) |
+| T-OWN-8 | VIL-4, VIL-11, VIL-14, MOV-7, MOV-10, DRK-3, DRK-6 | Owner | Play two or three whole nights, one of them with a cup in every village | Does drink feel like a trap? Are the verses and the dance fun by eye alone? Does the blur or the weaving go too far? Is he frightening when he has grown? Is the village respectful? | To be played |
 
 ## Stage 4: the whole tale
 
@@ -162,7 +164,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-11 | FIG-11 | Auto | Dance, then be captured twice | Saved once with all points and no weapons; captured the second time |
 | T-HOM-2 | HOM-1, HOM-2, DIF-4 | Auto | Win before and after the count on each difficulty | 3,000, then 1,500 |
 | T-HOM-3 | HOM-3, HOM-4, HOM-5, HOM-6 | Auto | Struggle only, 200 times on each difficulty | Always won; he stays at the door; chili is by the fence |
-| T-VIL-8 | VIL-10 | Auto | 500 games each by a computer player who takes three drinks, and one who takes four | Average points are within 10% of each other |
+| T-VIL-8 | VIL-10 | Auto | Whole nights by computer players with no cup, one, two, and as many as there are | See D53 | Pass |
 | T-GEN-6 | GEN-8 | Auto | 500 games by a computer player who gets home | The middle half take 20–30 real minutes, villages counted at 30 seconds a choice |
 | T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m; every one captioned |
 | T-SND-4 | SND-6, SND-7 | Read | List all sound files | Each feature's sound is there |
@@ -178,9 +180,8 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 | No. | Checks | How | What is done | What must happen |
 |---|---|---|---|---|
-| T-EXT-1 | EXT-1 | Auto | Throw well, badly, and twice | 15 bolívares, less, then refused |
+| T-EXT-1 | EXT-1 | Auto | Throw well, badly, and twice | 15 reales, less, then refused |
 | T-EXT-2 | EXT-2 | Auto | Insult the fireball | It flees, +100 |
-| T-EXT-3 | EXT-3 | Auto | Pick up a can | 1 km more |
 | T-EXT-4 | EXT-4 | Auto | Run 500 nights | At most one jaguar call each, always captioned |
 | T-EXT-5 | EXT-5 | Auto | Cross a river at a ford | Allowed, at jungle speed |
 
@@ -213,16 +214,16 @@ Every requirement has at least one test.
 | JRN-13 | 1 | T-JRN-11 |
 | MOV-1 | 1 | T-MOV-1 |
 | MOV-2 | 1 | T-MOV-1, T-MOV-2 |
-| MOV-3 | 3 | T-DRK-3 |
+| MOV-3 | 3 | T-DRK-3, T-DRK-4 |
 | MOV-4 | 1 | T-MOV-3, T-OWN-3 |
 | MOV-5 | 3 | T-MOV-4 |
 | MOV-6 | 3 | T-MOV-4 |
 | MOV-7 | 3 | T-MOV-5 |
-| MOV-8 | 3 | T-MOV-6, T-MOV-13 |
-| MOV-9 | 3 | T-MOV-5 |
+| MOV-8 | 3 | T-MOV-5 |
+| MOV-9 | 3 | T-MOV-6 |
 | MOV-10 | 3 | T-MOV-7 |
 | MOV-11 | 3 | T-MOV-7 |
-| MOV-12 | 3 | T-MOV-8, T-MOV-13 |
+| MOV-12 | 3 | T-MOV-7, T-MOV-8, T-MOV-13 |
 | MOV-13 | 2 | T-HOU-1, T-HOU-2, T-HOU-4 |
 | SIL-1 | 1 | T-SIL-1, T-OWN-1 |
 | SIL-2 | 1 | T-SIL-1 |
@@ -291,12 +292,18 @@ Every requirement has at least one test.
 | VIL-7 | 3 | T-VIL-5 |
 | VIL-8 | 3 | T-VIL-6 |
 | VIL-9 | 3 | T-VIL-7 |
-| VIL-10 | 4 | T-VIL-8 |
+| VIL-10 | 3 | T-VIL-8 |
+| VIL-11 | 3 | T-VRS-1, T-VIL-10, T-OWN-8 |
+| VIL-12 | 3 | T-VRS-1, T-VIL-3 |
+| VIL-13 | 3 | T-VIL-3 |
+| VIL-14 | 3 | T-OWN-8 |
 | DRK-1 | 3 | T-DRK-1 |
 | DRK-2 | 3 | T-DRK-2 |
 | DRK-3 | 3 | T-DRK-2, T-OWN-8 |
 | DRK-4 | 3 | T-DRK-2 |
 | DRK-5 | 3 | T-DRK-1 |
+| DRK-6 | 3 | T-DRK-3, T-OWN-8 |
+| DRK-7 | 3 | T-VIL-4 |
 | ENC-1 | 4 | T-ENC-4 |
 | ENC-2 | 1 | T-SIL-8 |
 | ENC-3 | 1 | T-ENC-1 |
@@ -368,6 +375,5 @@ Every requirement has at least one test.
 | TEC-5 | 1 | T-TEC-4 |
 | EXT-1 | 5 | T-EXT-1 |
 | EXT-2 | 5 | T-EXT-2 |
-| EXT-3 | 5 | T-EXT-3 |
 | EXT-4 | 5 | T-EXT-4 |
 | EXT-5 | 5 | T-EXT-5 |

@@ -6,7 +6,7 @@ using Godot;
 
 namespace ElSilbon.Game.Hud;
 
-/// <summary>What Juan sees of his ride: the horse's neck with its ears, the handlebars, or the window of the bus.</summary>
+/// <summary>What Juan sees of the animal he rides: its neck and its ears. The boat is in the scene itself.</summary>
 public partial class RideView : Control
 {
     private const double TurnsPerSecond = 5;
@@ -35,40 +35,31 @@ public partial class RideView : Control
 
     public override void _Draw()
     {
-        switch (_on)
-        {
-            case { Kind: RideKind.Horse } horse:
-                DrawHorse(horse);
-                break;
-            case { Kind: RideKind.Motorcycle } motorcycle:
-                float shake = motorcycle.Speed > 1 ? 1.6f * (float)Math.Sin(_time * 38) : 0.8f * (float)Math.Sin(_time * 26);
-                Vector2 size = (Vector2)RidePainter.BarsSize * 1.16f;
-                DrawTextureRect(Space.Picture("motorcycle-bars"), new Rect2(new Vector2((Size.X - size.X) / 2, Size.Y - size.Y + 12 + shake), size), false);
-                break;
-            case { Kind: RideKind.Bus }:
-                DrawTextureRect(Space.Picture("bus-window"), new Rect2(Vector2.Zero, Size), false);
-                break;
-        }
+        if (_on is { Kind: RideKind.Horse or RideKind.Mule } animal)
+            DrawAnimal(animal, animal.Kind == RideKind.Mule);
     }
 
-    private void DrawHorse(RidingShown horse)
+    private void DrawAnimal(RidingShown horse, bool isMule)
     {
+        string name = isMule ? "mule" : "horse";
         // Between the words at the bottom and the middle of the view, so that the ears are always seen.
         float nod = horse.Speed > 0.5 ? 10 * (float)Math.Sin(_time * 8.5) : horse.IsAfraid ? 7 * (float)Math.Sin(_time * 13) : 2 * (float)Math.Sin(_time * 1.3);
         Vector2 size = (Vector2)RidePainter.NeckSize, at = new((Size.X - size.X) / 2, Size.Y - size.Y + 130 + nod);
+        // A mule that won't move lays its ears back.
+        double ears = isMule && horse.IsAfraid ? Math.PI : _ears;
         bool feels = horse.Ears is not null;
         // An ear shows its dark inside to what is before it and its back to what is behind. It leans to the side that it points to.
         foreach (int side in new[] { -1, 1 })
         {
-            float lean = (float)Math.Sin(_ears) * 0.95f + side * (feels ? 0.06f : 0.24f);
-            float tall = 0.62f * (float)(0.75 + 0.25 * Math.Cos(_ears));
+            float lean = (float)Math.Sin(ears) * 0.95f + side * (isMule ? horse.IsAfraid ? 0.75f : 0.34f : feels ? 0.06f : 0.24f);
+            float tall = 0.62f * (float)(0.75 + 0.25 * Math.Cos(_ears)) * (isMule ? 1.5f : 1);
             Vector2 foot = at + new Vector2(size.X / 2 + side * RidePainter.EarFoot.X, RidePainter.EarFoot.Y + 14);
             DrawSetTransform(foot, lean, new Vector2(0.62f, tall));
-            DrawTextureRect(Space.Picture(Math.Cos(_ears) > 0 ? "horse-ear-back" : "horse-ear"), new Rect2(-RidePainter.EarSize.X / 2f, -RidePainter.EarSize.Y, RidePainter.EarSize), false);
+            DrawTextureRect(Space.Picture(Math.Cos(ears) > 0 ? $"{name}-ear-back" : $"{name}-ear"), new Rect2(-RidePainter.EarSize.X / 2f, -RidePainter.EarSize.Y, RidePainter.EarSize), false);
         }
 
         DrawSetTransform(Vector2.Zero);
-        DrawTextureRect(Space.Picture("horse-neck"), new Rect2(at, size), false);
+        DrawTextureRect(Space.Picture($"{name}-neck"), new Rect2(at, size), false);
     }
 }
 
@@ -88,23 +79,18 @@ public partial class RidePanel : PanelContainer
 
     public string Words => Visible ? $"{_name.Text} {_how.Text}" : "";
 
-    /// <param name="busLeavesIn">Seconds until a broken bus goes on that Juan has got off.</param>
-    public void Show(RidingShown? on, double? busLeavesIn = null)
+    public void Show(RidingShown? on)
     {
-        Visible = on is not null || busLeavesIn is not null;
+        Visible = on is not null;
         if (on is null)
-        {
-            Style.Say(_name, "THE BUS STILL STANDS", Style.Whistle);
-            Style.Say(_how, $"IT GOES ON IN {Math.Ceiling(busLeavesIn ?? 0):0} SECONDS", Style.Warm);
             return;
-        }
 
         (string name, string how, Color color) = on.Kind switch
         {
             RideKind.Horse when on.Ears is { } ears => ("HORSE", $"ITS EARS TURN TOWARD HIM:\n{Captions.Words(WhistleModel.DirectionOf(ears)).ToUpperInvariant()}", Style.Warm),
             RideKind.Horse => ("HORSE", "IT IS CALM", Style.Green),
-            RideKind.Motorcycle => ("MOTORCYCLE", string.Create(CultureInfo.InvariantCulture, $"FUEL: {on.MetersLeft / 1000:0.0} km{(on.IsEngineOff ? "\nENGINE OFF: LISTEN" : "")}"), on.MetersLeft < 400 ? Style.Warm : Style.White),
-            _ => ("BUS TO " + on.Where, on.BrokenFor > 0 ? $"BROKEN DOWN: {Math.Ceiling(on.BrokenFor):0} SECONDS" : string.Create(CultureInfo.InvariantCulture, $"{on.MetersLeft / 1000:0.0} km TO GO"), on.BrokenFor > 0 ? Style.Warm : Style.White),
+            RideKind.Mule => ("MULE", on.IsAfraid ? "IT WON'T MOVE: HE IS NEAR" : on.Speed > 0.5 ? "IT WALKS STEADILY" : "IT WAITS FOR YOU", on.IsAfraid ? Style.Warm : Style.Green),
+            _ => ("BOAT TO " + on.Where, on.StuckFor > 0 ? $"ON A SANDBANK: {Math.Ceiling(on.StuckFor):0} SECONDS" : string.Create(CultureInfo.InvariantCulture, $"{on.MetersLeft / 1000:0.0} km TO GO"), on.StuckFor > 0 ? Style.Warm : Style.White),
         };
         Style.Say(_name, name, Style.Whistle);
         Style.Say(_how, how, color);

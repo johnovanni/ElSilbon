@@ -22,13 +22,15 @@ public sealed record GameBalance
     public double WalkingStride { get; init; } = 1.6;
     public double RunningStride { get; init; } = 2.3;
     public double HorseStride { get; init; } = 2.6;
+    public double MuleStride { get; init; } = 2.2;
 
     // El Silbón
     public double HuntDistance { get; init; } = 120;
     public double JungleHuntFactor { get; init; } = 0.5;
 
-    /// <summary>However drunk or loud Juan is, he hunts no sooner than this: he may appear at 300 meters, and must not hunt at once.</summary>
+    /// <summary>However drunk Juan is, he hunts no sooner than this: he may appear at 300 meters, and must not hunt at once.</summary>
     public double HuntDistanceMost { get; init; } = 270;
+
     public double GiveUpExtra { get; init; } = 80;
     public double StalkSpeed { get; init; } = 3.5;
     public double WanderDistance { get; init; } = 400;
@@ -112,9 +114,12 @@ public sealed record GameBalance
     /// <summary>Before he takes hold he is out of good reach, and a lash only stings.</summary>
     public double WhipOpenCourage { get; init; } = 3;
     public double WhipReach { get; init; } = 5;
-    public double CatGrip { get; init; } = 10;
-    public double CatCourage { get; init; } = 18;
-    public int CatStrikes { get; init; } = 8;
+    public double GarrochaGrip { get; init; } = 10;
+    public double GarrochaCourage { get; init; } = 18;
+    public int GarrochaStrikes { get; init; } = 8;
+    public double GarrochaReach { get; init; } = 8;
+    public double GarrochaOpenCourage { get; init; } = 7;
+    public double GarrochaSeconds { get; init; } = 1.2;
     public double ChiliSeconds { get; init; } = 1;
     public double ChiliGrip { get; init; } = 20;
     public double ChiliCourage { get; init; } = 3;
@@ -157,20 +162,51 @@ public sealed record GameBalance
 
     // Things to find
     public double UseDistance { get; init; } = 5.5;
-    public double CatChance { get; init; } = 0.5;
+    public double GarrochaChance { get; init; } = 0.5;
     public int CoinsLeast { get; init; } = 2;
     public int CoinsMost { get; init; } = 5;
 
-    // Villages. Minutes are of the night, and money is in bolívares.
+    // Villages. Minutes are of the night, and money is in reales.
     public int MoneyAtStart { get; init; } = 40;
-    public int DrinkMinutes { get; init; } = 20;
-    public double DrinkStrength { get; init; } = 20;
-    public IReadOnlyList<int> DrinkPoints { get; init; } = [200, 250, 300, 350];
-    public int SleepMinutes { get; init; } = 90;
-    public double DrunkAfterSleep { get; init; } = 50;
-    public double SecondsPerDrunkPoint { get; init; } = 5;
-    public double DrunkBreathFrom { get; init; } = 60;
+    public int CupMinutes { get; init; } = 15;
+    public double CupStrength { get; init; } = 20;
+
+    /// <summary>After eating.</summary>
+    public double FedCupFactor { get; init; } = 0.5;
+    public int DeclineMinutes { get; init; } = 5;
+
+    /// <summary>Ten points an hour, so a cup takes two.</summary>
+    public double MinutesPerDrunkPoint { get; init; } = 6;
+    public int HammockMinutes { get; init; } = 60;
+    public int PassedOutMinutes { get; init; } = 90;
+    public double TipsyFrom { get; init; } = 30;
+    public double ClumsyFrom { get; init; } = 50;
+    public double FallsFrom { get; init; } = 70;
+    public double HostStopsAt { get; init; } = 85;
     public double DrunkRunSeconds { get; init; } = 10;
+    public double ClumsyTimeFactor { get; init; } = 1.5;
+
+    /// <summary>What is left of the time in which a step is right.</summary>
+    public double ClumsyStepFactor { get; init; } = 0.7;
+
+    /// <summary>How far off the straight line Juan drifts at most, in radians a second.</summary>
+    public double ClumsyDrift { get; init; } = 0.55;
+
+    /// <summary>How often a man who sees double falls, in each second that he runs.</summary>
+    public double FallsPerSecond { get; init; } = 0.06;
+    public double FallSeconds { get; init; } = 2;
+
+    /// <summary>How often a man who has drunk all he can sways while he hides, and is heard, in each second. From <see cref="ClumsyFrom"/> on, in proportion.</summary>
+    public double RustlesPerSecond { get; init; } = 0.06;
+
+    // What drink makes of El Silbón, when Juan has had all he can hold.
+    public double HisHeight { get; init; } = 3.5;
+    public double HisHeightMost { get; init; } = 6;
+    public double HisSpeedMore { get; init; } = 0.15;
+    public double HisStrengthMore { get; init; } = 0.5;
+    public int VerseMinutes { get; init; } = 25;
+    public int VerseRounds { get; init; } = 3;
+    public int VersePoints { get; init; } = 100;
     public int DanceMinutes { get; init; } = 40;
     public int DanceSteps { get; init; } = 12;
 
@@ -188,7 +224,6 @@ public sealed record GameBalance
     public bool DanceTurns { get; init; } = true;
     public int EatMinutes { get; init; } = 15;
     public int EatPrice { get; init; } = 2;
-    public double EatSobers { get; init; } = 25;
     public int ChiliPrice { get; init; } = 3;
     public int WhipPrice { get; init; } = 15;
     public int ArepaPrice { get; init; } = 2;
@@ -205,32 +240,23 @@ public sealed record GameBalance
     public double HorseChance { get; init; } = 0.5;
     public double HorseRunsSeconds { get; init; } = 5;
 
-    /// <summary>Whoever rides round a village loses the horse this far beyond it.</summary>
-    public double HorseGoesPastBy { get; init; } = 60;
+    /// <summary>Whoever rides round a village loses the animal this far beyond it.</summary>
+    public double GoesPastBy { get; init; } = 60;
     public double HorseRunSpeed { get; init; } = 13;
-    public int MotorcyclePrice { get; init; } = 15;
-    public double MotorcycleSpeed { get; init; } = 18;
-    public double MotorcycleChance { get; init; } = 1 / 3.0;
-    public double FuelMeters { get; init; } = 2000;
-    public double EngineLure { get; init; } = 1.5;
+    public int MulePrice { get; init; } = 10;
+    public double MuleSpeed { get; init; } = 6.5;
+    public double MuleJungle { get; init; } = 4;
+    public double MuleChance { get; init; } = 0.45;
+    public int MuleStretches { get; init; } = 2;
 
-    /// <summary>The quiet time after a village passes this many times as fast while the engine runs.</summary>
-    public double EngineShortensPeace { get; init; } = 2;
-    /// <summary>Standing still for so long, it goes off, and one can listen.</summary>
-    public double EngineStopsAfter { get; init; } = 3;
-    public double HeadlightReach { get; init; } = 150;
-    public double HeadlightHalfAngle { get; init; } = 0.4;
-    public int BusPrice { get; init; } = 8;
-    public double BusSpeed { get; init; } = 14;
-    public int BusEvery { get; init; } = 60;
-    public double BusBreaksChance { get; init; } = 0.3;
-    public double BusBrokenSeconds { get; init; } = 45;
+    /// <summary>So near to him a mule doesn't move at all.</summary>
+    public double MuleStandsDistance { get; init; } = 60;
+    public int BoatPrice { get; init; } = 8;
+    public double BoatSpeed { get; init; } = 7;
+    public int BoatEvery { get; init; } = 60;
+    public double BoatGroundsChance { get; init; } = 0.5;
+    public double BoatGroundedSeconds { get; init; } = 30;
 
-    /// <summary>Somebody who got off a broken bus is told of it up to here.</summary>
-    public double BusSeenFrom { get; init; } = 120;
-
-    /// <summary>The bus starts and stops this far from the middle of a village.</summary>
-    public double BusStop { get; init; } = 12;
     public double RideBackward { get; init; } = 2;
     public double RideGains { get; init; } = 7;
     public double RideBrakes { get; init; } = 14;
@@ -267,6 +293,10 @@ public sealed record GameBalance
     public double RoadHalfWidth { get; init; } = 4;
     public double TrailHalfWidth { get; init; } = 1.5;
     public double WorldHalfWidth { get; init; } = 300;
+    public double RiverHalfWidth { get; init; } = 7;
+
+    /// <summary>The middle of the river is this far from the middle of a village.</summary>
+    public double RiverFromVillage { get; init; } = 26;
     public double LampReach { get; init; } = 30;
     public double VillageLimit { get; init; } = 60;
 

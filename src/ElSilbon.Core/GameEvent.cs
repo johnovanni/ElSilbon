@@ -43,7 +43,7 @@ public sealed record HiddenChanged(bool IsHidden) : GameEvent
 /// <param name="Kept">Party points that were carried, and are safe now.</param>
 public sealed record VillageReached(Place Place, int Points = 0, int Kept = 0) : GameEvent
 {
-    public override string? Caption => $"{Place.Name}. You are safe among the lamps."
+    public override string? Caption => $"{Place.Name}. You are safe among the torches."
         + (Points > 0 ? $"\n+{Points} POINTS" + (Kept > 0 ? $", AND YOUR {Kept} PARTY POINTS ARE SAFE NOW" : "") : "");
 }
 
@@ -97,10 +97,26 @@ public sealed record DogsGrowl(int Dogs) : GameEvent
     public override bool HasPictureSign => true;
 }
 
-/// <summary>The player has come to where the jungle closes.</summary>
-public sealed record EdgeReached : GameEvent
+/// <summary>The player has come to where the jungle closes, or to the river.</summary>
+public sealed record EdgeReached(bool IsRiver = false) : GameEvent
 {
-    public override string? Caption => "The jungle is too thick to go on here.";
+    public override string? Caption => IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
+}
+
+/// <summary>Juan has drunk too much to stand still among the bushes.</summary>
+public sealed record Rustled : GameEvent
+{
+    public override string? Caption => "YOU SWAY, AND THE LEAVES RUSTLE! Stand still again.";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>Juan has run when he could hardly walk.</summary>
+public sealed record Stumbled : GameEvent
+{
+    public override string? Caption => "YOU STUMBLE AND FALL!";
+
+    public override bool HasPictureSign => true;
 }
 
 /// <summary>He has taken hold. The view fills with him.</summary>

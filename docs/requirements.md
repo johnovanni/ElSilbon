@@ -51,16 +51,16 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | MOV-1 | Walking is 4 m/s, or 2.5 in jungle. | 1 |
 | MOV-2 | Running is 7 m/s, or 5.5 in jungle. It lasts 15 seconds and takes 15 seconds of not running to recover. | 1 |
-| MOV-3 | With drunkenness over 60, running lasts only 10 seconds. | 3 |
+| MOV-3 | With drunkenness of 30 or more, running lasts only 10 seconds. From 50 he weaves when he walks, and from 70 he may stumble when he runs, and is down for 2 seconds. | 3 |
 | MOV-4 | On a road, steering gently helps to follow it when no turn key is held. | 1 |
 | MOV-5 | Horse: 10 m/s, or 6 in jungle. Free, in about half the villages, for one stretch. Then it goes home, and can be had there again. Nobody can hide on it. **[Owner]** | 3 |
 | MOV-6 | The horse turns its ears toward El Silbón within 250 m, and the screen says where. Within 60 m it goes no nearer to him, and says so. It throws the rider if he gets within 25 m, then runs to the next village and can be ridden again from there. | 3 |
-| MOV-7 | Motorcycle: 18 m/s, roads and trails only, 15 bolívares, in about a third of the villages, with fuel for about 2 km. **[Owner]** | 3 |
-| MOV-8 | The motorcycle's engine hides the whistle, notes, caption and danger band alike, and says "ENGINE TOO LOUD TO HEAR". The headlight shows El Silbón from 150 m. After standing still for 3 seconds the engine goes off and all signs are back. "HE IS REACHING FOR YOU!" is never hidden. | 3 |
-| MOV-9 | The motorcycle widens the distance at which El Silbón starts to hunt by half, but with drink it is never more than 270 m. While the engine runs, the quiet minute after a village passes twice as fast. | 3 |
-| MOV-10 | Bus: 14 m/s, road only, 8 bolívares, one village onward, every 60 night minutes, not on the last stretch. It may break down once, for 45 seconds; the screen counts them, also for somebody who got off. **[Owner]** | 3 |
-| MOV-11 | El Silbón can't catch the bus while it moves. | 3 |
-| MOV-12 | The player can get off a ride anywhere with E. A horse, a motorcycle with fuel, or a broken bus can be got on again where it stands. | 3 |
+| MOV-7 | Mule: 6.5 m/s, or 4 in jungle, 10 reales, in nearly half the villages, for two stretches. It throws nobody. **[Owner: instead of a motorcycle]** | 3 |
+| MOV-8 | Within 60 m of El Silbón a mule takes no step, and the screen says so. It walks on when he is 80 m away. Juan can always get off. | 3 |
+| MOV-9 | A river runs beside the whole way, on the side away from the road, past every village. Nobody crosses it on foot, and the screen says why. El Silbón never goes onto or over it. | 3 |
+| MOV-10 | River boat (*bongo*): 7 m/s, 8 reales, one village onward, every 60 night minutes, not on the last stretch. On about half the trips it runs onto a sandbank for 30 seconds; the screen counts them. **[Owner: instead of a bus]** | 3 |
+| MOV-11 | El Silbón can't reach anybody in the boat, moving or stuck. | 3 |
+| MOV-12 | The player can get off a ride anywhere with E. A horse or a mule waits there. The boat puts him ashore on the near bank and goes on without him. | 3 |
 | MOV-13 | Nobody, Juan or dog, walks through a house. At a slant he slides along the wall, and dogs go round. | 2 |
 
 ## SIL: El Silbón
@@ -112,7 +112,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | FIG-3 | Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds. | 2 |
 | FIG-4 | Bare hands: pushing his hand away costs him 1 grip and 1 courage. It only wins time. | 2 |
 | FIG-5 | Whip: each hand struck away in time costs him 7 grip and 10 courage. **[Owner]** | 2 |
-| FIG-6 | Cat-o'-nine-tails: 10 grip and 18 courage. Wears out after 8 strikes. Rare, found off the road. **[Owner]** | 2 |
+| FIG-6 | Garrocha, the long pole of the cattlemen: 10 grip and 18 courage in a fight, and in the open it reaches 8 m, where the whip reaches 5. It splinters after 8 blows. Rare, found beside the dark trail. **[Owner: instead of the cat-o'-nine-tails]** | 2 |
 | FIG-7 | Chili: grip −20, courage −3, and he is blind for 4 seconds: his hands are slow in a fight, and in the open he stands still. One use each, at most 5 carried. | 2 |
 | FIG-8 | Before he takes hold, the whip (Space) reaches 5 m and costs him 3 courage; it gives a hidden player away. Chili reaches 12 m and doesn't. | 2 |
 | FIG-9 | One press is one blow, however long the key is held. Keys pressed for walking just as he takes hold do nothing. | 2 |
@@ -122,7 +122,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | FIG-15 | A hand that stays dark is a trick and goes back by itself. The first is explained. | 2 |
 | FIG-16 | Each time he is driven off he comes back quicker: 7% on Normal, 5% on Easy, 10% on Hard. The screen says so. | 2 |
 | FIG-12 | ← or A, → or D, ↓ or S, ↑ or W, or a click in that direction from the middle. The wrong answer, or too late, and the attack comes through. An answer to nothing, or to a trick, costs 7 grip. Each is said in words. | 2 |
-| FIG-11 | One rescue: if the player has danced that night, musicians arrive the first time he would be captured. He keeps his points and loses whip, cat-o'-nine-tails and chili. | 4 |
+| FIG-11 | One rescue: if the player has danced that night, musicians arrive the first time he would be captured. He keeps his points and loses whip, garrocha and chili. | 4 |
 
 ## DOG: dogs
 
@@ -139,32 +139,38 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | DOG-12 | One message names all the dogs that are tired, or have stayed behind, or have rested. It doesn't come in the middle of a fight, and tells the player to stand still only when he is gone or far away. **[Owner, 2026-12-16]** | 2 |
 | DOG-8 | While a dog attacks him in the open he stands still, and the caption says "A DOG HOLDS HIM! RUN OR HIDE!" | 2 |
 | DOG-9 | Tureco, a rare black dog, never runs off and counts double. He tires like the others. | 2 |
-| DOG-10 | Dogs run beside a horse and ride on the bus, where tired ones rest. One fits on the motorcycle. The others wait at the next village. | 3 |
+| DOG-10 | Dogs run beside a horse or a mule, and sit in the boat with Juan, where tired ones rest. | 3 |
 
 ## VIL: villages
 
 | No. | Requirement | Stage |
 |---|---|---|
-| VIL-1 | The player can stop in villages to party and drink, safe from El Silbón. **[Owner]** | 3 |
+| VIL-1 | The player can stop in villages, safe from El Silbón, and dance, sing, eat, drink and shop. **[Owner]** | 3 |
 | VIL-2 | A village is a painted scene with large labeled choices. Each shows its cost in minutes and money, and why it can't be had. It opens with E, never by itself, except at the start. | 3 |
-| VIL-3 | The game opens in a full village that always sells a whip. The player has 40 bolívares and no weapon. | 3 |
-| VIL-4 | Drinks take 20 minutes and give 200, 250, 300, then 350 party points and +20 drunkenness. After four the village stops pouring. **[Owner]** | 3 |
-| VIL-5 | Dancing the joropo takes 40 minutes, once per village, for up to 300 party points, in a timing game played by eye: 12 arrows in threes, 25 points for each that is just in time (0.13 s) and 15 for each nearly so (0.3 s). | 3 |
-| VIL-6 | Food and coffee take 15 minutes and 2 bolívares, for −25 drunkenness. | 3 |
-| VIL-7 | The shop sells chili for 3, a whip for 15 and arepas for 2 bolívares. | 3 |
-| VIL-8 | Party points are carried, shown as "CARRYING 750". They are kept on reaching the next village's lamps or when the home door opens, and lost on capture or at dawn. | 3 |
-| VIL-9 | Before a drink, and every other choice, the screen shows the points to be carried, the drunkenness, the time and the money afterward. It always shows how long it is until dawn and about how long the way home takes on foot. | 3 |
-| VIL-10 | The fourth drink is a close call: the computer player gains little or nothing by always taking it. | 4 |
+| VIL-3 | The game opens in a full village that always sells a whip. The player has 40 reales and no weapon. | 3 |
+| VIL-4 | The host offers a cup on the first visit to every village, also in the first. Juan drinks it, eats first and then drinks it, or declines with a verse (VIL-11). If the verse fails, they laugh kindly and he gets the cup. **Drink never gives points.** **[Owner]** | 3 |
+| VIL-5 | Dancing the joropo takes 40 minutes, once per village, for up to 300 points, in a timing game played by eye: 12 arrows in threes, 25 points for each that is just in time (0.13 s) and 15 for each nearly so (0.3 s). | 3 |
+| VIL-6 | Food takes 15 minutes and 2 reales, once in each village. It makes nobody sober, but every cup there is half as strong afterward. | 3 |
+| VIL-7 | The shop sells chili for 3, a whip for 15 and arepas for 2 reales. | 3 |
+| VIL-8 | Points from dancing and verses are carried, shown as "CARRYING 750". They are kept on reaching the next village's lamps or when the home door opens, and lost on capture or at dawn. | 3 |
+| VIL-9 | Before every choice the screen shows the points to be carried, the drunkenness, the time and the money afterward. It always shows how long it is until dawn and about how long the way home takes on foot. | 3 |
+| VIL-10 | A cup in every village can be survived. Drinking on nearly always ends badly, as the legend warns. | 3 |
+| VIL-11 | Verses (*contrapunteo*): once per village, 25 minutes, three rounds, 100 points each. The singer sings two lines; the player chooses the two that rhyme and make sense. No time limit. All in Spanish with English beside it. | 3 |
+| VIL-12 | With drunkenness of 30 or more the wrong answers come nearer, and from 50 there is one more of them. The cup also comes round again after every dance and song. | 3 |
+| VIL-13 | At 85 the host pours no more, says so, and offers a hammock. An hour in it takes 10 points of drunkenness away. | 3 |
+| VIL-14 | The villagers are good hosts and proper company. Nobody but Juan is drunk. Everybody is an individual, dressed as `culture.md` documents. **[Owner]** | 3 |
 
 ## DRK: drunkenness
 
 | No. | Requirement | Stage |
 |---|---|---|
-| DRK-1 | Drunkenness runs from 0 to 100 and wears off 1 point every 5 seconds while traveling. | 3 |
+| DRK-1 | Drunkenness runs from 0 to 100. A cup is 20. It wears off by 10 in an hour of the night, and nothing but time helps. **[Owner: slowly]** | 3 |
 | DRK-2 | It sways the view slowly, by about 4 degrees at most. | 3 |
 | DRK-3 | It blurs the view **[Owner]**: 30–50 distant things soft, 50–70 the whole scene soft with halos, over 70 double vision. It changes gradually. | 3 |
 | DRK-4 | Captions, notes, danger band, bars, buttons, map, and El Silbón and his lit hands in a fight always stay sharp. | 3 |
-| DRK-5 | At 100 the player falls asleep: 90 minutes are lost and drunkenness returns to 50. | 3 |
+| DRK-5 | At 100 he passes out, and 90 minutes are lost. | 3 |
+| DRK-6 | El Silbón grows with it, evenly from 0 to 100: from 3.5 to 6 m tall, up to 15% faster, his attacks tighten his grip up to half as much again, and in a fight he fills more of the screen. Even so a horse always outruns him, and what must be answered stays as clear. **[Owner]** | 3 |
+| DRK-7 | From 50, everything in a village takes half again as long, and dance steps must be more exact. | 3 |
 
 ## ENC: encounters
 
@@ -181,8 +187,8 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-9 | The bridge: he waits at the far end. | 4 |
 | ENC-10 | Rainstorm: shorter view, soft lightning, quiet animals. | 4 |
 | ENC-11 | The first encounter is a gentle one and the last a hard one. | 4 |
-| ENC-12 | Chili bushes, lost dogs and the cat-o'-nine-tails can be found on the way. **[Owner: defenses found]** | 2 |
-| ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 bolívares. | 3 |
+| ENC-12 | Chili bushes, lost dogs and the garrocha can be found on the way. **[Owner: defenses found]** | 2 |
+| ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 reales. | 3 |
 | ENC-14 | *(Ended with stage 3.)* Until there were shops, Juan started with a whip and 3 arepas from a friend. A short night for the tests still begins so. | 2 |
 
 ## HOM: home
@@ -215,7 +221,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SND-4 | The howler calls in the last two hours before dawn, and the chachalaca only near dawn. | 4 |
 | SND-5 | Animals fall silent within 150 m of El Silbón, with the caption "The frogs have gone quiet." | 4 |
 | SND-6 | Villages have a simple original harp tune. | 4 |
-| SND-7 | Footsteps, hooves, engine, bus, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
+| SND-7 | Footsteps, hooves, the river, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
 | SND-8 | The whistle is soft even at its loudest. Loud, medium and faint are clearly different: each at least 6.5 decibels below the one before. Footsteps are softer than his faintest whistle. **[Owner, 2026-12-15]** | 1 |
 
 ## SEE: playing without hearing
@@ -236,7 +242,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | CTL-1 | Arrow keys or WASD move and turn. The mouse also turns. Shift runs. | 1 |
-| CTL-2 | E does the thing named on screen. Space strikes in the open; in a fight the four arrows, W A S D or a click answer him, and the mouse pointer is shown. 1 whip, 2 cat-o'-nine-tails, 3 chili. F sends the dogs. | 2 |
+| CTL-2 | E does the thing named on screen. Space strikes in the open; in a fight the four arrows, W A S D or a click answer him, and the mouse pointer is shown. 1 whip, 2 garrocha, 3 chili. F sends the dogs. | 2 |
 | CTL-3 | M opens and closes the map. Esc closes an open map; otherwise it pauses. | 1 |
 | CTL-4 | Screens: title, how to play, difficulty, play, map, pause, captured and home. | 1 |
 | CTL-5 | Screens: village, fight, settings, scores, and "About the legend and the art". | 4 |
@@ -289,8 +295,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 
 | No. | Requirement | Stage |
 |---|---|---|
-| EXT-1 | Bolas criollas, a Venezuelan bowling game: 30 minutes, once per village, one aimed throw, up to 15 bolívares. | 5 |
+| EXT-1 | Bolas criollas, a Venezuelan bowling game: 30 minutes, once per village, one aimed throw, up to 15 reales. | 5 |
 | EXT-2 | The fireball: a light like a lamp down a false trail. Q insults it and it flees (+100 points). | 5 |
-| EXT-3 | Fuel cans add 1 km to the motorcycle. | 5 |
 | EXT-4 | The jaguar's call: rare, at most once a game, never seen. | 5 |
 | EXT-5 | Shallow river fords. | 5 |

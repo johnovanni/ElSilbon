@@ -60,23 +60,22 @@ public static class Studio
             int view = v;
             await Save(host, $"horse-stand-{v}", RidePainter.HorseSize, c => RidePainter.Horse(c, false, view), 0.75f);
             await Save(host, $"horse-run-{v}", RidePainter.HorseSize, c => RidePainter.Horse(c, true, view), 0.75f);
-            await Save(host, $"motorcycle-{v}", RidePainter.MotorcycleSize, c => RidePainter.Motorcycle(c, view), 0.75f);
+            await Save(host, $"mule-stand-{v}", RidePainter.HorseSize, c => RidePainter.Mule(c, false, view), 0.75f);
+            await Save(host, $"mule-run-{v}", RidePainter.HorseSize, c => RidePainter.Mule(c, true, view), 0.75f);
+            await Save(host, $"boatman-{v}", RidePainter.BoatmanSize, c => RidePainter.Boatman(c, view), 0.75f);
         }
 
         await Save(host, "horse-neck", RidePainter.NeckSize, RidePainter.Neck);
         await Save(host, "horse-ear", RidePainter.EarSize, c => RidePainter.Ear(c, true));
         await Save(host, "horse-ear-back", RidePainter.EarSize, c => RidePainter.Ear(c, false));
-        await Save(host, "motorcycle-bars", RidePainter.BarsSize, RidePainter.Bars);
-        await Save(host, "bus-window", RidePainter.WindowSize, RidePainter.Window);
-        await Save(host, "bus-side", RidePainter.BusSideSize, RidePainter.BusSide);
-        await Save(host, "bus-front", RidePainter.BusEndSize, RidePainter.BusFront);
-        await Save(host, "bus-back", RidePainter.BusEndSize, RidePainter.BusBack);
+        await Save(host, "mule-neck", RidePainter.NeckSize, RidePainter.MuleNeck);
+        await Save(host, "mule-ear", RidePainter.EarSize, c => RidePainter.MuleEar(c, true));
+        await Save(host, "mule-ear-back", RidePainter.EarSize, c => RidePainter.MuleEar(c, false));
+        await Save(host, "boat-wood", RidePainter.WoodSize, RidePainter.Wood);
         await Save(host, "coins", PlantPainter.FlowerSize, RidePainter.Coins);
-        await Save(host, "party", PartyPainter.Size, PartyPainter.Paint);
-        // A sample for the owner. Nothing in the game shows it yet.
         await Save(host, "gathering", GatheringPainter.Size, GatheringPainter.Paint);
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
-        await Save(host, "cat-o-nine-tails", PlantPainter.FlowerSize, WeaponPainter.CatONineTails);
+        await Save(host, "garrocha", PlantPainter.FlowerSize, WeaponPainter.Garrocha);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);
         await Save(host, "silbon-bust", SilbonPainter.BustSize, SilbonPainter.Bust);
         await Save(host, "silbon-arm", SilbonPainter.BustSize, c => SilbonPainter.Arm(c, 1));

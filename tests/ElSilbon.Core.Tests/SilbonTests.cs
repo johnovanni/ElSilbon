@@ -240,7 +240,7 @@ public class SilbonTests
     [Fact]
     public void T_SIL_7_AppearsAheadButNeverInView()
     {
-        int appeared = 0;
+        int appeared = 0, tried = 0;
         foreach (World world in WorldGeneratorTests.Worlds(500))
         {
             var random = new SeededRandom(world.Seed);
@@ -248,7 +248,12 @@ public class SilbonTests
             double along = random.Range(60, 900);
             var b = GameBalance.For(Difficulty.Normal);
             Vec2 player = main.PointAt(along);
-            var him = new Silbon(player + Vec2.FromHeading(main.HeadingAt(along) + Math.PI) * 600, world, b, random);
+            Vec2 start = world.OnLand(player + Vec2.FromHeading(main.HeadingAt(along) + Math.PI) * 600);
+            // He never stands so near to a village.
+            if (world.Places.Any(p => p.Position.DistanceTo(start) < 91) || start.DistanceTo(player) < 560)
+                continue;
+            tried++;
+            var him = new Silbon(start, world, b, random);
             for (int i = 0; i < 25 * 60; i++)
             {
                 Vec2 before = him.Position;
@@ -263,7 +268,7 @@ public class SilbonTests
             }
         }
 
-        Assert.True(appeared > 450, $"Value: appeared {appeared} times");
+        Assert.True(tried > 250 && appeared > 0.9 * tried, $"Value: appeared {appeared} times of {tried}");
     }
 
     [Fact]

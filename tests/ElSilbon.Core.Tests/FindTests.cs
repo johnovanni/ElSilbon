@@ -13,13 +13,13 @@ public class FindTests
             World world = WorldGenerator.Create(seed, 2, B);
             (IReadOnlyList<Find> finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(world, B);
             Assert.Contains(finds, f => f.Kind == FindKind.Chili);
-            foreach (Find cat in finds.Where(f => f.Kind == FindKind.CatONineTails))
+            foreach (Find cat in finds.Where(f => f.Kind == FindKind.Garrocha))
             {
                 cats++;
                 Assert.True(world.Stretches.Min(s => s.Main.Nearest(cat.Position).Distance) > 15, $"Value: seed {seed}");
             }
 
-            Assert.True(finds.Count(f => f.Kind == FindKind.CatONineTails) <= 1);
+            Assert.True(finds.Count(f => f.Kind == FindKind.Garrocha) <= 1);
             // The first dog comes before the first fork, so nobody misses it. One more is in the village.
             Assert.Contains(dogs, d => world.Stretches[0].Main.Nearest(d.Position) is var n && n.Distance < 6 && n.Along is > 35 and < 110);
             Assert.Contains(dogs, d => d.Position.DistanceTo(world.Places[1].Position) < B.LampReach);
@@ -60,16 +60,16 @@ public class FindTests
     }
 
     [Fact]
-    public void T_ENC_3c_TheCatONineTails()
+    public void T_ENC_3c_TheGarrocha()
     {
         for (int i = 0; ; i++)
         {
             Game game = new(GameOptions.Short($"cat {i}", Difficulty.Normal, silbonOn: false));
-            if (game.Finds.FirstOrDefault(f => f.Kind == FindKind.CatONineTails) is not { } cat)
+            if (game.Finds.FirstOrDefault(f => f.Kind == FindKind.Garrocha) is not { } cat)
                 continue;
             Goer.Go(game, cat.Position);
             game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
-            Assert.Equal((8, DefenseKind.CatONineTails, true), (game.Belongings.CatStrikes, game.Belongings.InHand, cat.IsTaken));
+            Assert.Equal((8, DefenseKind.Garrocha, true), (game.Belongings.GarrochaStrikes, game.Belongings.InHand, cat.IsTaken));
             return;
         }
     }
@@ -96,6 +96,6 @@ public class FindTests
         for (int i = 0; i < 3; i++)
             game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
         Assert.Equal(before + find.Count, game.Belongings.Money);
-        Assert.Contains(game.TakeEvents(), e => e is Told t && t.What.Contains($"{find.Count} BOLÍVARES"));
+        Assert.Contains(game.TakeEvents(), e => e is Told t && t.What.Contains($"{find.Count} REALES"));
     }
 }

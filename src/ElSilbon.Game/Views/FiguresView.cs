@@ -16,16 +16,26 @@ public partial class FiguresView : Node3D
 
     private sealed record Card(MeshInstance3D Board, ShaderMaterial Paint, MeshInstance3D Light, MeshInstance3D Shadow);
 
-    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double dt)
+    /// <param name="boatHeading">Where the boat goes that Juan sits in, or null.</param>
+    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double dt, double? boatHeading = null)
     {
         _time += dt;
+        int aboard = 0;
         for (int i = 0; i < dogs.Count; i++)
         {
             DogShown dog = dogs[i];
+            // In the boat each has its place before Juan, and looks out over the water.
+            if (dog.State == DogState.Riding)
+            {
+                Vec2 ahead = Vec2.FromHeading(boatHeading ?? dog.Heading), right = new(ahead.Y, -ahead.X);
+                dog = dog with { Position = player + ahead * (1.9 + 0.55 * aboard) + right * (aboard % 2 == 0 ? 0.34 : -0.34), Heading = (boatHeading ?? dog.Heading) + (aboard % 2 == 0 ? 0.7 : -0.7) };
+                aboard++;
+            }
+
             if (_dogs.Count <= i)
                 _dogs.Add(Make(DogPictureHeight, DogPainter.Size));
             Card card = _dogs[i];
-            card.Board.Visible = dog.State is not (DogState.Away or DogState.Riding or DogState.WaitsAhead);
+            card.Board.Visible = dog.State != DogState.Away;
             if (!card.Board.Visible)
                 continue;
             DogPose pose = dog.State == DogState.Lost ? DogPose.Sit
@@ -37,7 +47,7 @@ public partial class FiguresView : Node3D
             (string picture, bool mirrored) = DogPainter.Seen(dog.Look, pose, Vec2.WrapAngle(looks - player.HeadingTo(dog.Position)));
             card.Paint.SetShaderParameter("picture", Picture(picture));
             card.Paint.SetShaderParameter("mirror", mirrored ? -1f : 1f);
-            double hop = dog.Speed > 0.6 ? 0.09 * Math.Abs(Math.Sin(_time * 9 + i)) : dog.IsBiting ? 0.12 * Math.Abs(Math.Sin(_time * 6 + i)) : 0;
+            double hop = dog.State == DogState.Riding ? 0.2 : dog.Speed > 0.6 ? 0.09 * Math.Abs(Math.Sin(_time * 9 + i)) : dog.IsBiting ? 0.12 * Math.Abs(Math.Sin(_time * 6 + i)) : 0;
             card.Board.Position = Space.ToGodot(dog.Position, hop);
             card.Light.Visible = dog.State is DogState.Lost or DogState.LeftBehind;
             card.Shadow.Position = new Vector3(0, 0.05f - (float)hop, 0);
@@ -48,7 +58,7 @@ public partial class FiguresView : Node3D
             if (_finds.Count <= i)
             {
                 _finds.Add(Make(FindHeight, PlantPainter.FlowerSize));
-                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Kind switch { FindKind.Chili => "chili", FindKind.Coins => "coins", _ => "cat-o-nine-tails" }));
+                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Kind switch { FindKind.Chili => "chili", FindKind.Coins => "coins", _ => "garrocha" }));
                 _finds[i].Board.Position = Space.ToGodot(finds[i].Position, 0);
             }
 

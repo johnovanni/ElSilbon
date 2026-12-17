@@ -14,11 +14,12 @@ public partial class NightView : Node
     private readonly World _world;
     private readonly SilbonView _silbon = new();
     private readonly FiguresView _figures = new();
-    private readonly RidesView _rides = new();
+    private readonly RidesView _rides;
     private double _sinceLooked = 99;
     private double _view = 250;
     private double _walked;
     private double _swaying;
+    private float _down;
     private Vec2? _last;
     private Vec2 _lookedFrom;
     private double _lookedAsFar;
@@ -26,7 +27,7 @@ public partial class NightView : Node
     private Task<float[][]>? _arranging;
     private float _color = 1;
 
-    public NightView(World world, JungleGenerator jungle) => (_world, _cards) = (world, new PlantCards(jungle, world));
+    public NightView(World world, JungleGenerator jungle) => (_world, _cards, _rides) = (world, new PlantCards(jungle, world), new RidesView(world));
 
     public SceneView Scene { get; } = new();
 
@@ -40,6 +41,8 @@ public partial class NightView : Node
             Scene.Ground.AddRoad(stretch.Main.Points, b.RoadHalfWidth, 1.1f, 0.03f);
         }
 
+        if (_world.River is { } river)
+            Scene.Ground.AddRiver(river.Points, b.RiverHalfWidth);
         Scene.AddChild(new PlacesView { World = _world });
         Scene.AddChild(_figures);
         Scene.AddChild(_rides);
@@ -60,17 +63,19 @@ public partial class NightView : Node
         (double eyes, double dip) = now.Riding?.Kind switch
         {
             RideKind.Horse => (2.35, 0.07 * Math.Abs(Math.Sin(_walked * Math.PI / 2.6))),
-            RideKind.Motorcycle => (1.4, 0.006 * Math.Sin(_walked * 2)),
-            RideKind.Bus => (2.1, 0.015 * Math.Sin(_walked * 0.4)),
+            RideKind.Mule => (2.15, 0.05 * Math.Abs(Math.Sin(_walked * Math.PI / 2.2))),
+            RideKind.Boat => (1.3, 0.02 * Math.Sin(_swaying * 1.1)),
             _ => (1.65, 0.03 * Math.Abs(Math.Sin(_walked * Math.PI / 1.6))),
         };
+        // Down on the ground it is dark and near, and then Juan gets up.
+        _down = settled ? now.IsDown ? 1 : 0 : Mathf.MoveToward(_down, now.IsDown ? 1 : 0, (float)dt * (now.IsDown ? 4 : 1.6f));
+        eyes -= 1.2 * _down;
         Scene.LookFrom(now.Player, now.Heading, eyes - dip, now.Lift, Haze.Sway(now.Drunk, settled ? 1.6 : _swaying));
         Scene.SetHaze(Haze.Of(now.Drunk));
-        SceneView.SetHeadlight(now.Riding?.Kind == RideKind.Motorcycle);
         // While he holds Juan he is drawn larger than life, over the scene.
-        _silbon.ShowAt(now.Fight is null ? now.Silbon : null);
-        _figures.Show(now.Dogs, now.Finds, now.Player, dt);
-        _rides.Show(now.Rides, now.Player, now.ViewDistance, dt);
+        _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight);
+        _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
+        _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);

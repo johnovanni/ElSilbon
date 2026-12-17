@@ -1,6 +1,8 @@
 shader_type spatial;
 // He faces the player always, leans slowly from side to side, and stays black until he is almost out of sight.
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled, depth_draw_always;
+// How many times as tall as usual he is.
+uniform float grown = 1.0;
 uniform sampler2D picture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 global uniform vec3 haze : source_color;
 global uniform float view_distance;
@@ -13,7 +15,7 @@ void vertex() {
 	far = length(to_eye);
 	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to_eye));
 	float lean = sin(TIME * 1.1) * 0.05 * (1.0 - UV.y);
-	vec3 at = foot + right * (VERTEX.x + lean) + vec3(0.0, VERTEX.y, 0.0);
+	vec3 at = foot + (right * (VERTEX.x + lean) + vec3(0.0, VERTEX.y, 0.0)) * grown;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at, 1.0);
 }
 

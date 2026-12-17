@@ -1,13 +1,21 @@
 namespace ElSilbon.Core;
 
-public enum VillageChoice { Drink, Dance, Eat, Chili, Whip, Arepa, Walk, RideOn, Horse, Motorcycle, Bus }
+public enum VillageChoice { Dance, Verses, Cup, Hammock, Eat, Chili, Whip, Arepa, Walk, RideOn, Horse, Mule, Boat }
 
 /// <summary>What has happened in one village. It is remembered when Juan comes back.</summary>
 public sealed class VillagePast
 {
-    public int Drinks { get; internal set; }
+    /// <summary>The host has offered the first cup.</summary>
+    public bool WasWelcomed { get; internal set; }
+
+    public int Cups { get; internal set; }
 
     public bool HasDanced { get; internal set; }
+
+    public bool HasSung { get; internal set; }
+
+    /// <summary>Juan has eaten here, and a cup is only half as strong.</summary>
+    public bool HasEaten { get; internal set; }
 }
 
 /// <summary>One thing to do in a village: what it costs, what it gives, and why it can't be had.</summary>
@@ -23,16 +31,19 @@ public abstract class VillageActivity(VillageStop at)
 
     public abstract string Name { get; }
 
-    /// <summary>Minutes of the night.</summary>
-    public virtual int Minutes => 0;
+    /// <summary>Minutes of the night for somebody who is sober.</summary>
+    protected virtual int SoberMinutes => 0;
 
-    /// <summary>Bolívares.</summary>
+    /// <summary>Minutes of the night. A drunk man takes longer for everything.</summary>
+    public virtual int Minutes => (int)Math.Round(SoberMinutes * Game.Drink.TimeFactor, MidpointRounding.AwayFromZero);
+
+    /// <summary>Reales.</summary>
     public virtual int Price => 0;
 
     /// <summary>What it is good for, in a few words.</summary>
     public abstract string Gives { get; }
 
-    /// <summary>Party points it gives, or can give.</summary>
+    /// <summary>Points for taking part that it can give.</summary>
     public virtual int Points => 0;
 
     /// <summary>How much drunker it makes Juan.</summary>
@@ -41,42 +52,15 @@ public abstract class VillageActivity(VillageStop at)
     /// <summary>What stands in the way, apart from money. Null if nothing does.</summary>
     protected virtual string? Obstacle => null;
 
+    /// <summary>Nobody helps a man into the saddle who can't stand.</summary>
+    protected string? TooDrunk => Game.Drink.MayFall ? "TOO DRUNK TO RIDE. SLEEP FIRST" : null;
+
     /// <summary>Why it can't be had now, or null.</summary>
-    public string? WhyNot => Obstacle ?? (Price > Game.Belongings.Money ? $"YOU HAVE ONLY {Game.Belongings.Money} BOLÍVARES" : null);
+    public string? WhyNot => Obstacle ?? (Price > Game.Belongings.Money ? $"YOU HAVE ONLY {Game.Belongings.Money} REALES" : null);
 
     /// <summary>It is paid for, and its time has passed.</summary>
     /// <returns>What to say.</returns>
     internal abstract string Do();
-}
-
-public sealed class Drink(VillageStop at) : VillageActivity(at)
-{
-    public override VillageChoice Kind => VillageChoice.Drink;
-
-    public override string Name => "ONE MORE DRINK";
-
-    public override int Minutes => Balance.DrinkMinutes;
-
-    public override int Points => At.Past.Drinks < Balance.DrinkPoints.Count ? Balance.DrinkPoints[At.Past.Drinks] : 0;
-
-    public override double Drunk => Balance.DrinkStrength;
-
-    public override string Gives => $"+{Points} party points";
-
-    protected override string? Obstacle => At.Past.Drinks >= Balance.DrinkPoints.Count ? "THEY POUR NO MORE FOR YOU HERE" : null;
-
-    internal override string Do()
-    {
-        int points = Points;
-        At.Past.Drinks++;
-        Game.Score.Carry(points);
-        Game.Drink.Add(Drunk);
-        if (!Game.Drink.IsAsleep)
-            return $"¡SALUD! (Cheers!)  +{points} POINTS TO CARRY";
-        Game.Drink.Wake();
-        Game.PassInVillage(Balance.SleepMinutes);
-        return $"+{points} POINTS, AND YOU FALL ASLEEP. YOU WAKE AT {Game.Clock.Text}";
-    }
 }
 
 public sealed class DanceJoropo(VillageStop at) : VillageActivity(at)
@@ -85,11 +69,11 @@ public sealed class DanceJoropo(VillageStop at) : VillageActivity(at)
 
     public override string Name => "DANCE THE JOROPO";
 
-    public override int Minutes => Balance.DanceMinutes;
+    protected override int SoberMinutes => Balance.DanceMinutes;
 
     public override int Points => Balance.DancePoints * Balance.DanceSteps;
 
-    public override string Gives => $"up to +{Points} party points";
+    public override string Gives => $"up to +{Points} points";
 
     protected override string? Obstacle => At.Past.HasDanced ? "YOU HAVE DANCED HERE ALREADY" : null;
 
@@ -101,26 +85,80 @@ public sealed class DanceJoropo(VillageStop at) : VillageActivity(at)
     }
 }
 
+public sealed class SingVerses(VillageStop at) : VillageActivity(at)
+{
+    public override VillageChoice Kind => VillageChoice.Verses;
+
+    public override string Name => "ANSWER THE SINGER'S VERSES";
+
+    protected override int SoberMinutes => Balance.VerseMinutes;
+
+    public override int Points => Balance.VersePoints * Balance.VerseRounds;
+
+    public override string Gives => $"up to +{Points} points";
+
+    protected override string? Obstacle => At.Past.HasSung ? "THE SINGER HAS HEARD YOU ALREADY" : null;
+
+    internal override string Do()
+    {
+        At.Past.HasSung = true;
+        At.StartVerses(false);
+        return "";
+    }
+}
+
+/// <summary>It gives nothing. That is the point of the story.</summary>
+public sealed class AnotherCup(VillageStop at) : VillageActivity(at)
+{
+    public override VillageChoice Kind => VillageChoice.Cup;
+
+    public override string Name => At.Past.Cups == 0 ? "ASK FOR A CUP" : "ONE MORE CUP";
+
+    protected override int SoberMinutes => Balance.CupMinutes;
+
+    public override double Drunk => Balance.CupStrength * (At.Past.HasEaten ? Balance.FedCupFactor : 1);
+
+    public override string Gives => "strong spirits, and nothing else";
+
+    protected override string? Obstacle => Game.Drink.IsTooMuch ? "\"ENOUGH, JUAN.\" THERE IS A HAMMOCK" : null;
+
+    internal override string Do() => At.DrinkCup();
+}
+
+public sealed class RestInHammock(VillageStop at) : VillageActivity(at)
+{
+    public override VillageChoice Kind => VillageChoice.Hammock;
+
+    public override string Name => "SLEEP IN A HAMMOCK";
+
+    // Nobody sleeps slowly.
+    public override int Minutes => Balance.HammockMinutes;
+
+    public override string Gives => $"only time makes you sober: -{Balance.HammockMinutes / Balance.MinutesPerDrunkPoint:0}";
+
+    protected override string? Obstacle => Game.Drink.Level <= 0 ? "YOU ARE SOBER AND AWAKE" : null;
+
+    internal override string Do() => Game.Drink.Level <= 0 ? "YOU WAKE WITH A CLEAR HEAD" : $"YOU WAKE AT {Game.Clock.Text}, A LITTLE CLEARER";
+}
+
 public sealed class Eat(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Eat;
 
-    public override string Name => "EAT, AND DRINK COFFEE";
+    public override string Name => "EAT WITH THE FAMILY";
 
-    public override int Minutes => Balance.EatMinutes;
+    protected override int SoberMinutes => Balance.EatMinutes;
 
     public override int Price => Balance.EatPrice;
 
-    public override double Drunk => -Balance.EatSobers;
+    public override string Gives => "a cup is only half as strong here";
 
-    public override string Gives => "makes you less drunk";
-
-    protected override string? Obstacle => Game.Drink.Level <= 0 ? "YOU ARE SOBER" : null;
+    protected override string? Obstacle => At.Past.HasEaten ? "YOU HAVE EATEN HERE" : null;
 
     internal override string Do()
     {
-        Game.Drink.Add(Drunk);
-        return "HOT COFFEE AND A CORN CAKE. YOUR HEAD IS CLEARER";
+        At.Past.HasEaten = true;
+        return "CORN BREAD, CHEESE AND COFFEE. A CUP IS HALF AS STRONG NOW";
     }
 }
 
@@ -200,11 +238,11 @@ public sealed class RideOn(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.RideOn;
 
-    public override string Name => Game.Rides.Current is Horse ? "RIDE ON, BY HORSE" : "RIDE ON, BY MOTORCYCLE";
+    public override string Name => Game.Rides.Current is Horse ? "RIDE ON, BY HORSE" : "RIDE ON, BY MULE";
 
-    public override string Gives => Game.Rides.Current is Motorcycle motorcycle ? FormattableString.Invariant($"fuel for {motorcycle.Fuel / 1000:0.0} km") : "it is still yours";
+    public override string Gives => "it is still with you";
 
-    protected override string? Obstacle => Game.Rides.Current is null ? "YOU CAME ON FOOT" : null;
+    protected override string? Obstacle => Game.Rides.Current is null ? "YOU CAME ON FOOT" : TooDrunk;
 
     internal override string Do()
     {
@@ -217,11 +255,11 @@ public sealed class TakeHorse(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Horse;
 
-    public override string Name => "HORSE";
+    public override string Name => "A NEIGHBOR'S HORSE";
 
-    public override string Gives => "fast. Feels him coming. One stretch";
+    public override string Gives => "fastest. It feels him coming. One stretch";
 
-    protected override string? Obstacle => Game.Rides.HorseAt(At.Index) is null ? "NO HORSE HERE" : null;
+    protected override string? Obstacle => Game.Rides.HorseAt(At.Index) is null ? "NO HORSE TO SPARE HERE" : TooDrunk;
 
     internal override string Do()
     {
@@ -233,47 +271,49 @@ public sealed class TakeHorse(VillageStop at) : VillageActivity(at)
     }
 }
 
-public sealed class RentMotorcycle(VillageStop at) : VillageActivity(at)
+public sealed class HireMule(VillageStop at) : VillageActivity(at)
 {
-    public override VillageChoice Kind => VillageChoice.Motorcycle;
+    public override VillageChoice Kind => VillageChoice.Mule;
 
-    public override string Name => "MOTORCYCLE";
+    public override string Name => "MULE";
 
-    public override int Price => Balance.MotorcyclePrice;
+    public override int Price => Balance.MulePrice;
 
-    public override string Gives => FormattableString.Invariant($"fastest, {Balance.FuelMeters / 1000:0} km. Too loud to hear him");
+    public override string Gives => "steady, for two stretches. Won't move near him";
 
-    protected override string? Obstacle => Game.Rides.MotorcycleAt(At.Index) is null ? "NO MOTORCYCLE HERE" : null;
+    protected override string? Obstacle => Game.Rides.MuleAt(At.Index) is null ? "NO MULE TO HIRE HERE" : TooDrunk;
 
     internal override string Do()
     {
-        Motorcycle motorcycle = Game.Rides.MotorcycleAt(At.Index)!;
+        Mule mule = Game.Rides.MuleAt(At.Index)!;
         Game.GetOff();
-        Game.GetOn(motorcycle);
+        Game.GetOn(mule);
         At.Leave();
         return "";
     }
 }
 
-public sealed class TakeBus(VillageStop at) : VillageActivity(at)
+public sealed class TakeBoat(VillageStop at) : VillageActivity(at)
 {
-    public override VillageChoice Kind => VillageChoice.Bus;
+    public override VillageChoice Kind => VillageChoice.Boat;
 
-    public override string Name => At.IsLastStretch ? "BUS" : $"BUS TO {At.Next.Name.ToUpperInvariant()}";
+    public override string Name => At.IsLastStretch ? "RIVER BOAT" : $"BOAT TO {At.Next.Name.ToUpperInvariant()}";
 
-    public override int Price => Balance.BusPrice;
+    public override int Price => Balance.BoatPrice;
 
-    public override int Minutes => At.IsLastStretch ? 0 : Game.Rides.MinutesToBus(At.Index, Game.Clock.Minutes);
+    // The boat doesn't wait for a drunk, and doesn't wait longer because of him.
+    public override int Minutes => At.IsLastStretch ? 0 : Game.Rides.MinutesToBoat(At.Index, Game.Clock.Minutes);
 
-    public override string Gives => $"leaves at {GameClock.TextAt(Game.Clock.Minutes + Minutes)}. He can't stop it";
+    public override string Gives => $"leaves at {GameClock.TextAt(Game.Clock.Minutes + Minutes)}. He can't reach you there";
 
-    protected override string? Obstacle => At.IsLastStretch ? "NO BUS GOES FARTHER THAN THIS"
-        : Minutes >= Game.Clock.MinutesLeft ? "NO MORE BUSES TONIGHT" : null;
+    protected override string? Obstacle => At.IsLastStretch ? "NO BOAT GOES FARTHER TONIGHT"
+        : Game.Drink.MayFall ? "TOO DRUNK FOR THE BOAT. SLEEP FIRST"
+        : Minutes >= Game.Clock.MinutesLeft ? "NO MORE BOATS TONIGHT" : null;
 
     internal override string Do()
     {
         Game.GetOff();
-        Game.GetOn(Game.Rides.BusFrom(At.Index));
+        Game.GetOn(Game.Rides.BoatFrom(At.Index));
         At.Leave();
         return "";
     }

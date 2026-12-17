@@ -21,14 +21,16 @@ public sealed record DogShown(string Name, int Look, DogState State, Vec2 Positi
         new(dog.Name, dog.Look, dog.State, dog.Position, dog.Heading, dog.Speed, dog.IsTired, dog.IsBiting, dog.IsPointing) { Rested = dog.Rested, IsFallingBehind = dog.IsFallingBehind };
 }
 
-/// <summary>One horse, motorcycle or bus, as it is now.</summary>
+/// <summary>One horse, mule or boat, as it is now.</summary>
 public sealed record RideShown(RideKind Kind, Vec2 Position, double Heading, double Speed = 0, bool IsThere = true);
 
 /// <summary>What Juan rides, as he sees it from the saddle or the seat.</summary>
 /// <param name="Ears">Where the horse's ears point, if it feels him: how far from straight ahead, to the right, in radians.</param>
-/// <param name="MetersLeft">Of fuel, or to the bus's last stop.</param>
-/// <param name="BrokenFor">Seconds until the bus goes on.</param>
-public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears = null, double MetersLeft = 0, double BrokenFor = 0, string Where = "", bool IsAfraid = false, bool IsEngineOff = false);
+/// <param name="MetersLeft">To where the boat lands.</param>
+/// <param name="StuckFor">Seconds until the boat is free.</param>
+/// <param name="IsAfraid">He is so near that the animal goes no nearer, or not at all.</param>
+/// <param name="Turned">How far Juan's head is turned from where the boat goes, to the right, in radians.</param>
+public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears = null, double MetersLeft = 0, double StuckFor = 0, string Where = "", bool IsAfraid = false, double Turned = 0);
 
 /// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
@@ -59,14 +61,14 @@ public sealed record Shown(
     /// <summary>Null when he is on foot.</summary>
     public RidingShown? Riding { get; init; }
 
-    /// <summary>Seconds until the broken bus goes on that Juan has got off. Null if there is none.</summary>
-    public double? BusLeavesIn { get; init; }
-
-    /// <summary>The dogs that went on ahead are at home, for no village comes any more.</summary>
-    public bool IsLastStretch { get; init; }
-
     /// <summary>How drunk Juan is, from 0 to 100.</summary>
     public double Drunk { get; init; }
+
+    /// <summary>How tall he is, or seems, to somebody as drunk as that.</summary>
+    public double HisHeight => SilbonView.Tall * (1 + (Core.GameBalance.For(Difficulty.Normal) is var b ? b.HisHeightMost / b.HisHeight - 1 : 0) * Drunk / Drunkenness.Most);
+
+    /// <summary>Juan has stumbled, and lies on the ground.</summary>
+    public bool IsDown { get; init; }
 
     /// <summary>Points that are his, and party points that are still at risk.</summary>
     public (int Safe, int Carried) Points { get; init; }
@@ -108,12 +110,11 @@ public sealed record Shown(
         {
             Horse horse => new(RideKind.Horse, horse.Speed, game.HorseEars is null ? null : Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading),
                 IsAfraid: game.Silbon.Position.DistanceTo(game.Player.Position) < game.Balance.HorseShiesDistance && game.HorseEars is not null),
-            Motorcycle motorcycle => new(RideKind.Motorcycle, motorcycle.Speed, MetersLeft: motorcycle.Fuel, IsEngineOff: !game.IsEngineRunning),
-            Bus bus => new(RideKind.Bus, bus.Speed, MetersLeft: bus.MetersLeft, BrokenFor: bus.BrokenFor, Where: game.World.Places[bus.Stretch.Index + 1].Name.ToUpperInvariant()),
+            Mule mule => new(RideKind.Mule, mule.Speed, IsAfraid: game.IsMuleStanding),
+            Boat boat => new(RideKind.Boat, boat.Speed, MetersLeft: boat.MetersLeft, StuckFor: boat.StuckFor, Where: game.World.Places[boat.Stretch + 1].Name.ToUpperInvariant(), Turned: Vec2.WrapAngle(game.Player.Heading - boat.Heading)),
             _ => null,
         },
-        BusLeavesIn = game.Rides.LeftBus?.BrokenFor,
-        IsLastStretch = game.World.NearestWay(game.Player.Position).Stretch.Index == game.World.Stretches.Count - 1,
+        IsDown = game.Player.IsDown,
         Drunk = game.Drink.Level,
         Points = (game.Score.Total, game.Score.Carried),
     };

@@ -21,10 +21,10 @@ public partial class BelongingsView : PanelContainer
     public void Show(Belongings have)
     {
         Put(0, true, have.HasWhip ? "1   WHIP" : "     NO WHIP", have.InHand == DefenseKind.Whip);
-        Put(1, have.CatStrikes > 0, $"2   NINE TAILS: {have.CatStrikes}", have.InHand == DefenseKind.CatONineTails);
+        Put(1, have.GarrochaStrikes > 0, $"2   GARROCHA (POLE): {have.GarrochaStrikes}", have.InHand == DefenseKind.Garrocha);
         Put(2, true, $"3   CHILI: {have.Chili}", false);
         Put(3, true, $"     AREPAS: {have.Arepas}", false);
-        Put(4, true, $"     BOLÍVARES: {have.Money}", false);
+        Put(4, true, $"     REALES: {have.Money}", false);
     }
 
     private void Put(int line, bool there, string words, bool inHand)
@@ -66,8 +66,7 @@ public partial class DogsView : PanelContainer
                 { State: DogState.Following, IsFallingBehind: true } => ("TIRED! DON'T RUN", Style.Warm),
                 { State: DogState.Following, Rested: > 0.02 } dog => ($"RESTED {dog.Rested * 100:0}%", Style.Pale),
                 { State: DogState.Following } => ("TIRED", Style.Pale),
-                { State: DogState.Riding } dog => (dog.IsTired ? $"RIDES, RESTED {dog.Rested * 100:0}%" : "RIDES WITH YOU", Style.Green),
-                { State: DogState.WaitsAhead } => (now.IsLastStretch ? "WENT ON HOME" : "WAITS IN NEXT VILLAGE", Style.Pale),
+                { State: DogState.Riding } dog => (dog.IsTired ? $"IN THE BOAT, RESTED {dog.Rested * 100:0}%" : "IN THE BOAT", Style.Green),
                 { State: DogState.LeftBehind } => ("LEFT BEHIND", Style.Warm),
                 _ => ("RAN OFF", Style.Warm),
             };

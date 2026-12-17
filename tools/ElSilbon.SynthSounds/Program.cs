@@ -17,7 +17,7 @@ for (int i = 1; i <= 4; i++)
 }
 
 Save("whip", Crack(new SeededRandom(60), 0.28, 1));
-Save("nine-tails", Crack(new SeededRandom(61), 0.4, 9));
+Save("garrocha", Knock(new SeededRandom(61)));
 Save("chili", Puff(new SeededRandom(62)));
 Save("struggle", Step(new SeededRandom(63), 0.3, 0.6, 0.4));
 Save("bark-1", Bark(new SeededRandom(64), 310));
@@ -26,8 +26,7 @@ Save("growl", Growl(new SeededRandom(66)));
 Save("bone", Bone(new SeededRandom(67)));
 Save("hoof-1", Step(new SeededRandom(68), 0.2, 0.12, 0.34));
 Save("hoof-2", Step(new SeededRandom(69), 0.2, 0.2, 0.28));
-Save("motorcycle", Engine(new SeededRandom(70), 26, 0.014, 95));
-Save("bus", Engine(new SeededRandom(71), 18, 0.03, 62));
+Save("river", River(new SeededRandom(70)));
 Save("coin", Chime(0.35, 2100, 3150));
 Save("glass", Chime(0.4, 1250, 2080));
 Save("stamp", Step(new SeededRandom(72), 0.16, 0.05, 0.45));
@@ -100,23 +99,30 @@ static double[] Growl(SeededRandom random)
     return Level(sound, 0.4);
 }
 
-// One second of an engine, made to go round and round: so many strokes a second, each a short thump. The end of the last runs into the first.
-static double[] Engine(SeededRandom random, int strokes, double fades, double pitch)
+// Water along a wooden boat: soft noise that rises and falls, and small laps. Its end goes over into its beginning.
+static double[] River(SeededRandom random)
 {
-    var sound = new double[Rate];
-    for (int k = 0; k < strokes; k++)
+    const double seconds = 6, over = 0.8;
+    int length = (int)(seconds * Rate), extra = (int)(over * Rate);
+    var raw = new double[length + extra];
+    double low = 0, lower = 0;
+    for (int i = 0; i < raw.Length; i++)
     {
-        double strength = k % 2 == 0 ? 1 : 0.72, low = 0;
-        int from = k * Rate / strokes;
-        for (int i = 0; i < Rate / 6; i++)
-        {
-            double t = i / (double)Rate;
-            low += 0.09 * (random.Range(-1, 1) - low);
-            sound[(from + i) % Rate] += strength * Math.Min(1, t / 0.002) * Math.Exp(-t / fades) * (Math.Sin(2 * Math.PI * pitch * t) + 2.2 * low);
-        }
+        double t = i / (double)Rate;
+        low += 0.09 * (random.Range(-1, 1) - low);
+        lower += 0.012 * (low - lower);
+        double lap = Math.Pow(Math.Max(0, Math.Sin(2 * Math.PI * t * 0.5)), 6) + 0.6 * Math.Pow(Math.Max(0, Math.Sin(2 * Math.PI * t / 3 + 1)), 8);
+        raw[i] = (low - lower) * (0.5 + 1.1 * lap);
     }
 
-    return Level(sound, 0.4);
+    var sound = new double[length];
+    for (int i = 0; i < length; i++)
+    {
+        double into = Math.Min(1, i / (double)extra);
+        sound[i] = raw[i] * Math.Sqrt(into) + (i < extra ? raw[length + i] * Math.Sqrt(1 - into) : 0);
+    }
+
+    return Level(sound, 0.35);
 }
 
 // Two clear tones that fade.
@@ -130,6 +136,21 @@ static double[] Chime(double seconds, double low, double high)
     }
 
     return Level(sound, 0.3);
+}
+
+// A hard pole on something that gives: wood first, and then a thud.
+static double[] Knock(SeededRandom random)
+{
+    var sound = new double[(int)(0.28 * Rate)];
+    double low = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        low += 0.05 * (random.Range(-1, 1) - low);
+        sound[i] = (Math.Sin(2 * Math.PI * 410 * t) * Math.Exp(-t / 0.022) + 5 * low * Math.Exp(-t / 0.06)) * Math.Min(1, t / 0.001) * Math.Min(1, (0.28 - t) / 0.03);
+    }
+
+    return Level(sound, 0.5);
 }
 
 // A dry knock.

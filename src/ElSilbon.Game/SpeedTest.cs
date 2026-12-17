@@ -33,7 +33,7 @@ public partial class SpeedTest : Node
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         if (int.TryParse(System.Environment.GetEnvironmentVariable("ELSILBON_LINES"), out int lines))
             SceneView.MostLines = lines;
-        // Set ELSILBON_SCENE to "fight-cat" to measure the fight with three dogs, or to "ride-motorcycle" for the fastest ride.
+        // Set ELSILBON_SCENE to "fight-cat" to measure the fight with three dogs, or to "ride-horse" for the fastest ride.
         // Far things soft, everything soft and double, or clear.
         _moment = Samples.Make(System.Environment.GetEnvironmentVariable("ELSILBON_SCENE") ?? "whistle-faint")! with { Drunk = Options.Blur switch { 1 => 49, 2 => 90, _ => 0 } };
         _road = _moment.World.Stretches[0].Main;

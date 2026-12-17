@@ -5,7 +5,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
 {
     private readonly Dictionary<DefenseKind, Defense> _ways = new Defense[]
     {
-        new Struggle(balance), new Whip(balance), new CatONineTails(balance), new Chili(balance),
+        new Struggle(balance), new Whip(balance), new Garrocha(balance), new Chili(balance),
     }.ToDictionary(d => d.Kind);
 
     private double _busy;
@@ -21,8 +21,8 @@ public sealed class Defending(Belongings have, GameBalance balance)
         var events = new List<GameEvent>();
         if (pressed.HasFlag(PlayerActions.Whip) && !have.TakeInHand(DefenseKind.Whip))
             events.Add(new Refused("YOU HAVE NO WHIP"));
-        if (pressed.HasFlag(PlayerActions.CatONineTails) && !have.TakeInHand(DefenseKind.CatONineTails))
-            events.Add(new Refused("YOU HAVE NO CAT-O'-NINE-TAILS"));
+        if (pressed.HasFlag(PlayerActions.Garrocha) && !have.TakeInHand(DefenseKind.Garrocha))
+            events.Add(new Refused("YOU HAVE NO GARROCHA"));
         if (fight is not null)
             AnswerHim(pressed, him, fight, events);
         if (pressed.HasFlag(PlayerActions.Chili) && IsReady)
@@ -97,7 +97,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
     private static string Name(DefenseKind kind) => kind switch
     {
         DefenseKind.Whip => "THE WHIP",
-        DefenseKind.CatONineTails => "THE CAT-O'-NINE-TAILS",
+        DefenseKind.Garrocha => "THE GARROCHA",
         DefenseKind.Chili => "CHILI",
         _ => "STRUGGLING",
     };

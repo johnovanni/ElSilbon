@@ -1,7 +1,7 @@
 namespace ElSilbon.Core;
 
-/// <summary>How well the place hides Juan: None is the open road, Bare is jungle with no bushes near. On a horse nobody can hide.</summary>
-public enum Cover { None, Bare, Bushes, Hidden, OnHorse }
+/// <summary>How well the place hides Juan: None is the open road, Bare is jungle with no bushes near. On a horse or a mule nobody can hide.</summary>
+public enum Cover { None, Bare, Bushes, Hidden, Mounted }
 
 /// <summary>Juan Hilario.</summary>
 public sealed class Player(Vec2 position, double heading)
@@ -11,7 +11,9 @@ public sealed class Player(Vec2 position, double heading)
     private double _sinceTurn = 99;
     private double _still;
 
-    // Which way the bus went a moment ago.
+    private double _down;
+
+    // Which way the boat went a moment ago.
     private double? _seat;
 
     public Vec2 Position { get; private set; } = position;
@@ -32,13 +34,18 @@ public sealed class Player(Vec2 position, double heading)
 
     public bool IsHidden => Cover == Cover.Hidden;
 
-    /// <summary>The player is pushing against jungle too thick to enter.</summary>
+    /// <summary>The player is pushing against jungle too thick to enter, or stands before the river.</summary>
     public bool IsAtEdge { get; private set; }
 
+    /// <summary>Juan has fallen, and is getting up again.</summary>
+    public bool IsDown => _down > 0;
+
     /// <param name="runSeconds">How long Juan can run now, if not as long as usual.</param>
-    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null)
+    /// <param name="drift">How fast he turns without wanting to when he walks, in radians a second.</param>
+    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null, double drift = 0)
     {
-        double forward = Math.Clamp(input.Forward, -1, 1);
+        _down = Math.Max(0, _down - dt);
+        double forward = IsDown ? 0 : Math.Clamp(input.Forward, -1, 1);
         Terrain terrain = world.TerrainAt(Position);
         Turn(input, forward, terrain, world, balance, dt, balance.TurnSpeed, balance.RoadHelpTurnSpeed, SteerAhead);
         UpdateBreath(input.Run && forward > 0, balance, dt, runSeconds);
@@ -49,6 +56,8 @@ public sealed class Player(Vec2 position, double heading)
             speed *= balance.BackwardFactor;
         IsAtEdge &= forward != 0;
         if (forward != 0)
+            Heading = Vec2.WrapAngle(Heading + drift * dt);
+        if (forward != 0)
             Move(Vec2.FromHeading(Heading) * (forward * speed * dt), world, jungle);
 
         _still = forward == 0 ? _still + dt : 0;
@@ -57,12 +66,13 @@ public sealed class Player(Vec2 position, double heading)
             : _still >= balance.StandStillSecondsToHide ? Cover.Hidden : Cover.Bushes;
     }
 
-    /// <summary>Goes by horse or motorcycle. It gains speed and brakes, and the road leads it.</summary>
+    /// <summary>He loses his footing.</summary>
+    internal void Fall(double seconds) => _down = seconds;
+
+    /// <summary>Goes by horse or mule. It gains speed and slows down, and follows the road by itself, however drunk its rider is.</summary>
     /// <param name="fears">Where he stands, if it is so near that a horse goes no nearer.</param>
-    /// <returns>False if it was steered where it can't go.</returns>
-    internal bool Ride(PlayerInput input, Ride ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null)
+    internal void Ride(PlayerInput input, Mount ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null)
     {
-        bool keepsToWays = ride is Motorcycle;
         double forward = Math.Clamp(input.Forward, -1, 1);
         Terrain terrain = world.TerrainAt(Position);
         if (fears is { } him && Math.Abs(Vec2.WrapAngle(Position.HeadingTo(him) - Heading)) < balance.HorseWontGoWithin)
@@ -71,40 +81,26 @@ public sealed class Player(Vec2 position, double heading)
         Turn(input, ride.Speed > 0.5 ? 1 : forward, terrain, world, balance, dt, Math.Abs(ride.Speed) < 3 ? balance.TurnSpeed : balance.RideTurnSpeed, balance.RideHelpTurnSpeed, Math.Max(SteerAhead, ride.Speed));
         UpdateBreath(false, balance, dt);
 
-        double most = keepsToWays ? balance.MotorcycleSpeed : terrain is Terrain.Jungle or Terrain.ThickJungle ? balance.HorseJungle : balance.HorseSpeed;
+        double most = terrain is Terrain.Jungle or Terrain.ThickJungle ? ride.JungleSpeed(balance) : ride.RoadSpeed(balance);
         double wanted = forward > 0 ? most : forward < 0 ? -balance.RideBackward : 0;
         double change = (Math.Abs(wanted) > Math.Abs(ride.Speed) ? balance.RideGains : balance.RideBrakes) * dt;
         ride.Speed += Math.Clamp(wanted - ride.Speed, -change, change);
         IsAtEdge &= ride.Speed != 0;
         Vec2 before = Position;
-        bool isFree = true;
         if (ride.Speed != 0)
-        {
-            Vec2 step = Vec2.FromHeading(Heading) * (ride.Speed * dt);
-            if (keepsToWays)
-            {
-                Vec2? to = world.OnWays(Position, Position + step, BodyRadius);
-                isFree = to is { } place && place.DistanceTo(Position + step) < step.Length * 0.6;
-                Position = to ?? Position;
-            }
-            else
-            {
-                Move(step, world, jungle);
-            }
-        }
+            Move(Vec2.FromHeading(Heading) * (ride.Speed * dt), world, jungle);
 
         // Against a wall or a trunk it goes no faster than it gets on.
         ride.Speed = Math.Sign(ride.Speed) * Math.Min(Math.Abs(ride.Speed), Position.DistanceTo(before) / dt + change);
         (ride.Position, ride.Heading) = (Position, Heading);
         _still = ride.Speed == 0 ? _still + dt : 0;
-        Cover = !keepsToWays && world.TerrainAt(Position) == Terrain.Jungle ? Cover.OnHorse : Cover.None;
-        return isFree;
+        Cover = world.TerrainAt(Position) == Terrain.Jungle ? Cover.Mounted : Cover.None;
     }
 
-    /// <summary>Sits in the bus and looks about.</summary>
+    /// <summary>Sits in the boat and looks about.</summary>
     internal void Sit(PlayerInput input, Ride ride, GameBalance balance, double dt)
     {
-        // What turns the bus turns Juan with it.
+        // What turns the boat turns Juan with it.
         Heading = Vec2.WrapAngle(Heading + Vec2.WrapAngle(ride.Heading - (_seat ?? ride.Heading)) + Math.Clamp(input.Turn, -1, 1) * balance.TurnSpeed * dt + input.MouseTurn);
         _seat = ride.Heading;
         Position = ride.Position;
@@ -175,9 +171,9 @@ public sealed class Player(Vec2 position, double heading)
         }
 
         to = world.OutsideHouses(to, BodyRadius);
-        IsAtEdge = world.TerrainAt(to) == Terrain.ThickJungle;
+        IsAtEdge = world.TerrainAt(to) is Terrain.ThickJungle or Terrain.Water;
         foreach (Vec2 choice in new[] { to, new Vec2(to.X, Position.Y), new Vec2(Position.X, to.Y) })
-            if (world.TerrainAt(choice) != Terrain.ThickJungle)
+            if (world.TerrainAt(choice) is not (Terrain.ThickJungle or Terrain.Water))
             {
                 Position = choice;
                 return;

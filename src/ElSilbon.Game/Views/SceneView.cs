@@ -94,9 +94,6 @@ public partial class SceneView : Node3D
         UpdateFinish();
     }
 
-    /// <summary>The motorcycle's lamp, on the road and the plants before it.</summary>
-    public static void SetHeadlight(bool on) => RenderingServer.GlobalShaderParameterSet("headlight", on ? 1f : 0f);
-
     /// <summary>1 is full color, 0 is gray.</summary>
     public void SetColorLeft(float amount)
     {

@@ -33,6 +33,9 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     /// <summary>Once his grip has reached 100, nothing can loosen it any more.</summary>
     public bool IsLost { get; private set; }
 
+    /// <summary>How many times as much his attacks tighten it, because of what Juan has drunk.</summary>
+    public double Strength { get; set; } = 1;
+
     /// <summary>What he is doing now.</summary>
     public Attack? Now { get; private set; }
 
@@ -113,7 +116,7 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
 
     private void Land()
     {
-        Tighten(balance.ClosedGrip);
+        Tighten(balance.ClosedGrip * Strength);
         End();
     }
 

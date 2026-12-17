@@ -3,7 +3,7 @@ using Godot;
 
 namespace ElSilbon.Game.Hud;
 
-/// <summary>Roads, trails, villages and home, with the way the player has come. Not El Silbón.</summary>
+/// <summary>Roads, trails, the river, villages and home, with the way the player has come. Not El Silbón.</summary>
 public partial class MapView : Control
 {
     private const float Margin = 60;
@@ -32,10 +32,18 @@ public partial class MapView : Control
         // The way home runs across the screen, whichever way it goes in the jungle.
         _across = _world.Places[0].Position.HeadingTo(_world.Places[^1].Position);
         Vec2[] all = [.. _world.Stretches.SelectMany(s => s.Main.Points.Concat(s.Trail.Points)).Select(Along)];
+        if (_world.River is { } beside)
+            all = [.. all, .. Enumerable.Range(0, 100).Select(i => Along(beside.PointAt(_world.LandingAt(0) + (_world.LandingAt(_world.Places.Count - 1) - _world.LandingAt(0)) * i / 99)))];
         _low = new Vec2(all.Min(p => p.X), all.Min(p => p.Y));
         _high = new Vec2(all.Max(p => p.X), all.Max(p => p.Y));
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(new Color("#0b1c2c"), Ground));
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(Style.Edge, 0.6f), false, 3);
+        if (_world.River is { } river)
+        {
+            double from = _world.LandingAt(0) - 60, to = _world.LandingAt(_world.Places.Count - 1) + 60;
+            DrawPolyline([.. Enumerable.Range(0, 400).Select(i => Place(river.PointAt(from + (to - from) * i / 399)))], new Color("#2f6fb5"), 8, true);
+        }
+
         foreach (Stretch stretch in _world.Stretches)
         {
             DrawPolyline([.. stretch.Trail.Points.Select(Place)], new Color("#5f86a8"), 4, true);

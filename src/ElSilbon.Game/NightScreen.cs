@@ -152,6 +152,8 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Hear(note);
             else if (e is Struck { IsFight: true } or Escaped or AttackLanded or StruckTooSoon)
                 _hud.Fight.Tell(e);
+            else if (e is Rustled or Stumbled)
+                _hud.Tell(e.Caption!, 3, matters: true);
             else if (e is Struck)
                 _hud.Tell(e.Caption!, 4);
             else if (e is Refused)

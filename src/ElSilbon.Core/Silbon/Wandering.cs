@@ -37,7 +37,7 @@ internal sealed class Wandering : SilbonState
             double side = him.Random.NextDouble() < 0.5 ? -1 : 1;
             Vec2 place = on + Vec2.FromHeading(heading + side * Math.PI / 2) * him.Random.Range(b.AppearBesideNearest, b.AppearBesideFarthest);
             double distance = place.DistanceTo(senses.Player);
-            if (distance >= nearest && distance <= b.AppearFarthest && him.IsOutsideVillages(place) && him.World.DistanceHome(place) < home)
+            if (distance >= nearest && distance <= b.AppearFarthest && him.IsAllowed(place) && him.World.DistanceHome(place) < home)
                 return place;
         }
 
