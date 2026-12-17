@@ -29,6 +29,12 @@ public sealed class Silbon
     /// <summary>From 100 to 0. At 0 he is driven off.</summary>
     public double Courage { get; private set; } = CourageMost;
 
+    /// <summary>The most courage he has. At Juan's door he has more.</summary>
+    public double CourageCap { get; private set; } = CourageMost;
+
+    /// <summary>He sits at a door, at a hut or at Juan's own.</summary>
+    public bool IsSitting => State == SilbonStateKind.Counting || (_state is AtTheDoor door && Position.DistanceTo(door.Seat) <= 0.01);
+
     internal World World { get; }
 
     internal GameBalance Balance { get; }
@@ -62,7 +68,7 @@ public sealed class Silbon
     public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
 
     /// <summary>Something went well for him.</summary>
-    public void TakeHeart(double by) => Courage = Math.Min(CourageMost, Courage + by);
+    public void TakeHeart(double by) => Courage = Math.Min(CourageCap, Courage + by);
 
     /// <summary>A dog holds on to him during this step.</summary>
     internal void BeBitten() => _bitten = true;
@@ -80,7 +86,7 @@ public sealed class Silbon
     {
         _calm += dt;
         if (_calm > Balance.CalmAfterSeconds)
-            Courage = Math.Min(CourageMost, Courage + Balance.CourageBackPerSecond * dt);
+            Courage = Math.Min(CourageCap, Courage + Balance.CourageBackPerSecond * dt);
     }
 
     /// <summary>Moves him out of the player's sight to another place out of sight.</summary>
@@ -94,6 +100,12 @@ public sealed class Silbon
 
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
+
+    /// <summary>He hurries ahead to Juan's door, whatever he was doing, and waits there with all his courage.</summary>
+    internal void GoToDoor(Vec2 seat, double courage)
+    {
+        (CourageCap, Courage, _blindFor, _state) = (courage, courage, 0, new AtTheDoor(seat));
+    }
 
     /// <summary>He lets go and flees, as if he had been driven off.</summary>
     internal void FleeNow()
@@ -197,7 +209,7 @@ public sealed class Silbon
         Vec2 way = (goal - Position).Normalized(), to = Position + way * Math.Min(speed * dt, Position.DistanceTo(goal));
         Speed = speed;
         double limit = Balance.LampReach + Balance.VillageLimit;
-        if (World.Places.FirstOrDefault(p => p.Position.DistanceTo(to) < limit) is { } village)
+        if (World.Places.FirstOrDefault(p => !p.IsHome && p.Position.DistanceTo(to) < limit) is { } village)
         {
             Vec2 middle = village.Position;
             double at = middle.HeadingTo(Position);
@@ -225,7 +237,8 @@ public sealed class Silbon
     private Vec2 OutsideVillages(Vec2 p)
     {
         double limit = Balance.LampReach + Balance.VillageLimit;
-        foreach (Place place in World.Places)
+        // Juan's home is no shelter: the night ends at its door.
+        foreach (Place place in World.Places.Where(p => !p.IsHome))
             if (place.Position.DistanceTo(p) < limit)
                 return place.Position + (p - place.Position).Normalized() * limit;
         return p;

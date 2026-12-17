@@ -50,7 +50,7 @@ public sealed class Game
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
-    private bool _wasRescued;
+    private bool _wasRescued, _isHomeBegun;
     private MusiciansWalk? _rescuers;
     private double _rescuersLeft;
     private bool _areDogsTired;
@@ -80,6 +80,8 @@ public sealed class Game
         _tricks = new Tricks(Balance, _hands);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
+        if (options.SilbonOn)
+            Dogs.AddHomeDogs(World.HomeHouse);
         _route.Add(Player.Position);
         Listen();
         if (options.StartsAtParty)
@@ -124,8 +126,34 @@ public sealed class Game
     /// <summary>The musicians on the road, if any are there.</summary>
     public MusiciansWalk? Musicians => (_encounter as Musicians)?.Walk ?? _rescuers;
 
-    /// <summary>Once a night, the musicians may find a dancer in his hands.</summary>
-    private bool CanBeRescued => !_wasRescued && _pasts.Values.Any(p => p.HasDanced);
+    /// <summary>Once a night, the musicians may find a dancer in his hands. Never at his own door.</summary>
+    private bool CanBeRescued => !_wasRescued && !_isHomeBegun && _pasts.Values.Any(p => p.HasDanced);
+
+    /// <summary>His count at Juan's door, once it has begun.</summary>
+    public HomeCount? HomeCount { get; private set; }
+
+    /// <summary>Near home he hurries to the door, and when Juan comes through the gate he begins to count.</summary>
+    private void StepHome(double dt)
+    {
+        double distance = Player.Position.DistanceTo(World.HomeSeat);
+        if (!_isHomeBegun && distance <= Balance.HomeNear && !Silbon.HasCaught)
+        {
+            _isHomeBegun = true;
+            _encounter = null;
+            Silbon.GoToDoor(World.HomeSeat, Balance.HomeCourage);
+            _isDrivenOff = false;
+            _events.Add(new HeRushesToTheDoor());
+        }
+
+        if (_isHomeBegun && HomeCount is null && distance <= Balance.HomeGate && Silbon.IsSitting)
+        {
+            HomeCount = new HomeCount(Balance.HomeCountSeconds);
+            _events.Add(new CountStarted(HomeCount.Total));
+        }
+
+        if (HomeCount?.Step(dt) == true)
+            _events.Add(new CountFinished());
+    }
 
     /// <summary>He lets go and flees from their music. Juan keeps his points, but not his weapons.</summary>
     private void Rescue()
@@ -206,6 +234,9 @@ public sealed class Game
         Terrain on = World.TerrainAt(Player.Position);
         Notice(on);
         Place? village = on == Terrain.Village ? World.VillageAt(Player.Position) : null;
+        // Home is no shelter while he is out: the night ends at the door.
+        if (village is { IsHome: true } && _options.SilbonOn)
+            village = null;
         _sinceVillage = village is null ? _sinceVillage + dt : 0;
         if (village is not null)
             Visit(village);
@@ -215,6 +246,7 @@ public sealed class Game
 
         if (_options.SilbonOn)
         {
+            StepHome(dt);
             StartTrail(on);
             StepEncounter(dt);
             Silbon.Step(
@@ -297,6 +329,15 @@ public sealed class Game
             return;
         bool wasGone = _isDrivenOff;
         _isDrivenOff = Silbon.State == SilbonStateKind.DrivenOff;
+        if (_isDrivenOff && !wasGone && _isHomeBegun)
+        {
+            // Driven off from his own door: the door opens.
+            Fight = null;
+            Score.ReachHome(Clock.MinutesLeft, HomeCount?.IsFinished == true);
+            End(GameStatus.Home);
+            return;
+        }
+
         if (_isDrivenOff && !wasGone)
         {
             _tricks.DrivenOff();
@@ -314,7 +355,8 @@ public sealed class Game
                 Tell(ride.Kind, RideDeed.Fell);
             }
 
-            Fight = new Fight(Balance, _hands, _tricks);
+            Fight = new Fight(Balance, _hands, _tricks) { FixedReach = _isHomeBegun ? Balance.HomeReachSeconds : null };
+            _defending.IsAtHome = _isHomeBegun;
             _events.Add(new Grabbed());
         }
         else if (Fight is not null && !Silbon.HasCaught)
@@ -681,7 +723,7 @@ public sealed class Game
     {
         // Looking for a beginning four times a second is enough.
         _sinceLooked += dt;
-        if (_encounter is null && (_sinceLooked < 0.25 || Rides.Current is Boat))
+        if (_isHomeBegun || (_encounter is null && (_sinceLooked < 0.25 || Rides.Current is Boat)))
             return;
         _sinceLooked = 0;
         if (_encounter is null)

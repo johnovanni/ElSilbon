@@ -90,6 +90,9 @@ Both witnesses were guests at dances and liked what they saw.
 | The three musicians on the road, with harp, small guitar, maracas and a lantern on a pole | **Documented**: the 1870s engraving above shows exactly this. Their clothes follow the table of clothes; colors are a **guess** |
 | A lone hut by the way, with nobody in it | **Guess**, from the plains houses above. That he sits counting bones at a house is the **legend** |
 | A caño, a creek of the llano, with a log across it and stones through it | **Guess**: caños are part of the llano; the log and the stones are ours |
+| Juan's mother in the doorway at the end: a wide skirt with one ruffle, a jacket with long sleeves, a shawl over gray hair | **Guess**, from the clothes of older women in the table of clothes above; her face and colors are ours |
+| Juan's two dogs, NEGRO (Blackie) and CANELA (Cinnamon), and a chili bush by his fence | **Guess**: common dog names; Negro is drawn dark slate, not black, so that only El Silbón is black |
+| El Silbón sitting at a door, counting the bones in his bag | **Legend**, as it is widely retold: he sets the bag down at a house's door and counts the bones one by one; if somebody hears him nothing happens, but if nobody does, one of the family dies at dawn. The count of seconds and the half bonus are the game's |
 | The inside and the furniture of houses | Not shown |
 
 ## Still missing

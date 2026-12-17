@@ -36,6 +36,9 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     /// <summary>How many times as much his attacks tighten it, because of what Juan has drunk.</summary>
     public double Strength { get; set; } = 1;
 
+    /// <summary>At Juan's door every attack takes this long, whatever else is so. Null elsewhere.</summary>
+    public double? FixedReach { get; set; }
+
     /// <summary>What he is doing now.</summary>
     public Attack? Now { get; private set; }
 
@@ -104,7 +107,8 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     private double SecondsFor(Attack attack, double courage, bool blinded, bool isHeld)
     {
         double share = attack.Kind switch { AttackKind.Hand => 1, AttackKind.Trick => balance.TrickTime, _ => balance.LargeAttackTime };
-        double seconds = balance.ReachSeconds * share * _tricks.Pace * (balance.DesperateFactor + (1 - balance.DesperateFactor) * courage / Silbon.CourageMost);
+        double seconds = FixedReach is { } fixedReach ? fixedReach * share
+            : balance.ReachSeconds * share * _tricks.Pace * (balance.DesperateFactor + (1 - balance.DesperateFactor) * courage / Silbon.CourageMost);
         return Math.Max(balance.ReachLeast, seconds) * (attack.IsFirst ? balance.FirstTimeFactor : 1) * (blinded ? balance.BlindFactor : 1) * (isHeld ? balance.HeldFactor : 1);
     }
 

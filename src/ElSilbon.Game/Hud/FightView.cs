@@ -74,7 +74,7 @@ public partial class FightView : Control
         _reach = fight.Reach;
         Belongings have = now.Belongings;
         _grip.Show(fight.Grip);
-        _courage.Show(fight.Courage);
+        _courage.Show(fight.Courage, fight.CourageMost);
         _left.Value = fight.Attack?.Wanted is null ? 0 : 1 - fight.Reach;
         (string arrow, string act) = fight.Attack switch
         {
@@ -430,6 +430,6 @@ public partial class FightView : Control
             AddChild(Style.Column(4, line, _bar));
         }
 
-        public void Show(double value) => (_bar.Value, _number.Text) = (value, $"{Math.Ceiling(value):0}");
+        public void Show(double value, double most = 100) => (_bar.MaxValue, _bar.Value, _number.Text) = (most, value, $"{Math.Ceiling(value):0}");
     }
 }

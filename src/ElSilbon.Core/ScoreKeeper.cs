@@ -49,10 +49,11 @@ public sealed class ScoreKeeper(GameBalance balance)
     }
 
     /// <param name="minutesLeft">Before dawn. Only whole minutes count.</param>
-    public void ReachHome(double minutesLeft)
+    /// <param name="countFinished">He had counted all the bones before he was driven off: half the home bonus.</param>
+    public void ReachHome(double minutesLeft, bool countFinished = false)
     {
         Keep();
-        (ForHome, ForTime) = (balance.HomePoints, (int)Math.Max(0, minutesLeft) * balance.MinutePoints);
+        (ForHome, ForTime) = (balance.HomePoints / (countFinished ? 2 : 1), (int)Math.Max(0, minutesLeft) * balance.MinutePoints);
     }
 
     /// <summary>He was captured, or dawn came first.</summary>

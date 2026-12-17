@@ -122,8 +122,26 @@ public static class Samples
             Hut hut = world.Huts.First(h => !h.IsOnTrail);
             RoadPath way = world.Stretches[hut.Stretch].Main;
             double along = way.Nearest(hut.House.Door).Along - 34;
-            Shown now = At(way, along) with { Silbon = isCounting ? hut.Seat : null, Whistle = default, Caption = CaptionText.None, BonesCounted = isCounting ? 23 : 0 };
+            Shown now = At(way, along) with { Silbon = isCounting ? hut.Seat : null, Whistle = default, Caption = CaptionText.None, BonesCounted = isCounting ? 23 : 0, IsSitting = isCounting };
             return now with { Heading = now.Player.HeadingTo(hut.House.Door) };
+        }
+
+        // Inside the gate of home: he sits at the door and counts, and Juan's dogs stand by it.
+        Shown AtHome()
+        {
+            RoadPath way = world.Stretches[^1].Main;
+            Vec2 seat = world.HomeSeat;
+            double along = way.Length;
+            while (along > 0 && way.PointAt(along).DistanceTo(seat) < 34)
+                along -= 0.5;
+            House home = world.HomeHouse;
+            Vec2 ahead = Vec2.FromHeading(home.Facing), aside = Vec2.FromHeading(home.Facing + Math.PI / 2);
+            Shown now = At(way, along) with
+            {
+                Silbon = seat, IsSitting = true, HomeCount = (17, 40), Whistle = default, Caption = new CaptionText("", new CountStarted(40).Caption!),
+                Dogs = [new DogShown("NEGRO", 3, DogState.AtHome, home.Door + ahead * 2.5 - aside * 3.2, home.Facing), new DogShown("CANELA", 0, DogState.AtHome, home.Door + ahead * 2.5 + aside * 3.2, home.Facing)],
+            };
+            return now with { Heading = now.Player.HeadingTo(seat) };
         }
 
         // Both beside the road, turned this way.
@@ -212,6 +230,9 @@ public static class Samples
             "hut" or "hut-counting" => AtTheHut(scene == "hut-counting"),
             "musicians" => At(main, onRoad) with { Musicians = main.PointAt(onRoad + 12) + Vec2.FromHeading(main.HeadingAt(onRoad) + Math.PI / 2) * 1.6, Whistle = default, Caption = CaptionText.None },
             "lost-dog-crying" => At(main, onRoad) with { Whistle = default, Caption = new CaptionText("", new DogWhimpers(Direction.Left).Caption!) },
+            "home-count" => AtHome(),
+            "home-fight" => Held(38, 120, new Attack(AttackKind.Hand, Side.Left), 0.45, Carrying(0, false),
+                new DogShown("NEGRO", 3, DogState.Attacking, default, 0, 0, false, true), new DogShown("CANELA", 0, DogState.Attacking, default, 0, 0, false, true) { Side = Side.Right }) is var door ? door with { HomeCount = (31, 40), Fight = door.Fight! with { CourageMost = 150 } } : null,
             "map-long" => Shown.From(InVillage(2)),
             "map" => Shown.From(Halfway()),
             "map-near" => AheadOnRoad(14),

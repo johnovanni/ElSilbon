@@ -28,6 +28,12 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     public IReadOnlyList<Hut> Huts => huts ?? [];
 
+    /// <summary>Juan's own house.</summary>
+    public House HomeHouse => Houses.First(h => h.Look == House.HomeLook);
+
+    /// <summary>The stone before Juan's door, where El Silbón sits at the end.</summary>
+    public Vec2 HomeSeat => HomeHouse.Door + Vec2.FromHeading(HomeHouse.Facing) * 1.6;
+
     /// <summary>Near a house that stands by itself, where walls must be looked for too.</summary>
     private bool IsNearHut(Vec2 p) => huts is { Count: > 0 } && huts.Any(h => h.House.Door.DistanceTo(p) < 16);
 

@@ -10,6 +10,9 @@ public sealed class Defending(Belongings have, GameBalance balance)
 
     private double _busy;
 
+    /// <summary>At Juan's own door bare hands do more.</summary>
+    public bool IsAtHome { get; set; }
+
     /// <summary>Ready for the next chili, or for the next blow in the open.</summary>
     public bool IsReady => _busy <= 1e-9;
 
@@ -48,14 +51,15 @@ public sealed class Defending(Belongings have, GameBalance balance)
         switch (outcome)
         {
             case Outcome.Right when strikes:
-                fight.Loosen(way.Grip);
-                him.Frighten(way.Courage);
+                (double loosens, double frightens) = IsAtHome && way.Kind == DefenseKind.Struggle ? (balance.HomeStruggleGrip, balance.HomeStruggleCourage) : (way.Grip, way.Courage);
+                fight.Loosen(loosens);
+                him.Frighten(frightens);
                 events.Add(new Struck(way.Kind, him.Courage, attack!.Side));
                 break;
             case Outcome.Right:
                 bool ducks = answer == Answer.Duck;
                 // Without a weapon in Juan's hand, ducking and pushing impress him no more than bare hands do.
-                (double grip, double courage) = way.Kind == DefenseKind.Struggle ? (way.Grip, way.Courage)
+                (double grip, double courage) = way.Kind == DefenseKind.Struggle ? IsAtHome ? (balance.HomeStruggleGrip, balance.HomeStruggleCourage) : (way.Grip, way.Courage)
                     : ducks ? (balance.DuckGrip, balance.DuckCourage) : (balance.PushGrip, balance.PushCourage);
                 fight.Loosen(grip);
                 him.Frighten(courage);

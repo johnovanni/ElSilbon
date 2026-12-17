@@ -48,6 +48,8 @@ public static class FindGenerator
         }
 
         finds.AddRange(CoinsOn(world, b));
+        if (HomeBush(world, b) is { } bush)
+            finds.Add(new Find(FindKind.Chili, bush, 2));
         foreach (Hut hut in world.Huts)
         {
             SeededRandom inside = new SeededRandom(world.Seed).Fork($"inside {hut.Stretch} {hut.IsOnTrail}");
@@ -113,6 +115,24 @@ public static class FindGenerator
             if (world.TerrainAt(p) == Terrain.Jungle && !world.IsInRiver(p, 4) && !world.IsInCreek(p, 4) && other.Nearest(p).Distance > 40
                 && Math.Abs(way.Nearest(p).Distance - Math.Abs((p - way.PointAt(along)).Length)) < 5)
                 return p;
+        }
+
+        return null;
+    }
+
+    /// <summary>A chili bush by the fence of Juan's yard, beside the road 20 m from his door, for the last fight.</summary>
+    private static Vec2? HomeBush(World world, GameBalance b)
+    {
+        RoadPath road = world.Stretches[^1].Main;
+        Vec2 door = world.HomeHouse.Door;
+        for (double along = road.Length; along > 0; along -= 0.5)
+        {
+            foreach (int side in new[] { 1, -1 })
+            {
+                Vec2 p = road.PointAt(along) + Vec2.FromHeading(road.HeadingAt(along) + side * Math.PI / 2) * (b.RoadHalfWidth + BesideRoad);
+                if (Math.Abs(p.DistanceTo(door) - 20) < 0.5 && world.IsFree(p, p, 0.8) && !world.IsInCreek(p, 1) && !world.IsInRiver(p, 1))
+                    return p;
+            }
         }
 
         return null;

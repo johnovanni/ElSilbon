@@ -18,6 +18,9 @@ public enum DogState
 
     /// <summary>In the boat with Juan.</summary>
     Riding,
+
+    /// <summary>One of Juan's own dogs, at his house.</summary>
+    AtHome,
 }
 
 /// <param name="name">In Spanish, as a Venezuelan farm dog might be called.</param>
@@ -41,6 +44,9 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
     public int Look => look;
 
     public DogState State { get; internal set; } = DogState.Lost;
+
+    /// <summary>One of Juan's own two dogs. They never run off, stop or tire.</summary>
+    public bool IsHomeDog { get; init; }
 
     /// <summary>The stretch where it cries among the trees, if it is that dog.</summary>
     public int? CriesOnStretch { get; init; }

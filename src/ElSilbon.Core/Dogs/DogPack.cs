@@ -21,7 +21,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
 
     // Where each runs, meters ahead of the player and to the right. In front, so that the player sees what they do.
     private static readonly (double Ahead, double Right)[] Places = [(5, -2.3), (5.6, 2.4), (8, -0.6)];
-    private readonly Dog[] _all = [.. dogs];
+    private readonly List<Dog> _all = [.. dogs];
     private readonly List<Dog> _friends = [];
     private Vec2 _playerBefore;
     private bool _isPlayerMoving;
@@ -82,6 +82,42 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     /// <summary>The same place, or the nearest where a dog can stand.</summary>
     private Vec2 Dry(Vec2 place) => world is null ? place : world.OnLand(world.OutsideHouses(place, WallRoom), WallRoom);
 
+    /// <summary>Juan's own two dogs, by the door of his house.</summary>
+    public void AddHomeDogs(House home)
+    {
+        Vec2 ahead = Vec2.FromHeading(home.Facing), aside = Vec2.FromHeading(home.Facing + Math.PI / 2);
+        foreach ((string name, string meaning, int side, int look) in new[] { ("NEGRO", "Blackie", -1, 3), ("CANELA", "Cinnamon", 1, 0) })
+            _all.Add(new Dog(name, meaning, home.Door + ahead * 2.5 + aside * (side * 3.2), 1, false, look)
+            {
+                IsHomeDog = true, State = DogState.AtHome, Heading = home.Facing,
+            });
+    }
+
+    /// <summary>Juan's own dogs: by the door, and at him when he holds Juan there.</summary>
+    private void StepHomeDogs(Vec2 player, Silbon? him, Fight? fight, double dt)
+    {
+        int i = 0;
+        foreach (Dog dog in _all.Where(d => d.IsHomeDog))
+        {
+            Side side = i++ == 0 ? Side.Left : Side.Right;
+            if (fight is null || him is null)
+            {
+                (dog.State, dog.IsBiting) = (DogState.AtHome, false);
+                continue;
+            }
+
+            Vec2 beside = him.Position + Vec2.FromHeading(player.HeadingTo(him.Position) + Math.PI / 2) * ((side == Side.Left ? -1 : 1) * (BiteDistance - 0.4));
+            dog.State = DogState.Attacking;
+            Run(dog, beside, balance.DogAttackSpeed, dt);
+            dog.Heading = dog.Position.HeadingTo(him.Position);
+            dog.IsBiting |= dog.Position.DistanceTo(him.Position) <= BiteDistance;
+            if (!dog.IsBiting)
+                continue;
+            him.Frighten(balance.HomeDogCourage * dt);
+            fight.Loosen(balance.HomeDogGrip * dt);
+        }
+    }
+
     /// <summary>The player sends them at him.</summary>
     public IReadOnlyList<GameEvent> Send(Silbon him, double distance)
     {
@@ -129,6 +165,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         // Nobody rests while he holds the player.
         if (fight is null)
             TireOrRest(pace > (balance.WalkSpeed + balance.RunJungle) / 2, events, dt);
+        StepHomeDogs(player, him, fight, dt);
         for (int i = 0; i < _friends.Count; i++)
             if (StepOne(_friends[i], Places[i % Places.Length], player, heading, him, fight, dt) is { } deed)
                 events.Add(new DogDid(_friends[i], deed));

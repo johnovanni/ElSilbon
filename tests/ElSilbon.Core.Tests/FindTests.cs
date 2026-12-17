@@ -41,7 +41,8 @@ public class FindTests
     {
         Game game = new(GameOptions.Short("finds", Difficulty.Normal, silbonOn: false));
         Assert.Null(game.Prompt);
-        Find[] chili = [.. game.Finds.Where(f => f.Kind == FindKind.Chili)];
+        // Not the bush by Juan's fence: on a night without him the night ends at the village of home.
+        Find[] chili = [.. game.Finds.Where(f => f.Kind == FindKind.Chili && f.Position.DistanceTo(game.World.HomeHouse.Door) > 30)];
         int carried = 0;
         foreach (Find find in chili)
         {

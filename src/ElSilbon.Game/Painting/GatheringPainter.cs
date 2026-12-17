@@ -214,6 +214,58 @@ public static class GatheringPainter
         Maraca(c, singer.Foot + new Vector2(36, -132), new(10, -22));
     }
 
+    public static readonly Vector2I DoorwaySize = new(760, 560);
+
+    /// <summary>
+    /// The end of the night: Juan's mother in the lit doorway of his whitewashed house, and his two dogs. How she looks is a guess, from the clothes of older women of the plains in culture.md.
+    /// </summary>
+    public static void Doorway(Canvas c)
+    {
+        var random = new SeededRandom(17);
+        c.Shape(new Color("#141a38"), new(0, 0), new(760, 0), new(760, 560), new(0, 560));
+        for (int i = 0; i < 40; i++)
+            c.Dot((float)random.Range(0, 760), (float)random.Range(0, 70), (float)random.Range(0.8, 2), new Color(1, 1, 0.9f, (float)random.Range(0.3, 0.8)));
+
+        // The whitewashed wall, blue in the night and warm by the door.
+        c.Shape(new Color("#8e93ad"), new(40, 110), new(720, 110), new(720, 520), new(40, 520));
+        for (int i = 8; i > 0; i--)
+            c.Ellipse(380, 360, 90 + i * 30, 130 + i * 30, 0, new Color(1, 0.78f, 0.45f, 0.045f));
+        c.Shape(new Color("#3a3446"), new(40, 500), new(720, 500), new(720, 520), new(40, 520));
+
+        // The doorway, and the lamp inside.
+        c.Shape(new Color("#4a3426"), new(282, 520), new(478, 520), new(478, 172), new(282, 172));
+        c.Shape(new Color("#e7a65a"), new(294, 520), new(466, 520), new(466, 184), new(294, 184));
+        c.Shape(new Color("#f6c77e"), new(318, 470), new(442, 470), new(442, 214), new(318, 214));
+        c.Dot(430, 250, 30, new Color(1, 0.9f, 0.6f, 0.5f));
+        c.Dot(430, 250, 9, new Color("#fff2c4"));
+        c.Shape(new Color("#5e4430"), new(270, 176), new(490, 176), new(490, 164), new(270, 164));
+
+        // The palm roof hangs low over the wall.
+        c.Shape(new Color("#332a2c"), new(0, 40), new(760, 40), new(760, 128), new(0, 128));
+        for (int i = 0; i < 80; i++)
+        {
+            float x = i * 9.6f;
+            c.Line(new Color("#5d5348").Darkened(0.1f + (i * 5) % 7 * 0.05f), 6, new(x, 46), new(x + 4, 136 + (i * 7) % 11));
+        }
+
+        // The yard, lit before the door.
+        c.Shape(new Color("#2e2836"), new(0, 520), new(760, 520), new(760, 560), new(0, 560));
+        c.Ellipse(380, 532, 170, 22, 0, new Color(1, 0.78f, 0.45f, 0.22f));
+
+        // His mother: a wide skirt with one ruffle, a jacket with long sleeves, and a shawl. One hand on the door frame; the other held out to him.
+        var mother = new Person(new(372, 512), new("#8f6446"), 1, 0.98f, 1.08f)
+        {
+            Hair = Hair.Shawl, HairColor = Gray, IsOld = true, Head = new("#4e4362"),
+            Top = new("#6b5c58"), Bottom = new("#55657c"), BottomCloth = Cloth.Stripes, Pattern = new("#7d8ca2"),
+        };
+        Shadow(c, mother.Foot, 90);
+        Woman(c, mother, new(-70, -150), new(46, -104));
+
+        // NEGRO, dark as the night but not black, and CANELA, the color of cinnamon.
+        Dog(c, new(170, 540), new Color("#4d5472"), 1);
+        Dog(c, new(590, 546), new Color("#b06a3c"), -1);
+    }
+
     // ---- The people ----
 
     private static void Musicians(Canvas c)
@@ -533,17 +585,20 @@ public static class GatheringPainter
         c.Limb(new Color("#5f4430"), 11, 11, foot + new Vector2(-28, -60), foot + new Vector2(0, -60), foot + new Vector2(28, -60));
     }
 
-    private static void Dog(Canvas c, Vector2 at)
+    private static void Dog(Canvas c, Vector2 at) => Dog(c, at, new Color("#9a7448"), 1);
+
+    /// <param name="facing">1 to the right, -1 to the left.</param>
+    private static void Dog(Canvas c, Vector2 at, Color coat, int facing)
     {
-        var coat = new Color("#9a7448");
+        Vector2 V(float x, float y) => at + new Vector2(x * facing, y);
         Shadow(c, at + new Vector2(0, 2), 100);
-        c.Shape(coat, Canvas.Smooth(at + new Vector2(-46, 0), at + new Vector2(-48, -18), at + new Vector2(-20, -30), at + new Vector2(22, -26), at + new Vector2(40, -8), at + new Vector2(40, 0)));
-        c.Ellipse(at.X + 44, at.Y - 18, 15, 12, 0.1f, coat);
-        c.Limb(coat, 11, 8, at + new Vector2(50, -16), at + new Vector2(58, -10), at + new Vector2(66, -6));
-        c.Limb(coat.Darkened(0.25f), 9, 7, at + new Vector2(38, -26), at + new Vector2(32, -16), at + new Vector2(34, -6));
-        c.Line(Ink, 2, at + new Vector2(46, -19), at + new Vector2(53, -18));
-        c.Dot(at.X + 68, at.Y - 7, 3, Ink);
-        c.Limb(coat, 7, 4, at + new Vector2(-44, -6), at + new Vector2(-66, -4), at + new Vector2(-74, -14));
+        c.Shape(coat, Canvas.Smooth(V(-46, 0), V(-48, -18), V(-20, -30), V(22, -26), V(40, -8), V(40, 0)));
+        c.Ellipse(V(44, 0).X, at.Y - 18, 15, 12, 0.1f * facing, coat);
+        c.Limb(coat, 11, 8, V(50, -16), V(58, -10), V(66, -6));
+        c.Limb(coat.Darkened(0.25f), 9, 7, V(38, -26), V(32, -16), V(34, -6));
+        c.Line(Ink, 2, V(46, -19), V(53, -18));
+        c.Dot(V(68, 0).X, at.Y - 7, 3, Ink);
+        c.Limb(coat, 7, 4, V(-44, -6), V(-66, -4), V(-74, -14));
     }
 
     private static void Shadow(Canvas c, Vector2 at, float wide) => c.Ellipse(at.X, at.Y + 1, wide / 2 + 10, 8, 0, new Color(0.03f, 0.04f, 0.12f, 0.5f));

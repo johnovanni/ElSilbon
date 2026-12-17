@@ -104,6 +104,29 @@ public sealed record EdgeReached(bool IsRiver = false, bool IsCreek = false) : G
         : IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
 }
 
+/// <summary>Juan is near his house, and El Silbón hurries ahead of him to the door.</summary>
+public sealed record HeRushesToTheDoor : GameEvent
+{
+    public override string? Caption => "HE RUSHES AHEAD OF YOU, TO YOUR DOOR!\nHe will sit there and count your bones.";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <param name="Total">The bones in his bag, one a second.</param>
+public sealed record CountStarted(int Total) : GameEvent
+{
+    public override string? Caption => $"HE COUNTS YOUR BONES AT YOUR DOOR. Drive him off before he reaches {Total}!";
+
+    public override bool HasPictureSign => true;
+}
+
+public sealed record CountFinished : GameEvent
+{
+    public override string? Caption => "HE HAS COUNTED THEM ALL. Drive him off anyway: half the home bonus is still yours.";
+
+    public override bool HasPictureSign => true;
+}
+
 /// <summary>Musicians found Juan in his hands, and he fled from their music. It happens once a night, to somebody who has danced.</summary>
 public sealed record Rescued : GameEvent
 {

@@ -161,22 +161,23 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
     {
         (string head, string line) = game.Status switch
         {
-            GameStatus.Home => ("YOU ARE HOME", $"You closed the door at {game.Clock.Text}."),
+            GameStatus.Home => ("YOU ARE HOME", $"Your mother opened the door at {game.Clock.Text}. Negro and Canela came in with you."),
             GameStatus.Captured => ("EL SILBÓN HAS YOUR BONES", $"He put them in his bag at {game.Clock.Text}, and walked on."),
+            _ when game.HomeCount is not null => ("DAWN", "Day came while he sat at your door. He goes, and you have lost the night."),
             _ => ("DAWN", "He reached your house first."),
         };
         Add(Style.Loose(head, 80, Style.Whistle));
         Add(Style.Loose(line, 38, Style.White));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 40);
-        if (game.Status != GameStatus.Home)
-            row.AddChild(new TextureRect
-            {
-                Texture = GD.Load<Texture2D>("res://art/silbon-pale.png"),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                CustomMinimumSize = new Vector2(250, 370),
-            });
+        // At home, his mother opens the door; otherwise, it is El Silbón's night.
+        row.AddChild(new TextureRect
+        {
+            Texture = GD.Load<Texture2D>(game.Status == GameStatus.Home ? "res://art/home-door.png" : "res://art/silbon-pale.png"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = game.Status == GameStatus.Home ? new Vector2(500, 370) : new Vector2(250, 370),
+        });
         row.AddChild(Points());
         var map = new MapView { CustomMinimumSize = new Vector2(game.World.Stretches.Count > 2 ? 820 : 720, 370) };
         map.Follow(game.World, game.Player.Position, null, game.Route);
@@ -212,7 +213,7 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
             Line($"Dances and verses: {score.Lost:N0} lost", 0, Style.Warm);
         if (game.Status == GameStatus.Home)
         {
-            Line("Home", score.ForHome);
+            Line(game.HomeCount?.IsFinished == true ? "Home: half, for he had counted every bone" : "Home", score.ForHome);
             Line("Time left before dawn", score.ForTime);
         }
         else

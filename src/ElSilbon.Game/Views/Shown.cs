@@ -34,7 +34,8 @@ public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears =
 
 /// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
-public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false);
+/// <param name="CourageMost">The most courage he has: more at Juan's door.</param>
+public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false, double CourageMost = 100);
 
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
@@ -73,6 +74,12 @@ public sealed record Shown(
     /// <summary>The bone he is counting at a hut's door, or 0.</summary>
     public int BonesCounted { get; init; }
 
+    /// <summary>He sits, at a hut or at Juan's door.</summary>
+    public bool IsSitting { get; init; }
+
+    /// <summary>His count at Juan's door: the bones counted, and how many there are. Null before it begins.</summary>
+    public (int Counted, int Total)? HomeCount { get; init; }
+
     /// <summary>Juan has stumbled, and lies on the ground.</summary>
     public bool IsDown { get; init; }
 
@@ -104,11 +111,12 @@ public sealed record Shown(
         game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
     {
         Route = game.Route,
-        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
+        // Juan's own dogs are seen, and listed, once he is near home.
+        Dogs = [.. game.Dogs.All.Where(d => !d.IsHomeDog || game.Player.Position.DistanceTo(game.World.HomeSeat) <= game.Balance.HomeNear).Select(d => DogShown.From(d) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
         Finds = game.Finds,
         Belongings = game.Belongings,
         Prompt = game.Prompt,
-        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded) : null,
+        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded, game.Silbon.CourageCap) : null,
         GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
         CanSendDogs = game.CanSendDogs,
         Rides = [.. game.Rides.All.Where(r => !r.IsRidden).Select(r => new RideShown(r.Kind, r.Position, r.Heading, r.Speed, r.IsThere))],
@@ -122,6 +130,8 @@ public sealed record Shown(
         },
         IsDown = game.Player.IsDown,
         BonesCounted = game.Silbon.BonesCounted,
+        IsSitting = game.Silbon.IsSitting,
+        HomeCount = game.HomeCount is { } count ? (count.Counted, count.Total) : null,
         Musicians = game.Musicians?.Position,
         Drunk = game.Drink.Level,
         Points = (game.Score.Total, game.Score.Carried),

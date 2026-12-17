@@ -24,6 +24,7 @@ public partial class HudView : CanvasLayer
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private readonly PanelContainer _count = Style.Box(40, 8);
     private readonly Label _countWords = Style.Text("", 36, Style.Whistle);
+    private readonly ProgressBar _countBar = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(560, 26) };
     private readonly MapPanel _map = new() { Visible = false };
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
@@ -72,7 +73,9 @@ public partial class HudView : CanvasLayer
         _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 44, 0, _hidden));
         _notice.AddChild(_noticeWords);
         _notice.Visible = false;
-        _count.AddChild(_countWords);
+        _count.AddChild(Style.Column(8, _countWords, _countBar));
+        _countBar.AddThemeStyleboxOverride("fill", Style.Bar(Style.Whistle));
+        _countBar.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _count.Visible = false;
         all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _notice, _count));
         _walking.AddChild(_caption);
@@ -153,8 +156,15 @@ public partial class HudView : CanvasLayer
         _band.Show(now.Whistle, dt, settled);
         // He counts aloud, and the count can be read wherever he can be seen.
         bool counts = now.BonesCounted > 0 && now.Silbon is { } him && him.DistanceTo(now.Player) <= now.ViewDistance;
-        _count.Visible = counts && now.Fight is null;
-        if (counts)
+        _count.Visible = (counts && now.Fight is null) || now.HomeCount is not null;
+        _countBar.Visible = now.HomeCount is not null;
+        // At Juan's door the count is always shown, in the fight too: it decides the home bonus.
+        if (now.HomeCount is (int counted, int total))
+        {
+            Style.Say(_countWords, counted >= total ? $"HE HAS COUNTED ALL {total} OF YOUR BONES. DRIVE HIM OFF: HALF THE HOME BONUS IS LEFT" : $"HE COUNTS YOUR BONES AT YOUR DOOR: {counted} OF {total}", Style.Whistle);
+            _countBar.Value = (double)counted / total;
+        }
+        else if (counts)
             Style.Say(_countWords, $"HE SITS AT THE HUT, COUNTING HIS BONES: {now.BonesCounted}\u2026", Style.Whistle);
         if (settled)
             _notes.AddAll(now.Whistle);
