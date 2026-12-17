@@ -31,17 +31,20 @@ When his grip reaches 100 he has you. Dogs warn you, and attack when you send th
 
 ## What is here
 
-This is stage 3, villages and rides: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
+This is stage 4a, the road and the door, built on stage 3: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
 
 - **Drink is the trap**, as the legend warns. Every host offers a cup. Drink it, or decline with a verse that rhymes. It never gives points. It blurs your eyes, takes your breath, time and balance, and wears off
   slowly. And the more you have drunk, the taller, faster and stronger he is, or seems.
 - **Dance, and answer the singer's verses** for points. You only carry them until the next village. If he catches you, or dawn comes, they are lost.
 - **Horse:** free, for one stretch. Its ears turn toward him. **Mule:** slower, for two stretches, and it won't take a step when he is near. **River boat:** once an hour. He can't reach you on the water.
 - There isn't time for everything before dawn.
+- **On the way**, each stretch holds one meeting with him: he stands in the road, the long straight, an empty hut where he sits counting his bones, a lost dog crying among the trees, musicians who walk
+  with you a while, or a caño, a deep creek crossed by a log or by stones. If you have danced, musicians may save you once.
+- **At your door** he sits and counts your bones. Drive him off before he finishes, with your own dogs Negro and Canela beside you, and your mother opens the door.
 
 What is documented about the people, houses and music, and what we invented, is in [docs/culture.md](docs/culture.md). It still needs a reader from Venezuela.
 
-Still to come in stage 4: more encounters, jungle animals, the count at home, saving, scores and settings.
+Still to come in stage 4b: the wrong whistle, the rainstorm, jungle animals, saving, scores, settings and an About page.
 
 ## What it needs
 

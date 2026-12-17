@@ -115,7 +115,8 @@ public partial class Journey : Node
     {
         void First() => Open(new HowToPlayScreen(Second, done) { Back = done });
         void Second() => Open(new HowToFightScreen(Third, First) { Back = First });
-        void Third() => Open(new HowToPartyScreen(Second) { Back = Second });
+        void Third() => Open(new HowToPartyScreen(Fourth, Second) { Back = Second });
+        void Fourth() => Open(new HowToHomeScreen(Third) { Back = Third });
         First();
     }
 

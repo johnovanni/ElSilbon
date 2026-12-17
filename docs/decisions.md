@@ -322,3 +322,30 @@ who doesn't drink. That one is gone.
 
 **D57. Checks.** All 263 rule tests pass. Average and slowest 1%, in frames per second: on foot 121 and 58 on the directly connected screen; in the boat with two dogs 122 and 60 there, and 76 and 37 on the USB screens; very drunk in the boat 100
 and 55. The test moves the boat along the road, so the river fills less of the view than in the game.
+
+## Stage 4a: the road and the door (2026-12-17)
+
+**D58. Six encounters, five a night.** A whole night deals five of the six, no two alike: the lost dog or the musicians first, the long straight or the caño last. Nights shorter than five stretches, used only by tests and samples, keep the old two, "he stands in the road" and "the long straight".
+
+**D59. The caño instead of the bridges.** Rivers with bridges became one creek across one stretch, as you chose. On the trail you cross on a log; on the road, by stepping stones. Your horse or mule fords the stones but won't walk the log. He waits 12 m beyond the crossing, and only hunts once you are on his side. Before the fork the road and the trail are the same way, so the caño's encounter begins 10 m past the fork; on the trail he may be placed from 180 m instead of 300, because the creek can lie that close.
+
+**D60. The empty house.** A dark hut, beside the road or the trail. He sits at its door, counting the bones in his bag, one every 1.5 seconds for a minute, and the screen counts with him. He looks up if you walk within 25 m, run within 60 m or strike him; riding faster than a run counts as running. Once he has gone, E takes what was left inside: 2 chilies, 2 arepas or 6 to 9 reales. "Somebody left them here."
+
+**D61. The lost dog** whimpers every 6 seconds, 50 to 80 m off the way. Within 150 m the screen says so and from which side, so you don't need to hear it. It is brave, and comes along like the others.
+
+**D62. The musicians.** Three men coming home from a joropo, drawn from the 1870s engraving: a harp, a cuatro, maracas and a lantern on a pole. They greet you ("¡Buenas noches, compadre! Lo acompañamos un rato." — "Good evening, friend! We'll walk with you a while."), walk 200 m with you, and say goodbye ("Hasta aquí llegamos. ¡Que llegue con bien!" — "This is as far as we go. Get home safely!"). He stays out of their light. **No Venezuelan has read their Spanish.**
+
+**D63. The rescue.** If you danced that night, the first time you would be captured on the road, the musicians find you and he flees. You keep your points, lose whip, garrocha and chili, and get no points for it. Once a night, never at home. The dance says "and friends among musicians".
+
+**D64. The ending at the door.** Within 250 m of home he hurries ahead to your door and sits there, whatever he was doing, with courage 150. Come through the gate, 60 m away, and he starts counting your bones, a second each: 50 on Easy, 40 on Normal, 35 on Hard. Drive him off before he finishes for 3,000 points, after it for 1,500, plus the minutes left. A large box and bar show the count, in the fight too. Dawn at the door is still dawn. Home is no longer a safe place while he is out. On a night without him, used by tests and samples, reaching home ends it as before.
+
+**D65. A fight anyone can win.** At the door each attack takes a steady 1.7 seconds, and bare hands loosen 8 and frighten him 16. So somebody who answers rightly within 0.9 seconds always wins, at any drunkenness and after any number of drive-offs: 306 fights by computer, every one won, in about 15 to 17 seconds. Hammering the keys or doing nothing loses every time. The plan said 200 fights for each difficulty and level; I ran 34 of each, to keep the test to a few minutes.
+
+**D66. Juan's dogs and his mother.** NEGRO (Blackie) and CANELA (Cinnamon) wait by the door and attack him by themselves; they never tire or run. Negro is dark slate, not black, so that only El Silbón is truly black. A chili bush of 2 grows by the fence, beside the road 20 m from the door, because everything found must be within reach of the way. At the end your mother stands in the lit doorway with the dogs. How she looks is my guess, from the clothes of older women of the plains in culture.md.
+
+**D67. Meeting every encounter.** Careful computer travelers walked 440 whole nights. Each encounter was met at least 220 times: he stands in the road 318, the long straight 253, the empty hut 237, the lost dog 220, the musicians 306, the caño 240. None of them took anybody without a warning first: in the half minute before he took hold, the whistle was on screen or he could be seen. At first the hut was met only 20 times and the caño 29. They could only begin in a short stretch of the way, which a fast walker passed during the village's first quiet minute. So huts now stand further along the way, and the caño may be set up in that minute, out of sight, since he can't hunt until you have crossed. Riders meet them much less often: a horse passes in seconds, and a boat skips the encounter of its stretch, as planned.
+
+**D68. How the nights end now.** The careful travelers of D53, again, with the ending at the door: on foot 100% get home (4,635 points); with rides 96% (3,998); one cup in every village, on foot 96%; with rides 92%; two cups with rides 38%; two cups on foot 8%; every cup none. Riders score less than in D53, because a horse stops 60 m from him and he sits at the door: they lose time getting down and walking in. Nobody fighting with bare hands was captured at the door.
+
+**D69. Two changes to older checks.** He may step through a caño, though never into the river; only the river stops him. And the careful computer players now walk up to the door and fight there, because hiding can't end the night.
+

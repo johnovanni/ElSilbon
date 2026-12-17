@@ -270,7 +270,8 @@ public class RideTests(ITestOutputHelper output)
                     if (game.TakeEvents().Any(e => e is RideDid { Deed: RideDeed.Grounded }))
                         Interlocked.Increment(ref grounded);
                     Assert.Null(game.Fight);
-                    Assert.NotEqual(Terrain.Water, game.World.TerrainAt(game.Silbon.Position));
+                    // He may step through a caño, but never into the river.
+                    Assert.False(game.World.IsInRiver(game.Silbon.Position));
                     Assert.True(seconds < 260);
                 }
 
@@ -433,8 +434,15 @@ public class RideTests(ITestOutputHelper output)
     public void T_MOV_12b_ReachingForSomethingTooFastDoesNotEndTheRide()
     {
         Game game = Riding(VillageChoice.Horse);
-        Find coins = game.Finds.First(f => f.Kind == FindKind.Coins && game.World.NearestWay(f.Position) is { IsMain: true, Stretch.Index: 0 });
-        RideUntil(game, () => game.Player.Position.DistanceTo(coins.Position) < 5);
+        Find coins = game.Finds.First(f => f.Kind == FindKind.Coins && !f.IsInHut && game.World.NearestWay(f.Position) is { IsMain: true, Stretch.Index: 0 });
+        RideUntil(game, () => game.Player.Position.DistanceTo(coins.Position) < 30);
+        // The rider leans toward the purse, as somebody who means to pick it up would.
+        for (int i = 0; i < 60 * 30 && game.Player.Position.DistanceTo(coins.Position) >= 4; i++)
+        {
+            double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(coins.Position) - game.Player.Heading);
+            game.Advance(Game.StepSeconds, new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+        }
+
         game.TakeEvents();
         game.Advance(Game.StepSeconds, Along(game) with { Pressed = PlayerActions.Use });
         Assert.IsType<Horse>(game.Rides.Current);

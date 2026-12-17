@@ -148,4 +148,29 @@ public class CanoTests
 
         Assert.True(started >= tried * 0.9, $"Value: began on {started} ways of {tried}");
     }
+
+    [Fact]
+    public void T_CAN_4_ItMayBeginInTheVillagesFirstMinute()
+    {
+        // He can't hunt before Juan crosses, so he may already be put beyond the caño while the village is near. Never where Juan can see it.
+        int started = 0;
+        foreach ((World world, Stretch stretch, Creek creek) in WithCreeks(12))
+        {
+            RoadPath way = stretch.Main;
+            double crossing = way.Nearest(creek.Ford).Along, along = stretch.Fork + 11;
+            Vec2 waits = way.PointAt(crossing + B.CanoWaitsBeyond);
+            while (along < crossing && waits.DistanceTo(way.PointAt(along)) > B.StandingFarthest)
+                along += 1;
+            Vec2 start = way.PointAt(along);
+            if (waits.DistanceTo(start) < B.AppearNearest)
+                continue;
+            var him = new Silbon(world.OnLand(start + Vec2.FromHeading(way.HeadingAt(along) - world.RiverSide * Math.PI / 2) * 350), world, B, new SeededRandom(1));
+            var scene = new EncounterScene(world, stretch, new Player(start, way.HeadingAt(along)), him, B, new SeededRandom(5), 10);
+            Assert.True(Encounter.For(EncounterKind.Cano, true).TryStart(scene));
+            Assert.True(him.Position.DistanceTo(start) >= B.AppearNearest);
+            started++;
+        }
+
+        Assert.True(started > 0);
+    }
 }

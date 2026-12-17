@@ -20,6 +20,36 @@ public class LostDogAndMusiciansTests
         return new EncounterScene(world, stretch, new Player(juan, way.HeadingAt(along)), him, B, new SeededRandom(5), 100);
     }
 
+    /// <summary>For T_SEE_1: what the lost dog and the musicians tell, raised by the encounters themselves.</summary>
+    internal static List<GameEvent> EventsOnTheWay()
+    {
+        var told = new List<GameEvent>();
+        (World world, Stretch stretch) = Dealt(EncounterKind.LostDog, 1).First();
+        (_, IReadOnlyList<Dog> dogs) = FindGenerator.Create(world, B);
+        Dog crier = dogs.Single(d => d.CriesOnStretch == stretch.Index && !d.CriesOnTrail);
+        var crying = new LostDogCrying(new DogPack(dogs, B, new SeededRandom(3), world));
+        EncounterScene scene = Before(world, stretch, false, stretch.Main.Nearest(crier.Position).Along / stretch.Main.Length, 60);
+        Assert.True(crying.TryStart(scene));
+        for (int i = 0; i < 60 * 10 && crying.Step(scene, Dt); i++)
+            told.AddRange(crying.TakeEvents());
+
+        (world, stretch) = Dealt(EncounterKind.Musicians, 1).First();
+        scene = Before(world, stretch, false, 0.3, 0);
+        var walk = new Musicians();
+        Assert.True(walk.TryStart(scene));
+        RoadPath way = stretch.Main;
+        double along = way.Nearest(scene.Player.Position).Along;
+        for (int i = 0; i < 60 * 600; i++)
+        {
+            along = Math.Min(along + (walk.Walk!.IsWithJuan ? B.MusiciansSpeed : B.WalkSpeed) * Dt, way.Length - 30);
+            if (!walk.Step(scene with { Player = new Player(way.PointAt(along), way.HeadingAt(along)) }, Dt))
+                break;
+            told.AddRange(walk.TakeEvents());
+        }
+
+        return told;
+    }
+
     [Fact]
     public void T_ENC_6_TheLostDogCries()
     {
@@ -82,7 +112,7 @@ public class LostDogAndMusiciansTests
     }
 
     [Fact]
-    public void T_ENC_8_TheMusicians()
+    public void T_ENC_10_TheMusicians()
     {
         foreach ((World world, Stretch stretch) in Dealt(EncounterKind.Musicians, 6))
             foreach (bool trail in new[] { false, true })

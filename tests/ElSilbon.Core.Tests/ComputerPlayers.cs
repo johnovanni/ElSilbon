@@ -28,6 +28,19 @@ internal abstract class ComputerPlayer
         return game.Status;
     }
 
+    private readonly Person _doorHands = new(0.9, 0, new SeededRandom(9));
+
+    /// <summary>At Juan's door there is nowhere to hide: one walks up to it and fights with bare hands, answering every hand in time.</summary>
+    protected PlayerInput? HomeEnding(Game game)
+    {
+        if (game.Fight is { FixedReach: not null } fight)
+            return new PlayerInput(0, 0, 0, false, _doorHands.Decide(fight, Frame));
+        if (game.Silbon.State != SilbonStateKind.AtTheDoor)
+            return null;
+        Vec2 here = game.Player.Position;
+        return Toward(game, here.HeadingTo(game.World.WayRoundHouses(here, game.World.HomeSeat, 0.5)), false);
+    }
+
     /// <summary>Follows the road it can see, a little way ahead.</summary>
     protected static double OnAlong(Game game) => game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 14).Place);
 
@@ -192,6 +205,8 @@ internal sealed class Hider(double slowness = 0, Route route = Route.Road) : Com
 
     protected override PlayerInput Decide(Game game)
     {
+        if (HomeEnding(game) is { } door)
+            return door;
         Vec2 here = game.Player.Position;
         _alarm = game.Whistle.Level is WhistleLevel.Faint or WhistleLevel.Silent ? _alarm + Frame : 0;
         if (_bush is null && _alarm > slowness && game.World.VillageAt(here) is null)
@@ -322,6 +337,8 @@ internal sealed class LateHider : ComputerPlayer
 
     protected override PlayerInput Decide(Game game)
     {
+        if (HomeEnding(game) is { } door)
+            return door;
         Vec2 here = game.Player.Position;
         if (_bush is null && game.Whistle.Level == WhistleLevel.Silent && game.World.VillageAt(here) is null)
             (_bush, _calm) = (game.Jungle.Near(here, 60)

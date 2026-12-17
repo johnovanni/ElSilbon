@@ -139,6 +139,7 @@ public sealed class Game
         if (!_isHomeBegun && distance <= Balance.HomeNear && !Silbon.HasCaught)
         {
             _isHomeBegun = true;
+            Dogs.IsAtHome = true;
             _encounter = null;
             Silbon.GoToDoor(World.HomeSeat, Balance.HomeCourage);
             _isDrivenOff = false;

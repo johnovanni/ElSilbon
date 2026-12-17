@@ -110,7 +110,7 @@ public sealed partial class HowToFightScreen(Action next, Action done) : Menu
     }
 }
 
-public sealed partial class HowToPartyScreen(Action done) : Menu
+public sealed partial class HowToPartyScreen(Action next, Action done) : Menu
 {
     protected override float Shade => 0.78f;
 
@@ -131,6 +131,31 @@ public sealed partial class HowToPartyScreen(Action done) : Menu
             HowToPlayScreen.Line("Mule: slower, for two stretches. It throws nobody, but when he is near it won't take a step. Get off and hide.", Style.Green),
             HowToPlayScreen.Line("River boat: leaves once an hour. He can't reach you on the water. It may run onto a sandbank, and then you wait.", Style.Green),
             HowToPlayScreen.Line("Outside a village, E gets off. You can't hide on an animal. Dawn comes at 5:30 AM. There isn't time for everything.", Style.Whistle)));
+        Add(box);
+        Choice("Next: on the way, and at your door", next);
+        Choice("Back", done);
+    }
+}
+
+public sealed partial class HowToHomeScreen(Action done) : Menu
+{
+    protected override float Shade => 0.78f;
+
+    protected override void Fill()
+    {
+        Add(Style.Loose("On the way, and at your door", 56, Style.Whistle));
+        PanelContainer box = Style.Box(40, 18);
+        box.AddChild(Style.Column(
+            11,
+            HowToPlayScreen.Line("Each stretch holds one meeting with him, and no two are alike. The screen tells you about each one.", Style.Whistle),
+            HowToPlayScreen.Line("At an empty hut he may sit counting the bones in his bag. Walk by quietly, or he looks up. When he has gone, E looks inside.", Style.Green),
+            HowToPlayScreen.Line("A lost dog whimpers among the trees. The screen says from which side. Find it, and give it an arepa.", Style.Green),
+            HowToPlayScreen.Line("Musicians coming home from a joropo may walk with you a while. He keeps away from their lantern.", Style.Green),
+            HowToPlayScreen.Line("If you have danced, musicians may save you once from his hands on the road. You keep your points, not your whip or chili."),
+            HowToPlayScreen.Line("A caño, a deep creek, crosses one stretch: a log on the trail, stones on the road. He may wait on the far side."),
+            HowToPlayScreen.Line("Near home he hurries ahead and sits at your door. Come through the gate and he counts your bones. Drive him off before he finishes.", Style.Whistle),
+            HowToPlayScreen.Line("There your own dogs, Negro and Canela, fight beside you, and bare hands are enough if you answer every hand in time.", Style.Green),
+            HowToPlayScreen.Line("A chili bush grows by your fence. Before he finishes counting: the whole home bonus. After: half.")));
         Add(box);
         Choice("Back", done);
     }

@@ -34,6 +34,23 @@ public class HomeTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>For T_SEE_1: what the screen says on the way to the door and while he counts.</summary>
+    internal static List<GameEvent> EventsAtTheDoor()
+    {
+        var told = new List<GameEvent>();
+        Game game = Near("told", 270);
+        new Walker().Play(game, g =>
+        {
+            told.AddRange(g.TakeEvents());
+            g.Paused = g.Player.Position.DistanceTo(g.World.HomeSeat) < 56;
+        }, untilPaused: true);
+        game.Paused = false;
+        for (int i = 0; i < 60 * 50; i++)
+            game.Advance(Dt, default);
+        told.AddRange(game.TakeEvents());
+        return told;
+    }
+
     [Fact]
     public void T_HOM_1_HeIsAtTheDoor()
     {

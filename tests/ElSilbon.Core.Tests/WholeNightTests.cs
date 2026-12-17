@@ -8,6 +8,49 @@ public class WholeNightTests(ITestOutputHelper output)
     private static readonly VillageChoice[] Rides = [VillageChoice.Horse, VillageChoice.Mule, VillageChoice.Boat];
 
     [Fact]
+    public void T_ENC_14_EveryEncounterIsMetAndNoneTakesHimUnwarned()
+    {
+        const int nights = 440;
+        var met = new int[Enum.GetValues<EncounterKind>().Length];
+        var held = new int[met.Length];
+        int unwarned = 0;
+        Parallel.For(0, nights, i =>
+        {
+            Game game = new(new GameOptions($"meet {i}", Difficulty.Normal));
+            double now = 0, warned = -999;
+            EncounterKind? last = null;
+            bool wasHeld = false;
+            // On foot, as the way is meant to be walked: a horse passes an encounter in seconds, and a boat skips it.
+            new Traveler(new Habits(), new Person(0.75, 0.06, new SeededRandom((ulong)i))).Play(game, g =>
+            {
+                now += ComputerPlayer.Frame;
+                foreach (EncounterStarted _ in g.TakeEvents().OfType<EncounterStarted>())
+                {
+                    last = g.World.NearestWay(g.Player.Position).Stretch.Encounter;
+                    Interlocked.Increment(ref met[(int)last.Value]);
+                }
+
+                // Warned: the whistle is on screen, or he can be seen.
+                if (g.Whistle.Level != WhistleLevel.None || g.Silbon.Position.DistanceTo(g.Player.Position) <= g.ViewDistance)
+                    warned = now;
+                if (g.Fight is not null && !wasHeld)
+                {
+                    if (last is { } kind)
+                        Interlocked.Increment(ref held[(int)kind]);
+                    if (now - warned > 30)
+                        Interlocked.Increment(ref unwarned);
+                }
+
+                wasHeld = g.Fight is not null;
+            });
+        });
+        output.WriteLine("RATES encounters met: " + string.Join(", ", Enum.GetValues<EncounterKind>().Select(k => $"{k} {met[(int)k]}, held after it {held[(int)k]}")));
+        foreach (EncounterKind kind in Enum.GetValues<EncounterKind>())
+            Assert.True(met[(int)kind] >= 200, $"Value: {kind} met {met[(int)kind]} times");
+        Assert.Equal(0, unwarned);
+    }
+
+    [Fact]
     public void T_JRN_12b_WholeNights()
     {
         var kinds = new (string Name, Habits Habits)[]
@@ -40,7 +83,7 @@ public class WholeNightTests(ITestOutputHelper output)
                     // What is always true.
                     Assert.True(g.Rides.Current is not Boat || g.Fight is null);
                     Assert.True(g.Rides.Current is Boat || g.World.TerrainAt(g.Player.Position) != Terrain.Water);
-                    Assert.True(g.World.TerrainAt(g.Silbon.Position) != Terrain.Water);
+                    Assert.False(g.World.IsInRiver(g.Silbon.Position));
                     Assert.Equal(g.Belongings.Money, Math.Max(0, g.Belongings.Money));
                     Assert.True(g.Dogs.Friends.Count <= 3);
                 });

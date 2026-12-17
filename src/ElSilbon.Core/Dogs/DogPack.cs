@@ -82,6 +82,9 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     /// <summary>The same place, or the nearest where a dog can stand.</summary>
     private Vec2 Dry(Vec2 place) => world is null ? place : world.OnLand(world.OutsideHouses(place, WallRoom), WallRoom);
 
+    /// <summary>The night's end at Juan's door has begun: his own dogs fight there.</summary>
+    public bool IsAtHome { get; internal set; }
+
     /// <summary>Juan's own two dogs, by the door of his house.</summary>
     public void AddHomeDogs(House home)
     {
@@ -100,7 +103,7 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
         foreach (Dog dog in _all.Where(d => d.IsHomeDog))
         {
             Side side = i++ == 0 ? Side.Left : Side.Right;
-            if (fight is null || him is null)
+            if (fight is null || him is null || !IsAtHome)
             {
                 (dog.State, dog.IsBiting) = (DogState.AtHome, false);
                 continue;

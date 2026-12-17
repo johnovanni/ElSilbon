@@ -13,9 +13,11 @@ public sealed record EncounterScene(
     }
 
     /// <summary>Nothing begins soon after a village, or when he is already close.</summary>
-    public bool IsQuiet =>
-        SecondsSinceVillage >= Balance.VillageGraceSeconds
-        && Silbon.State is not (SilbonStateKind.Hunting or SilbonStateKind.Holding or SilbonStateKind.DrivenOff)
+    public bool IsQuiet => SecondsSinceVillage >= Balance.VillageGraceSeconds && IsAway;
+
+    /// <summary>He neither hunts nor holds, nor has just been driven off, and is out of sight: he may be moved, though the village is still near.</summary>
+    public bool IsAway =>
+        Silbon.State is not (SilbonStateKind.Hunting or SilbonStateKind.Holding or SilbonStateKind.DrivenOff)
         && Silbon.Position.DistanceTo(Player.Position) >= Balance.MoveHimOnlyBeyond;
 }
 

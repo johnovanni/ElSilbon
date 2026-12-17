@@ -12,7 +12,7 @@ namespace ElSilbon.Game;
 /// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
 public partial class SmokeTest : Node
 {
-    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late", "cup", "cup-again", "verses", "verses-drunk"];
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "howto-home", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late", "cup", "cup-again", "verses", "verses-drunk"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -46,6 +46,8 @@ public partial class SmokeTest : Node
             CheckSounds();
             Say("CheckWholeNights");
             CheckWholeNights();
+            Say("CheckEncountersAndHome");
+            await CheckEncountersAndHome();
         }
         catch (Exception e)
         {
@@ -92,7 +94,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "lost-dog-crying", "home-count", "home-fight" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -196,6 +198,10 @@ public partial class SmokeTest : Node
         Check(journey.CurrentMenu is HowToFightScreen, "the page about fighting doesn't open by keys");
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is HowToPartyScreen, "the page about villages doesn't open by keys");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is HowToHomeScreen, "the page about the way and the door doesn't open by keys");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is HowToPartyScreen, "Esc doesn't lead back to the third page");
         await Tap(Key.Escape);
         Check(journey.CurrentMenu is HowToFightScreen, "Esc doesn't lead back to the second page");
         await Tap(Key.Escape);
@@ -1042,6 +1048,85 @@ public partial class SmokeTest : Node
             Check(options is not { StartsAtParty: true, SilbonOn: false } || (stops >= 4 && night.Game.Score.Total > 5000), $"a whole night with {stops} stops gave {night.Game.Score.Total} points");
             night.QueueFree();
         }
+    }
+
+    /// <summary>
+    /// Stage 4a: whole nights on Easy by the keys, with a whip bought in the first village and every hand answered in time. Each encounter the night deals is met,
+    /// and the night ends at the door, won with bare hands, while the screen shows the count.
+    /// </summary>
+    private async Task CheckEncountersAndHome()
+    {
+        var met = new HashSet<EncounterKind>();
+        var dealt = new HashSet<EncounterKind>();
+        int homes = 0;
+        foreach (string word in new[] { "luna", "caño" })
+        {
+            var night = new NightScreen(new GameOptions(word, Difficulty.Easy));
+            Core.Game game = night.Game;
+            foreach (Stretch stretch in game.World.Stretches)
+                dealt.Add(stretch.Encounter);
+            night.VillageWanted += () =>
+            {
+                VillageStop village = game.Village!;
+                village.AnswerCup(CupAnswer.Decline);
+                while (village.Verses is { } verses)
+                    village.AnswerVerse(verses.Now.RightOne);
+                if (!game.Belongings.HasWhip)
+                    village.Choose(VillageChoice.Whip);
+                village.Choose(VillageChoice.Walk);
+                night.GoOn();
+            };
+            // Listening before it is shown: the night begins in the first village.
+            AddChild(night);
+            night.SetProcess(false);
+            string told = "";
+            bool counted = false, atTheDoor = false;
+            Attack? answered = null;
+            var stopped = new HashSet<string>();
+            for (int i = 0; i < 400_000 && game.Status == GameStatus.Playing; i++)
+            {
+                if (game.Fight is { } fight)
+                {
+                    night.Keys.Forget();
+                    night._Process(1 / 60.0);
+                    if (fight.Now is { Wanted: { } wanted } attack && fight.Reach >= 0.4 && !ReferenceEquals(attack, answered))
+                    {
+                        answered = attack;
+                        await Tap(wanted switch { Answer.StrikeLeft => Key.Left, Answer.StrikeRight => Key.Right, Answer.Duck => Key.Down, _ => Key.Up });
+                    }
+
+                    continue;
+                }
+
+                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+                if (game.Prompt is { } prompt && ((prompt.StartsWith("E   STOP IN", StringComparison.Ordinal) && stopped.Add(prompt)) || prompt.Contains("INSIDE THE HUT", StringComparison.Ordinal)))
+                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
+                Vec2 here = game.Player.Position;
+                double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 14).Place) - game.Player.Heading);
+                night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+                night._Process(0.1);
+                told += night.Hud.Notice;
+                if (game.Silbon.State == SilbonStateKind.Counting)
+                    met.Add(EncounterKind.EmptyHouse);
+                if (game.Musicians is not null)
+                    met.Add(EncounterKind.Musicians);
+                if (game.World.Creeks.Any(c => c.IsOnFord(here) || c.IsOnLog(here)))
+                    met.Add(EncounterKind.Cano);
+                counted |= game.HomeCount is { IsCounting: true };
+                atTheDoor |= game.Silbon.State == SilbonStateKind.AtTheDoor;
+            }
+
+            if (told.Contains("A DOG WHIMPERS", StringComparison.Ordinal))
+                met.Add(EncounterKind.LostDog);
+            Check(game.Status == GameStatus.Home, $"the night \"{word}\" by the keys ended {game.Status} at {game.Clock.Text}, not at home");
+            Check(game.Status != GameStatus.Home || (atTheDoor && counted && told.Contains("HE RUSHES AHEAD OF YOU", StringComparison.Ordinal)), $"the night \"{word}\" ended at home without him at the door and counting");
+            homes += game.Status == GameStatus.Home ? 1 : 0;
+            night.QueueFree();
+        }
+
+        foreach (EncounterKind kind in dealt.Where(k => k is EncounterKind.EmptyHouse or EncounterKind.LostDog or EncounterKind.Musicians or EncounterKind.Cano))
+            Check(met.Contains(kind), $"{kind} was dealt and never met");
+        GD.Print($"smoke: whole nights by keys: {homes} of 2 home; dealt {string.Join(", ", dealt)}; met {string.Join(", ", met)}");
     }
 
     private sealed class MadeUpKeyHelp(uint sticky, uint filter) : IKeyHelpSettings

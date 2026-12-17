@@ -37,7 +37,7 @@ public sealed class Fight(GameBalance balance, SeededRandom random, Tricks? tric
     public double Strength { get; set; } = 1;
 
     /// <summary>At Juan's door every attack takes this long, whatever else is so. Null elsewhere.</summary>
-    public double? FixedReach { get; set; }
+    public double? FixedReach { get; internal set; }
 
     /// <summary>What he is doing now.</summary>
     public Attack? Now { get; private set; }

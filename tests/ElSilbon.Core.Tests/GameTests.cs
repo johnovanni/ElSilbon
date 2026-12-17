@@ -189,7 +189,7 @@ public class GameTests(ITestOutputHelper output)
                 seen[e.GetType()] = e;
             g.Paused = seen.ContainsKey(typeof(EdgeReached));
         }, untilPaused: true);
-        foreach (GameEvent e in RideTests.EventsOfAllRides())
+        foreach (GameEvent e in RideTests.EventsOfAllRides().Concat(LostDogAndMusiciansTests.EventsOnTheWay()).Concat(HomeTests.EventsAtTheDoor()).Concat(FightTests.EventsOfARescue()))
             seen[e.GetType()] = e;
         Assert.Equal(
             typeof(GameEvent).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(GameEvent))).OrderBy(t => t.Name),

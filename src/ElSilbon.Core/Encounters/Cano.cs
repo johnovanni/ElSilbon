@@ -11,7 +11,8 @@ public sealed class Cano : Encounter
     {
         GameBalance b = scene.Balance;
         (RoadPath way, bool isMain, double along) = scene.PlayerWay();
-        if (!scene.IsQuiet || scene.Stretch.Creek is not { } creek)
+        // He can't hunt before Juan has crossed, long after the village's first minute, so he may be put there sooner.
+        if (!scene.IsAway || scene.Stretch.Creek is not { } creek)
             return false;
         double crossing = way.Nearest(isMain ? creek.Ford : creek.Log).Along, nearest = Nearest(b, isMain);
         Vec2 place = way.PointAt(crossing + b.CanoWaitsBeyond);

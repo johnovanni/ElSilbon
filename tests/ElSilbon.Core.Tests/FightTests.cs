@@ -777,6 +777,15 @@ public class FightTests(ITestOutputHelper output)
             game.Advance(Dt, default);
     }
 
+    /// <summary>For T_SEE_1: what the screen says at a rescue.</summary>
+    internal static IReadOnlyList<GameEvent> EventsOfARescue()
+    {
+        Game game = Held("rescue told");
+        HasDanced(game);
+        Lose(game);
+        return game.TakeEvents();
+    }
+
     [Fact]
     public void T_FIG_17_TheMusiciansRescueADancer()
     {

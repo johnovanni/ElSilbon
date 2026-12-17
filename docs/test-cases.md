@@ -154,16 +154,39 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47) |
 | T-OWN-8 | VIL-4, VIL-11, VIL-14, MOV-7, MOV-10, DRK-3, DRK-6 | Owner | Play two or three whole nights, one of them with a cup in every village | Does drink feel like a trap? Are the verses and the dance fun by eye alone? Does the blur or the weaving go too far? Is he frightening when he has grown? Is the village respectful? | To be played |
 
-## Stage 4: the whole tale
+## Stage 4a: the road and the door
+
+| No. | Checks | How | What is done | What must happen | Result |
+|---|---|---|---|---|---|
+| T-ENC-11 | ENC-1, ENC-11 | Auto | Deal 1,000 whole nights, and short ones | Five different of the six, gentle first, hard last; short nights keep the old two | Pass |
+| T-ENC-12 | ENC-1 | Auto | Meet each encounter on the road and on the trail | Each has both forms, and starts only once the way is known | Pass |
+| T-ENC-5 | ENC-5 | Auto | Walk, run and strike near the hut; wait; look inside | He counts 60 s, looks up at 25 m walking, 60 m running, or a blow; the loot is taken after he goes | Pass |
+| T-HOU-5 | ENC-5 | Auto | Walk at every hut | Nobody walks into one | Pass |
+| T-ENC-6 | ENC-6 | Auto | Walk past the lost dog, then find it | Whimpers every 6 s with its side, heard within 150 m; quiet once a friend | Pass |
+| T-ENC-10 | ENC-8 | Auto | Walk with the musicians | Greeting and farewell in Spanish and English; 200 m together; he keeps away and can't take hold | Pass |
+| T-CAN-1 | ENC-9, JRN-6 | Auto | Make maps with a caño | It crosses both road and trail, with a log on the trail and stones on the road | Pass |
+| T-CAN-2 | ENC-9 | Auto | Walk and ride into the caño | Only the log or the stones cross it; a horse or mule won't walk the log; the screen says why | Pass |
+| T-CAN-3 | ENC-9 | Auto | Come to the caño | He waits beyond it and hunts once the player has crossed | Pass |
+| T-FIG-17 | FIG-11 | Auto | Dance, then be captured twice; never dance and be captured | Saved once with all points and no weapons, and no points for it; captured the second time; never without a dance | Pass |
+| T-ENC-14 | ENC-1, ENC-2 | Auto | 440 whole nights by careful travelers on foot | Each encounter met at least 200 times; nobody is taken without the whistle or the sight of him in the 30 seconds before | Pass |
+| T-CAN-4 | ENC-2, ENC-9 | Auto | Come to the caño within the village's first minute | He may be put beyond it, never where Juan can see | Pass |
+| T-HOM-1 | HOM-1, HOM-4 | Auto | Walk home 8 times | He hurries to the door and sits; the count starts at the gate; Negro and Canela are there | Pass |
+| T-HOM-2 | HOM-1, DIF-4 | Auto | Wait out the count on each difficulty, with a pause | 50, 40, 35 seconds; the pause stops it | Pass |
+| T-HOM-3 | HOM-2 | Auto | Drive him off before and after the count | 3,000 or 1,500, and the minutes left | Pass |
+| T-HOM-5 | HOM-3, HOM-5 | Auto | Struggle only, 34 times on each difficulty at drunkenness 0, 50 and 100, and after 0, 2 and 5 drive-offs; hammer; do nothing | Every right-answering fight won; hammering and nothing lose | Pass |
+| T-HOM-6 | HOM-1, HOM-3 | Auto | Come home while he hunts, was driven off, or is far | He sits at the door with courage 150 all the same | Pass |
+| T-HOM-7 | HOM-2 | Auto | Let dawn come at the door | The night ends as dawn | Pass |
+| T-HOM-8 | FIG-11 | Auto | Dance, then lose at the door | No rescue at home | Pass |
+| T-HOM-9 | HOM-4 | Auto | Fight at the door | His dogs attack and never tire or run | Pass |
+| T-HOM-10 | HOM-6 | Auto | Make 12 maps | One bush of 2, 18 to 22 m from the door, within reach | Pass |
+| T-SEE-8 | HOM-1, HOM-8, ENC-5, ENC-6, ENC-8, ENC-9 | Picture | Snapshots of the hut, the count, the musicians, the lost dog, the caño both ways, the count at the door, the fight there, and the end | Every one readable, nothing covered | Pass |
+| T-OWN-6 | GEN-8, HOM-1 | Owner | Play three whole games | Is it fun, the right length, and is the ending tense? | |
+
+## Stage 4b: the rest of the tale
 
 | No. | Checks | How | What is done | What must happen |
 |---|---|---|---|---|
-| T-JRN-13 | JRN-8 | Auto | Make 200 maps | Two rivers, each crossed by a road bridge and a log bridge |
-| T-ENC-4 | ENC-1, ENC-11 | Auto | Deal 1,000 games | Five different encounters, gentle first, hard last |
-| T-ENC-5 | ENC-5, ENC-6, ENC-7, ENC-8, ENC-9, ENC-10 | Auto | Play each encounter by computer 100 times | Each ends properly and does what its requirement says |
-| T-FIG-11 | FIG-11 | Auto | Dance, then be captured twice | Saved once with all points and no weapons; captured the second time |
-| T-HOM-2 | HOM-1, HOM-2, DIF-4 | Auto | Win before and after the count on each difficulty | 3,000, then 1,500 |
-| T-HOM-3 | HOM-3, HOM-4, HOM-5, HOM-6 | Auto | Struggle only, 200 times on each difficulty | Always won; he stays at the door; chili is by the fence |
+| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says |
 | T-VIL-8 | VIL-10 | Auto | Whole nights by computer players with no cup, one, two, and as many as there are | See D53 | Pass |
 | T-GEN-6 | GEN-8 | Auto | 500 games by a computer player who gets home | The middle half take 20–30 real minutes, villages counted at 30 seconds a choice |
 | T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m; every one captioned |
@@ -174,7 +197,6 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-PTS-2 | PTS-3 | Auto | Add 11 scores | The ten best remain, for that difficulty only |
 | T-SEE-6 | SEE-7, CTL-5 | Picture | Snapshots of settings, scores and About | All settings are there; each works |
 | T-ART-2 | ART-5 | Read | Read the About page | Artists, sources, what is invented, Godot's license |
-| T-OWN-6 | GEN-8, HOM-1 | Owner | Play three whole games | Is it fun, the right length, and is the ending tense? |
 
 ## Stage 5: extras
 
@@ -206,7 +228,7 @@ Every requirement has at least one test.
 | JRN-5 | 1 | T-JRN-4 |
 | JRN-6 | 1 | T-JRN-4 |
 | JRN-7 | 1 | T-JRN-5, T-ENC-2 |
-| JRN-8 | 4 | T-JRN-13 |
+| JRN-8 | 4a | *(dropped)* |
 | JRN-9 | 1 | T-JRN-6, T-JRN-7, T-JRN-13 |
 | JRN-10 | 1 | T-JRN-8 |
 | JRN-11 | 1 | T-JRN-9 |
@@ -270,7 +292,7 @@ Every requirement has at least one test.
 | FIG-14 | 2 | T-FIG-3, T-FIG-14, T-FIG-16, T-OWN-7 |
 | FIG-15 | 2 | T-FIG-15, T-OWN-7 |
 | FIG-16 | 2 | T-FIG-16 |
-| FIG-11 | 4 | T-FIG-11 |
+| FIG-11 | 4a | T-FIG-17, T-HOM-8 |
 | DOG-1 | 2 | T-DOG-1 |
 | DOG-2 | 2 | T-DOG-2, T-DOG-12, T-OWN-6 |
 | DOG-3 | 2 | T-DOG-3, T-OWN-5 |
@@ -304,27 +326,28 @@ Every requirement has at least one test.
 | DRK-5 | 3 | T-DRK-1 |
 | DRK-6 | 3 | T-DRK-3, T-OWN-8 |
 | DRK-7 | 3 | T-VIL-4 |
-| ENC-1 | 4 | T-ENC-4 |
-| ENC-2 | 1 | T-SIL-8 |
+| ENC-1 | 4a | T-ENC-11, T-ENC-12, T-ENC-14 |
+| ENC-2 | 1 | T-SIL-8, T-ENC-14, T-CAN-4 |
 | ENC-3 | 1 | T-ENC-1 |
 | ENC-4 | 1 | T-ENC-2 |
-| ENC-5 | 4 | T-ENC-5 |
-| ENC-6 | 4 | T-ENC-5 |
-| ENC-7 | 4 | T-ENC-5 |
-| ENC-8 | 4 | T-ENC-5 |
-| ENC-9 | 4 | T-ENC-5 |
-| ENC-10 | 4 | T-ENC-5 |
-| ENC-11 | 4 | T-ENC-4 |
+| ENC-5 | 4a | T-ENC-5, T-HOU-5, T-SEE-8 |
+| ENC-6 | 4a | T-ENC-6, T-SEE-8 |
+| ENC-7 | 4b | T-ENC-13 |
+| ENC-8 | 4a | T-ENC-10, T-SEE-8 |
+| ENC-9 | 4a | T-CAN-1, T-CAN-2, T-CAN-3, T-SEE-8, T-CAN-4 |
+| ENC-10 | 4b | T-ENC-13 |
+| ENC-11 | 4a | T-ENC-11 |
 | ENC-12 | 2 | T-ENC-3 |
 | ENC-13 | 3 | T-ENC-9 |
 | ENC-14 | 2 | T-ENC-8 |
-| HOM-1 | 4 | T-HOM-2, T-OWN-6 |
-| HOM-2 | 4 | T-HOM-2 |
-| HOM-3 | 4 | T-HOM-3 |
-| HOM-4 | 4 | T-HOM-3 |
-| HOM-5 | 4 | T-HOM-3 |
-| HOM-6 | 4 | T-HOM-3 |
+| HOM-1 | 4a | T-HOM-1, T-HOM-2, T-HOM-6, T-SEE-8, T-OWN-6 |
+| HOM-2 | 4a | T-HOM-3, T-HOM-7 |
+| HOM-3 | 4a | T-HOM-5, T-HOM-6 |
+| HOM-4 | 4a | T-HOM-1, T-HOM-9 |
+| HOM-5 | 4a | T-HOM-5 |
+| HOM-6 | 4a | T-HOM-10 |
 | HOM-7 | 1 | T-HOM-1 |
+| HOM-8 | 4a | T-SEE-8 |
 | PTS-1 | 3 | T-PTS-1 |
 | PTS-2 | 3 | T-PTS-1 |
 | PTS-3 | 4 | T-PTS-2 |

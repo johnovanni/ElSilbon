@@ -150,7 +150,7 @@ public static class WorldGenerator
         RoadPath way = onTrail ? stretch.Trail : stretch.Main, other = onTrail ? stretch.Main : stretch.Trail;
         for (int attempt = 0; attempt < 20; attempt++)
         {
-            double along = way.Length * random.Range(0.36, 0.64);
+            double along = way.Length * random.Range(0.55, 0.75);
             Vec2 away = Vec2.FromHeading(way.HeadingAt(along) - riverSide * Math.PI / 2 * (attempt % 2 == 0 ? 1 : -1));
             Vec2 door = way.PointAt(along) + away * 10;
             var house = new House(door, Math.Atan2(-away.X, -away.Y), House.EmptyLook, 4.6);
