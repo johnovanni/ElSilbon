@@ -1,6 +1,6 @@
 # Stage 4: the whole tale
 
-Date: 2026-12-17. Status: **proposed, waiting for the owner.** It builds on the night around 1890 ([2026-12-16-late-1800s-design.md](2026-12-16-late-1800s-design.md)), which is on `main` (f400aa2).
+Date: 2026-12-17. Status: **approved by the owner on 2026-12-17**: the caño, Juan's mother at the door, and 4a first with a stop to play it. It builds on the night around 1890 ([2026-12-16-late-1800s-design.md](2026-12-16-late-1800s-design.md)), which is on `main` (f400aa2).
 Calls marked **[Claude]** are mine, for the owner to check. Everything else comes from the first design ([2026-12-14-el-silbon-design.md](2026-12-14-el-silbon-design.md)), sections 8 to 11, or from the owner.
 
 ## Why
@@ -176,8 +176,8 @@ The ten best for each difficulty, with the date, the map word, and whether Juan 
 - Where the screens are laid out.
 - How saves are stored.
 
-## For the owner to decide
+## Decided by the owner (2026-12-17)
 
-1. Is the caño right as a replacement for the bridge, or would you rather drop that encounter?
-2. Should the last picture at home be Juan's mother in the doorway, or only the lit door? I recommend his mother, small and against the light, dressed as the sources describe. No close-up picture of a woman of the plains was found, so `culture.md` would mark her face and colors as a guess.
-3. Shall I build 4a first, as recommended, and stop there so you can play it?
+1. The caño replaces the bridge: "Yes, use the caño."
+2. Juan's mother stands in the doorway at the end: "Yes, Juan's mother."
+3. 4a is built first, and then the owner plays it: "Yes."
