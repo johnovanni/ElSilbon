@@ -84,7 +84,8 @@ public class FindTests
             Assert.InRange(coins.Sum(c => c.Count), 25, 80);
             foreach (Stretch stretch in world.Stretches)
                 Assert.Contains(coins, c => world.NearestWay(c.Position).Stretch == stretch);
-            Assert.All(coins, c => Assert.InRange(world.NearestWay(c.Position).Distance, 0, B.UseDistance));
+            // Coins in a hut lie inside it, by its door.
+            Assert.All(coins.Where(c => !c.IsInHut), c => Assert.InRange(world.NearestWay(c.Position).Distance, 0, B.UseDistance));
         }
 
         Game game = new(GameOptions.Short("coins", Difficulty.Normal, silbonOn: false));
