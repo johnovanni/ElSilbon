@@ -16,6 +16,46 @@ public class EncounterTests
     }
 
     [Fact]
+    public void T_ENC_11_TheDeck()
+    {
+        var dealt = new Dictionary<EncounterKind, int>();
+        for (ulong seed = 0; seed < 500; seed++)
+        {
+            EncounterKind[] night = [.. WorldGenerator.Create(seed, 5).Stretches.Select(s => s.Encounter)];
+            Assert.Equal(5, night.Distinct().Count());
+            Assert.True(EncounterDeck.IsGentle(night[0]), $"Value: {night[0]} first");
+            Assert.True(EncounterDeck.IsHard(night[^1]), $"Value: {night[^1]} last");
+            foreach (EncounterKind kind in night)
+                dealt[kind] = dealt.GetValueOrDefault(kind) + 1;
+        }
+
+        Assert.Equal(Enum.GetValues<EncounterKind>().Length, dealt.Count);
+        Assert.All(dealt.Values, n => Assert.True(n >= 300, $"Value: {string.Join(", ", dealt)}"));
+        // A short night, for tests and samples only, keeps the first two.
+        foreach (World world in WorldGeneratorTests.Worlds(50))
+            Assert.Equal([EncounterKind.StandingInRoad, EncounterKind.LongStraight], world.Stretches.Select(s => s.Encounter).Order());
+    }
+
+    /// <summary>Whichever way Juan goes, what the stretch has dealt can begin there.</summary>
+    [Fact]
+    public void T_ENC_12_EveryWayMeetsIt()
+    {
+        foreach (EncounterKind kind in new[] { EncounterKind.StandingInRoad, EncounterKind.LongStraight })
+            foreach (bool trail in new[] { false, true })
+            {
+                int started = 0, tried = 0;
+                foreach (World world in Enumerable.Range(1, 60).Select(seed => WorldGenerator.Create((ulong)seed, 5)).Where(w => w.Stretches.Any(s => s.Encounter == kind)))
+                {
+                    tried++;
+                    EncounterScene scene = Scene(world, kind, 0.4, trail);
+                    started += Encounter.For(kind, !trail).TryStart(scene) ? 1 : 0;
+                }
+
+                Assert.True(tried >= 15 && started == tried, $"Value: {kind} on the {(trail ? "trail" : "road")} began {started} times of {tried}");
+            }
+    }
+
+    [Fact]
     public void T_ENC_1_StandingInTheRoad()
     {
         foreach (World world in WorldGeneratorTests.Worlds(100))

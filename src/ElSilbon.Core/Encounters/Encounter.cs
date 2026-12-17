@@ -24,6 +24,13 @@ public abstract class Encounter
 {
     public abstract EncounterKind Kind { get; }
 
+    /// <summary>The form that a stretch's encounter takes on the way Juan is on.</summary>
+    public static Encounter For(EncounterKind kind, bool isMain) => kind switch
+    {
+        EncounterKind.LongStraight when isMain => new LongStraight(),
+        _ => new StandingInRoad(),
+    };
+
     /// <summary>Begins if this is the right place and time.</summary>
     public abstract bool TryStart(EncounterScene scene);
 

@@ -1,6 +1,6 @@
 namespace ElSilbon.Core;
 
-public enum EncounterKind { StandingInRoad, LongStraight }
+public enum EncounterKind { StandingInRoad, LongStraight, EmptyHouse, LostDog, Musicians, Cano }
 
 /// <summary>The way from one village to the next: a long moonlit road and a short dark trail.</summary>
 /// <param name="Fork">How far from the village the trail leaves the road. It comes back the same distance before the next.</param>

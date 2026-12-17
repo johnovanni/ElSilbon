@@ -654,8 +654,7 @@ public sealed class Game
             return;
 
         // The long straight is on the main road only. On the trail he stands in the way instead.
-        Encounter next = stretch.Encounter == EncounterKind.LongStraight && scene.PlayerWay().IsMain
-            ? new LongStraight() : new StandingInRoad();
+        Encounter next = Encounter.For(stretch.Encounter, scene.PlayerWay().IsMain);
         if (!next.TryStart(scene))
             return;
         _encounter = next;

@@ -16,10 +16,11 @@ public static class WorldGenerator
         // The river keeps to one side of the whole way, and the roads swing to the other.
         int riverSide = new SeededRandom(seed).Fork("river").NextDouble() < 0.5 ? -1 : 1;
         bool straightFirst = random.NextDouble() < 0.5;
+        EncounterKind[] deck = EncounterDeck.Deal(new SeededRandom(seed).Fork("deck"), stretches, straightFirst);
         for (int i = 0; i < stretches; i++)
         {
             heading = Math.Clamp(heading + random.Range(-0.5, 0.5), -0.6, 0.6);
-            EncounterKind encounter = (i % 2 == 0) == straightFirst ? EncounterKind.LongStraight : EncounterKind.StandingInRoad;
+            EncounterKind encounter = deck[i];
             Stretch stretch = MakeStretch(i, places[^1].Position, heading, encounter, -riverSide, random);
             made.Add(stretch);
             bool isHome = i == stretches - 1;
