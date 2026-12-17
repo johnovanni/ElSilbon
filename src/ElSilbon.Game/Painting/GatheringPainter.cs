@@ -178,6 +178,42 @@ public static class GatheringPainter
         c.Shape(new Color("#ffd884"), Canvas.Smooth(foot + new Vector2(-6, -186), foot + new Vector2(-6, -200), foot + new Vector2(0, -218), foot + new Vector2(6, -200), foot + new Vector2(5, -186)));
     }
 
+    // ---- The musicians on the road ----
+
+    /// <summary>The picture is painted this much larger than its own measure.</summary>
+    public const float WalkersScale = 2.2f;
+    public static readonly Vector2I WalkersSize = new(300, 285);
+
+    /// <summary>Where the lantern hangs, in the picture's own measure.</summary>
+    public static readonly Vector2 LanternAt = new(36, 62);
+
+    /// <summary>
+    /// Three musicians going home from a joropo, as the 1870s engraving in culture.md shows them: a harp, a small guitar, maracas, and a lantern on a pole.
+    /// </summary>
+    public static void Walkers(Canvas c)
+    {
+        const float ground = 275;
+        // The harpist carries his harp at his side.
+        var harpist = new Person(new(150, ground), new("#8a5a3c"), 1, 1) { Hat = Hat.Palm, HasMustache = true, HairColor = Gray, IsOld = true, Top = Linen, Bottom = Unbleached };
+        Harp(c, harpist.Foot + new Vector2(-10, -6));
+        Standing(c, harpist, new(30, -150), new(58, -120), 6);
+
+        var lantern = new Person(new(66, ground + 4), new("#a5744e"), 1, 0.97f) { Hat = Hat.Felt, Top = new("#8c9a86"), TopCloth = Cloth.Checks, Pattern = new("#5d6f62"), Bottom = Linen, HasSandals = true };
+        Vector2 hand = lantern.Foot + new Vector2(-30, -150);
+        c.Limb(new Color("#5a4030"), 6, 5, hand + new Vector2(6, 40), hand, LanternAt + new Vector2(0, -8));
+        Standing(c, lantern, hand - lantern.Foot, new(28, -112), 8);
+        Guitar(c, lantern.Foot + new Vector2(24, 6));
+        for (int i = 5; i > 0; i--)
+            c.Dot(LanternAt.X, LanternAt.Y, 6 + i * 6, new Color(1, 0.75f, 0.35f, 0.07f));
+        c.Shape(new Color("#3a2a20"), LanternAt + new Vector2(-8, -10), LanternAt + new Vector2(8, -10), LanternAt + new Vector2(6, 12), LanternAt + new Vector2(-6, 12));
+        c.Shape(new Color("#ffd884"), LanternAt + new Vector2(-5, -6), LanternAt + new Vector2(5, -6), LanternAt + new Vector2(4, 9), LanternAt + new Vector2(-4, 9));
+
+        var singer = new Person(new(236, ground + 2), new("#95694a"), -1, 1.02f, 0.95f) { Hat = Hat.Kerchief, Head = new("#5a6f8c"), HasMustache = true, Nose = -0.5f, Top = Linen, TopCloth = Cloth.Stripes, Pattern = new("#8f7f66"), Bottom = new("#a99a7c") };
+        Standing(c, singer, new(-34, -128), new(36, -132), 7);
+        Maraca(c, singer.Foot + new Vector2(-34, -128), new(-8, -22));
+        Maraca(c, singer.Foot + new Vector2(36, -132), new(10, -22));
+    }
+
     // ---- The people ----
 
     private static void Musicians(Canvas c)

@@ -30,6 +30,7 @@ public abstract class Encounter
         EncounterKind.LongStraight when isMain => new LongStraight(),
         EncounterKind.Cano => new Cano(),
         EncounterKind.EmptyHouse => new EmptyHouse(),
+        EncounterKind.Musicians => new Musicians(),
         _ => new StandingInRoad(),
     };
 
@@ -38,6 +39,18 @@ public abstract class Encounter
 
     /// <returns>False when it is over.</returns>
     public abstract bool Step(EncounterScene scene, double dt);
+
+    private readonly List<GameEvent> _events = [];
+
+    /// <summary>What it has told since it was last asked.</summary>
+    public IReadOnlyList<GameEvent> TakeEvents()
+    {
+        GameEvent[] taken = [.. _events];
+        _events.Clear();
+        return taken;
+    }
+
+    protected void Tell(GameEvent what) => _events.Add(what);
 
     /// <summary>A place on the way, straight-line distance from the player within the limits, ahead or behind.</summary>
     protected static Vec2? OnTheWay(EncounterScene scene, bool ahead, double nearest, double farthest)

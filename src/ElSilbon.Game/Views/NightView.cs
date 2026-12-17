@@ -15,6 +15,7 @@ public partial class NightView : Node
     private readonly SilbonView _silbon = new();
     private readonly FiguresView _figures = new();
     private readonly RidesView _rides;
+    private readonly MusiciansView _musicians = new();
     private double _sinceLooked = 99;
     private double _view = 250;
     private double _walked;
@@ -49,6 +50,7 @@ public partial class NightView : Node
         Scene.AddChild(_figures);
         Scene.AddChild(_rides);
         Scene.AddChild(_silbon);
+        Scene.AddChild(_musicians);
     }
 
     /// <summary>Gets the pictures of the dogs of this night.</summary>
@@ -77,6 +79,7 @@ public partial class NightView : Node
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight, now.BonesCounted > 0);
         _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
+        _musicians.Show(now.Musicians);
         _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;

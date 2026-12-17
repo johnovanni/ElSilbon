@@ -72,6 +72,17 @@ public static class FindGenerator
             return i == tureco ? new Dog("TURECO", "the black dog of the legend", home, bravery, true, Dog.TurecoLook)
                 : new Dog(name, meaning, home, bravery, false, (first + i) % Dog.TurecoLook);
         })];
+        // The dogs that cry among the trees, one off each way of a stretch that deals them.
+        SeededRandom deep = new SeededRandom(world.Seed).Fork("criers");
+        int named = homes.Count;
+        foreach (Stretch stretch in world.Stretches.Where(s => s.Encounter == EncounterKind.LostDog))
+            foreach (bool onTrail in new[] { false, true })
+                if (Crying(world, stretch, onTrail, b, deep) is { } home)
+                {
+                    (string name, string meaning) = Names[(first + named++) % Names.Length];
+                    dogs = [.. dogs, new Dog(name, meaning, home, b.LostDogBravery, false, (first + named) % Dog.TurecoLook) { CriesOnStretch = stretch.Index, CriesOnTrail = onTrail }];
+                }
+
         return (finds, dogs);
 
         int Bunch() => random.NextDouble() < 0.5 ? 1 : 2;
@@ -89,6 +100,22 @@ public static class FindGenerator
                          (stretch.Trail, 0.3, b.TrailHalfWidth + BesideTrail), (stretch.Trail, 0.63, b.TrailHalfWidth + BesideTrail), (stretch.Main, 0.5, b.RoadHalfWidth + BesideRoad),
                      })
                 yield return new Find(FindKind.Coins, Beside(random, way, way.Length * (share + random.Range(-0.03, 0.03)), away), (int)random.Range(b.CoinsLeast, b.CoinsMost + 1));
+    }
+
+    /// <summary>Deep among the trees, away from the river, the caño and the other way.</summary>
+    private static Vec2? Crying(World world, Stretch stretch, bool onTrail, GameBalance b, SeededRandom random)
+    {
+        RoadPath way = onTrail ? stretch.Trail : stretch.Main, other = onTrail ? stretch.Main : stretch.Trail;
+        for (int attempt = 0; attempt < 30; attempt++)
+        {
+            double along = way.Length * random.Range(0.45, 0.6);
+            Vec2 p = way.PointAt(along) + Vec2.FromHeading(way.HeadingAt(along) + (attempt % 2 == 0 ? 1 : -1) * Math.PI / 2) * random.Range(b.LostDogAsideLeast, b.LostDogAsideMost);
+            if (world.TerrainAt(p) == Terrain.Jungle && !world.IsInRiver(p, 4) && !world.IsInCreek(p, 4) && other.Nearest(p).Distance > 40
+                && Math.Abs(way.Nearest(p).Distance - Math.Abs((p - way.PointAt(along)).Length)) < 5)
+                return p;
+        }
+
+        return null;
     }
 
     private static Vec2 Dry(World world, Vec2 p)

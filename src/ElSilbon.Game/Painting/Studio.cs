@@ -74,6 +74,7 @@ public static class Studio
         await Save(host, "boat-wood", RidePainter.WoodSize, RidePainter.Wood);
         await Save(host, "coins", PlantPainter.FlowerSize, RidePainter.Coins);
         await Save(host, "gathering", GatheringPainter.Size, GatheringPainter.Paint);
+        await Save(host, "musicians", GatheringPainter.WalkersSize, GatheringPainter.Walkers, GatheringPainter.WalkersScale);
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "garrocha", PlantPainter.FlowerSize, WeaponPainter.Garrocha);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);

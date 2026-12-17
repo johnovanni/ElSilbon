@@ -51,7 +51,7 @@ public sealed class Silbon
         if (stays)
             return;
         _state = _state.Step(this, senses, dt);
-        if (!senses.InVillage && !senses.OnWater && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
+        if (!senses.InVillage && !senses.OnWater && !senses.Escorted && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
             _state = new Holding();
     }
 
@@ -95,6 +95,12 @@ public sealed class Silbon
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
 
+    /// <summary>A lost dog cries, and he comes nearer than usual while it does.</summary>
+    public bool IsDrawn { get; internal set; }
+
+    /// <summary>How far he keeps away while he may not hunt.</summary>
+    internal double KeepsAway => Balance.KeepsAway * (IsDrawn ? Balance.LostDogDrawsHim : 1);
+
     /// <summary>The bone he is counting, at a hut. 0 when he isn't.</summary>
     public int BonesCounted => _state is Counting counting ? counting.Bones : 0;
 
@@ -128,7 +134,7 @@ public sealed class Silbon
 
     /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
     internal bool MayHunt(SilbonSenses senses) =>
-        !senses.InVillage && !senses.OnWater && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
+        !senses.InVillage && !senses.OnWater && !senses.Escorted && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
 
     /// <summary>A hidden player is never found, however near he is.</summary>
     internal bool StartsHunt(SilbonSenses senses) => !senses.Hidden && MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);

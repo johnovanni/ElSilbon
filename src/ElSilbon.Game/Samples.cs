@@ -210,6 +210,8 @@ public static class Samples
             "rides-behind" => WithRides(At(main, onRoad), Math.PI * 0.8),
             "cano-trail" or "cano-road" => AtTheCreek(scene == "cano-trail"),
             "hut" or "hut-counting" => AtTheHut(scene == "hut-counting"),
+            "musicians" => At(main, onRoad) with { Musicians = main.PointAt(onRoad + 12) + Vec2.FromHeading(main.HeadingAt(onRoad) + Math.PI / 2) * 1.6, Whistle = default, Caption = CaptionText.None },
+            "lost-dog-crying" => At(main, onRoad) with { Whistle = default, Caption = new CaptionText("", new DogWhimpers(Direction.Left).Caption!) },
             "map-long" => Shown.From(InVillage(2)),
             "map" => Shown.From(Halfway()),
             "map-near" => AheadOnRoad(14),

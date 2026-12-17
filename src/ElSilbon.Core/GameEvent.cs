@@ -104,6 +104,22 @@ public sealed record EdgeReached(bool IsRiver = false, bool IsCreek = false) : G
         : IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
 }
 
+/// <summary>The dog that cries among the trees. Where it is changes as Juan turns, so it is told again.</summary>
+public sealed record DogWhimpers(Direction Where) : GameEvent
+{
+    public override string? Caption => $"A DOG WHIMPERS, {Captions.Words(Where).ToUpperInvariant()}. It is lost among the trees.";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>What the musicians say, in Spanish and in English.</summary>
+public sealed record MusiciansSay(string Spanish, string English) : GameEvent
+{
+    public override string? Caption => $"THE MUSICIANS: \"{Spanish}\"\n({English})";
+
+    public override bool HasPictureSign => true;
+}
+
 /// <summary>Juan has drunk too much to stand still among the bushes.</summary>
 public sealed record Rustled : GameEvent
 {

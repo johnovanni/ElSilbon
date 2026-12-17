@@ -87,6 +87,9 @@ Both witnesses were guests at dances and liked what they saw.
 | A river boat that leaves once an hour, at night | **Invented**. Boats with a pole are documented; a timetable isn't |
 | Clothes and patterns in the paintings | Kinds of clothes documented above; colors and patterns are a **guess** |
 | The boatman: rolled trousers, loose shirt, straw hat | From the clothes above; no picture of a *bonguero* was found |
+| The three musicians on the road, with harp, small guitar, maracas and a lantern on a pole | **Documented**: the 1870s engraving above shows exactly this. Their clothes follow the table of clothes; colors are a **guess** |
+| A lone hut by the way, with nobody in it | **Guess**, from the plains houses above. That he sits counting bones at a house is the **legend** |
+| A caño, a creek of the llano, with a log across it and stones through it | **Guess**: caños are part of the llano; the log and the stones are ours |
 | The inside and the furniture of houses | Not shown |
 
 ## Still missing

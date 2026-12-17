@@ -303,6 +303,26 @@ public sealed record GameBalance
     public double CountNoticesWalking { get; init; } = 25;
     public double CountNoticesRunning { get; init; } = 60;
 
+    // The lost dog that cries among the trees.
+    public double LostDogAsideLeast { get; init; } = 50;
+    public double LostDogAsideMost { get; init; } = 80;
+    public double LostDogBravery { get; init; } = 0.85;
+    public double WhimperEvery { get; init; } = 6;
+    public double WhimperHeard { get; init; } = 150;
+
+    /// <summary>What is left of the distance he keeps while the dog cries.</summary>
+    public double LostDogDrawsHim { get; init; } = 0.85;
+
+    // The musicians going home from a joropo.
+    public double MusiciansSpeed { get; init; } = 1.4;
+    public double MusiciansWalkWith { get; init; } = 200;
+
+    /// <summary>He comes no nearer to their lantern and their music than this.</summary>
+    public double MusiciansLight { get; init; } = 40;
+
+    /// <summary>Juan is with them while he is this near.</summary>
+    public double MusiciansEscort { get; init; } = 15;
+
     /// <summary>He waits this far beyond the crossing of a caño.</summary>
     public double CanoWaitsBeyond { get; init; } = 12;
 

@@ -118,6 +118,9 @@ public sealed class Game
 
     private Direction TowardHim => WhistleModel.DirectionOf(Vec2.WrapAngle(Player.Position.HeadingTo(Silbon.Position) - Player.Heading));
 
+    /// <summary>The musicians on the road, if any are there.</summary>
+    public MusiciansWalk? Musicians => (_encounter as Musicians)?.Walk;
+
     /// <summary>What the E key does here, if it does anything.</summary>
     public string? Prompt { get; private set; }
 
@@ -199,7 +202,7 @@ public sealed class Game
             Silbon.Step(
                 new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
                     Player.IsHidden, village is not null, _sinceVillage, ViewDistance,
-                    Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }), dt);
+                    Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }, Musicians?.Escorts(Player.Position, Balance) == true), dt);
             FrightenHorses();
             HoldMule();
         }
@@ -660,7 +663,9 @@ public sealed class Game
         var scene = new EncounterScene(World, stretch, Player, Silbon, Balance, _random, _sinceVillage);
         if (_encounter is not null)
         {
-            if (!_encounter.Step(scene, dt))
+            bool goesOn = _encounter.Step(scene, dt);
+            _events.AddRange(_encounter.TakeEvents());
+            if (!goesOn)
                 _encounter = null;
             return;
         }
@@ -669,7 +674,7 @@ public sealed class Game
             return;
 
         // The long straight is on the main road only. On the trail he stands in the way instead.
-        Encounter next = Encounter.For(stretch.Encounter, scene.PlayerWay().IsMain);
+        Encounter next = stretch.Encounter == EncounterKind.LostDog ? new LostDogCrying(Dogs) : Encounter.For(stretch.Encounter, scene.PlayerWay().IsMain);
         if (!next.TryStart(scene))
             return;
         _encounter = next;

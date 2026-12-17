@@ -19,11 +19,11 @@ internal sealed class Stalking : SilbonState
                 return new Searching(0);
             him.Go(senses.Player, him.StalkSpeed, dt);
         }
-        else if (distance > him.Balance.KeepsAway + 1)
+        else if (distance > him.KeepsAway + 1)
         {
             him.Go(senses.Player, him.StalkSpeed, dt);
         }
-        else if (distance < him.Balance.KeepsAway)
+        else if (distance < him.KeepsAway)
         {
             him.Go(senses.Player, -him.Balance.WithdrawSpeed, dt);
         }

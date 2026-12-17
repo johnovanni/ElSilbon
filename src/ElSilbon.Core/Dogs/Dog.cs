@@ -42,6 +42,12 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
 
     public DogState State { get; internal set; } = DogState.Lost;
 
+    /// <summary>The stretch where it cries among the trees, if it is that dog.</summary>
+    public int? CriesOnStretch { get; init; }
+
+    /// <summary>Beside the trail, or beside the road.</summary>
+    public bool CriesOnTrail { get; init; }
+
     /// <summary>It has attacked, and won't again until it has rested.</summary>
     public bool IsTired { get; private set; }
 
