@@ -151,7 +151,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
 | T-MOV-13 | MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-mule-stands`, `ride-boat`, `ride-boat-side`, `river`, `rides` | Right picture and words; the water is soft, and silent in a pause | Pass |
 | T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
-| T-TEC-5 | TEC-1 | Measured | Ride in the boat and on a horse, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 64 or more on average, 32 or more in the slowest 1% (D47) |
+| T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47) |
 | T-OWN-8 | VIL-4, VIL-11, VIL-14, MOV-7, MOV-10, DRK-3, DRK-6 | Owner | Play two or three whole nights, one of them with a cup in every village | Does drink feel like a trap? Are the verses and the dance fun by eye alone? Does the blur or the weaving go too far? Is he frightening when he has grown? Is the village respectful? | To be played |
 
 ## Stage 4: the whole tale

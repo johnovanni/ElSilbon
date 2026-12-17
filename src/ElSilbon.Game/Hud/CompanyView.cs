@@ -21,7 +21,7 @@ public partial class BelongingsView : PanelContainer
     public void Show(Belongings have)
     {
         Put(0, true, have.HasWhip ? "1   WHIP" : "     NO WHIP", have.InHand == DefenseKind.Whip);
-        Put(1, have.GarrochaStrikes > 0, $"2   GARROCHA (POLE): {have.GarrochaStrikes}", have.InHand == DefenseKind.Garrocha);
+        Put(1, have.GarrochaStrikes > 0, $"2   GARROCHA: {have.GarrochaStrikes}", have.InHand == DefenseKind.Garrocha);
         Put(2, true, $"3   CHILI: {have.Chili}", false);
         Put(3, true, $"     AREPAS: {have.Arepas}", false);
         Put(4, true, $"     REALES: {have.Money}", false);

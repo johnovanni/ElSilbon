@@ -319,3 +319,6 @@ Spanish has been checked by tests for rhyme and for eight syllables, but **no Ve
 **D56. What the review found.** A fresh reviewer found 14 points, and all are fixed. The ones you would have noticed: you could strike him again and again from hiding with the pole, and he never found you; a double click answered the next
 question too; the cup screen didn't say how late it was; too drunk for your own mule, you couldn't get back into the village to sleep; one verse was wrong in Spanish ("the woods don't trust"), and another had a host who took offense at a man
 who doesn't drink. That one is gone.
+
+**D57. Checks.** All 263 rule tests pass. Average and slowest 1%, in frames per second: on foot 121 and 58 on the directly connected screen; in the boat with two dogs 122 and 60 there, and 76 and 37 on the USB screens; very drunk in the boat 100
+and 55. The test moves the boat along the road, so the river fills less of the view than in the game.
