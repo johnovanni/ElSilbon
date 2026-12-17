@@ -98,9 +98,10 @@ public sealed record DogsGrowl(int Dogs) : GameEvent
 }
 
 /// <summary>The player has come to where the jungle closes, or to the river.</summary>
-public sealed record EdgeReached(bool IsRiver = false) : GameEvent
+public sealed record EdgeReached(bool IsRiver = false, bool IsCreek = false) : GameEvent
 {
-    public override string? Caption => IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
+    public override string? Caption => IsCreek ? "The caño is too deep to wade. Cross on the log, or by the stones on the road."
+        : IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
 }
 
 /// <summary>Juan has drunk too much to stand still among the bushes.</summary>

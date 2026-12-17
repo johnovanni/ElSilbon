@@ -295,6 +295,10 @@ public sealed record GameBalance
     public double TrailHalfWidth { get; init; } = 1.5;
     public double WorldHalfWidth { get; init; } = 300;
     public double RiverHalfWidth { get; init; } = 7;
+    public double CreekHalfWidth { get; init; } = 3.5;
+
+    /// <summary>He waits this far beyond the crossing of a caño.</summary>
+    public double CanoWaitsBeyond { get; init; } = 12;
 
     /// <summary>The middle of the river is this far from the middle of a village.</summary>
     public double RiverFromVillage { get; init; } = 26;

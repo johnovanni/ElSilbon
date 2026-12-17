@@ -44,6 +44,9 @@ public partial class MapView : Control
             DrawPolyline([.. Enumerable.Range(0, 400).Select(i => Place(river.PointAt(from + (to - from) * i / 399)))], new Color("#2f6fb5"), 8, true);
         }
 
+        foreach (Creek creek in _world.Creeks)
+            DrawPolyline([.. creek.Water.Points.Select(Place)], new Color("#2f6fb5"), 4, true);
+
         foreach (Stretch stretch in _world.Stretches)
         {
             DrawPolyline([.. stretch.Trail.Points.Select(Place)], new Color("#5f86a8"), 4, true);

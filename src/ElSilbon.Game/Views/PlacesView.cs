@@ -15,6 +15,8 @@ public partial class PlacesView : Node3D
     {
         foreach (Stretch stretch in World.Stretches)
             AddForkSign(stretch);
+        foreach (Creek creek in World.Creeks)
+            AddCrossings(creek);
         for (int i = 0; i < World.Places.Count; i++)
             AddPlace(i);
         var paints = new Dictionary<string, ShaderMaterial>();
@@ -33,6 +35,23 @@ public partial class PlacesView : Node3D
         if (index > 0)
             AddBoard(place.Position + Vec2.FromHeading(ways[0]) * 33 + Vec2.FromHeading(ways[0] - Math.PI / 2) * 7.5, ways[0], 3f,
                 [place.IsHome ? "HOME" : place.Name.ToUpperInvariant()]);
+    }
+
+    /// <summary>A trunk across the caño on the trail, and flat stones through it on the road.</summary>
+    private void AddCrossings(Creek creek)
+    {
+        var log = Box(new Vector3(0.75f, 0.5f, (float)creek.LogHalfLength * 2), Space.ToGodot(creek.Log, 0.22), new Color("#4a3628"));
+        log.Rotation = new Vector3(0, -(float)creek.LogHeading, 0);
+        AddChild(log);
+        (_, double along) = creek.Water.Nearest(creek.Ford);
+        Vec2 across = Vec2.FromHeading(creek.Water.HeadingAt(along) + Math.PI / 2);
+        var random = new SeededRandom(17);
+        for (double s = -creek.HalfWidth - 0.6; s <= creek.HalfWidth + 0.6; s += 0.95)
+            foreach (double aside in new[] { -1.1, 0.0, 1.1 })
+            {
+                Vec2 at = creek.Ford + across * s + Vec2.FromHeading(creek.Water.HeadingAt(along)) * (aside + random.Range(-0.2, 0.2));
+                AddChild(Box(new Vector3(0.7f, 0.16f, 0.6f), Space.ToGodot(at, 0.08), new Color("#8f8a86").Darkened((float)random.Range(0, 0.3))));
+            }
     }
 
     private void AddForkSign(Stretch stretch)

@@ -48,6 +48,9 @@ public static class FindGenerator
         }
 
         finds.AddRange(CoinsOn(world, b));
+        // Nothing lies in a caño: whatever would, lies on its bank.
+        finds = [.. finds.Select(f => new Find(f.Kind, Dry(world, f.Position), f.Count))];
+        homes = [.. homes.Select(h => Dry(world, h))];
         int first = (int)(random.NextDouble() * Names.Length);
         int tureco = random.NextDouble() < b.TurecoChance ? (int)(random.NextDouble() * homes.Count) : -1;
         Dog[] dogs = [.. homes.Select((home, i) =>
@@ -74,6 +77,21 @@ public static class FindGenerator
                          (stretch.Trail, 0.3, b.TrailHalfWidth + BesideTrail), (stretch.Trail, 0.63, b.TrailHalfWidth + BesideTrail), (stretch.Main, 0.5, b.RoadHalfWidth + BesideRoad),
                      })
                 yield return new Find(FindKind.Coins, Beside(random, way, way.Length * (share + random.Range(-0.03, 0.03)), away), (int)random.Range(b.CoinsLeast, b.CoinsMost + 1));
+    }
+
+    private static Vec2 Dry(World world, Vec2 p)
+    {
+        foreach (Creek creek in world.Creeks)
+        {
+            (double distance, double along) = creek.Water.Nearest(p);
+            double room = creek.HalfWidth + 3;
+            if (distance >= room)
+                continue;
+            Vec2 middle = creek.Water.PointAt(along), side = distance > 1e-6 ? (p - middle).Normalized() : Vec2.FromHeading(creek.Water.HeadingAt(along) + Math.PI / 2);
+            p = middle + side * room;
+        }
+
+        return p;
     }
 
     private static Vec2 Beside(SeededRandom random, RoadPath way, double along, double away) =>

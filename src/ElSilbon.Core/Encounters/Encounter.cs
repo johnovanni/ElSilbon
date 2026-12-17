@@ -28,6 +28,7 @@ public abstract class Encounter
     public static Encounter For(EncounterKind kind, bool isMain) => kind switch
     {
         EncounterKind.LongStraight when isMain => new LongStraight(),
+        EncounterKind.Cano => new Cano(),
         _ => new StandingInRoad(),
     };
 

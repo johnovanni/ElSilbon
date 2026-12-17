@@ -88,7 +88,7 @@ public sealed class Player(Vec2 position, double heading)
         IsAtEdge &= ride.Speed != 0;
         Vec2 before = Position;
         if (ride.Speed != 0)
-            Move(Vec2.FromHeading(Heading) * (ride.Speed * dt), world, jungle);
+            Move(Vec2.FromHeading(Heading) * (ride.Speed * dt), world, jungle, true);
 
         // Against a wall or a trunk it goes no faster than it gets on.
         ride.Speed = Math.Sign(ride.Speed) * Math.Min(Math.Abs(ride.Speed), Position.DistanceTo(before) / dt + change);
@@ -154,7 +154,8 @@ public sealed class Player(Vec2 position, double heading)
             IsOutOfBreath = false;
     }
 
-    private void Move(Vec2 step, World world, JungleGenerator jungle)
+    /// <param name="mounted">An animal won't walk a log.</param>
+    private void Move(Vec2 step, World world, JungleGenerator jungle, bool mounted = false)
     {
         Vec2 to = Position + step;
         foreach (Plant plant in jungle.Near(to, 1))
@@ -171,9 +172,10 @@ public sealed class Player(Vec2 position, double heading)
         }
 
         to = world.OutsideHouses(to, BodyRadius);
-        IsAtEdge = world.TerrainAt(to) is Terrain.ThickJungle or Terrain.Water;
+        bool Blocks(Vec2 p) => world.TerrainAt(p) is Terrain.ThickJungle or Terrain.Water || (mounted && world.IsInCreek(p, 0, true));
+        IsAtEdge = Blocks(to);
         foreach (Vec2 choice in new[] { to, new Vec2(to.X, Position.Y), new Vec2(Position.X, to.Y) })
-            if (world.TerrainAt(choice) is not (Terrain.ThickJungle or Terrain.Water))
+            if (!Blocks(choice))
             {
                 Position = choice;
                 return;

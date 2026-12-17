@@ -84,15 +84,19 @@ public sealed class Silbon
     }
 
     /// <summary>Moves him out of the player's sight to another place out of sight.</summary>
-    public void PlaceAt(Vec2 place, Vec2 player)
+    /// <param name="nearest">How near Juan he may be put. Under the trees, where little can be seen, nearer than on the road.</param>
+    public void PlaceAt(Vec2 place, Vec2 player, double? nearest = null)
     {
-        if (place.DistanceTo(player) < Balance.AppearNearest || Position.DistanceTo(player) < Balance.MoveHimOnlyBeyond)
+        if (place.DistanceTo(player) < (nearest ?? Balance.AppearNearest) - 1e-9 || Position.DistanceTo(player) < Balance.MoveHimOnlyBeyond)
             throw new InvalidOperationException("He may only be moved where the player can't see it.");
         Position = place;
     }
 
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
+
+    /// <summary>Makes him wait beyond a caño until Juan has crossed, or the time is up.</summary>
+    internal void WaitAcross(double seconds, Creek creek) => _state = new WaitingAcross(seconds, creek);
 
     /// <summary>Lets him go on as usual after standing.</summary>
     public void StopStanding()

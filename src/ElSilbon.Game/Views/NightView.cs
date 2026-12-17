@@ -43,6 +43,8 @@ public partial class NightView : Node
 
         if (_world.River is { } river)
             Scene.Ground.AddRiver(river.Points, b.RiverHalfWidth);
+        foreach (Creek creek in _world.Creeks)
+            Scene.Ground.AddRiver(creek.Water.Points, creek.HalfWidth);
         Scene.AddChild(new PlacesView { World = _world });
         Scene.AddChild(_figures);
         Scene.AddChild(_rides);

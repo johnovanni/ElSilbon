@@ -250,7 +250,7 @@ public sealed class Game
         if (Player.IsHidden != wasHidden)
             _events.Add(new HiddenChanged(Player.IsHidden));
         if (Player.IsAtEdge && !wasAtEdge)
-            _events.Add(new EdgeReached(World.IsInRiver(Player.Position, 2)));
+            _events.Add(new EdgeReached(World.IsInRiver(Player.Position, 2), World.IsInCreek(Player.Position, 2, Rides.Current is not null)));
         _sinceStep += Player.Position.DistanceTo(before);
         if (_played >= _route.Count * RouteEvery)
             _route.Add(Player.Position);

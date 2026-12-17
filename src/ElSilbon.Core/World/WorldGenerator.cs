@@ -28,7 +28,13 @@ public static class WorldGenerator
         }
 
         balance ??= GameBalance.For(Difficulty.Normal);
-        return new World(seed, made, places, balance, River(made, places, riverSide, balance), riverSide);
+        RoadPath river = River(made, places, riverSide, balance);
+        for (int i = 0; i < made.Count; i++)
+            if (made[i].Encounter == EncounterKind.Cano)
+                // Where no caño fits, he stands in the road instead.
+                made[i] = Creek(made[i], places, river, riverSide, balance, new SeededRandom(seed).Fork($"creek {i}")) is { } creek
+                    ? made[i] with { Creek = creek } : made[i] with { Encounter = EncounterKind.StandingInRoad };
+        return new World(seed, made, places, balance, river, riverSide);
     }
 
     // Both ways start and end on the same line. Each is drawn as a list of headings whose second half mirrors the
@@ -93,6 +99,55 @@ public static class WorldGenerator
         for (int round = 0; round < 6; round++)
             points = [points[0], .. Enumerable.Range(1, points.Count - 2).Select(k => (points[k - 1] + points[k] * 2 + points[k + 1]) * 0.25), points[^1]];
         return new RoadPath(points);
+    }
+
+    /// <summary>
+    /// A caño from beyond the road, across the road and the trail, to the river. It must cross each once, near their middles, and keep away from the villages.
+    /// </summary>
+    private static Creek? Creek(Stretch stretch, List<Place> places, RoadPath river, int riverSide, GameBalance b, SeededRandom random)
+    {
+        const double step = 4, beyond = 170;
+        double half = b.CreekHalfWidth;
+        for (int attempt = 0; attempt < 16; attempt++)
+        {
+            double a = stretch.Main.Length * random.Range(0.42, 0.58), t = stretch.Trail.Length * random.Range(0.42, 0.58);
+            Vec2 road = stretch.Main.PointAt(a), trail = stretch.Trail.PointAt(t);
+            Vec2 away = Vec2.FromHeading(stretch.Main.HeadingAt(a) - riverSide * Math.PI / 2);
+            Vec2 mouth = river.PointAt(river.Nearest(trail).Along);
+            var points = new List<Vec2>();
+            Vec2[] corners = [road + away * beyond, road, trail, mouth];
+            for (int k = 1; k < corners.Length; k++)
+                for (double s = 0; s < corners[k - 1].DistanceTo(corners[k]); s += step)
+                    points.Add(corners[k - 1] + (corners[k] - corners[k - 1]).Normalized() * s);
+            points.Add(mouth);
+            for (int round = 0; round < 3; round++)
+                points = [points[0], .. Enumerable.Range(1, points.Count - 2).Select(k => (points[k - 1] + points[k] * 2 + points[k + 1]) * 0.25), points[^1]];
+            var water = new RoadPath(points);
+            if (Crossing(water, stretch.Main, half) is not { } ford || Crossing(water, stretch.Trail, half) is not { } log
+                || places.Any(p => water.Nearest(p.Position).Distance < b.LampReach + 35) || stretch.Main.Nearest(points[0]).Distance < 150)
+                continue;
+            return new Creek(water, half, stretch.Trail.PointAt(log), stretch.Trail.HeadingAt(log), stretch.Main.PointAt(ford));
+        }
+
+        return null;
+    }
+
+    /// <summary>Where along the way it crosses the water, if it does so once, near the way's middle.</summary>
+    private static double? Crossing(RoadPath water, RoadPath way, double half)
+    {
+        (int times, double first, double last, bool was) = (0, -1, -1, false);
+        for (double s = 0; s < way.Length; s += 0.5)
+        {
+            bool wet = water.Nearest(way.PointAt(s)).Distance < half;
+            if (wet && !was)
+                (times, first) = (times + 1, s);
+            if (!wet && was)
+                last = s;
+            was = wet;
+        }
+
+        double middle = (first + last) / 2;
+        return times == 1 && last > first && middle > way.Length * 0.3 && middle < way.Length * 0.7 ? middle : null;
     }
 
     /// <summary>Rises over the first quarter, stays, and falls over the last third.</summary>

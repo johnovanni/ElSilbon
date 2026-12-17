@@ -49,6 +49,13 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
     /// <summary>The heading of the river beside this place.</summary>
     internal double RiverHeading(Vec2 p) => river!.HeadingAt(river.Nearest(p).Along);
 
+    /// <summary>The caños of this night.</summary>
+    public IReadOnlyList<Creek> Creeks { get; } = [.. stretches.Where(s => s.Creek is not null).Select(s => s.Creek!)];
+
+    /// <summary>In a caño, or this near to it, and not on its log or ford.</summary>
+    /// <param name="mounted">An animal won't walk the log.</param>
+    public bool IsInCreek(Vec2 p, double around = 0, bool mounted = false) => Creeks.Any(c => c.Holds(p, around, mounted));
+
     /// <summary>In the river, or this near to its edge.</summary>
     public bool IsInRiver(Vec2 p, double around = 0) =>
         river is not null && IsRiverNear(p, around, false) && river.Nearest(p).Distance < balance.RiverHalfWidth + around;
@@ -104,7 +111,7 @@ public sealed class World(ulong seed, IReadOnlyList<Stretch> stretches, IReadOnl
 
     public Terrain TerrainAt(Vec2 p)
     {
-        if (IsInRiver(p))
+        if (IsInRiver(p) || IsInCreek(p))
             return Terrain.Water;
         foreach (Place place in places)
             if (place.Position.DistanceTo(p) <= balance.LampReach)

@@ -11,7 +11,7 @@ public static class Samples
 
     public static Shown? Make(string scene)
     {
-        Core.Game game = new(GameOptions.Short(Seed, Difficulty.Normal));
+        Core.Game game = scene.StartsWith("cano", StringComparison.Ordinal) ? WithCreek() : new(GameOptions.Short(Seed, Difficulty.Normal));
         World world = game.World;
         Stretch first = world.Stretches[0], last = world.Stretches[^1];
         Stretch stretch = world.Stretches.First(s => s.Encounter == EncounterKind.StandingInRoad);
@@ -103,6 +103,18 @@ public static class Samples
             };
         }
 
+        // Before the caño, with him waiting on the far bank.
+        Shown AtTheCreek(bool isTrail)
+        {
+            Stretch dealt = world.Stretches.First(s => s.Creek is not null);
+            Creek creek = dealt.Creek!;
+            RoadPath way = isTrail ? dealt.Trail : dealt.Main;
+            double crossing = way.Nearest(isTrail ? creek.Log : creek.Ford).Along;
+            Vec2 him = way.PointAt(crossing + game.Balance.CanoWaitsBeyond);
+            Shown now = At(way, crossing - 14, view: isTrail ? 120 : 250);
+            return now with { Silbon = him, Whistle = new WhistleReading(WhistleLevel.Faint, Direction.Ahead, 0, 0.3), Caption = new EdgeReached(IsCreek: true).Caption is { } words ? new CaptionText("WHISTLE: faint, straight ahead", words) : CaptionText.None };
+        }
+
         // Both beside the road, turned this way.
         static Shown WithRides(Shown now, double turned = 1.1)
         {
@@ -185,11 +197,23 @@ public static class Samples
             "fallen" => Drunk(At(main, onRoad, his: 120, hisBearing: 0.4), 80) with { IsDown = true },
             "rides" => WithRides(At(main, onRoad)),
             "rides-behind" => WithRides(At(main, onRoad), Math.PI * 0.8),
+            "cano-trail" or "cano-road" => AtTheCreek(scene == "cano-trail"),
             "map-long" => Shown.From(InVillage(2)),
             "map" => Shown.From(Halfway()),
             "map-near" => AheadOnRoad(14),
             _ => null,
         };
+    }
+
+    /// <summary>A whole night whose map has a caño.</summary>
+    private static Core.Game WithCreek()
+    {
+        for (int i = 0; ; i++)
+        {
+            Core.Game game = new(new GameOptions($"{Seed} {i}", Difficulty.Normal, SilbonOn: false));
+            if (game.World.Creeks.Count > 0)
+                return game;
+        }
     }
 
     private static Shown WithCat(Shown now) => now with
