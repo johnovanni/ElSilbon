@@ -154,7 +154,7 @@ public sealed partial class HowToHomeScreen(Action done) : Menu
             HowToPlayScreen.Line("If you have danced, musicians may save you once from his hands on the road. You keep your points, not your whip or chili."),
             HowToPlayScreen.Line("A caño, a deep creek, crosses one stretch: a log on the trail, stones on the road. He may wait on the far side."),
             HowToPlayScreen.Line("Near home he hurries ahead and sits at your door. Come through the gate and he counts your bones. Drive him off before he finishes.", Style.Whistle),
-            HowToPlayScreen.Line("There your own dogs, Negro and Canela, fight beside you, and bare hands are enough if you answer every hand in time.", Style.Green),
+            HowToPlayScreen.Line("There your own dogs, Negro (Blackie) and Canela (Cinnamon), fight beside you, and bare hands are enough if you answer every hand in time.", Style.Green),
             HowToPlayScreen.Line("A chili bush grows by your fence. Before he finishes counting: the whole home bonus. After: half.")));
         Add(box);
         Choice("Back", done);
@@ -186,7 +186,7 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
     {
         (string head, string line) = game.Status switch
         {
-            GameStatus.Home => ("YOU ARE HOME", $"Your mother opened the door at {game.Clock.Text}. Negro and Canela came in with you."),
+            GameStatus.Home => ("YOU ARE HOME", $"Your mother opened the door at {game.Clock.Text}. Negro (Blackie) and Canela (Cinnamon) came in with you."),
             GameStatus.Captured => ("EL SILBÓN HAS YOUR BONES", $"He put them in his bag at {game.Clock.Text}, and walked on."),
             _ when game.HomeCount is not null => ("DAWN", "Day came while he sat at your door. He goes, and you have lost the night."),
             _ => ("DAWN", "He reached your house first."),

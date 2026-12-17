@@ -111,6 +111,30 @@ public class EmptyHouseTests
     }
 
     [Fact]
+    public void T_ENC_5d_ChiliInTheHutWithAFullBag()
+    {
+        for (int seed = 0; ; seed++)
+        {
+            Game game = VillageTests.New($"hut chili {seed}");
+            if (game.World.Huts.Select(h => game.Finds.Single(f => f.Position == h.Loot)).FirstOrDefault(f => f.Kind == FindKind.Chili) is not { } loot)
+                continue;
+            Hut hut = game.World.Huts.Single(h => h.Loot == loot.Position);
+            game.Village!.Choose(VillageChoice.Walk);
+            game.Belongings.AddChili(9);
+            Vec2 door = hut.Loot + Vec2.FromHeading(hut.House.Facing) * 2;
+            typeof(Player).GetMethod("StepTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(game.Player, [door, hut.House.Facing + Math.PI]);
+            game.Advance(Game.StepSeconds, default);
+            Assert.Equal("E   LOOK INSIDE THE HUT", game.Prompt);
+            game.TakeEvents();
+            game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+            // Nothing is lost: it stays there for later.
+            Assert.False(loot.IsTaken);
+            Assert.Contains(game.TakeEvents(), e => e is Refused);
+            return;
+        }
+    }
+
+    [Fact]
     public void T_HOU_5_NobodyWalksIntoAHut()
     {
         foreach ((World world, Stretch _) in WithHuts(6))

@@ -287,7 +287,11 @@ public sealed class Game
                     SendHome(mount);
                 break;
             default:
-                Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds, Drift);
+                // Walking with the musicians, he keeps their pace. Running, he leaves them.
+                bool escorted = Musicians is { } them && them.Escorts(Player.Position, Balance);
+                Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds, Drift, escorted && !input.Run ? Balance.MusiciansSpeed : null);
+                if (escorted && Musicians is { } left && !left.Escorts(Player.Position, Balance) && !left.IsLeaving)
+                    _events.Add(new Told("YOU LEAVE THE MUSICIANS AND THEIR LANTERN.\nHe may come for you now."));
                 if (Player.IsRunning && Drink.MayFall && _falls.NextDouble() < Balance.FallsPerSecond * dt)
                 {
                     Player.Fall(Balance.FallSeconds);
@@ -632,8 +636,8 @@ public sealed class Game
         Prompt = _dogHere is not null ? $"E   GIVE THE DOG AN AREPA (YOU HAVE {Belongings.Arepas})"
             : _findHere is not null ? _findHere.Kind switch
             {
-                FindKind.Chili => $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})",
                 _ when _findHere.IsInHut => "E   LOOK INSIDE THE HUT",
+                FindKind.Chili => $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})",
                 FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
                 _ => "E   TAKE THE GARROCHA (CATTLE POLE)",
             }
@@ -663,6 +667,12 @@ public sealed class Game
 
     private void Take(Find find)
     {
+        if (find.IsInHut && find.Kind == FindKind.Chili && Belongings.Chili >= Balance.ChiliMost)
+        {
+            _events.Add(new Refused($"INSIDE THE HUT IS CHILI, BUT YOU CAN'T CARRY MORE THAN {Balance.ChiliMost}"));
+            return;
+        }
+
         if (find.IsInHut)
         {
             string what = find.Kind switch
@@ -813,6 +823,9 @@ public sealed class Game
 
     private void End(GameStatus status)
     {
+        // Once is enough: driven off at the door in the very step that dawn comes, he is still driven off.
+        if (Status != GameStatus.Playing)
+            return;
         Status = status;
         Village = null;
         if (status != GameStatus.Home)

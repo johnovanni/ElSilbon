@@ -331,6 +331,9 @@ public sealed record GameBalance
     public double HomeStruggleGrip { get; init; } = 8;
     public double HomeStruggleCourage { get; init; } = 16;
 
+    /// <summary>Seated at the door, he gets up for anybody this near who isn't hidden, as for anything that hurts him.</summary>
+    public double DoorRouses { get; init; } = 13;
+
     /// <summary>At his door every attack takes this long: he counts with one hand.</summary>
     public double HomeReachSeconds { get; init; } = 1.7;
 

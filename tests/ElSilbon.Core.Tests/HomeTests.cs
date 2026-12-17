@@ -107,14 +107,14 @@ public class HomeTests(ITestOutputHelper output)
     }
 
     /// <summary>How fights at the door end, with these hands.</summary>
-    private (int Won, int Lost, double Seconds) Fights(Difficulty difficulty, Func<int, IHands> hands, int count, double drunk = 0, int drivenOff = 0)
+    private (int Won, int Lost, double Seconds) Fights(Difficulty difficulty, Func<int, IHands> hands, int count, double drunk = 0, int drivenOff = 0, bool armed = false)
     {
         int won = 0, lost = 0;
         double seconds = 0;
         object gate = new();
         Parallel.For(0, count, i =>
         {
-            Game game = Near($"home {difficulty} {i}", 70, difficulty);
+            Game game = Near($"home {difficulty} {i}", 70, difficulty, armed: armed);
             game.Drink.Add(drunk);
             object tricks = typeof(Game).GetField("_tricks", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(game)!;
             for (int k = 0; k < drivenOff; k++)
@@ -147,6 +147,43 @@ public class HomeTests(ITestOutputHelper output)
         (int hammered, _, _) = Fights(difficulty, _ => new Hammering(0.3, PlayerActions.StrikeLeft, PlayerActions.StrikeRight), 20);
         (int idle, _, _) = Fights(difficulty, _ => new Idle(), 20);
         Assert.Equal((0, 0), (hammered, idle));
+    }
+
+    [Theory]
+    [InlineData(Difficulty.Normal)]
+    [InlineData(Difficulty.Hard)]
+    public void T_HOM_5b_AWhipIsNoWorseThanBareHands(Difficulty difficulty)
+    {
+        (int bare, _, double bareSeconds) = Fights(difficulty, i => new Person(0.9, 0, new SeededRandom((ulong)i)), 20);
+        (int whip, _, double whipSeconds) = Fights(difficulty, i => new Person(0.9, 0, new SeededRandom((ulong)i)), 20, armed: true);
+        output.WriteLine($"RATES home, {difficulty}: bare hands {bare} of 20 in {bareSeconds:0.0} s, with the whip {whip} of 20 in {whipSeconds:0.0} s");
+        Assert.Equal((20, 20), (bare, whip));
+        Assert.True(whipSeconds <= bareSeconds + 0.5, $"Value: {whipSeconds:0.0} s with the whip, {bareSeconds:0.0} s bare-handed");
+    }
+
+    [Fact]
+    public void T_HOM_11_HeIsNotWornDownFromAfar()
+    {
+        // Whip and chili from a few meters, again and again: he gets up and takes hold, as anywhere else.
+        foreach (double away in new[] { 4.0, 10 })
+        {
+            Game game = Near($"afar {away}", 56, armed: true);
+            game.Belongings.AddChili(5);
+            for (int i = 0; i < 60 * 40 && !game.Silbon.IsSitting; i++)
+                game.Advance(Dt, default);
+            Assert.True(game.Silbon.IsSitting);
+            Vec2 seat = game.World.HomeSeat, juan = game.World.OnLand(seat + Vec2.FromHeading(game.Player.Position.HeadingTo(seat) + Math.PI) * away);
+            typeof(Player).GetMethod("StepTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(game.Player, [juan, juan.HeadingTo(seat)]);
+            bool held = false;
+            for (int i = 0; i < 60 * 90 && game.Status == GameStatus.Playing && !held; i++)
+            {
+                PlayerActions press = i % 90 == 0 ? (away < 6 ? PlayerActions.Strike : PlayerActions.Chili) : PlayerActions.None;
+                game.Advance(Dt, new PlayerInput(0, 0, 0, false, press));
+                held = game.Fight is not null;
+            }
+
+            Assert.True(held, $"Value: from {away} m the night ended {game.Status} without a fight");
+        }
     }
 
     [Fact]
@@ -199,6 +236,51 @@ public class HomeTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>He takes hold of Juan where he stands.</summary>
+    private static void HoldNow(Game game)
+    {
+        Type silbon = typeof(Silbon);
+        silbon.GetProperty("Position")!.SetValue(game.Silbon, game.Player.Position + Vec2.FromHeading(game.Player.Heading) * 1.5);
+        silbon.GetField("_state", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(game.Silbon, Activator.CreateInstance(silbon.Assembly.GetType("ElSilbon.Core.Holding")!, true));
+        game.Advance(Dt, default);
+        Assert.NotNull(game.Fight);
+    }
+
+    [Fact]
+    public void T_HOM_6b_HeldOrRescuedOnTheWayHome()
+    {
+        foreach ((string how, double meters) in new[] { ("held", 262.0), ("held inside", 240), ("rescued", 262) })
+        {
+            Game game = Near($"on the way {how}", meters, armed: how != "rescued");
+            if (how == "rescued")
+                HasDanced(game);
+            HoldNow(game);
+            // Held, he is driven off after a while; a dancer who does nothing is rescued.
+            for (int i = 0; i < 60 * 120 && game.Fight is not null; i++)
+            {
+                if (how != "rescued" && i == 60 * 3)
+                    game.Silbon.Frighten(1000);
+                game.Advance(Dt, default);
+            }
+
+            Assert.Null(game.Fight);
+            Assert.Equal(GameStatus.Playing, game.Status);
+            new ToTheDoor(new Person(0.9, 0, new SeededRandom(4))).Play(game, g => g.Paused = g.Silbon.IsSitting && g.Player.Position.DistanceTo(g.World.HomeSeat) < 59, untilPaused: true);
+            Assert.True(game.Silbon.State == SilbonStateKind.AtTheDoor && game.Silbon.IsSitting, $"Value: {how}: {game.Silbon.State}, {game.Status}");
+            game.Paused = false;
+            new ToTheDoor(new Person(0.9, 0, new SeededRandom(5))).Play(game);
+            Assert.Equal(GameStatus.Home, game.Status);
+        }
+    }
+
+    private static void HasDanced(Game game)
+    {
+        var pasts = (System.Collections.IDictionary)typeof(Game).GetField("_pasts", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(game)!;
+        var past = new VillagePast();
+        typeof(VillagePast).GetProperty("HasDanced")!.SetValue(past, true);
+        pasts[0] = past;
+    }
+
     [Fact]
     public void T_HOM_7_DawnAtTheDoor()
     {
@@ -236,5 +318,7 @@ public class HomeTests(ITestOutputHelper output)
         });
         Assert.True(attacked);
         Assert.DoesNotContain(game.Dogs.Friends, d => d.IsHomeDog);
+        // One on each side of him.
+        Assert.Equal([Side.Left, Side.Right], game.Dogs.All.Where(d => d.IsHomeDog).Select(game.Dogs.SideOf));
     }
 }

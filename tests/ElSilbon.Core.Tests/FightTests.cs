@@ -800,7 +800,7 @@ public class FightTests(ITestOutputHelper output)
         IReadOnlyList<GameEvent> told = game.TakeEvents();
         Assert.Contains(told, e => e is Rescued);
         Assert.DoesNotContain(told, e => e is DrivenAway);
-        Assert.Equal("MUSICIANS COMING HOME FROM A JOROPO FIND YOU. HE FLEES FROM THEIR MUSIC.", new Rescued().Caption);
+        Assert.Equal("MUSICIANS COMING HOME FROM A JOROPO (a country dance) FIND YOU. HE FLEES FROM THEIR MUSIC.", new Rescued().Caption);
         Assert.Equal((false, 0, 0, DefenseKind.Struggle), (game.Belongings.HasWhip, game.Belongings.GarrochaStrikes, game.Belongings.Chili, game.Belongings.InHand));
         Assert.Equal((300, points), (game.Score.Carried, game.Score.TimesDrivenOff));
         Assert.NotNull(game.Musicians);

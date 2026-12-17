@@ -100,7 +100,7 @@ public sealed record DogsGrowl(int Dogs) : GameEvent
 /// <summary>The player has come to where the jungle closes, or to the river.</summary>
 public sealed record EdgeReached(bool IsRiver = false, bool IsCreek = false) : GameEvent
 {
-    public override string? Caption => IsCreek ? "The caño is too deep to wade. Cross on the log, or by the stones on the road."
+    public override string? Caption => IsCreek ? "The caño (creek) is too deep to wade. Cross on the log, or by the stones on the road."
         : IsRiver ? "The river is wide and deep. Nobody swims it at night." : "The jungle is too thick to go on here.";
 }
 
@@ -130,7 +130,7 @@ public sealed record CountFinished : GameEvent
 /// <summary>Musicians found Juan in his hands, and he fled from their music. It happens once a night, to somebody who has danced.</summary>
 public sealed record Rescued : GameEvent
 {
-    public override string? Caption => "MUSICIANS COMING HOME FROM A JOROPO FIND YOU. HE FLEES FROM THEIR MUSIC.";
+    public override string? Caption => "MUSICIANS COMING HOME FROM A JOROPO (a country dance) FIND YOU. HE FLEES FROM THEIR MUSIC.";
 
     public override bool HasPictureSign => true;
 }

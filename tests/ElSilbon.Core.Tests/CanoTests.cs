@@ -70,6 +70,10 @@ public class CanoTests
     }
 
     [Fact]
+    public void T_CAN_2b_TheCaptionSaysWhatACanoIs() =>
+        Assert.Equal("The caño (creek) is too deep to wade. Cross on the log, or by the stones on the road.", new EdgeReached(IsCreek: true).Caption);
+
+    [Fact]
     public void T_CAN_2_OnlyAtTheLogOrTheFord()
     {
         foreach ((World world, Stretch stretch, Creek creek) in WithCreeks(12))

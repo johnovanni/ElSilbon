@@ -51,6 +51,60 @@ public class LostDogAndMusiciansTests
     }
 
     [Fact]
+    public void T_ENC_10b_JuanWalksAtTheirPace()
+    {
+        int walked = 0;
+        for (int seed = 0; walked < 3 && seed < 400; seed++)
+        {
+            Game game = new(new GameOptions($"pace {seed}", Difficulty.Normal));
+            if (game.World.Stretches.FirstOrDefault(s => s.Encounter == EncounterKind.Musicians) is not { } stretch)
+                continue;
+            VillageTests.NoCup(game);
+            game.Village!.Choose(VillageChoice.Walk);
+            RoadPath way = stretch.Main;
+            typeof(Player).GetMethod("StepTo", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(game.Player, [way.PointAt(stretch.Fork + 12), way.HeadingAt(stretch.Fork + 12)]);
+            typeof(Game).GetField("_sinceVillage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(game, 100.0);
+            Vec2 far = game.World.OnLand(game.Player.Position + Vec2.FromHeading(way.HeadingAt(stretch.Fork + 12) + Math.PI) * 600);
+            typeof(Silbon).GetProperty("Position")!.SetValue(game.Silbon, far);
+            PlayerInput Ahead(bool run)
+            {
+                double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 14).Place) - game.Player.Heading);
+                return new PlayerInput(1, 0, Math.Clamp(off, -0.1, 0.1), run);
+            }
+
+            for (int i = 0; i < 60 * 200 && game.Musicians is not { IsWithJuan: true }; i++)
+                game.Advance(Game.StepSeconds, Ahead(false));
+            if (game.Musicians is not { IsWithJuan: true } || game.Status != GameStatus.Playing)
+                Assert.Fail($"Value: the musicians never walked with Juan, seed {seed}: musicians {game.Musicians is not null}, {game.Status}, him {game.Silbon.State} {game.Silbon.Position.DistanceTo(game.Player.Position):0} m, juan at {game.World.NearestWay(game.Player.Position).Along:0} of stretch {game.World.NearestWay(game.Player.Position).Stretch.Index} (musicians on {stretch.Index}, fork {stretch.Fork:0}), in village {game.World.VillageAt(game.Player.Position) is not null}");
+            if (game.Musicians is not { IsWithJuan: true } them)
+                continue;
+            walked++;
+            game.TakeEvents();
+            // Walking, he keeps their pace and stays in their light.
+            for (int i = 0; i < 60 * 30; i++)
+            {
+                Vec2 before = game.Player.Position;
+                game.Advance(Game.StepSeconds, Ahead(false));
+                Assert.True(before.DistanceTo(game.Player.Position) <= B.MusiciansSpeed * Game.StepSeconds + 1e-6, "Value: he walks on faster than they do");
+                Assert.True(them.Escorts(game.Player.Position, B));
+            }
+
+            // Running, he leaves them, and the screen says so.
+            var told = new List<GameEvent>();
+            for (int i = 0; i < 60 * 10; i++)
+            {
+                game.Advance(Game.StepSeconds, Ahead(true));
+                told.AddRange(game.TakeEvents());
+            }
+
+            Assert.False(them.Escorts(game.Player.Position, B));
+            Assert.Contains(told, e => e is Told t && t.What.StartsWith("YOU LEAVE THE MUSICIANS", StringComparison.Ordinal));
+        }
+
+        Assert.Equal(3, walked);
+    }
+
+    [Fact]
     public void T_ENC_6_TheLostDogCries()
     {
         foreach ((World world, Stretch stretch) in Dealt(EncounterKind.LostDog, 8))

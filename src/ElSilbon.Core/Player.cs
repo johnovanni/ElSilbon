@@ -42,7 +42,8 @@ public sealed class Player(Vec2 position, double heading)
 
     /// <param name="runSeconds">How long Juan can run now, if not as long as usual.</param>
     /// <param name="drift">How fast he turns without wanting to when he walks, in radians a second.</param>
-    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null, double drift = 0)
+    /// <param name="most">The fastest he may go now, if he keeps somebody's pace.</param>
+    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null, double drift = 0, double? most = null)
     {
         _down = Math.Max(0, _down - dt);
         double forward = IsDown ? 0 : Math.Clamp(input.Forward, -1, 1);
@@ -52,6 +53,7 @@ public sealed class Player(Vec2 position, double heading)
 
         bool slow = terrain is Terrain.Jungle or Terrain.ThickJungle;
         double speed = IsRunning ? (slow ? balance.RunJungle : balance.RunSpeed) : slow ? balance.WalkJungle : balance.WalkSpeed;
+        speed = Math.Min(speed, most ?? speed);
         if (forward < 0)
             speed *= balance.BackwardFactor;
         IsAtEdge &= forward != 0;

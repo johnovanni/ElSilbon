@@ -47,7 +47,8 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     public Side? HeldArm => Holder is null ? null : SideOf(Holder);
 
     /// <summary>On which side of him this dog attacks, as the player sees it.</summary>
-    public Side SideOf(Dog dog) => Places[Math.Max(0, _friends.IndexOf(dog)) % Places.Length].Right < 0 ? Side.Left : Side.Right;
+    public Side SideOf(Dog dog) => dog.IsHomeDog ? (_all.First(d => d.IsHomeDog) == dog ? Side.Left : Side.Right)
+        : Places[Math.Max(0, _friends.IndexOf(dog)) % Places.Length].Right < 0 ? Side.Left : Side.Right;
 
     public GameEvent Befriend(Dog dog)
     {

@@ -37,6 +37,12 @@ public sealed class Defending(Belongings have, GameBalance balance)
         return events;
     }
 
+    /// <summary>At Juan's own door every right answer does at least what bare hands do there, so a weapon is never worse.</summary>
+    private (double Grip, double Courage) AtHome((double Grip, double Courage) does) =>
+        IsAtHome ? (Math.Max(does.Grip, balance.HomeStruggleGrip), Math.Max(does.Courage, balance.HomeStruggleCourage)) : does;
+
+    private (double Grip, double Courage) AtHome(double grip, double courage) => AtHome((grip, courage));
+
     private void AnswerHim(PlayerActions pressed, Silbon him, Fight fight, List<GameEvent> events)
     {
         Answer[] given = [.. Answers.In(pressed)];
@@ -51,7 +57,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
         switch (outcome)
         {
             case Outcome.Right when strikes:
-                (double loosens, double frightens) = IsAtHome && way.Kind == DefenseKind.Struggle ? (balance.HomeStruggleGrip, balance.HomeStruggleCourage) : (way.Grip, way.Courage);
+                (double loosens, double frightens) = AtHome(way.Grip, way.Courage);
                 fight.Loosen(loosens);
                 him.Frighten(frightens);
                 events.Add(new Struck(way.Kind, him.Courage, attack!.Side));
@@ -59,8 +65,8 @@ public sealed class Defending(Belongings have, GameBalance balance)
             case Outcome.Right:
                 bool ducks = answer == Answer.Duck;
                 // Without a weapon in Juan's hand, ducking and pushing impress him no more than bare hands do.
-                (double grip, double courage) = way.Kind == DefenseKind.Struggle ? IsAtHome ? (balance.HomeStruggleGrip, balance.HomeStruggleCourage) : (way.Grip, way.Courage)
-                    : ducks ? (balance.DuckGrip, balance.DuckCourage) : (balance.PushGrip, balance.PushCourage);
+                (double grip, double courage) = AtHome(way.Kind == DefenseKind.Struggle ? (way.Grip, way.Courage)
+                    : ducks ? (balance.DuckGrip, balance.DuckCourage) : (balance.PushGrip, balance.PushCourage));
                 fight.Loosen(grip);
                 him.Frighten(courage);
                 events.Add(new Escaped(attack!, him.Courage));

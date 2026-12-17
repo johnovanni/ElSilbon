@@ -329,7 +329,7 @@ and 55. The test moves the boat along the road, so the river fills less of the v
 
 **D59. The caño instead of the bridges.** Rivers with bridges became one creek across one stretch, as you chose. On the trail you cross on a log; on the road, by stepping stones. Your horse or mule fords the stones but won't walk the log. He waits 12 m beyond the crossing, and only hunts once you are on his side. Before the fork the road and the trail are the same way, so the caño's encounter begins 10 m past the fork; on the trail he may be placed from 180 m instead of 300, because the creek can lie that close.
 
-**D60. The empty house.** A dark hut, beside the road or the trail. He sits at its door, counting the bones in his bag, one every 1.5 seconds for a minute, and the screen counts with him. He looks up if you walk within 25 m, run within 60 m or strike him; riding faster than a run counts as running. Once he has gone, E takes what was left inside: 2 chilies, 2 arepas or 6 to 9 reales. "Somebody left them here."
+**D60. The empty house.** A dark hut, beside the road or the trail. He sits at its door, counting the bones in his bag, one every 1.5 seconds for a minute, and the screen counts with him. He looks up if you walk within 25 m, run within 60 m or strike him; riding faster than a walk counts as running. Once he has gone, E takes what was left inside: 2 chilies, 2 arepas or 6 to 9 reales. "Somebody left them here."
 
 **D61. The lost dog** whimpers every 6 seconds, 50 to 80 m off the way. Within 150 m the screen says so and from which side, so you don't need to hear it. It is brave, and comes along like the others.
 
@@ -348,4 +348,15 @@ and 55. The test moves the boat along the road, so the river fills less of the v
 **D68. How the nights end now.** The careful travelers of D53, again, with the ending at the door: on foot 100% get home (4,635 points); with rides 96% (3,998); one cup in every village, on foot 96%; with rides 92%; two cups with rides 38%; two cups on foot 8%; every cup none. Riders score less than in D53, because a horse stops 60 m from him and he sits at the door: they lose time getting down and walking in. Nobody fighting with bare hands was captured at the door.
 
 **D69. Two changes to older checks.** He may step through a caño, though never into the river; only the river stops him. And the careful computer players now walk up to the door and fight there, because hiding can't end the night.
+
+**D70. What the last review found.** A fresh reviewer read the whole of stage 4a. These are fixed, each with a test that failed first:
+- At the door a whip was worse than bare hands: 26 seconds of fighting instead of 17, long enough to lose half the home bonus. Now every right answer there does at least what bare hands do.
+- He could be worn down from his seat with the whip from 4 m, or with chili from 10 m, and the night ended at home without a fight. Now he gets up and takes hold of whoever comes within 13 m or hurts him from afar.
+- The musicians walked at 1.4 m/s while Juan walked on at 4, so their protection lasted seconds. Walking, you now keep their pace; running, you leave them, and the screen says "YOU LEAVE THE MUSICIANS AND THEIR LANTERN".
+- In the fight Negro and Canela were both drawn on the left. Now one is on each side.
+- Spanish words without English: Negro (Blackie), Canela (Cinnamon), caño (creek), joropo (a country dance).
+- Chili in a hut was lost when you already carried 5, and the hut said "PICK THE CHILI". Now it stays there for later, and the hut says "LOOK INSIDE THE HUT".
+- Driven off at the door in the very step that dawn came, the night ended twice. Now it ends once.
+
+Two smaller ones are left for later: the list of dogs has room for three, so with three friends Juan's own dogs aren't listed there; and a few counts and distances of the encounters are written in their own code rather than in the game's table of numbers.
 

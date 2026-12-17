@@ -183,7 +183,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-5 | The empty house: a dark hut by the road or the trail. He sits at its door counting the bones in his bag, one every 1.5 seconds, for 60 seconds. He looks up if the player walks within 25 m, runs within 60 m or strikes him. When he has gone, E takes what is inside: 2 chilies, 2 arepas or 6 to 9 reales. Nobody can walk into a hut. | 4a |
 | ENC-6 | The lost dog: 50 to 80 m off the way, it whimpers every 6 seconds. Within 150 m the screen says so and from which side. It is brave, and when found it comes along like the others. | 4a |
 | ENC-7 | *(Stage 4b.)* The wrong whistle: two directions, one of them captioned "a bird". | 4b |
-| ENC-8 | The musicians, with harp, cuatro, maracas and a lantern on a pole, greet the player in Spanish with English beside it and walk with them 200 m at 1.4 m/s. He stays 40 m from their light, and can't take hold within 15 m of them. | 4a |
+| ENC-8 | The musicians, with harp, cuatro, maracas and a lantern on a pole, greet the player in Spanish with English beside it and walk with them 200 m at 1.4 m/s. He stays 40 m from their light, and can't take hold within 15 m of them. Walking with them, the player keeps their pace; running, they leave them, and the screen says so. | 4a |
 | ENC-9 | The caño: a creek across the way, too deep to wade. On the trail it is crossed by a log, on the road by stepping stones. He waits 12 m beyond the crossing and hunts once the player is on his side. Horses and mules ford the stones but won't walk the log. | 4a |
 | ENC-10 | *(Stage 4b.)* Rainstorm: shorter view, soft lightning, quiet animals. | 4b |
 | ENC-11 | The first encounter is a gentle one (the lost dog or the musicians) and the last a hard one (the long straight or the caño). | 4a |
@@ -197,7 +197,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | HOM-1 | Within 250 m of home he hurries ahead to the door, whatever he was doing, and sits. When the player comes through the gate, 60 m away, he counts the bones, one each second: 50 on Easy, 40 on Normal, 35 on Hard. The count is shown as large numbers and a bar, in the fight too, and every step of it is said on screen. | 4a |
 | HOM-2 | Driven off before the count ends: the full home bonus, 3,000, and the minutes left. After it: 1,500 and the minutes left. The door opens and the night ends. Dawn at the door ends the night as dawn. | 4a |
-| HOM-3 | His courage at home is 150. He doesn't leave the door, and each attack there takes a steady 1.7 seconds. | 4a |
+| HOM-3 | His courage at home is 150. He doesn't go away, and each attack there takes a steady 1.7 seconds. Whoever comes within 13 m of the door, or hurts him from afar, he gets up and takes hold of. A weapon in hand there is never worse than bare hands. | 4a |
 | HOM-4 | Juan's own two dogs, NEGRO (Blackie) and CANELA (Cinnamon), are there and attack him by themselves. They never run off, stop or tire. | 4a |
 | HOM-5 | The home fight can always be won with bare hands: a player who answers rightly within 0.9 seconds wins on every difficulty, at any drunkenness and after any number of drive-offs. Hammering the keys or pressing nothing loses. | 4a |
 | HOM-6 | A chili bush, with 2, grows by the fence, beside the road 20 m from the door. | 4a |
