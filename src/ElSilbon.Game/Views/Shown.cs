@@ -71,6 +71,9 @@ public sealed record Shown(
     /// <summary>Where the musicians walk, if they are on the road.</summary>
     public Vec2? Musicians { get; init; }
 
+    /// <summary>They walk beside Juan, and he keeps their pace.</summary>
+    public bool IsEscorted { get; init; }
+
     /// <summary>The bone he is counting at a hut's door, or 0.</summary>
     public int BonesCounted { get; init; }
 
@@ -133,6 +136,7 @@ public sealed record Shown(
         IsSitting = game.Silbon.IsSitting,
         HomeCount = game.HomeCount is { } count ? (count.Counted, count.Total) : null,
         Musicians = game.Musicians?.Position,
+        IsEscorted = game.IsEscorted,
         Drunk = game.Drink.Level,
         Points = (game.Score.Total, game.Score.Carried),
     };

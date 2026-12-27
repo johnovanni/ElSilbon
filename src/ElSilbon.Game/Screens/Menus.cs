@@ -150,11 +150,11 @@ public sealed partial class HowToHomeScreen(Action done) : Menu
             HowToPlayScreen.Line("Each stretch holds one meeting with him, and no two are alike. The screen tells you about each one.", Style.Whistle),
             HowToPlayScreen.Line("At an empty hut he may sit counting the bones in his bag. Walk by quietly, or he looks up. When he has gone, E looks inside.", Style.Green),
             HowToPlayScreen.Line("A lost dog whimpers among the trees. The screen says from which side. Find it, and give it an arepa.", Style.Green),
-            HowToPlayScreen.Line("Musicians coming home from a joropo may walk with you a while. He keeps away from their lantern.", Style.Green),
+            HowToPlayScreen.Line("Musicians coming home from a joropo (a country dance) may walk with you a while. He keeps away from their lantern. Shift leaves them.", Style.Green),
             HowToPlayScreen.Line("If you have danced, musicians may save you once from his hands on the road. You keep your points, not your whip or chili."),
             HowToPlayScreen.Line("A caño, a deep creek, crosses one stretch: a log on the trail, stones on the road. He may wait on the far side."),
             HowToPlayScreen.Line("Near home he hurries ahead and sits at your door. Come through the gate and he counts your bones. Drive him off before he finishes.", Style.Whistle),
-            HowToPlayScreen.Line("There your own dogs, Negro (Blackie) and Canela (Cinnamon), fight beside you, and bare hands are enough if you answer every hand in time.", Style.Green),
+            HowToPlayScreen.Line("Your dogs, Negro (Blackie) and Canela (Cinnamon), fight beside you there. Bare hands are enough if you answer in time.", Style.Green),
             HowToPlayScreen.Line("A chili bush grows by your fence. Before he finishes counting: the whole home bonus. After: half.")));
         Add(box);
         Choice("Back", done);

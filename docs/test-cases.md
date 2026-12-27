@@ -148,6 +148,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-MOV-5 | MOV-7, MOV-8 | Auto | Ride a mule two stretches; hold him at 62, 55, 30, 75 and 85 m | 6.5 m/s; goes home after two; stands from 60 m and walks on from 80; throws nobody | Pass |
 | T-MOV-6 | MOV-9 | Auto | Make 150 maps; walk into the river; whole nights with him; drive him off beside it | Past every village, never near a road, no house or plant in it; nobody gets in; he stays on this side, reaches Juan along the bank and gets away | Pass |
 | T-MOV-7 | MOV-10, MOV-11, MOV-12 | Auto | Take the boat on every stretch in 100 nights; go ashore anywhere | Never caught; never on the last stretch; aground on about half; leaves at the same minute of each hour; ashore on the right side | Pass |
+| T-MOV-7c | MOV-10 | Auto | Go down 40 rivers | It never turns faster than 20 degrees a second, points where it goes, and stays within 2 m of the middle | Pass |
 | T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
 | T-MOV-13 | MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-mule-stands`, `ride-boat`, `ride-boat-side`, `river`, `rides` | Right picture and words; the water is soft, and silent in a pause | Pass |
 | T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
@@ -164,6 +165,10 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-HOU-5 | ENC-5 | Auto | Walk at every hut | Nobody walks into one | Pass |
 | T-ENC-6 | ENC-6 | Auto | Walk past the lost dog, then find it | Whimpers every 6 s with its side, heard within 150 m; quiet once a friend | Pass |
 | T-ENC-10 | ENC-8 | Auto | Walk with the musicians | Greeting and farewell in Spanish and English; 200 m together; he keeps away and can't take hold | Pass |
+| T-ENC-10b | ENC-8 | Auto | Walk with them, then run | He keeps their pace; running, he leaves them and is told | Pass |
+| T-ENC-10c | ENC-8 | Auto | The same on a horse and on a mule | The same, told once; then their walk is over, with no goodbye from afar | Pass |
+| T-ENC-10d | ENC-8, MOV-10 | Auto | Ride away from them and take the boat in the next village; board a boat with them beside him | Not a word from them on the water; beside him they say goodbye on the bank | Pass |
+| T-ENC-10e | ENC-8 | Auto | Meet them shortly before a village | They say goodbye where the way ends, and don't stand there all night | Pass |
 | T-CAN-1 | ENC-9, JRN-6 | Auto | Make maps with a caño | It crosses both road and trail, with a log on the trail and stones on the road | Pass |
 | T-CAN-2 | ENC-9 | Auto | Walk and ride into the caño | Only the log or the stones cross it; a horse or mule won't walk the log; the screen says why | Pass |
 | T-CAN-3 | ENC-9 | Auto | Come to the caño | He waits beyond it and hunts once the player has crossed | Pass |
@@ -243,7 +248,7 @@ Every requirement has at least one test.
 | MOV-7 | 3 | T-MOV-5 |
 | MOV-8 | 3 | T-MOV-5 |
 | MOV-9 | 3 | T-MOV-6 |
-| MOV-10 | 3 | T-MOV-7 |
+| MOV-10 | 3 | T-MOV-7, T-MOV-7c, T-ENC-10d |
 | MOV-11 | 3 | T-MOV-7 |
 | MOV-12 | 3 | T-MOV-7, T-MOV-8, T-MOV-13 |
 | MOV-13 | 2 | T-HOU-1, T-HOU-2, T-HOU-4 |
@@ -333,7 +338,7 @@ Every requirement has at least one test.
 | ENC-5 | 4a | T-ENC-5, T-HOU-5, T-SEE-8 |
 | ENC-6 | 4a | T-ENC-6, T-SEE-8 |
 | ENC-7 | 4b | T-ENC-13 |
-| ENC-8 | 4a | T-ENC-10, T-SEE-8 |
+| ENC-8 | 4a | T-ENC-10, T-ENC-10b, T-ENC-10c, T-ENC-10d, T-ENC-10e, T-SEE-8 |
 | ENC-9 | 4a | T-CAN-1, T-CAN-2, T-CAN-3, T-SEE-8, T-CAN-4 |
 | ENC-10 | 4b | T-ENC-13 |
 | ENC-11 | 4a | T-ENC-11 |

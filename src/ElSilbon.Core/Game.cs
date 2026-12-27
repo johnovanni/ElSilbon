@@ -126,6 +126,9 @@ public sealed class Game
     /// <summary>The musicians on the road, if any are there.</summary>
     public MusiciansWalk? Musicians => (_encounter as Musicians)?.Walk ?? _rescuers;
 
+    /// <summary>The musicians walk beside Juan now, and he can't be taken.</summary>
+    public bool IsEscorted => Musicians?.Escorts(Player.Position, Balance) == true;
+
     /// <summary>Once a night, the musicians may find a dancer in his hands. Never at his own door.</summary>
     private bool CanBeRescued => !_wasRescued && !_isHomeBegun && _pasts.Values.Any(p => p.HasDanced);
 
@@ -253,7 +256,7 @@ public sealed class Game
             Silbon.Step(
                 new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
                     Player.IsHidden, village is not null, _sinceVillage, ViewDistance,
-                    Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }, Musicians?.Escorts(Player.Position, Balance) == true), dt);
+                    Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }, IsEscorted), dt);
             FrightenHorses();
             HoldMule();
         }
@@ -275,6 +278,9 @@ public sealed class Game
     {
         (bool wasHidden, bool wasAtEdge) = (Player.IsHidden, Player.IsAtEdge);
         Vec2 before = Player.Position;
+        // With the musicians he keeps their pace, on foot and in the saddle. With Shift he goes on ahead.
+        bool escorted = IsEscorted;
+        double? pace = escorted && !input.Run ? Balance.MusiciansSpeed : null;
         switch (Rides.Current)
         {
             case Boat boat:
@@ -282,16 +288,12 @@ public sealed class Game
                 break;
             case Mount mount:
                 Player.Ride(mount is Mule && _isMuleStanding ? input with { Forward = 0 } : input, mount, World, Jungle, Balance, dt,
-                    mount is Horse && IsHeNear(Balance.HorseShiesDistance) ? Silbon.Position : null);
+                    mount is Horse && IsHeNear(Balance.HorseShiesDistance) ? Silbon.Position : null, pace);
                 if (IsPastItsStretch(mount))
                     SendHome(mount);
                 break;
             default:
-                // Walking with the musicians, he keeps their pace. Running, he leaves them.
-                bool escorted = Musicians is { } them && them.Escorts(Player.Position, Balance);
-                Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds, Drift, escorted && !input.Run ? Balance.MusiciansSpeed : null);
-                if (escorted && Musicians is { } left && !left.Escorts(Player.Position, Balance) && !left.IsLeaving)
-                    _events.Add(new Told("YOU LEAVE THE MUSICIANS AND THEIR LANTERN.\nHe may come for you now."));
+                Player.Step(input, World, Jungle, Balance, dt, Drink.RunSeconds, Drift, pace);
                 if (Player.IsRunning && Drink.MayFall && _falls.NextDouble() < Balance.FallsPerSecond * dt)
                 {
                     Player.Fall(Balance.FallSeconds);
@@ -299,6 +301,12 @@ public sealed class Game
                 }
 
                 break;
+        }
+
+        if (escorted && !IsEscorted && Musicians is { IsLeftBehind: false } them)
+        {
+            them.IsLeftBehind = true;
+            _events.Add(new Told("YOU LEAVE THE MUSICIANS AND THEIR LANTERN.\nHe may come for you now."));
         }
 
         if (Player.IsHidden && Drink.IsClumsy && _falls.NextDouble() < Balance.RustlesPerSecond * Drink.Share * dt)
@@ -507,6 +515,8 @@ public sealed class Game
         (_isHorseAfraid, _isMuleStanding) = (false, false);
         if (ride is Boat boat)
         {
+            // Musicians don't walk on water: they say goodbye on the bank.
+            (_encounter as Musicians)?.SayGoodbye(Player.Position, Balance);
             Player.StepTo(boat.Position, boat.Heading);
             Dogs.GetOn();
             Tell(RideKind.Boat, RideDeed.GotOn, World.Places[boat.Stretch + 1].Name.ToUpperInvariant());

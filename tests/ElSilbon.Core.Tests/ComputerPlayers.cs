@@ -321,8 +321,9 @@ internal sealed class Traveler(Habits habits, IHands hands, double slowness = 1.
             _warned = 0;
         if (_warned > slowness)
             return new PlayerInput(0, 0, 0, false, PlayerActions.Use);
+        // Who takes a ride is in a hurry: Shift, and on ahead of the musicians.
         if (game.Rides.Current is not null)
-            return Toward(game, game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 18).Place), false) with { Pressed = pressed };
+            return Toward(game, game.Player.Position.HeadingTo(game.World.Ahead(game.Player.Position, 18).Place), true) with { Pressed = pressed };
         return _hider.Next(game) with { Pressed = pressed };
     }
 }

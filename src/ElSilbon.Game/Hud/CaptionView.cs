@@ -36,14 +36,15 @@ public partial class CaptionView : VBoxContainer
 
     /// <param name="prompt">What the E key does here, if it does anything.</param>
     /// <param name="riding">What Juan rides. It has its own keys.</param>
-    public void Say(CaptionText caption, string? prompt = null, RideKind? riding = null)
+    /// <param name="isEscorted">Musicians walk beside Juan, who keeps their pace unless Shift is held.</param>
+    public void Say(CaptionText caption, string? prompt = null, RideKind? riding = null, bool isEscorted = false)
     {
         string keys = riding switch
         {
-            null => OnFoot,
+            null => isEscorted ? OnFoot.Replace("Shift run", "Shift run ahead", StringComparison.Ordinal) : OnFoot,
             RideKind.Boat => "A D or ← → or mouse look about     E go ashore     M map     Esc pause",
             // E does what the prompt says, if there is one.
-            _ => $"W or ↑ ride     S or ↓ back     A D or ← → or mouse turn     {(prompt is null ? "E get off     " : "")}M map     Esc pause",
+            _ => $"W or ↑ ride     S or ↓ back     A D or ← → or mouse turn     {(isEscorted ? "Shift ride ahead     " : "")}{(prompt is null ? "E get off     " : "")}M map     Esc pause",
         };
         if (_keys.Text != keys)
             _keys.Text = keys;

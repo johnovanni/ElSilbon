@@ -78,7 +78,8 @@ public sealed class Mule(Vec2 position, double heading, int village, int stretch
 /// <param name="from">Where on the river it starts.</param>
 /// <param name="to">Where it lands.</param>
 /// <param name="groundsAt">Where it runs onto a sandbank, or null.</param>
-public sealed class Boat(int stretch, RoadPath river, double from, double to, double? groundsAt, GameBalance balance) : Ride(river.PointAt(from), river.HeadingAt(from))
+public sealed class Boat(int stretch, RoadPath river, double from, double to, double? groundsAt, GameBalance balance)
+    : Ride(river.Smooth(from, balance.BoatBend).Place, river.Smooth(from, balance.BoatBend).Heading)
 {
     private bool _hasGrounded;
 
@@ -119,7 +120,7 @@ public sealed class Boat(int stretch, RoadPath river, double from, double to, do
         }
 
         Along = Math.Min(Along + balance.BoatSpeed * dt, to);
-        (Position, Heading, Speed) = (river.PointAt(Along), river.HeadingAt(Along), balance.BoatSpeed);
+        ((Position, Heading), Speed) = (river.Smooth(Along, balance.BoatBend), balance.BoatSpeed);
         return HasArrived ? RideDeed.Arrived : null;
     }
 }

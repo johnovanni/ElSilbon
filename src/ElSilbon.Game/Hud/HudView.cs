@@ -152,7 +152,7 @@ public partial class HudView : CanvasLayer
         _ridePanel.Show(now.Riding);
         _belongings.Show(now.Belongings);
         _dogs.Show(now);
-        _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind);
+        _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind, now.IsEscorted);
         _band.Show(now.Whistle, dt, settled);
         // He counts aloud, and the count can be read wherever he can be seen.
         bool counts = now.BonesCounted > 0 && now.Silbon is { } him && him.DistanceTo(now.Player) <= now.ViewDistance;

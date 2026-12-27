@@ -360,3 +360,16 @@ and 55. The test moves the boat along the road, so the river fills less of the v
 
 Two smaller ones are left for later: the list of dogs has room for three, so with three friends Juan's own dogs aren't listed there; and a few counts and distances of the encounters are written in their own code rather than in the game's table of numbers.
 
+## After playing stage 4a (2026-12-26)
+
+**D71. Musicians, animals and boats (ES-018).** You rode away from the musicians, took the boat, and read their goodbye on the water. They had gone on "beside" you however far off you were, until they had walked their 200 m. Now a horse or mule keeps their pace, as you do on foot, and the
+keys at the bottom say "Shift ride ahead". Once you are 40 m away their walk is over, without a goodbye that nobody could hear. If you board a boat while they are beside you, they say it on the bank. Two more faults came to light. If they met you less than 200 m before a village, they
+stood there for the rest of the night, and no other encounter could begin. And at the edge of their light, "you leave the musicians" could be said twice.
+
+What it costs: their 200 m take about 43 minutes of the night. Of 24 computer riders who danced in every village, 58% got home if they rode on ahead with Shift, and 29% if they stayed beside the musicians each time. Before this change it was 62%. Everybody who had danced less got home about as
+often as before.
+
+**D72. The boat (ES-019).** The river is a line of straight pieces, and the boat turned all at once where two of them meet, by up to 2.6 degrees. Now it takes each bend over 14 m before and after it: at most a tenth of a degree at a time, or 6 degrees a second.
+
+**D73. Faster checks.** The tests keep all the processor's cores busy already (97% measured), so splitting them further gains nothing. The game's own play-through now has three parts, screens, nights and door, which can run at the same time.
+

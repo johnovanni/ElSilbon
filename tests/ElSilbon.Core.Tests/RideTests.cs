@@ -289,6 +289,38 @@ public class RideTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void T_MOV_7c_TheBoatTurnsSmoothly()
+    {
+        double sharpest = 0, off = 0, slowest = double.MaxValue;
+        object gate = new();
+        Parallel.For(0, 40, i =>
+        {
+            World world = WorldGenerator.Create((ulong)i + 1, 5, B);
+            RoadPath river = world.River!;
+            double most = 0, aside = 0, least = double.MaxValue;
+            var boat = new Boat(0, river, 450, river.Length - 450, null, B);
+            var drift = typeof(Boat).GetMethod("Drift", BindingFlags.NonPublic | BindingFlags.Instance)!.CreateDelegate<Func<double, RideDeed?>>(boat);
+            while (!boat.HasArrived)
+            {
+                (double heading, Vec2 from) = (boat.Heading, boat.Position);
+                drift(Game.StepSeconds);
+                double way = from.HeadingTo(boat.Position), gone = from.DistanceTo(boat.Position);
+                most = Math.Max(most, Math.Abs(Vec2.WrapAngle(boat.Heading - heading)));
+                // It points where it goes, and stays in the middle of the river.
+                Assert.True(boat.HasArrived || Math.Abs(Vec2.WrapAngle(way - boat.Heading)) < 0.01, $"Value: it slides sideways by {Vec2.WrapAngle(way - boat.Heading):0.000}");
+                aside = Math.Max(aside, river.Nearest(boat.Position).Distance);
+                least = boat.HasArrived ? least : Math.Min(least, gone / Game.StepSeconds);
+            }
+
+            lock (gate)
+                (sharpest, off, slowest) = (Math.Max(sharpest, most), Math.Max(off, aside), Math.Min(slowest, least));
+        });
+        output.WriteLine($"RATES boat: turns by {sharpest * 180 / Math.PI:0.00} degrees at most in one step, {sharpest / Game.StepSeconds * 180 / Math.PI:0} a second; {off:0.0} m from the middle; never slower than {slowest:0.0} m/s");
+        Assert.True(sharpest / Game.StepSeconds <= 0.35, $"Value: it turns at {sharpest / Game.StepSeconds * 180 / Math.PI:0} degrees a second");
+        Assert.True(off < 2 && slowest > B.BoatSpeed * 0.9, $"Value: {off:0.0} m from the middle, {slowest:0.0} m/s");
+    }
+
+    [Fact]
     public void T_MOV_7b_TheTimetable()
     {
         var rides = new Rides(WorldGenerator.Create(5, 5, B), B);

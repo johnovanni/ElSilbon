@@ -20,14 +20,24 @@ public partial class SmokeTest : Node
     {
         try
         {
-            // While working on it: --smoke --only-door runs the whole nights by keys alone.
-            if (OS.GetCmdlineUserArgs().Contains("--only-door"))
+            // The parts don't depend on each other, so they can run side by side: --smoke --part screens, nights or door. Without a part, all of them.
+            string[] args = OS.GetCmdlineUserArgs();
+            int at = Array.IndexOf(args, "--part");
+            string part = at >= 0 && at + 1 < args.Length ? args[at + 1] : "";
+            Check(part is "" or "screens" or "nights" or "door", $"there is no part \"{part}\"");
+            if (part is "" or "screens")
+                await CheckScreens();
+            if (part is "" or "nights")
             {
-                await CheckEncountersAndHome();
-                GD.Print("smoke: only the nights by keys were run");
+                Say("CheckWholeNights");
+                CheckWholeNights();
             }
-            else
-                await CheckAll();
+
+            if (part is "" or "door")
+            {
+                Say("CheckEncountersAndHome");
+                await CheckEncountersAndHome();
+            }
         }
         catch (Exception e)
         {
@@ -40,38 +50,32 @@ public partial class SmokeTest : Node
         GetTree().Quit(_failures.Count == 0 ? 0 : 1);
     }
 
-    private async Task CheckAll()
+    private async Task CheckScreens()
     {
-        {
-            Say("CheckWords");
-            await CheckWords();
-            Say("CheckNotices");
-            await CheckNotices();
-            Say("CheckJourney");
-            await CheckJourney();
-            Say("CheckVillage");
-            await CheckVillage();
-            Say("CheckRides");
-            await CheckRides();
-            Say("CheckMouse");
-            await CheckMouse();
-            Say("CheckCapture");
-            await CheckCapture();
-            Say("CheckKeys");
-            await CheckKeys();
-            Say("CheckMapStopsNothing");
-            await CheckMapStopsNothing();
-            Say("CheckShiftShortcuts");
-            CheckShiftShortcuts();
-            Say("CheckSwitchingWindows");
-            await CheckSwitchingWindows();
-            Say("CheckSounds");
-            CheckSounds();
-            Say("CheckWholeNights");
-            CheckWholeNights();
-            Say("CheckEncountersAndHome");
-            await CheckEncountersAndHome();
-        }
+        Say("CheckWords");
+        await CheckWords();
+        Say("CheckNotices");
+        await CheckNotices();
+        Say("CheckJourney");
+        await CheckJourney();
+        Say("CheckVillage");
+        await CheckVillage();
+        Say("CheckRides");
+        await CheckRides();
+        Say("CheckMouse");
+        await CheckMouse();
+        Say("CheckCapture");
+        await CheckCapture();
+        Say("CheckKeys");
+        await CheckKeys();
+        Say("CheckMapStopsNothing");
+        await CheckMapStopsNothing();
+        Say("CheckShiftShortcuts");
+        CheckShiftShortcuts();
+        Say("CheckSwitchingWindows");
+        await CheckSwitchingWindows();
+        Say("CheckSounds");
+        CheckSounds();
     }
 
     /// <summary>So that one can see how far it has come.</summary>
@@ -108,7 +112,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "lost-dog-crying", "home-count", "home-fight" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight" })
         {
             var hud = new HudView();
             room.AddChild(hud);

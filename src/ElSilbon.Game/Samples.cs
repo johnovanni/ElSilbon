@@ -208,6 +208,7 @@ public static class Samples
             "coins" => Before(game.Finds.First(f => f.Kind == FindKind.Coins && world.NearestWay(f.Position).IsMain).Position, "E   PICK UP THE 4 COINS"),
             "drunk-40" or "drunk-60" or "drunk-80" => Drunk(AheadOnRoad(75), int.Parse(scene[6..], System.Globalization.CultureInfo.InvariantCulture)),
             "drunk-village" => Drunk(At(first.Main, first.Main.Length - 48), 65),
+            "musicians-horse" => At(main, onRoad) with { Riding = new(RideKind.Horse, 1.4), IsEscorted = true, Musicians = main.PointAt(onRoad + 8) + Vec2.FromHeading(main.HeadingAt(onRoad) + Math.PI / 2) * 1.6, Whistle = default, Caption = CaptionText.None },
             "ride-horse" => At(main, onRoad) with { Riding = new(RideKind.Horse, 10) },
             "ride-horse-right" => At(main, onRoad, his: 180, hisBearing: 1.3) with { Riding = new(RideKind.Horse, 10, 1.3) },
             "ride-horse-behind" => At(main, onRoad, his: 50, hisBearing: 2.9) with { Riding = new(RideKind.Horse, 0, 2.9, IsAfraid: true) },

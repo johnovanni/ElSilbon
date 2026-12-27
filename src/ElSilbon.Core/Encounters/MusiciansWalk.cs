@@ -17,6 +17,9 @@ public sealed class MusiciansWalk
     /// <summary>They have said goodbye and go back the way they came.</summary>
     public bool IsLeaving { get; internal set; }
 
+    /// <summary>Juan has been told that he leaves them. It isn't said again unless he comes back to their side.</summary>
+    internal bool IsLeftBehind { get; set; }
+
     /// <summary>Juan is so near them that he walks with them.</summary>
     public bool Escorts(Vec2 juan, GameBalance b) => IsWithJuan && !IsLeaving && Position.DistanceTo(juan) <= b.MusiciansEscort;
 }

@@ -73,7 +73,8 @@ public sealed class Player(Vec2 position, double heading)
 
     /// <summary>Goes by horse or mule. It gains speed and slows down, and follows the road by itself, however drunk its rider is.</summary>
     /// <param name="fears">Where he stands, if it is so near that a horse goes no nearer.</param>
-    internal void Ride(PlayerInput input, Mount ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null)
+    /// <param name="pace">The fastest it may go now, if its rider keeps somebody's pace.</param>
+    internal void Ride(PlayerInput input, Mount ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null, double? pace = null)
     {
         double forward = Math.Clamp(input.Forward, -1, 1);
         Terrain terrain = world.TerrainAt(Position);
@@ -84,6 +85,7 @@ public sealed class Player(Vec2 position, double heading)
         UpdateBreath(false, balance, dt);
 
         double most = terrain is Terrain.Jungle or Terrain.ThickJungle ? ride.JungleSpeed(balance) : ride.RoadSpeed(balance);
+        most = Math.Min(most, pace ?? most);
         double wanted = forward > 0 ? most : forward < 0 ? -balance.RideBackward : 0;
         double change = (Math.Abs(wanted) > Math.Abs(ride.Speed) ? balance.RideGains : balance.RideBrakes) * dt;
         ride.Speed += Math.Clamp(wanted - ride.Speed, -change, change);

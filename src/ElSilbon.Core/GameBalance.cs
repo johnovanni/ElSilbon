@@ -254,6 +254,9 @@ public sealed record GameBalance
     public double MuleWalksOnDistance { get; init; } = 80;
     public int BoatPrice { get; init; } = 8;
     public double BoatSpeed { get; init; } = 7;
+
+    /// <summary>The boat takes a bend over this many meters before it and after it.</summary>
+    public double BoatBend { get; init; } = 14;
     public int BoatEvery { get; init; } = 60;
     public double BoatGroundsChance { get; init; } = 0.5;
     public double BoatGroundedSeconds { get; init; } = 30;
