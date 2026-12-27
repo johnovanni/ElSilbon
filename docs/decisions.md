@@ -373,3 +373,5 @@ often as before.
 
 **D73. Faster checks.** The tests keep all the processor's cores busy already (97% measured), so splitting them further gains nothing. The game's own play-through now has three parts, screens, nights and door, which can run at the same time.
 
+**D74. The dogs' names (ES-020).** You met two dogs with one name. A whole night has up to 16 dogs of the road, and there were 14 names, so 257 nights of 300 had two alike. Now there are 20 names, each with its own coat, and none like those of Juan's own dogs: CANELO (Cinnamon) is gone,
+because CANELA at the door means the same.

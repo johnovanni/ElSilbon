@@ -37,6 +37,20 @@ public class FindTests
     }
 
     [Fact]
+    public void T_DOG_17_NoTwoDogsShareAName()
+    {
+        // In whole nights, with Juan's own two at the door.
+        for (int i = 0; i < 300; i++)
+        {
+            Game game = new(new GameOptions($"names {i}", Difficulty.Normal));
+            IReadOnlyList<Dog> dogs = game.Dogs.All;
+            Assert.Equal(2, dogs.Count(d => d.IsHomeDog));
+            Assert.True(dogs.Select(d => d.Name).Distinct().Count() == dogs.Count, $"Value: night {i}: {string.Join(", ", dogs.Select(d => d.Name).Order())}");
+            Assert.True(dogs.Select(d => d.Meaning).Distinct().Count() == dogs.Count, $"Value: night {i}: {string.Join(", ", dogs.Select(d => d.Meaning).Order())}");
+        }
+    }
+
+    [Fact]
     public void T_ENC_3b_PickingUp()
     {
         Game game = new(GameOptions.Short("finds", Difficulty.Normal, silbonOn: false));

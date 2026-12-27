@@ -114,6 +114,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-DOG-13 | DOG-7 | Auto | Stay in one place, walk on, stay again; be held by him | Rested after 40 seconds together; walking keeps it; nobody rests in a fight | Pass |
 | T-DOG-14 | DOG-11 | Auto | Run and walk with tired and fresh dogs; go back for one; reach a village | The tired one stays behind after 6 seconds of running and is back in 1–2 minutes, rested; walking and fresh dogs lose nobody | Pass |
 | T-DOG-15 | DOG-12 | Auto | 30 nights of fights with dogs | Every message names everyone who is tired, and none comes in the middle of a fight | Pass |
+| T-DOG-17 | DOG-1 | Auto | Make 300 whole nights | No two dogs share a name or its meaning, with Juan's own two | Pass |
 | T-HOU-1 | MOV-13 | Auto | Walk at every house of a village, straight and at a slant, with dogs | Nobody is ever inside; at a slant one slides along the wall | Pass |
 | T-HOU-2 | MOV-13 | Auto | Make 60 maps | No road, dog or thing to find is in a house | Pass |
 | T-HOU-4 | MOV-13 | Auto | Put three dogs behind every house of five villages, with the player before it | They come round to the player within 12 seconds, and never run on the spot | Pass |
@@ -298,7 +299,7 @@ Every requirement has at least one test.
 | FIG-15 | 2 | T-FIG-15, T-OWN-7 |
 | FIG-16 | 2 | T-FIG-16 |
 | FIG-11 | 4a | T-FIG-17, T-HOM-8 |
-| DOG-1 | 2 | T-DOG-1 |
+| DOG-1 | 2 | T-DOG-1, T-DOG-17 |
 | DOG-2 | 2 | T-DOG-2, T-DOG-12, T-OWN-6 |
 | DOG-3 | 2 | T-DOG-3, T-OWN-5 |
 | DOG-4 | 2 | T-DOG-4, T-DOG-11 |

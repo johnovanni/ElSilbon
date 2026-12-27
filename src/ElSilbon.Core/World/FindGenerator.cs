@@ -6,11 +6,13 @@ public static class FindGenerator
     private const double BesideRoad = 0.9;
     private const double BesideTrail = 0.8;
 
+    // More than there are dogs in a night, and none like Juan's own CANELA (Cinnamon) and NEGRO (Blackie). In each row the coats are cinnamon brown, cream, spotted, slate and gold.
     private static readonly (string Name, string Meaning)[] Names =
     [
-        ("CANELO", "Cinnamon"), ("LUCERO", "Bright Star"), ("MANCHAS", "Spots"), ("PINTO", "Speckled"), ("CHISPA", "Spark"),
-        ("TRUENO", "Thunder"), ("SULTÁN", "Sultan"), ("CAPITÁN", "Captain"), ("MIEL", "Honey"), ("COPITO", "Little Tuft"),
-        ("RAYO", "Lightning"), ("PIMIENTA", "Pepper"), ("CARBÓN", "Coal"), ("NUBE", "Cloud"),
+        ("CHISPA", "Spark"), ("LUCERO", "Bright Star"), ("MANCHAS", "Spots"), ("TRUENO", "Thunder"), ("SULTÁN", "Sultan"),
+        ("CAPITÁN", "Captain"), ("COPITO", "Little Tuft"), ("PINTO", "Speckled"), ("CARBÓN", "Coal"), ("MIEL", "Honey"),
+        ("TIZÓN", "Ember"), ("ALGODÓN", "Cotton"), ("NUBE", "Cloud"), ("PIMIENTA", "Pepper"), ("RAYO", "Lightning"),
+        ("GUARDIÁN", "Guardian"), ("PRÍNCIPE", "Prince"), ("FAROL", "Lantern"), ("COCUYO", "Firefly"), ("LEÓN", "Lion"),
     ];
 
     /// <returns>Both in the order in which the player comes to them, and the coins after everything else.</returns>
@@ -72,7 +74,7 @@ public static class FindGenerator
             (string name, string meaning) = Names[(first + i) % Names.Length];
             double bravery = random.Range(b.DogBraveryLeast, b.DogBraveryMost);
             return i == tureco ? new Dog("TURECO", "the black dog of the legend", home, bravery, true, Dog.TurecoLook)
-                : new Dog(name, meaning, home, bravery, false, (first + i) % Dog.TurecoLook);
+                : new Dog(name, meaning, home, bravery, false, (first + i) % Names.Length % Dog.TurecoLook);
         })];
         // The dogs that cry among the trees, one off each way of a stretch that deals them.
         SeededRandom deep = new SeededRandom(world.Seed).Fork("criers");
@@ -81,8 +83,9 @@ public static class FindGenerator
             foreach (bool onTrail in new[] { false, true })
                 if (Crying(world, stretch, onTrail, b, deep) is { } home)
                 {
-                    (string name, string meaning) = Names[(first + named++) % Names.Length];
-                    dogs = [.. dogs, new Dog(name, meaning, home, b.LostDogBravery, false, (first + named) % Dog.TurecoLook) { CriesOnStretch = stretch.Index, CriesOnTrail = onTrail }];
+                    int which = (first + named++) % Names.Length;
+                    (string name, string meaning) = Names[which];
+                    dogs = [.. dogs, new Dog(name, meaning, home, b.LostDogBravery, false, which % Dog.TurecoLook) { CriesOnStretch = stretch.Index, CriesOnTrail = onTrail }];
                 }
 
         return (finds, dogs);
