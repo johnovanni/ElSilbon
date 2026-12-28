@@ -390,7 +390,7 @@ public sealed class Game
             _events.AddRange(Dogs.Send(Silbon, distance));
         if (pressed == PlayerActions.None)
             return;
-        IReadOnlyList<GameEvent> did = _defending.Press(pressed, Silbon, Fight, distance);
+        IReadOnlyList<GameEvent> did = _defending.Press(pressed, Silbon, Fight, distance, Player.Position);
         // Chili may come out of the dark (D25), but a whip or a pole leads back to the hand that holds it.
         Struck? seen = Player.IsHidden ? did.OfType<Struck>().FirstOrDefault(s => s is { Kind: not DefenseKind.Chili, IsFight: false }) : null;
         _events.AddRange(did);

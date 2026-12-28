@@ -94,6 +94,8 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m; whip him while hidden; 160 nights by a player who holds him with dogs or chili and whips him | Works, doesn't, works, doesn't; the player is hidden no more; he is seldom driven off before he takes hold | Pass: never with one dog, 2 in 40 with two, 13 in 40 with three |
 | T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many hands they struck away; also by some who hammer the keys in four rhythms, alone and with help, one with bare hands, and one who only lets chili and dogs fight | As FIG-10 says; chili and dogs help somebody who is just too slow for the level | Pass: see D30 |
 | T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes | Pass |
+| T-FIG-16 | FIG-6 | Auto | Strike him with the garrocha and with the whip before he takes hold; strike 8 times standing still; strike once and run; strike him near a village, at a hut's door, at Juan's door, and while he holds Juan | The garrocha pushes him 5 m back in half a second and he starts again at his slowest; the whip doesn't push; 8 blows win about 12 seconds and never drive him off; he is never pushed among the lamps or into the river; at the hut he gets up; at Juan's door, and holding Juan, he doesn't give way | Pass |
+| T-FIG-17 | FIG-6, SEE-4 | Engine, picture | Hit him in the open in the real night; snapshots `hit-pole`, `hit-pole-back`, `hit-whip`, `hit-chili`, `hit-behind` | The blow, "HIT!", his bending back and his courage are seen, also when he is behind Juan; the courage bar goes after 4 seconds | Pass |
 | T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshots `fight`, `fight-left`, `fight-right`, `fight-cat` | Two labeled bars with numbers, the lit hand, its side and the keys | Pass (pictures) |
 | T-FIG-13 | FIG-5, FIG-9, FIG-12, FIG-13, CTL-2 | Engine | Play a whole fight by arrows, letters and clicks, hold a key down, answer wrongly and to nothing, leave the tricks alone, and pause in each kind of attack | Each press counts once; the words on screen always name the right answer; nothing goes on in a pause; the pointer is there only in the fight; he is driven off | Pass |
 | T-FIG-14 | FIG-14 | Auto | Duck and push; do anything else instead; wait too long | −8 courage, and the garrocha doesn't wear; the attack comes through, and the screen says which key would have helped | Pass |
@@ -288,7 +290,7 @@ Every requirement has at least one test.
 | FIG-3 | 2 | T-FIG-1 |
 | FIG-4 | 2 | T-FIG-2 |
 | FIG-5 | 2 | T-FIG-3, T-OWN-5 |
-| FIG-6 | 2 | T-FIG-4 |
+| FIG-6 | 2 | T-FIG-4, T-FIG-16, T-FIG-17 |
 | FIG-7 | 2 | T-FIG-5 |
 | FIG-8 | 2 | T-FIG-6 |
 | FIG-9 | 2 | T-FIG-3, T-FIG-13 |

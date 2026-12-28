@@ -456,7 +456,7 @@ public class FightTests(ITestOutputHelper output)
             have.AddChili(1);
             var him = new Silbon(new Vec2(0, distance), WorldGenerator.Create(1, 1, b), b, new SeededRandom(1));
             var defending = new Defending(have, b);
-            GameEvent e = defending.Press(what, him, null, distance).Single();
+            GameEvent e = defending.Press(what, him, null, distance, default).Single();
             Assert.Equal(100 - loss, him.Courage);
             Assert.Equal(loss > 0, e is Struck);
             Assert.Equal(loss > 0 && what == PlayerActions.Chili, him.IsBlinded);
@@ -464,7 +464,7 @@ public class FightTests(ITestOutputHelper output)
             // A try that can't reach him costs no time.
             Assert.Equal(loss == 0, defending.IsReady);
             // The keys for turning are no blows out here.
-            Assert.Empty(defending.Press(PlayerActions.StrikeLeft | PlayerActions.StrikeRight, him, null, distance));
+            Assert.Empty(defending.Press(PlayerActions.StrikeLeft | PlayerActions.StrikeRight, him, null, distance, default));
         }
     }
 
@@ -646,7 +646,7 @@ public class FightTests(ITestOutputHelper output)
             PlayerActions pressed = hands.Decide(fight, Dt);
             if (have.Chili > 0 && steps % 60 == 0 && fight.Grip >= chiliFrom)
                 pressed |= PlayerActions.Chili;
-            foreach (GameEvent e in defending.Press(pressed, him, fight, 2))
+            foreach (GameEvent e in defending.Press(pressed, him, fight, 2, default))
             {
                 away += e is Struck { Side: not null } or Escaped ? 1 : 0;
                 all += e is Struck { Side: not null } or Escaped or AttackLanded ? 1 : 0;

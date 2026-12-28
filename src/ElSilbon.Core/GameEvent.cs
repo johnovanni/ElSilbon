@@ -178,13 +178,15 @@ public sealed record Grabbed : GameEvent
 /// <param name="CourageLeft">His, after the blow.</param>
 /// <param name="Side">Which of his hands was struck. Null in the open, and for chili.</param>
 /// <param name="IsFight">He holds Juan.</param>
-public sealed record Struck(DefenseKind Kind, double CourageLeft = 0, Side? Side = null, bool IsFight = true) : GameEvent
+/// <param name="IsPushedBack">He gives way before the pole.</param>
+public sealed record Struck(DefenseKind Kind, double CourageLeft = 0, Side? Side = null, bool IsFight = true, bool IsPushedBack = false) : GameEvent
 {
     public override string? Caption => Kind switch
     {
         DefenseKind.Chili when !IsFight => "CHILI IN HIS EYES! HE CAN'T SEE. RUN OR HIDE!",
         DefenseKind.Chili => "CHILI IN HIS EYES! HIS HANDS ARE SLOW",
         DefenseKind.Struggle => $"YOU PUSH HIS HAND AWAY! HIS COURAGE IS {Math.Ceiling(CourageLeft):0}",
+        _ when IsPushedBack => "YOU HIT HIM, AND HE FALLS BACK! RUN OR HIDE!",
         _ => $"YOU HIT HIM! HIS COURAGE IS {Math.Ceiling(CourageLeft):0}",
     };
 

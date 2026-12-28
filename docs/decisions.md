@@ -375,3 +375,9 @@ often as before.
 
 **D74. The dogs' names (ES-020).** You met two dogs with one name. A whole night has up to 16 dogs of the road, and there were 14 names, so 257 nights of 300 had two alike. Now there are 20 names, each with its own coat, and none like those of Juan's own dogs: CANELO (Cinnamon) is gone,
 because CANELA at the door means the same.
+
+**D75. The garrocha in the open (ES-021).** You weren't using it wrong. Before he takes hold, a hit was only a line of text, and he came on as if nothing had happened: there was time for one blow, sometimes two, and then he had you. Now the pole is seen going out and hitting him, he bends back,
+"HIT!" stands beside him, and his courage bar shows for 4 seconds. The same goes for the whip and for chili. Only the pole pushes him: 5 m back, and he must gather speed again. If you run after one hit, he takes hold after about 23 seconds instead of 4. If you stand still and use all 8 blows, you hold
+him off for about 13 seconds instead of less than one. The pole still can't drive him off by itself in the open: 8 blows take 56 of his 100 courage at most.
+
+Two judgement calls. At Juan's own door he doesn't give way, so the last fight stays what it was; his courage and the hit are shown there too. And the pole wears out as before, so blows spent in the open are missing in a fight, where each does more.

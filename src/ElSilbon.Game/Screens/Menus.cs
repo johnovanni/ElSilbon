@@ -99,7 +99,7 @@ public sealed partial class HowToFightScreen(Action next, Action done) : Menu
             HowToPlayScreen.Line("A hand that stays dark is a trick. Do nothing. Too soon, too late or the wrong key, and his grip tightens.", Style.Green),
             HowToPlayScreen.Line("With the mouse, click to the left, to the right, above or below. Each time he is driven off he comes back quicker."),
             HowToPlayScreen.Line("3 throws chili in his eyes, up to 12 meters. For four seconds he stands still, or is slow. Pick it from red bushes by the way."),
-            HowToPlayScreen.Line("A garrocha, the long pole of the cattlemen, reaches 8 meters and hits hard, but only 8 times. Look by the dark trails. Keys 1 and 2 choose."),
+            HowToPlayScreen.Line("A garrocha, the cattlemen's long pole, lies by dark trails. It pushes him back from 8 meters, 8 times. Keys 1 and 2 choose."),
             HowToPlayScreen.Line("E gives a lost dog an arepa, a corn cake, and it follows you. Three can follow. They growl and point when he is near."),
             HowToPlayScreen.Line("F sends the dogs at him, within 40 meters or in a fight. One hangs on to his arm and slows it. Sometimes one runs off."),
             HowToPlayScreen.Line("Tired dogs rest while you stay in one place. If you run, they stay behind. Go back for them, or they find you later."),

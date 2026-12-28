@@ -112,7 +112,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight" })
+        foreach (string name in new[] { "hit-pole", "hit-pole-back", "hit-whip", "hit-chili", "hit-behind", "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight" })
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -861,12 +861,30 @@ public partial class SmokeTest : Node
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Key3, Pressed = true });
         night._Process(0.05);
         Check(night.Hud.Notice.Contains("CHILI IN HIS EYES! HE CAN'T SEE. RUN OR HIDE!"), $"a hit in the open isn't shown: \"{night.Hud.Notice}\"");
+        Check(night.Hud.ShowsCourage, "his courage isn't shown after a hit in the open");
         night.Stop();
         for (int i = 0; i < 100; i++)
             night._Process(0.1);
         night.GoOn();
         night._Process(0.01);
         Check(night.Hud.Notice.Contains("CHILI IN HIS EYES!"), "a pause loses the message");
+        for (int i = 0; i < 90; i++)
+            night._Process(0.05);
+        Check(!night.Hud.ShowsCourage, "his courage stays on screen");
+        night.QueueFree();
+
+        // The pole pushes him back, and the screen says so.
+        night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
+        AddChild(night);
+        night.SetProcess(false);
+        night.Game.Belongings.TakeGarrocha();
+        double Away() => night.Game.Silbon.Position.DistanceTo(night.Game.Player.Position);
+        Walk(night, () => night.Game.Fight is not null || Away() < 7.5);
+        double before = Away();
+        night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Space, Pressed = true });
+        for (int i = 0; i < 30; i++)
+            night._Process(1 / 60.0);
+        Check(Away() > before + 3 && night.Hud.ShowsCourage && night.Hud.Notice.Contains("HE FALLS BACK"), $"the pole doesn't push him back: {before:0.0} m, then {Away():0.0} m, \"{night.Hud.Notice}\"");
         night.QueueFree();
 
         // A fight with dogs in it, won: that he was driven off is still the first thing to read.

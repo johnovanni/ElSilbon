@@ -19,7 +19,8 @@ public sealed class Defending(Belongings have, GameBalance balance)
     public void Step(double dt) => _busy = Math.Max(0, _busy - dt);
 
     /// <param name="fight">Null while he hasn't taken hold.</param>
-    public IReadOnlyList<GameEvent> Press(PlayerActions pressed, Silbon him, Fight? fight, double distance)
+    /// <param name="juan">Where Juan stands, who pushes him away from there.</param>
+    public IReadOnlyList<GameEvent> Press(PlayerActions pressed, Silbon him, Fight? fight, double distance, Vec2 juan)
     {
         var events = new List<GameEvent>();
         if (pressed.HasFlag(PlayerActions.Whip) && !have.TakeInHand(DefenseKind.Whip))
@@ -29,11 +30,11 @@ public sealed class Defending(Belongings have, GameBalance balance)
         if (fight is not null)
             AnswerHim(pressed, him, fight, events);
         if (pressed.HasFlag(PlayerActions.Chili) && IsReady)
-            Use(have.Chili > 0 ? _ways[DefenseKind.Chili] : null, him, fight, distance, events);
+            Use(have.Chili > 0 ? _ways[DefenseKind.Chili] : null, him, fight, distance, juan, events);
         else if (pressed.HasFlag(PlayerActions.Strike) && fight is not null)
             events.Add(new Refused("IN A FIGHT, USE THE ARROWS  (OR W A S D)"));
         else if (pressed.HasFlag(PlayerActions.Strike) && IsReady)
-            Use(_ways[have.InHand], him, fight, distance, events);
+            Use(_ways[have.InHand], him, fight, distance, juan, events);
         return events;
     }
 
@@ -85,7 +86,7 @@ public sealed class Defending(Belongings have, GameBalance balance)
     }
 
     /// <summary>Uses something that works from a distance.</summary>
-    private void Use(Defense? way, Silbon him, Fight? fight, double distance, List<GameEvent> events)
+    private void Use(Defense? way, Silbon him, Fight? fight, double distance, Vec2 juan, List<GameEvent> events)
     {
         if (way is null || (fight is null && !(distance <= way.Reach)))
         {
@@ -98,8 +99,9 @@ public sealed class Defending(Belongings have, GameBalance balance)
         him.Frighten(way.OpenCourage);
         if (way.Blinds > 0)
             him.BlindFor(way.Blinds);
+        bool falls = fight is null && way.PushesBack is { } push && him.FallBack(juan, push.Meters, push.Seconds);
         _busy = way.Seconds;
-        events.Add(new Struck(way.Kind, him.Courage, IsFight: fight is not null));
+        events.Add(new Struck(way.Kind, him.Courage, IsFight: fight is not null, IsPushedBack: falls));
         if (way.Spend(have) is { } words)
             events.Add(new Told(words));
     }

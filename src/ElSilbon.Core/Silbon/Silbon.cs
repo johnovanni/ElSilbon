@@ -10,6 +10,9 @@ public sealed class Silbon
     private double _noHuntFor;
     private double _fasterFor;
     private double _blindFor;
+    private Vec2 _pushedFrom;
+    private double _pushSpeed;
+    private double _pushedFor;
 
     public Silbon(Vec2 position, World world, GameBalance balance, SeededRandom random)
     {
@@ -50,7 +53,18 @@ public sealed class Silbon
         bool blind = IsBlinded;
         SeeAgain(dt);
         if (Courage <= 0 && State != SilbonStateKind.DrivenOff)
-            _state = new DrivenOff();
+            (_state, _pushedFor) = (new DrivenOff(), 0);
+        if (IsFallingBack && State != SilbonStateKind.DrivenOff)
+        {
+            Go(_pushedFrom, -_pushSpeed, dt);
+            _pushedFor -= dt;
+            _bitten = false;
+            // Whatever speed he had gathered in a hunt is gone, and his count is over.
+            if (State is SilbonStateKind.Hunting or SilbonStateKind.Counting)
+                _state = new Hunting(0);
+            return;
+        }
+
         bool stays = (_bitten || blind) && State is not (SilbonStateKind.Holding or SilbonStateKind.DrivenOff);
         _bitten = false;
         // With a dog at his legs, or chili in his eyes, he goes nowhere.
@@ -69,6 +83,19 @@ public sealed class Silbon
 
     /// <summary>Something went well for him.</summary>
     public void TakeHeart(double by) => Courage = Math.Min(CourageCap, Courage + by);
+
+    /// <summary>Something pushes him away from this place. It does nothing while he holds Juan, flees, or guards Juan's door.</summary>
+    /// <returns>Whether he gives way.</returns>
+    public bool FallBack(Vec2 from, double meters, double seconds)
+    {
+        if (State is SilbonStateKind.Holding or SilbonStateKind.DrivenOff or SilbonStateKind.AtTheDoor || Courage <= 0)
+            return false;
+        (_pushedFrom, _pushSpeed, _pushedFor) = (from, meters / seconds, seconds);
+        return true;
+    }
+
+    /// <summary>He is still falling back from a push.</summary>
+    public bool IsFallingBack => _pushedFor > 1e-9;
 
     /// <summary>A dog holds on to him during this step.</summary>
     internal void BeBitten() => _bitten = true;
@@ -105,6 +132,7 @@ public sealed class Silbon
     internal void GoToDoor(Vec2 seat, double courage)
     {
         (CourageCap, Courage, _blindFor, _state) = (courage, courage, 0, new AtTheDoor(seat));
+        _pushedFor = 0;
     }
 
     /// <summary>He lets go and flees, as if he had been driven off.</summary>

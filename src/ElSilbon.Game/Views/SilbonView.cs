@@ -9,6 +9,7 @@ public partial class SilbonView : MeshInstance3D
 {
     /// <summary>When Juan is sober.</summary>
     public const float Tall = 3.5f;
+    private const double StruckSeconds = 0.7;
     private readonly ShaderMaterial _paint = Space.Material("silbon", ("picture", Space.Picture("silbon")));
 
     // Sitting, he is not much less tall than a man standing.
@@ -31,8 +32,11 @@ public partial class SilbonView : MeshInstance3D
 
     /// <param name="tall">His height now, in meters.</param>
     /// <param name="isSitting">At a hut's door, counting his bones.</param>
-    public void ShowAt(Vec2? place, double tall = Tall, bool isSitting = false)
+    /// <param name="sinceHit">Seconds since Juan last hit him in the open.</param>
+    public void ShowAt(Vec2? place, double tall = Tall, bool isSitting = false, double? sinceHit = null)
     {
+        // He starts back at once, and is upright again when the push is over.
+        _paint.SetShaderParameter("struck", sinceHit is { } since and >= 0 and < StruckSeconds ? Mathf.Sin(Mathf.Pi * Mathf.Sqrt((float)(since / StruckSeconds))) : 0f);
         _paint.SetShaderParameter("grown", (float)(tall / Tall));
         if (isSitting != _isSitting)
         {

@@ -120,6 +120,10 @@ public sealed record GameBalance
     public double GarrochaReach { get; init; } = 8;
     public double GarrochaOpenCourage { get; init; } = 7;
     public double GarrochaSeconds { get; init; } = 1.2;
+
+    /// <summary>Before he takes hold, the pole pushes him back this many meters, in this many seconds.</summary>
+    public double GarrochaPush { get; init; } = 5;
+    public double GarrochaPushSeconds { get; init; } = 0.5;
     public double ChiliSeconds { get; init; } = 1;
     public double ChiliGrip { get; init; } = 20;
     public double ChiliCourage { get; init; } = 3;

@@ -37,6 +37,11 @@ public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears =
 /// <param name="CourageMost">The most courage he has: more at Juan's door.</param>
 public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false, double CourageMost = 100);
 
+/// <summary>A blow before he took hold.</summary>
+/// <param name="Since">Seconds since then.</param>
+/// <param name="Courage">What he has left now.</param>
+public sealed record BlowShown(DefenseKind Kind, double Since, double Courage, double CourageMost = 100);
+
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
 /// </summary>
@@ -94,6 +99,9 @@ public sealed record Shown(
 
     /// <summary>Not null while he holds Juan.</summary>
     public FightShown? Fight { get; init; }
+
+    /// <summary>Juan's last blow in the open, for a few seconds.</summary>
+    public BlowShown? Blow { get; init; }
 
     /// <summary>Where the dogs point, if they growl.</summary>
     public Direction? GrowlToward { get; init; }

@@ -38,6 +38,8 @@ public partial class NightScreen(GameOptions options) : Node
     public event Action? VillageWanted;
 
     private bool _isInVillage;
+    private DefenseKind _struckWith;
+    private double _sinceStruck = 99;
 
     public override void _Ready()
     {
@@ -145,6 +147,7 @@ public partial class NightScreen(GameOptions options) : Node
         }
 
         Game.Advance(delta, Keys.Read());
+        _sinceStruck += delta;
         foreach (GameEvent e in Game.TakeEvents())
         {
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
@@ -154,8 +157,11 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Fight.Tell(e);
             else if (e is Rustled or Stumbled)
                 _hud.Tell(e.Caption!, 3, matters: true);
-            else if (e is Struck)
+            else if (e is Struck blow)
+            {
+                (_struckWith, _sinceStruck) = (blow.Kind, 0);
                 _hud.Tell(e.Caption!, 4);
+            }
             else if (e is Refused)
                 _hud.Tell(e.Caption!, 2.5, isRefusal: true);
             else if (e is DogDid { Deed: DogDeed.Attacked } && Game.Fight is not null)
@@ -168,7 +174,11 @@ public partial class NightScreen(GameOptions options) : Node
 
         if (HasPointer != Game.Fight is not null)
             ShowPointer();
-        Shown now = Shown.From(Game);
+        Shown now = Shown.From(Game) with
+        {
+            Blow = _sinceStruck < OpenBlowView.CourageSeconds && Game.Silbon.State != SilbonStateKind.DrivenOff
+                ? new BlowShown(_struckWith, _sinceStruck, Game.Silbon.Courage, Game.Silbon.CourageCap) : null,
+        };
         _sounds.Run(now.Riding);
         _view.Show(now, delta);
         _hud.Show(now, delta);

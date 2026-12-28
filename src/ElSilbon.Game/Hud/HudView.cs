@@ -29,6 +29,8 @@ public partial class HudView : CanvasLayer
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
     private readonly FightView _fight = new() { Visible = false };
+    private readonly OpenBlowView _blow = new();
+    private readonly Meter _courage = new("HIS COURAGE", "At 0 he runs", new Color("#5cb8d6")) { Visible = false };
     private readonly RideView _ride = new();
     private readonly RidePanel _ridePanel = new() { Visible = false };
     private readonly Label _points = Style.Text("", 28, Style.White);
@@ -50,6 +52,7 @@ public partial class HudView : CanvasLayer
         _walking.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         all.AddChild(_walking);
         // Under everything else, so that no sign of him is ever covered.
+        _walking.AddChild(_blow);
         _walking.AddChild(_ride);
         _walking.AddChild(_map);
         _walking.AddChild(_band);
@@ -77,13 +80,16 @@ public partial class HudView : CanvasLayer
         _countBar.AddThemeStyleboxOverride("fill", Style.Bar(Style.Whistle));
         _countBar.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _count.Visible = false;
-        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _notice, _count));
+        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _courage, _notice, _count));
         _walking.AddChild(_caption);
     }
 
     public void Hear(WhistleNote note) => _notes.Add(note);
 
     public FightView Fight => _fight;
+
+    /// <summary>His courage is on screen, though he doesn't hold Juan.</summary>
+    public bool ShowsCourage => _courage.Visible;
 
     public RideView Ride => _ride;
 
@@ -142,6 +148,10 @@ public partial class HudView : CanvasLayer
         _walking.Visible = now.Fight is null;
         if (now.Fight is not null)
             IsMapOpen = false;
+        _blow.Show(now);
+        _courage.Visible = now.Fight is null && now.Blow is { Since: < OpenBlowView.CourageSeconds };
+        if (_courage.Visible)
+            _courage.Show(now.Blow!.Courage, now.Blow.CourageMost);
         _points.Text = $"POINTS {now.Points.Safe:N0}";
         _carried.Visible = now.Points.Carried > 0;
         _carried.Text = $"CARRYING {now.Points.Carried:N0}, NOT SAFE YET";
