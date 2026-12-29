@@ -1,11 +1,14 @@
 namespace ElSilbon.Core;
 
 /// <summary>His courage is gone. He rushes off like the wind, without a sound, and stays away for a good while.</summary>
-internal sealed class DrivenOff : SilbonState
+/// <param name="gone">For how long already.</param>
+internal sealed class DrivenOff(double gone = 0) : SilbonState
 {
     private const double Farther = 60;
-    private double _gone;
+    private double _gone = gone;
     private Vec2? _goal;
+
+    public double Gone => _gone;
 
     public override SilbonStateKind Kind => SilbonStateKind.DrivenOff;
 

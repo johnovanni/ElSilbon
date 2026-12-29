@@ -52,7 +52,7 @@ public class DogTests
             Dog dog = lost.Dequeue();
             Goer.Go(game, dog.Position);
             game.Advance(Dt, default);
-            Assert.Contains("AREPA", game.Prompt);
+            Assert.Contains(i < 4 ? "AREPA" : "THREE DOGS ALREADY FOLLOW YOU", game.Prompt);
             game.TakeEvents();
             int arepas = game.Belongings.Arepas;
             Assert.True(arepas > 0);

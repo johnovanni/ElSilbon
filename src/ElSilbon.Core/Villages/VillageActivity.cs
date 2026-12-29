@@ -16,6 +16,11 @@ public sealed class VillagePast
 
     /// <summary>Juan has eaten here, and a cup is only half as strong.</summary>
     public bool HasEaten { get; internal set; }
+
+    internal PastSave Save() => new(WasWelcomed, Cups, HasDanced, HasSung, HasEaten);
+
+    internal static VillagePast From(PastSave save) =>
+        new() { WasWelcomed = save.WasWelcomed, Cups = save.Cups, HasDanced = save.HasDanced, HasSung = save.HasSung, HasEaten = save.HasEaten };
 }
 
 /// <summary>One thing to do in a village: what it costs, what it gives, and why it can't be had.</summary>
@@ -54,6 +59,9 @@ public abstract class VillageActivity(VillageStop at)
 
     /// <summary>Nobody helps a man into the saddle who can't stand.</summary>
     protected string? TooDrunk => Game.Drink.MayFall ? "TOO DRUNK TO RIDE. SLEEP FIRST" : null;
+
+    /// <summary>Juan goes on with it, and the night is saved first.</summary>
+    public virtual bool IsLeaving => false;
 
     /// <summary>Why it can't be had now, or null.</summary>
     public string? WhyNot => Obstacle ?? (Price > Game.Belongings.Money ? $"YOU HAVE ONLY {Game.Belongings.Money} REALES" : null);
@@ -221,6 +229,8 @@ public sealed class WalkOn(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Walk;
 
+    public override bool IsLeaving => true;
+
     public override string Name => "WALK ON";
 
     public override string Gives => At.IsLastStretch ? "the last stretch, to your own door" : $"to {At.Next.Name}";
@@ -238,6 +248,8 @@ public sealed class RideOn(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.RideOn;
 
+    public override bool IsLeaving => true;
+
     public override string Name => Game.Rides.Current is Horse ? "RIDE ON, BY HORSE" : "RIDE ON, BY MULE";
 
     public override string Gives => "it is still with you";
@@ -254,6 +266,8 @@ public sealed class RideOn(VillageStop at) : VillageActivity(at)
 public sealed class TakeHorse(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Horse;
+
+    public override bool IsLeaving => true;
 
     public override string Name => "A NEIGHBOR'S HORSE";
 
@@ -274,6 +288,8 @@ public sealed class TakeHorse(VillageStop at) : VillageActivity(at)
 public sealed class HireMule(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Mule;
+
+    public override bool IsLeaving => true;
 
     public override string Name => "MULE";
 
@@ -296,6 +312,8 @@ public sealed class HireMule(VillageStop at) : VillageActivity(at)
 public sealed class TakeBoat(VillageStop at) : VillageActivity(at)
 {
     public override VillageChoice Kind => VillageChoice.Boat;
+
+    public override bool IsLeaving => true;
 
     public override string Name => At.IsLastStretch ? "RIVER BOAT" : $"BOAT TO {At.Next.Name.ToUpperInvariant()}";
 

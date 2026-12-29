@@ -1,4 +1,6 @@
 using ElSilbon.Core;
+using ElSilbon.Game.Painting;
+using ElSilbon.Game.Views;
 using Godot;
 
 namespace ElSilbon.Game.Hud;
@@ -9,11 +11,24 @@ public partial class WhistleNotesView : Control
     private const double Life = 2.4;
     private const float HalfViewAngle = 27.5f;
     private readonly List<(WhistleNote Note, double Age)> _notes = [];
+    private AnimalHeard? _animal;
+    private float _animalSeen;
 
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+    }
+
+    /// <summary>An animal that calls is seen on its side too, small, and gone when his next note comes.</summary>
+    public void Hear(AnimalHeard? animal, double dt)
+    {
+        if (animal is null && _animalSeen <= 0)
+            return;
+        bool isShown = animal is not null && _notes.Count == 0;
+        _animalSeen = Mathf.MoveToward(_animalSeen, isShown ? 1 : 0, (float)dt * 4);
+        _animal = animal ?? _animal;
+        QueueRedraw();
     }
 
     public void Add(WhistleNote note) => _notes.Add((note, 0));
@@ -39,6 +54,18 @@ public partial class WhistleNotesView : Control
 
     public override void _Draw()
     {
+        if (_animal is not null && _animalSeen > 0)
+        {
+            Vector2 middle = StartOf(_animal.Bearing) - new Vector2(0, Math.Abs(_animal.Bearing) < 3 * Mathf.Pi / 4 ? 0 : 30);
+            var light = new Color(Style.Pale, _animalSeen);
+            DrawCircle(middle, 50, new Color(Style.Panel, 0.8f * _animalSeen));
+            DrawTextureRect(Space.Picture(AnimalPainter.NameOf(_animal.Kind)), new Rect2(middle - new Vector2(38, 38), new Vector2(76, 76)), false, new Color(1, 1, 1, _animalSeen));
+            // Its voice.
+            foreach (float turn in new[] { 0, Mathf.Pi })
+                for (int i = 0; i < 2; i++)
+                    DrawArc(middle, 60 + 12 * i, turn - 0.45f, turn + 0.45f, 12, light, 4, true);
+        }
+
         foreach ((WhistleNote note, double age) in _notes)
         {
             // Large when loud, small when faint, in three clear sizes.

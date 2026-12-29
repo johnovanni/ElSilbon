@@ -12,7 +12,7 @@ public sealed record GameOptions(
 }
 
 /// <summary>One night. It moves in steps of a sixtieth of a second and tells what happened in events.</summary>
-public sealed class Game
+public sealed partial class Game
 {
     public const double StepSeconds = 1 / 60.0;
     private const double MostSecondsAtOnce = 0.1;
@@ -20,7 +20,7 @@ public sealed class Game
     private const double LeastBetweenTunes = 7;
     private const int NotesInTune = 7;
 
-    private readonly GameOptions _options;
+    private GameOptions _options;
     private readonly SeededRandom _random;
     private readonly List<GameEvent> _events = [];
     private readonly List<Vec2> _route = [];
@@ -28,15 +28,17 @@ public sealed class Game
     private Encounter? _encounter;
     private int _village;
     private bool _wasInVillage = true;
+    private bool _isSaveDue;
     private readonly Dictionary<int, VillagePast> _pasts = [];
     private Ride? _rideHere;
     private bool _isHorseAfraid;
     private bool _isMuleStanding;
     private readonly VerseDeck _verses;
+    private readonly AnimalChorus _animals;
     private readonly SeededRandom _falls;
     private readonly HashSet<int> _trailsStarted = [];
     private Stretch _stretch;
-    private double _owed, _mouse, _played, _sinceVillage, _sinceStep;
+    private double _owed, _mouse, _played, _sinceVillage, _sinceStep, _sinceRain = 1e6;
     private double _rest = 1, _sinceTune = 99, _toNextNote;
     private int _note = NotesInTune;
     private bool _cameNearer;
@@ -78,6 +80,7 @@ public sealed class Game
         _defending = new Defending(Belongings, Balance);
         (_hands, _falls, _verses) = (_random.Fork("hands"), _random.Fork("falls"), new VerseDeck(_random.Fork("verses")));
         _tricks = new Tricks(Balance, _hands);
+        _animals = new AnimalChorus(_random.Fork("animals"), Balance);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
         if (options.SilbonOn)
@@ -155,7 +158,11 @@ public sealed class Game
             _events.Add(new CountStarted(HomeCount.Total));
         }
 
-        if (HomeCount?.Step(dt) == true)
+        int before = HomeCount?.Counted ?? 0;
+        bool isDone = HomeCount?.Step(dt) == true;
+        for (int bone = before + 1; bone <= HomeCount?.Counted; bone++)
+            _events.Add(new BoneCounted(bone, HomeCount.Total));
+        if (isDone)
             _events.Add(new CountFinished());
     }
 
@@ -186,6 +193,19 @@ public sealed class Game
     public WhistleReading Whistle { get; private set; }
 
     public CaptionText Caption { get; private set; } = CaptionText.None;
+
+    /// <summary>The animal that called in the last few seconds, on the side where it is now.</summary>
+    public AnimalHeard? Heard => _animals.Last is { } last && Vec2.WrapAngle(Player.Position.HeadingTo(last.From) - Player.Heading) is var bearing
+        ? new AnimalHeard(last.Kind, WhistleModel.DirectionOf(bearing), bearing) : null;
+
+    /// <summary>He is near, and no animal calls.</summary>
+    public bool AreAnimalsQuiet => _animals.IsQuiet;
+
+    /// <summary>How hard it rains, from 0 to 1.</summary>
+    public double Rain { get; private set; }
+
+    /// <summary>It rains, or has rained in the last few minutes.</summary>
+    public bool IsWet => _sinceRain < Balance.WetSeconds;
 
     public bool IsHunted => _options.SilbonOn && Silbon.State == SilbonStateKind.Hunting;
 
@@ -226,6 +246,7 @@ public sealed class Game
     {
         const double dt = StepSeconds;
         _played += dt;
+        LetItRain(dt);
         double minutes = Clock.Minutes;
         Clock.Advance(dt);
         Drink.WearOff(Clock.Minutes - minutes);
@@ -266,12 +287,15 @@ public sealed class Game
         LookAround(input.Pressed);
         Listen();
         Sing(dt);
+        HearAnimals(dt);
         if (Fight is { IsLost: true } && CanBeRescued)
             Rescue();
         else if (Fight is { IsLost: true })
             End(GameStatus.Captured);
         else if (Clock.IsDawn)
             End(GameStatus.Dawn);
+        else if (_isSaveDue && Village is null && Rides.Current is not Boat && World.VillageAt(Player.Position) is { IsHome: false } here)
+            SaveNight(IndexOf(here));
     }
 
     private void MovePlayer(PlayerInput input, double dt)
@@ -422,14 +446,19 @@ public sealed class Game
             _events.Add(new DogsChanged(tired, DogNews.Tired, _isDrivenOff || Silbon.Position.DistanceTo(Player.Position) > Balance.DogWarnDistance));
     }
 
+    /// <summary>When the way home begins, a storm that is still there ends as gently as any other.</summary>
+    private void LetItRain(double dt)
+    {
+        double wanted = (_encounter as Rainstorm)?.Rain ?? 0, most = dt / Balance.StormChanges;
+        Rain = Math.Abs(wanted - Rain) <= most + 1e-9 ? wanted : Rain + Math.Sign(wanted - Rain) * most;
+        _sinceRain = Rain > 0 ? 0 : _sinceRain + dt;
+    }
+
     private void Notice(Terrain on)
     {
-        ViewDistance = on switch
-        {
-            Terrain.Trail => Balance.ViewTrail,
-            Terrain.Jungle when !World.NearestWay(Player.Position).IsMain => Balance.ViewTrail,
-            _ => Balance.ViewRoad,
-        };
+        bool isTrail = on == Terrain.Trail || (on == Terrain.Jungle && !World.NearestWay(Player.Position).IsMain);
+        double dry = isTrail ? Balance.ViewTrail : Balance.ViewRoad;
+        ViewDistance = dry + ((isTrail ? Balance.ViewTrailInRain : Balance.ViewRoadInRain) - dry) * Rain;
         if (_sinceStep > (Rides.Current is Horse ? Balance.HorseStride : Rides.Current is Mule ? Balance.MuleStride : Player.IsRunning ? Balance.RunningStride : Balance.WalkingStride))
         {
             _sinceStep = 0;
@@ -454,6 +483,7 @@ public sealed class Game
 
             int kept = Score.ReachVillage();
             _events.Add(new VillageReached(village, Balance.VillagePoints, kept));
+            _isSaveDue = true;
         }
 
         if (_wasInVillage)
@@ -617,12 +647,17 @@ public sealed class Game
         // Nobody picks things up at a gallop, or from a boat.
         bool passes = Fight is not null || Rides.Current is Boat || Rides.Current?.Speed > Balance.SlowEnough;
         Place? village = Fight is null && Rides.Current is not Boat ? World.VillageAt(Player.Position) : null;
-        _findHere = passes ? null : Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).MinBy(f => Away(f.Position));
+        Find[] finds = passes ? [] : [.. Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).OrderBy(f => Away(f.Position))];
         // In a village, a dog that can't be won now doesn't stand between Juan and the shop.
-        bool canFeed = village is null || (Belongings.Arepas > 0 && Dogs.Friends.Count < Balance.DogsMost);
-        _dogHere = passes || !canFeed ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
+        bool canFeed = Belongings.Arepas > 0 && Dogs.Friends.Count < Balance.DogsMost;
+        Dog? dog = passes ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
         // Who is too drunk for the saddle can still go in and sleep.
         _rideHere = passes || (village is not null && Drink.MayFall) ? null : Rides.WaitingNear(Player.Position);
+        // What Juan has no room for, or nothing to feed with, never stands before what he can do: get on, get off, or take something else (ES-022).
+        _findHere = finds.FirstOrDefault(HasRoomFor);
+        _dogHere = canFeed ? dog : null;
+        Find? noRoom = _findHere is null && village is null ? finds.FirstOrDefault() : null;
+        Dog? noFood = _dogHere is null && village is null ? dog : null;
         if (pressed.HasFlag(PlayerActions.Use))
         {
             if (_dogHere is not null)
@@ -637,12 +672,18 @@ public sealed class Game
                 StopAt(IndexOf(village));
             else if (passes && Fight is null && Rides.Current is not Boat && IsSomethingHere())
                 _events.Add(new Refused("TOO FAST. SLOW DOWN FIRST"));
+            else if (Rides.Current is null && noFood is not null)
+                Feed(noFood);
+            else if (Rides.Current is null && noRoom is not null)
+                Take(noRoom);
             else if (Fight is null)
                 GetOff();
             (_dogHere, _findHere) = (_dogHere is { State: DogState.Lost } ? _dogHere : null, _findHere is { IsTaken: false } ? _findHere : null);
             _rideHere = village is not null && Drink.MayFall ? null : Rides.WaitingNear(Player.Position);
         }
 
+        string? why = noFood is not null ? Belongings.Arepas == 0 ? "NO AREPA FOR THE DOG HERE" : "THREE DOGS ALREADY FOLLOW YOU"
+            : noRoom is not null ? $"NO ROOM FOR THE CHILI: YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost}" : null;
         Prompt = _dogHere is not null ? $"E   GIVE THE DOG AN AREPA (YOU HAVE {Belongings.Arepas})"
             : _findHere is not null ? _findHere.Kind switch
             {
@@ -651,10 +692,14 @@ public sealed class Game
                 FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
                 _ => "E   TAKE THE GARROCHA (CATTLE POLE)",
             }
-            : _rideHere is not null ? $"E   GET ON THE {_rideHere.Kind.ToString().ToUpperInvariant()}"
+            : _rideHere is not null ? $"E   GET ON THE {_rideHere.Kind.ToString().ToUpperInvariant()}{(why is null ? "" : $"          {why}")}"
+            : why is not null ? why + (Rides.Current is null ? "" : "          E   GET OFF")
             : village is { IsHome: false } ? $"E   STOP IN {village.Name.ToUpperInvariant()}: MUSIC, FOOD AND RIDES"
             : Rides.Current is Boat boat ? boat.IsStuck ? $"STUCK: {Math.Ceiling(boat.StuckFor):0} SECONDS.   E   GO ASHORE HERE" : "E   GO ASHORE HERE" : null;
     }
+
+    /// <summary>A bush gives nothing to a full bag. In a hut there is always something else as well.</summary>
+    private bool HasRoomFor(Find find) => find.Kind != FindKind.Chili || find.IsInHut || Belongings.Chili < Balance.ChiliMost;
 
     /// <summary>The rider passes something to pick up, or a lost dog.</summary>
     private bool IsSomethingHere() =>
@@ -677,24 +722,19 @@ public sealed class Game
 
     private void Take(Find find)
     {
-        if (find.IsInHut && find.Kind == FindKind.Chili && Belongings.Chili >= Balance.ChiliMost)
-        {
-            _events.Add(new Refused($"INSIDE THE HUT IS CHILI, BUT YOU CAN'T CARRY MORE THAN {Balance.ChiliMost}"));
-            return;
-        }
-
         if (find.IsInHut)
         {
-            string what = find.Kind switch
+            (FindKind kind, int count) = find.Instead is { } other && Belongings.Chili >= Balance.ChiliMost ? other : (find.Kind, find.Count);
+            string what = kind switch
             {
-                FindKind.Chili => $"{Belongings.AddChili(find.Count)} CHILI",
-                FindKind.Arepas => $"{find.Count} AREPAS (corn cakes)",
-                _ => $"{find.Count} REALES",
+                FindKind.Chili => $"{Belongings.AddChili(count)} CHILI",
+                FindKind.Arepas => $"{count} AREPAS (corn cakes)",
+                _ => $"{count} REALES",
             };
-            if (find.Kind == FindKind.Arepas)
-                Belongings.AddArepas(find.Count);
-            else if (find.Kind == FindKind.Coins)
-                Belongings.AddMoney(find.Count);
+            if (kind == FindKind.Arepas)
+                Belongings.AddArepas(count);
+            else if (kind == FindKind.Coins)
+                Belongings.AddMoney(count);
             _events.Add(new Told($"INSIDE THE HUT: {what}. Somebody left them here."));
         }
         else if (find.Kind == FindKind.Garrocha)
@@ -750,11 +790,17 @@ public sealed class Game
         if (_encounter is null)
             _stretch = World.NearestWay(Player.Position).Stretch;
         Stretch stretch = _stretch;
-        var scene = new EncounterScene(World, stretch, Player, Silbon, Balance, _random, _sinceVillage);
+        var scene = new EncounterScene(World, stretch, Player, Silbon, Balance, _random, _sinceVillage) { IsWhistling = _note < NotesInTune };
         if (_encounter is not null)
         {
             bool goesOn = _encounter.Step(scene, dt);
-            _events.AddRange(_encounter.TakeEvents());
+            foreach (GameEvent e in _encounter.TakeEvents())
+            {
+                _events.Add(e);
+                if (e is AnimalCalls call)
+                    _animals.Hear(call);
+            }
+
             if (!goesOn)
                 _encounter = null;
             return;
@@ -829,6 +875,22 @@ public sealed class Game
         double seconds = WhistleModel.SecondsPerNote(distance);
         _events.Add(new WhistleNote(_note++, Whistle.Level, Whistle.Loudness, Whistle.Bearing, seconds));
         _toNextNote += seconds;
+    }
+
+    /// <summary>They call between his tunes, never over them.</summary>
+    private void HearAnimals(double dt) => _events.AddRange(_animals.Step(dt, new AnimalMoment(Clock.Minutes, Player.Position, Player.Heading,
+        !_options.SilbonOn || Silbon.State == SilbonStateKind.DrivenOff ? null : Silbon.Position.DistanceTo(Player.Position))
+    {
+        IsWhistling = _note < NotesInTune, IsOpenGround = IsOpenGround, IsRaining = Rain > 0, IsWet = IsWet,
+    }));
+
+    /// <summary>A village's clearing is near, or Juan is on the long straight.</summary>
+    private bool IsOpenGround()
+    {
+        if (World.Places.Any(p => p.Position.DistanceTo(Player.Position) <= Balance.OpenGroundNear))
+            return true;
+        (Stretch stretch, bool isMain, _, double along) = World.NearestWay(Player.Position);
+        return isMain && stretch.Straight is { } straight && along >= straight.From && along <= straight.To;
     }
 
     private void End(GameStatus status)

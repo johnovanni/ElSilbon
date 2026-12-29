@@ -24,7 +24,7 @@ public partial class HudView : CanvasLayer
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private readonly PanelContainer _count = Style.Box(40, 8);
     private readonly Label _countWords = Style.Text("", 36, Style.Whistle);
-    private readonly ProgressBar _countBar = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(560, 26) };
+    private readonly DoorCountView _door = new() { Visible = false };
     private readonly MapPanel _map = new() { Visible = false };
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
@@ -76,11 +76,9 @@ public partial class HudView : CanvasLayer
         _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 44, 0, _hidden));
         _notice.AddChild(_noticeWords);
         _notice.Visible = false;
-        _count.AddChild(Style.Column(8, _countWords, _countBar));
-        _countBar.AddThemeStyleboxOverride("fill", Style.Bar(Style.Whistle));
-        _countBar.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
+        _count.AddChild(_countWords);
         _count.Visible = false;
-        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _courage, _notice, _count));
+        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _courage, _notice, _count, _door));
         _walking.AddChild(_caption);
     }
 
@@ -90,6 +88,12 @@ public partial class HudView : CanvasLayer
 
     /// <summary>His courage is on screen, though he doesn't hold Juan.</summary>
     public bool ShowsCourage => _courage.Visible;
+
+    /// <summary>The animal on screen now, in words.</summary>
+    public string AnimalWords => _caption.Animal;
+
+    /// <summary>His counting at Juan's door.</summary>
+    public DoorCountView Door => _door;
 
     public RideView Ride => _ride;
 
@@ -163,17 +167,16 @@ public partial class HudView : CanvasLayer
         _belongings.Show(now.Belongings);
         _dogs.Show(now);
         _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind, now.IsEscorted);
+        _caption.Say(now.Heard, now.Sky);
+        _notes.Hear(now.Heard, settled ? 1 : dt);
         _band.Show(now.Whistle, dt, settled);
         // He counts aloud, and the count can be read wherever he can be seen.
         bool counts = now.BonesCounted > 0 && now.Silbon is { } him && him.DistanceTo(now.Player) <= now.ViewDistance;
-        _count.Visible = (counts && now.Fight is null) || now.HomeCount is not null;
-        _countBar.Visible = now.HomeCount is not null;
+        _count.Visible = counts && now.Fight is null && now.HomeCount is null;
+        _door.Visible = now.HomeCount is not null;
         // At Juan's door the count is always shown, in the fight too: it decides the home bonus.
         if (now.HomeCount is (int counted, int total))
-        {
-            Style.Say(_countWords, counted >= total ? $"HE HAS COUNTED ALL {total} OF YOUR BONES. DRIVE HIM OFF: HALF THE HOME BONUS IS LEFT" : $"HE COUNTS YOUR BONES AT YOUR DOOR: {counted} OF {total}", Style.Whistle);
-            _countBar.Value = (double)counted / total;
-        }
+            _door.Show(counted, total, now.Fight is not null, dt, settled);
         else if (counts)
             Style.Say(_countWords, $"HE SITS AT THE HUT, COUNTING HIS BONES: {now.BonesCounted}\u2026", Style.Whistle);
         if (settled)

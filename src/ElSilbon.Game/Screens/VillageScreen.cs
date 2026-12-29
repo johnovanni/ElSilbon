@@ -1,5 +1,6 @@
 using ElSilbon.Core;
 using ElSilbon.Game.Hud;
+using ElSilbon.Game.Sound;
 using ElSilbon.Game.Views;
 using Godot;
 
@@ -7,8 +8,8 @@ namespace ElSilbon.Game.Screens;
 
 /// <summary>The gathering in a village, with everything to do there. The night waits behind it.</summary>
 /// <param name="left">Juan goes on, or the night has ended.</param>
-/// <param name="sound">Plays a sound with this name.</param>
-public sealed partial class VillageScreen(Core.Game game, Action left, Action<string>? sound = null) : Menu
+/// <param name="sounds">Null in a picture.</param>
+public sealed partial class VillageScreen(Core.Game game, Action left, SoundPlayer? sounds = null) : Menu
 {
     private const float Wide = 590;
     private const double LongestStep = 0.1;
@@ -22,6 +23,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     private readonly Label[] _after = [.. Enumerable.Range(0, 5).Select(_ => Style.Text("", 26, Style.White))];
     private readonly Label _way = Style.Text("", 28, Style.White);
     private readonly DanceView _dance = new() { Visible = false };
+    private readonly HarpNotesView _harp = new(sounds);
     private readonly VBoxContainer _host = Style.Column(10), _song = Style.Column(10);
     private readonly Label _hostSays = Style.Text("", 34, Style.Whistle), _cupWords = Style.Text("", 28, Style.White), _cupTime = Style.Text("", 28, Style.White);
     private readonly Label _songTitle = Style.Text("", 28, Style.Whistle), _sung = Style.Text("", 38, Style.White), _sungEnglish = Style.Text("", 26, Style.Pale, false), _ask = Style.Text("", 28, Style.Green);
@@ -39,6 +41,9 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     public string Says => _say.Text;
 
     public DanceView Dance => _dance;
+
+    /// <summary>The notes that rise from the harp.</summary>
+    public HarpNotesView Harp => _harp;
 
     public Button this[VillageChoice choice] => _choices[choice];
 
@@ -73,6 +78,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
     protected override void PlaceColumn(Control all)
     {
         Style.Pin(Column, Control.LayoutPreset.CenterBottom, 72);
+        all.AddChild(_harp);
         all.AddChild(_dance);
         Style.Pin(_dance, Control.LayoutPreset.CenterBottom, 84);
         foreach (VBoxContainer part in new[] { _host, _song })
@@ -114,7 +120,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         Add(box);
         FillCup();
         FillSong();
-        _say.Text = _village.IsStart ? "Your friend says: \"Don't go tonight. They say that he is out there, whistling.\"" : "He can't come in here. The night waits while you choose.";
+        _say.Text = _village.IsStart ? "Your friend says: \"Don't go tonight. They say that he is out there, whistling.\"" : "He can't come in here. The night waits while you choose, and it is saved in every village.";
         Refresh();
     }
 
@@ -195,7 +201,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
         if (answer.Words != "")
             Style.Say(_say, answer.Words, answer.IsDone ? Style.Green : Style.Warm);
         if (answer.IsDone && noise is not null)
-            sound?.Invoke(noise);
+            sounds?.Do(noise);
         _keys.Forget();
         Refresh();
         ShowPart();
@@ -218,6 +224,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
             return;
         }
 
+        _harp.Plays = wanted != Part.Dance;
         bool isFirst = _shown == Part.None;
         _shown = wanted;
         (Column.Visible, _host.Visible, _song.Visible, _dance.Visible) = (wanted == Part.Choices, wanted == Part.Cup, wanted == Part.Song, wanted == Part.Dance);
@@ -314,7 +321,7 @@ public sealed partial class VillageScreen(Core.Game game, Action left, Action<st
 
         IReadOnlyList<DanceMark> marks = _village.StepDance(Math.Min(delta, LongestStep), _keys.Read().Pressed);
         if (marks.Any(m => m != DanceMark.Missed))
-            sound?.Invoke("stamp");
+            sounds?.Do("stamp");
         _dance.Show(dance, marks);
         if (_village.Dance is not null)
             return;

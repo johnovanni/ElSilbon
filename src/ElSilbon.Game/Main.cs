@@ -33,7 +33,7 @@ public partial class Main : Node
             if (DisplayServer.GetName() != "headless")
                 DisplayServer.WindowSetMode(DisplayServer.WindowMode.Fullscreen);
             AddChild(new ShiftShortcuts(new WindowsKeyHelpSettings()));
-            AddChild(new Journey());
+            AddChild(new Journey(new Shelf(Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "ElSilbon"))));
         }
     }
 

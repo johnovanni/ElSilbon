@@ -176,7 +176,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-CAN-2 | ENC-9 | Auto | Walk and ride into the caño | Only the log or the stones cross it; a horse or mule won't walk the log; the screen says why | Pass |
 | T-CAN-3 | ENC-9 | Auto | Come to the caño | He waits beyond it and hunts once the player has crossed | Pass |
 | T-FIG-17 | FIG-11 | Auto | Dance, then be captured twice; never dance and be captured | Saved once with all points and no weapons, and no points for it; captured the second time; never without a dance | Pass |
-| T-ENC-14 | ENC-1, ENC-2 | Auto | 440 whole nights by careful travelers on foot | Each encounter met at least 200 times; nobody is taken without the whistle or the sight of him in the 30 seconds before | Pass |
+| T-ENC-14 | ENC-1, ENC-2 | Auto | 440 whole nights by careful travelers on foot | Each encounter met at least 160 times; nobody is taken without the whistle or the sight of him in the 30 seconds before | Pass |
 | T-CAN-4 | ENC-2, ENC-9 | Auto | Come to the caño within the village's first minute | He may be put beyond it, never where Juan can see | Pass |
 | T-HOM-1 | HOM-1, HOM-4 | Auto | Walk home 8 times | He hurries to the door and sits; the count starts at the gate; Negro and Canela are there | Pass |
 | T-HOM-2 | HOM-1, DIF-4 | Auto | Wait out the count on each difficulty, with a pause | 50, 40, 35 seconds; the pause stops it | Pass |
@@ -192,19 +192,25 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 ## Stage 4b: the rest of the tale
 
-| No. | Checks | How | What is done | What must happen |
-|---|---|---|---|---|
-| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says |
-| T-VIL-8 | VIL-10 | Auto | Whole nights by computer players with no cup, one, two, and as many as there are | See D53 | Pass |
-| T-GEN-6 | GEN-8 | Auto | 500 games by a computer player who gets home | The middle half take 20–30 real minutes, villages counted at 30 seconds a choice |
-| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m; every one captioned |
-| T-SND-4 | SND-6, SND-7 | Read | List all sound files | Each feature's sound is there |
-| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village | The game continues exactly the same |
-| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue | 1,500 points at arrival; the save made on leaving is gone |
-| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty and nonsense files | Set aside, and a fresh start |
-| T-PTS-2 | PTS-3 | Auto | Add 11 scores | The ten best remain, for that difficulty only |
-| T-SEE-6 | SEE-7, CTL-5 | Picture | Snapshots of settings, scores and About | All settings are there; each works |
-| T-ART-2 | ART-5 | Read | Read the About page | Artists, sources, what is invented, Godot's license |
+| ID | Covers | How | Do this | Expect | Result |
+|---|---|---|---|---|---|
+| T-FND-1 | ENC-15 | Auto | Stand by a chili bush and a mule with 5 chilies; with room for more; on foot | E gets on the mule; with room the chili comes first; on foot the screen says why nothing fits | @ |
+| T-FND-2 | ENC-15 | Auto | Stand by a mule and a dog without an arepa | E gets on the mule | @ |
+| T-HOM-8 | HOM-1 | Auto | Let him count at the door | One bone each second, each told in Spanish and English | @ |
+| T-SEE-10 | SEE-9 | Auto | Let him come from 200 m to 0 | Full light from 120 m, 80% at 40 m, evenly between | @ |
+| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says | @ |
+| T-SEE-9 | SEE-5, ENC-10 | Auto | Follow every lightning of many storms | Soft, slower than three times a second, thunder after 2 to 4 seconds | @ |
+| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m and under his whistle; every one captioned | @ |
+| T-SND-4 | SND-6, SND-7 | Auto | Read all sound files, and the harp's tune | Each feature's sound is there; the tune has no gap or click, and its notes sound when the list says | @ |
+| T-WHI-7b | SEE-7 | Auto | Measure the lower whistle | The same seven notes, an octave down, each within 1% | @ |
+| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village, on every kind of ride; compare all that the game remembers | The game goes on exactly the same, to the end of the night | @ |
+| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue; go back again with nothing left | 1,500 points at arrival; the save made on leaving is gone; no debts | @ |
+| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty, nonsense and impossible files, and nights of another map; let the disk refuse | Set aside, a fresh start, and the player is told | @ |
+| T-SAV-4 | SAV-1, SAV-2, SAV-3, SAV-4, SAV-5, PTS-3, CTL-5 | Engine | On the real screens, by keys: leave a village, close the game, Continue, fail, go back, reach home, damage the files | Each screen leads where it says, and the files are as they should be | @ |
+| T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | @ |
+| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; then turn everything off | Each does what it says; every warning still stands on screen; with the largest words nothing is covered | @ |
+| T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | @ |
+| T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | @ |
 
 ## Stage 5: extras
 
@@ -340,15 +346,16 @@ Every requirement has at least one test.
 | ENC-4 | 1 | T-ENC-2 |
 | ENC-5 | 4a | T-ENC-5, T-HOU-5, T-SEE-8 |
 | ENC-6 | 4a | T-ENC-6, T-SEE-8 |
-| ENC-7 | 4b | T-ENC-13 |
+| ENC-7 | 4b | T-ENC-13, T-SEE-11 |
 | ENC-8 | 4a | T-ENC-10, T-ENC-10b, T-ENC-10c, T-ENC-10d, T-ENC-10e, T-SEE-8 |
 | ENC-9 | 4a | T-CAN-1, T-CAN-2, T-CAN-3, T-SEE-8, T-CAN-4 |
-| ENC-10 | 4b | T-ENC-13 |
+| ENC-10 | 4b | T-ENC-13, T-SEE-9, T-SEE-11 |
 | ENC-11 | 4a | T-ENC-11 |
 | ENC-12 | 2 | T-ENC-3 |
 | ENC-13 | 3 | T-ENC-9 |
 | ENC-14 | 2 | T-ENC-8 |
-| HOM-1 | 4a | T-HOM-1, T-HOM-2, T-HOM-6, T-SEE-8, T-OWN-6 |
+| ENC-15 | 4b | T-FND-1, T-FND-2 |
+| HOM-1 | 4a | T-HOM-1, T-HOM-2, T-HOM-6, T-SEE-8, T-OWN-6, T-HOM-8 |
 | HOM-2 | 4a | T-HOM-3, T-HOM-7 |
 | HOM-3 | 4a | T-HOM-5, T-HOM-6 |
 | HOM-4 | 4a | T-HOM-1, T-HOM-9 |
@@ -358,37 +365,39 @@ Every requirement has at least one test.
 | HOM-8 | 4a | T-SEE-8 |
 | PTS-1 | 3 | T-PTS-1 |
 | PTS-2 | 3 | T-PTS-1 |
-| PTS-3 | 4 | T-PTS-2 |
+| PTS-3 | 4 | T-PTS-2, T-SAV-4 |
 | SND-1 | 1 | T-WHI-7, T-SND-2 |
 | SND-2 | 1 | T-SND-1, T-OWN-4 |
-| SND-3 | 4 | T-SND-3 |
+| SND-3 | 4 | T-SND-3, T-SEE-11 |
 | SND-4 | 4 | T-SND-3 |
 | SND-5 | 4 | T-SND-3 |
 | SND-6 | 4 | T-SND-4 |
 | SND-7 | 1–4 | T-SND-2, T-SND-4 |
 | SND-8 | 1 | T-SND-1, T-OWN-4 |
-| SEE-1 | 1 | T-SEE-1 |
+| SEE-1 | 1 | T-SEE-1, T-SEE-6 |
 | SEE-2 | 1 | T-SEE-1, T-OWN-2 |
 | SEE-3 | 1 | T-SEE-2, T-OWN-2 |
 | SEE-4 | 1 | T-SEE-3, T-FIG-9 |
-| SEE-5 | 1 | T-SEE-4 |
+| SEE-5 | 1 | T-SEE-4, T-SEE-9 |
 | SEE-6 | 1 | T-SEE-5 |
-| SEE-7 | 4 | T-SEE-6 |
+| SEE-7 | 4 | T-SEE-6, T-WHI-7b |
 | SEE-8 | 2 | T-SEE-8 |
+| SEE-9 | 4b | T-SEE-10 |
+| SEE-10 | 4b | T-SEE-11 |
 | CTL-1 | 1 | T-SEE-3, T-CTL-1, T-OWN-3 |
 | CTL-2 | 2 | T-FIG-9 |
 | CTL-3 | 1 | T-SEE-3, T-CTL-1 |
 | CTL-4 | 1 | T-GEN-5 |
-| CTL-5 | 4 | T-VIL-7, T-SEE-6 |
+| CTL-5 | 4 | T-VIL-7, T-SEE-6, T-SAV-4, T-SEE-11 |
 | CTL-6 | 1 | T-CTL-2 |
 | CTL-7 | 1 | T-CTL-3 |
 | CTL-8 | 1 | T-CTL-1 |
 | CTL-9 | 1 | T-CTL-5 |
-| SAV-1 | 4 | T-SAV-1 |
-| SAV-2 | 4 | T-SAV-2 |
-| SAV-3 | 4 | T-SAV-2 |
-| SAV-4 | 4 | T-SAV-3 |
-| SAV-5 | 4 | T-SAV-1 |
+| SAV-1 | 4 | T-SAV-1, T-SAV-4 |
+| SAV-2 | 4 | T-SAV-2, T-SAV-4 |
+| SAV-3 | 4 | T-SAV-2, T-SAV-4 |
+| SAV-4 | 4 | T-SAV-3, T-SAV-4 |
+| SAV-5 | 4 | T-SAV-1, T-SAV-4 |
 | DIF-1 | 1 | T-SIL-2 |
 | DIF-2 | 1 | T-JRN-6 |
 | DIF-3 | 2 | T-FIG-1 |

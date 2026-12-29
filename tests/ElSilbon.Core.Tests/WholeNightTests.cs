@@ -46,7 +46,7 @@ public class WholeNightTests(ITestOutputHelper output)
         });
         output.WriteLine("RATES encounters met: " + string.Join(", ", Enum.GetValues<EncounterKind>().Select(k => $"{k} {met[(int)k]}, held after it {held[(int)k]}")));
         foreach (EncounterKind kind in Enum.GetValues<EncounterKind>())
-            Assert.True(met[(int)kind] >= 200, $"Value: {kind} met {met[(int)kind]} times");
+            Assert.True(met[(int)kind] >= 160, $"Value: {kind} met {met[(int)kind]} times");
         Assert.Equal(0, unwarned);
     }
 

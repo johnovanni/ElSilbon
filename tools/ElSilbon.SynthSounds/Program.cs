@@ -9,7 +9,11 @@ Directory.CreateDirectory(folder);
 // Do, re, mi, fa, sol, la, si.
 double[] scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77];
 for (int i = 0; i < scale.Length; i++)
+{
     Save($"whistle-{i + 1}", Whistle(scale[i], new SeededRandom((ulong)(10 + i))));
+    Save($"whistle-low-{i + 1}", Whistle(scale[i] / 2, new SeededRandom((ulong)(81 + i))));
+}
+
 for (int i = 1; i <= 4; i++)
 {
     Save($"step-road-{i}", Step(new SeededRandom((ulong)(30 + i)), 0.13, 0.10, 0.32));
@@ -30,6 +34,93 @@ Save("river", River(new SeededRandom(70)));
 Save("coin", Chime(0.35, 2100, 3150));
 Save("glass", Chime(0.4, 1250, 2080));
 Save("stamp", Step(new SeededRandom(72), 0.16, 0.05, 0.45));
+Save("rain", Rain(new SeededRandom(79)));
+Save("thunder", Thunder(new SeededRandom(80)));
+Save("harp", Harp());
+Save("animal-toad", Toad());
+Save("animal-potoo", Potoo());
+Save("animal-pauraque", Pauraque(new SeededRandom(75)));
+Save("animal-thickknee", ThickKnee(new SeededRandom(76)));
+Save("animal-howler", Howler(new SeededRandom(77)));
+Save("animal-chachalaca", Chachalaca(new SeededRandom(78)));
+
+// The animals are made from descriptions of their calls (docs/culture.md), not from recordings.
+// A long even trill, like a small motor far away.
+static double[] Toad() => Voice(2.6, t => 610 + 12 * Math.Min(1, t), t => Math.Pow(0.5 + 0.5 * Math.Sin(2 * Math.PI * 17 * t), 2) * Math.Min(1, t / 0.3) * Math.Min(1, (2.6 - t) / 0.4), [1, 0.25], 0.5);
+
+// Slow notes that wail and fall, each lower and softer than the one before.
+static double[] Potoo()
+{
+    double[] starts = [0, 1.0, 1.75, 2.35, 2.85], lengths = [0.85, 0.6, 0.48, 0.4, 0.4], pitches = [900, 760, 650, 565, 500];
+    int At(double t) => Math.Max(0, Array.FindLastIndex(starts, s => s <= t));
+    return Voice(3.3, t => pitches[At(t)] * (1.04 - 0.16 * (t - starts[At(t)]) / lengths[At(t)]),
+        t => At(t) is var i && t - starts[i] < lengths[i] ? Math.Sin(Math.PI * (t - starts[i]) / lengths[i]) * (1 - 0.13 * i) : 0, [1, 0.12], 0.55);
+}
+
+// Two soft clucks and a rough whistle that goes up and comes down.
+static double[] Pauraque(SeededRandom random)
+{
+    double[] sound = Voice(1.5, t => t < 0.6 ? 900 : 1150 + 1000 * Math.Sin(Math.PI * Math.Clamp((t - 0.6) / 0.85, 0, 1)),
+        t => t is < 0.09 or (> 0.25 and < 0.34) ? 0.35 : t is > 0.6 and < 1.45 ? Math.Sin(Math.PI * (t - 0.6) / 0.85) * (0.75 + 0.25 * Math.Sin(2 * Math.PI * 55 * t)) : 0, [1, 0.2, 0.08], 0.5);
+    return Roughen(sound, random, 0.15, 0.5);
+}
+
+// A fast loud cackle that rises and dies away.
+static double[] ThickKnee(SeededRandom random)
+{
+    double[] sound = Voice(2.3, t => 1000 + 330 * Math.Sin(Math.PI * t / 2.3) - 500 * (t * 7.5 % 1) * 0.35,
+        t => Math.Pow(Math.Max(0, Math.Sin(Math.PI * Math.Min(1, t * 7.5 % 1 / 0.7))), 0.7) * Math.Sin(Math.PI * Math.Min(1, (t + 0.25) / 2.55)), [1, 0.5, 0.3], 0.5);
+    return Roughen(sound, random, 0.25, 0.5);
+}
+
+// A deep roar that swells and sinks.
+static double[] Howler(SeededRandom random)
+{
+    double[] sound = Voice(3.4, t => 150 + 55 * Math.Sin(Math.PI * t / 3.4) + 6 * Math.Sin(2 * Math.PI * 9 * t),
+        t => Math.Pow(Math.Sin(Math.PI * t / 3.4), 1.3) * (0.8 + 0.2 * Math.Sin(2 * Math.PI * 31 * t)), [0.7, 1, 0.9, 0.7, 0.5, 0.3], 0.5);
+    return Roughen(sound, random, 0.9, 0.55);
+}
+
+// Gua-cha-ra-ca, gua-cha-ra-ca: a low hoarse voice, and a higher one that answers.
+static double[] Chachalaca(SeededRandom random)
+{
+    double[] sound = Voice(2.7, t => ((int)(t / 0.68) % 2 == 0 ? 430 : 640) * (1 + 0.16 * Math.Sin(Math.PI * (t / 0.17 % 1))),
+        t => Math.Pow(Math.Max(0, Math.Sin(Math.PI * Math.Min(1, t / 0.17 % 1 / 0.8))), 0.6) * Math.Min(1, (2.7 - t) / 0.2), [0.7, 1, 0.8, 0.55, 0.35], 0.5);
+    return Roughen(sound, random, 0.5, 0.5);
+}
+
+// A tone with overtones, whose pitch and strength follow the time.
+static double[] Voice(double seconds, Func<double, double> pitch, Func<double, double> strength, double[] overtones, double peak)
+{
+    var sound = new double[(int)(seconds * Rate)];
+    double phase = 0, level = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        phase += 2 * Math.PI * pitch(t) / Rate;
+        // Nothing starts or stops with a click.
+        level += 0.01 * (strength(t) * Math.Min(1, (seconds - t) / 0.03) - level);
+        for (int k = 0; k < overtones.Length; k++)
+            sound[i] += level * overtones[k] * Math.Sin((k + 1) * phase);
+    }
+
+    return Level(sound, peak);
+}
+
+// Hoarseness: noise that is as strong as the voice is at that moment.
+static double[] Roughen(double[] sound, SeededRandom random, double much, double peak)
+{
+    double noise = 0, level = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        noise += 0.2 * (random.Range(-1, 1) - noise);
+        level += 0.004 * (Math.Abs(sound[i]) - level);
+        sound[i] *= 1 + much * 2 * noise;
+        sound[i] += much * 1.5 * noise * level;
+    }
+
+    return Level(sound, peak);
+}
 
 // A short swish and then a snap, or nine small ones.
 static double[] Crack(SeededRandom random, double seconds, int tails)
@@ -123,6 +214,78 @@ static double[] River(SeededRandom random)
     }
 
     return Level(sound, 0.35);
+}
+
+// Rain on leaves: an even hiss with drops in it. Its end goes over into its beginning.
+static double[] Rain(SeededRandom random)
+{
+    const double seconds = 7, over = 1;
+    int length = (int)(seconds * Rate), extra = (int)(over * Rate);
+    var raw = new double[length + extra];
+    double soft = 0, low = 0, drop = 0, tone = 0, phase = 0;
+    for (int i = 0; i < raw.Length; i++)
+    {
+        soft += 0.35 * (random.Range(-1, 1) - soft);
+        low += 0.03 * (soft - low);
+        if (random.NextDouble() < 70.0 / Rate)
+            (drop, tone) = (random.Range(0.3, 1), random.Range(900, 2600));
+        drop *= 0.9965;
+        phase += 2 * Math.PI * tone / Rate;
+        raw[i] = 0.8 * (soft - low) + 0.35 * drop * Math.Sin(phase);
+    }
+
+    var sound = new double[length];
+    for (int i = 0; i < length; i++)
+    {
+        double into = Math.Min(1, i / (double)extra);
+        sound[i] = raw[i] * Math.Sqrt(into) + (i < extra ? raw[length + i] * Math.Sqrt(1 - into) : 0);
+    }
+
+    return Level(sound, 0.4);
+}
+
+// Thunder far away: it begins softly, rolls three times and dies. No crack, to frighten nobody.
+static double[] Thunder(SeededRandom random)
+{
+    const double seconds = 4.6;
+    var sound = new double[(int)(seconds * Rate)];
+    double low = 0, lower = 0, slow = 0;
+    for (int i = 0; i < sound.Length; i++)
+    {
+        double t = i / (double)Rate;
+        low += 0.045 * (random.Range(-1, 1) - low);
+        lower += 0.03 * (low - lower);
+        slow += 0.0006 * (random.Range(-1, 1) - slow);
+        double rolls = Math.Exp(-Math.Pow((t - 0.7) / 0.45, 2)) + 0.75 * Math.Exp(-Math.Pow((t - 1.9) / 0.6, 2)) + 0.45 * Math.Exp(-Math.Pow((t - 3.1) / 0.7, 2));
+        sound[i] = lower * rolls * (1 + 14 * slow) * Math.Min(1, t / 0.2) * Math.Min(1, (seconds - t) / 0.6);
+    }
+
+    return Level(sound, 0.6);
+}
+
+// A small harp plays the list in HarpTune. What still sounds at the end goes on at the beginning, so it can be played round and round.
+static double[] Harp()
+{
+    var sound = new double[(int)Math.Round(HarpTune.Seconds * Rate)];
+    void Pluck((double At, int Pitch) note, double strength)
+    {
+        double pitch = HarpTune.Hertz(note.Pitch);
+        int from = (int)(note.At * Rate), length = (int)(2.2 * Rate);
+        for (int i = 0; i < length; i++)
+        {
+            double t = i / (double)Rate, tone = 0;
+            // The high overtones of a gut string are gone first.
+            for (int k = 1; k <= 7 && k * pitch < 9000; k++)
+                tone += Math.Sin(2 * Math.PI * k * pitch * t) * Math.Exp(-t * (1.6 + pitch / 500) * (0.6 + 0.5 * k)) / Math.Pow(k, 1.1);
+            sound[(from + i) % sound.Length] += strength * tone * Math.Min(1, t / 0.003) * Math.Min(1, (2.2 - t) / 0.2);
+        }
+    }
+
+    foreach ((double At, int Pitch) note in HarpTune.Melody)
+        Pluck(note, 1);
+    foreach ((double At, int Pitch) note in HarpTune.Bass)
+        Pluck(note, note.Pitch < 48 ? 0.8 : 0.3);
+    return Level(sound, 0.5);
 }
 
 // Two clear tones that fade.

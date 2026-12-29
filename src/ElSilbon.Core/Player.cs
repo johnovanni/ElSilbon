@@ -115,6 +115,12 @@ public sealed class Player(Vec2 position, double heading)
     /// <summary>Gets on a ride, or off one, at this place.</summary>
     internal void StepTo(Vec2 place, double? heading = null) => (Position, Heading, _seat, _still, Cover) = (place, heading ?? Heading, null, 0, Cover.None);
 
+    internal void Restore(NightSave save)
+    {
+        StepTo(save.Player, save.Heading);
+        (Breath, IsOutOfBreath) = (save.Breath, save.IsOutOfBreath);
+    }
+
     /// <summary>He holds Juan, who can't go anywhere and looks him in the face.</summary>
     public void BeHeld(double toHim, GameBalance balance, double dt)
     {

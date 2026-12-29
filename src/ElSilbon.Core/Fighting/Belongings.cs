@@ -68,5 +68,8 @@ public sealed class Belongings(GameBalance balance, bool isArmed = true)
         return true;
     }
 
+    internal void Restore(NightSave save) =>
+        (HasWhip, GarrochaStrikes, Chili, Arepas, Money, InHand) = (save.HasWhip, save.GarrochaStrikes, save.Chili, save.Arepas, save.Money, save.InHand);
+
     public void LoseWeapons() => (HasWhip, GarrochaStrikes, Chili, InHand) = (false, 0, 0, DefenseKind.Struggle);
 }

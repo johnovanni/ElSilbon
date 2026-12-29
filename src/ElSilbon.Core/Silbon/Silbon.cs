@@ -142,6 +142,12 @@ public sealed class Silbon
         _state = new DrivenOff();
     }
 
+    /// <summary>For how long he has been gone, if he was driven off.</summary>
+    internal double? GoneFor => (_state as DrivenOff)?.Gone;
+
+    internal void Restore(NightSave save) =>
+        (Position, Courage, _calm, _state) = (save.Him, save.Courage, Balance.CalmAfterSeconds, save.GoneFor is { } gone ? new DrivenOff(gone) : new Stalking());
+
     /// <summary>A lost dog cries, and he comes nearer than usual while it does.</summary>
     public bool IsDrawn { get; internal set; }
 

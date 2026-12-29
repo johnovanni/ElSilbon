@@ -26,10 +26,16 @@ public sealed class ScoreKeeper(GameBalance balance)
     /// <summary>For the time left before dawn.</summary>
     public int ForTime { get; private set; }
 
+    /// <summary>How often the player went back to a village after a bad end.</summary>
+    public int TimesBack { get; private set; }
+
+    /// <summary>What that has cost.</summary>
+    public int ForGoingBack { get; private set; }
+
     /// <summary>He never reached home.</summary>
     public bool IsHalved { get; private set; }
 
-    public int Total => (Kept + ForVillages + ForDrivingOff + ForHome + ForTime) / (IsHalved ? 2 : 1);
+    public int Total => Math.Max(0, Kept + ForVillages + ForDrivingOff + ForHome + ForTime - ForGoingBack) / (IsHalved ? 2 : 1);
 
     public void Carry(int points) => Carried += points;
 
@@ -58,6 +64,9 @@ public sealed class ScoreKeeper(GameBalance balance)
 
     /// <summary>He was captured, or dawn came first.</summary>
     public void Fail() => (Lost, Carried, IsHalved) = (Carried, 0, true);
+
+    internal void Restore(NightSave save) =>
+        (Carried, Kept, Villages, TimesDrivenOff, TimesBack, ForGoingBack) = (save.Carried, save.Kept, save.Villages, save.TimesDrivenOff, save.TimesBack, save.ForGoingBack);
 
     private int Keep()
     {

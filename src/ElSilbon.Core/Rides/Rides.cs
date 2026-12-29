@@ -58,6 +58,26 @@ public sealed class Rides
         return boat;
     }
 
+    internal SeededRandom Luck => _random;
+
+    internal IReadOnlyList<MountSave> Save() => [.. _all.OfType<Mount>().Select(m => new MountSave(m.Position, m.Heading, m.Village, m.IsAtVillage, m.RunsFor))];
+
+    /// <summary>The number of the animal under Juan.</summary>
+    internal int? Riding => Current is Mount mount ? _all.OfType<Mount>().TakeWhile(m => m != mount).Count() : null;
+
+    internal void Restore(NightSave save)
+    {
+        Mount[] mounts = [.. _all.OfType<Mount>()];
+        for (int i = 0; i < mounts.Length; i++)
+        {
+            MountSave was = save.Mounts[i];
+            (mounts[i].Position, mounts[i].Heading, mounts[i].Village, mounts[i].IsAtVillage, mounts[i].RunsFor) = (was.Position, was.Heading, was.Village, was.IsAtVillage, was.RunsFor);
+        }
+
+        if (save.Riding is { } riding)
+            GetOn(mounts[riding]);
+    }
+
     internal void GetOn(Ride ride)
     {
         (Current, ride.IsRidden, ride.Speed) = (ride, true, 0);

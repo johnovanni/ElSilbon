@@ -7,7 +7,7 @@ public static class EncounterDeck
     public const int WholeNight = 5;
 
     private static readonly EncounterKind[] Gentle = [EncounterKind.LostDog, EncounterKind.Musicians];
-    private static readonly EncounterKind[] Hard = [EncounterKind.LongStraight, EncounterKind.Cano];
+    private static readonly EncounterKind[] Hard = [EncounterKind.LongStraight, EncounterKind.Cano, EncounterKind.Rainstorm];
 
     public static bool IsGentle(EncounterKind kind) => Gentle.Contains(kind);
 

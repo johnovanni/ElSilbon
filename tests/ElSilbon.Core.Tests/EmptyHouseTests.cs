@@ -127,9 +127,11 @@ public class EmptyHouseTests
             Assert.Equal("E   LOOK INSIDE THE HUT", game.Prompt);
             game.TakeEvents();
             game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
-            // Nothing is lost: it stays there for later.
-            Assert.False(loot.IsTaken);
-            Assert.Contains(game.TakeEvents(), e => e is Refused);
+            // Somebody left other things too: nobody walks away with nothing (ES-024).
+            Assert.True(loot.IsTaken);
+            Assert.True(game.Belongings.Arepas > 0 || game.Belongings.Money > game.Balance.MoneyAtStart);
+            Assert.Equal(game.Balance.ChiliMost, game.Belongings.Chili);
+            Assert.Contains(game.TakeEvents(), e => e is Told t && t.What.StartsWith("INSIDE THE HUT", StringComparison.Ordinal));
             return;
         }
     }

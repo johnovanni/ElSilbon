@@ -91,6 +91,18 @@ public sealed record Shown(
     /// <summary>Juan has stumbled, and lies on the ground.</summary>
     public bool IsDown { get; init; }
 
+    /// <summary>The animal that has just called, if one has.</summary>
+    public AnimalHeard? Heard { get; init; }
+
+    /// <summary>How hard it rains, from 0 to 1.</summary>
+    public double Rain { get; init; }
+
+    /// <summary>How bright the lightning is, from 0 to 1.</summary>
+    public double Flash { get; init; }
+
+    /// <summary>What can be heard of the sky, if anything can.</summary>
+    public string? Sky { get; init; }
+
     /// <summary>Points that are his, and party points that are still at risk.</summary>
     public (int Safe, int Carried) Points { get; init; }
 
@@ -146,6 +158,8 @@ public sealed record Shown(
         Musicians = game.Musicians?.Position,
         IsEscorted = game.IsEscorted,
         Drunk = game.Drink.Level,
+        Heard = game.Heard,
+        Rain = game.Rain,
         Points = (game.Score.Total, game.Score.Carried),
     };
 }

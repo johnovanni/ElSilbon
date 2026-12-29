@@ -62,9 +62,10 @@ public sealed class RoadPath
     }
 
     /// <summary>The nearest place on the path: how far away it is, and how far along.</summary>
-    public (double Distance, double Along) Nearest(Vec2 p)
+    /// <param name="within">Nothing farther off than this is of interest, and then the distance is this. It saves most of the measuring.</param>
+    public (double Distance, double Along) Nearest(Vec2 p, double within = double.MaxValue)
     {
-        double best = double.MaxValue, along = 0;
+        double best = within, along = 0;
         for (int c = 0; c < _chunks.Length; c++)
         {
             if (_chunks[c].Middle.DistanceTo(p) - _chunks[c].Radius >= best)

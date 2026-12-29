@@ -112,6 +112,20 @@ public abstract partial class Menu : CanvasLayer
             CustomMinimumSize = new Vector2(width, 0),
             FocusMode = Control.FocusModeEnum.All,
         };
+        Dress(button, size, room);
+        button.Pressed += chosen;
+        button.MouseEntered += () => button.GrabFocus();
+        _buttons.Add(button);
+        if (into is null)
+            Add(button);
+        else
+            into.AddChild(button);
+        return button;
+    }
+
+    /// <summary>Gives a button its colors and edges.</summary>
+    protected static void Dress(Button button, int size, float room)
+    {
         button.AddThemeFontSizeOverride("font_size", size);
         button.AddThemeColorOverride("font_color", Style.White);
         button.AddThemeColorOverride("font_disabled_color", Style.Pale);
@@ -130,14 +144,5 @@ public abstract partial class Menu : CanvasLayer
             box.SetCornerRadiusAll(12);
             button.AddThemeStyleboxOverride(state, box);
         }
-
-        button.Pressed += chosen;
-        button.MouseEntered += () => button.GrabFocus();
-        _buttons.Add(button);
-        if (into is null)
-            Add(button);
-        else
-            into.AddChild(button);
-        return button;
     }
 }

@@ -78,6 +78,7 @@ Both witnesses were guests at dances and liked what they saw.
 
 | In the game | What it is |
 |---|---|
+| The tune of the harp in the villages | **Invented** by Claude. Only its three-four time and the harp itself follow what we know of the joropo |
 | All the verses | **Invented** by Claude, in the documented form: four lines of eight syllables, the second and the fourth rhyming. No Venezuelan has read them yet |
 | The names of the villages | **Invented**: trees, birds and a tortoise of the region |
 | Reales as money, and the prices | Reales were an everyday word for small money; the prices are **invented** |
@@ -94,6 +95,33 @@ Both witnesses were guests at dances and liked what they saw.
 | Juan's two dogs, NEGRO (Blackie) and CANELA (Cinnamon), and a chili bush by his fence | **Guess**: common dog names; Negro is drawn dark slate, not black, so that only El Silbón is black |
 | El Silbón sitting at a door, counting the bones in his bag | **Legend**, as it is widely retold: he sets the bag down at a house's door and counts the bones one by one; if somebody hears him nothing happens, but if nobody does, one of the family dies at dawn. The count of seconds and the half bonus are the game's |
 | The inside and the furniture of houses | Not shown |
+
+## Words of the road (added 2026-12-28)
+
+The road signs are in Spanish only, as the owner wished.
+
+| On the sign | What it means | What we found |
+|---|---|---|
+| CASA | Home, house | An everyday word |
+| CAMINO REAL | The main road, "royal road" | Known as the name of historic main roads across Spanish America. We found no Venezuelan entry. **Guess** |
+| TROCHA OSCURA | The dark trail | *Trocha*: a narrow path ([Wiktionary](https://es.wiktionary.org/wiki/trocha)); *pica* means the same in Ecuador and Venezuela ([Wiktionary](https://es.wiktionary.org/wiki/pica)). Nothing dates either to 1890. **Guess** |
+
+That there were wooden signs at a fork at all is **invented**, for the game.
+
+## The animals
+
+Real animals of the region, at the hours in which they really call. **Their voices are made by our program from written descriptions, not from recordings**, so somebody who knows them will hear the difference.
+
+| In the game | Its hours | The name |
+|---|---|---|
+| AGUAITACAMINO, the pauraque | From soon after sunset; all night at full moon | [Documented in Venezuela](https://es.wikipedia.org/wiki/Nyctidromus_albicollis) |
+| ALCARAVÁN, the double-striped thick-knee | Mostly at night | [*Alcaraván venezolano*](https://es.wikipedia.org/wiki/Burhinus_bistriatus) |
+| ARAGUATO, the red howler | The last two hours before dawn | [Documented for the Colombian llanos](https://es.wikipedia.org/wiki/Alouatta_seniculus) |
+| GUACHARACA, the chachalaca | Near dawn. The male answers low, the female high | [The Venezuelan name](https://es.wikipedia.org/wiki/Ortalis_ruficauda) |
+| NICTIBIO, the common potoo | By night: a long wailing whistle, then short falling notes | [The general Spanish name](https://es.wikipedia.org/wiki/Nyctibius_griseus). A Venezuelan one wasn't found: **guess** |
+| SAPO, the cane toad | All night, more after rain | [An everyday word](https://es.wikipedia.org/wiki/Rhinella_marina). A local name wasn't found: **guess** |
+
+*Aguacero* (downpour) and *trueno* (thunder) are used as ordinary Spanish words.
 
 ## Still missing
 

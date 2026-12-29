@@ -34,7 +34,7 @@ public partial class PlacesView : Node3D
                     AddTorch(place.Position + Vec2.FromHeading(way) * far + Vec2.FromHeading(way + side * Math.PI / 2) * 5.5);
         if (index > 0)
             AddBoard(place.Position + Vec2.FromHeading(ways[0]) * 33 + Vec2.FromHeading(ways[0] - Math.PI / 2) * 7.5, ways[0], 3f,
-                [place.IsHome ? "HOME" : place.Name.ToUpperInvariant()]);
+                [place.IsHome ? "CASA" : place.Name.ToUpperInvariant()]);
     }
 
     /// <summary>A trunk across the caño on the trail, and flat stones through it on the road.</summary>
@@ -58,8 +58,8 @@ public partial class PlacesView : Node3D
     {
         double at = stretch.Fork + 4, heading = stretch.Main.HeadingAt(stretch.Fork - 1);
         bool mainGoesRight = Vec2.WrapAngle(stretch.Main.HeadingAt(stretch.Fork + 60) - heading) > 0;
-        string main = FormattableString.Invariant($"MAIN ROAD {(stretch.Main.Length - at) / 1000:0.0} km");
-        string trail = FormattableString.Invariant($"DARK TRAIL {(stretch.Trail.Length - at) / 1000:0.0} km");
+        string main = FormattableString.Invariant($"CAMINO REAL {(stretch.Main.Length - at) / 1000:0.0} km");
+        string trail = FormattableString.Invariant($"TROCHA OSCURA {(stretch.Trail.Length - at) / 1000:0.0} km");
         // It stands between the two ways, facing the traveler.
         Vec2 place = stretch.Main.PointAt(stretch.Fork) + Vec2.FromHeading(heading) * 28
             + Vec2.FromHeading(heading + (mainGoesRight ? 1 : -1) * Math.PI / 2) * 2;

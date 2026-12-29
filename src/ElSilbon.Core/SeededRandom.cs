@@ -11,6 +11,9 @@ public sealed class SeededRandom(ulong seed)
     private readonly ulong _seed = seed;
     private ulong _state = seed;
 
+    /// <summary>How far this stream has come, so that a saved night goes on with the same luck.</summary>
+    internal ulong State { get => _state; set => _state = value; }
+
     /// <summary>Any text is a seed. Spaces around it don't count.</summary>
     public static ulong SeedFrom(string text)
     {

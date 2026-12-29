@@ -176,18 +176,19 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 
 | No. | Requirement | Stage |
 |---|---|---|
-| ENC-1 | Each stretch has one planned encounter (met by someone walking the way: each at least 200 times in 440 nights), with a form for the road and one for the trail. A whole night deals five different ones of the six: he stands in the road, the long straight, the empty house, the lost dog, the musicians and the caño. Shorter nights, for tests, keep the first two. | 4a |
+| ENC-1 | Each stretch has one planned encounter (met by someone walking the way: each at least 160 times in 440 nights), with a form for the road and one for the trail. A whole night deals five different ones of the eight: he stands in the road, the long straight, the empty house, the lost dog, the musicians, the caño, the wrong whistle and the rainstorm. Shorter nights, for tests, keep the first two. | 4a |
 | ENC-2 | Nothing threatens the player in the first 60 seconds after leaving a village. Encounters start after that minute; only the caño may be set up sooner, out of sight, since he can't hunt until the player has crossed. | 1, 4a |
 | ENC-3 | He stands in the road: a tall shape far ahead, not moving. | 1 |
 | ENC-4 | The long straight: 200 m of road with no bushes. The whistle starts behind, and for up to 75 seconds he gains on the player at 8 m/s until he hunts. | 1 |
 | ENC-5 | The empty house: a dark hut by the road or the trail. He sits at its door counting the bones in his bag, one every 1.5 seconds, for 60 seconds. He looks up if the player walks within 25 m, runs within 60 m or strikes him. When he has gone, E takes what is inside: 2 chilies, 2 arepas or 6 to 9 reales. Nobody can walk into a hut. | 4a |
 | ENC-6 | The lost dog: 50 to 80 m off the way, it whimpers every 6 seconds. Within 150 m the screen says so and from which side. It is brave, and when found it comes along like the others. | 4a |
-| ENC-7 | *(Stage 4b.)* The wrong whistle: two directions, one of them captioned "a bird". | 4b |
+| ENC-7 | The wrong whistle: while he comes from one side, a pauraque whistles on the other, every 8 seconds for 50 seconds. The screen names the bird and its side. It never whistles into his own tune, and falls silent once he is within 150 m. | 4b |
 | ENC-8 | The musicians, with harp, cuatro, maracas and a lantern on a pole, greet the player in Spanish with English beside it and walk with them 200 m at 1.4 m/s. He stays 40 m from their light, and can't take hold within 15 m of them. Walking or riding with them, the player keeps their pace. With Shift the player goes on ahead, and the screen says so; 40 m away, their walk together is over. They also part where the way ends, and on the bank when the player takes a boat. Nobody says goodbye from afar. | 4a |
 | ENC-9 | The caño: a creek across the way, too deep to wade. On the trail it is crossed by a log, on the road by stepping stones. He waits 12 m beyond the crossing and hunts once the player is on his side. Horses and mules ford the stones but won't walk the log. | 4a |
-| ENC-10 | *(Stage 4b.)* Rainstorm: shorter view, soft lightning, quiet animals. | 4b |
+| ENC-10 | The rainstorm: 90 seconds in which the view shrinks to 130 m on the road and 85 m on the trail, with soft lightning every 9 to 18 seconds and thunder 2 to 4 seconds later, both told on screen. The animals are quiet, and he comes nearer faster. Afterwards the toads call about twice as often for 5 minutes of play. | 4b |
 | ENC-11 | The first encounter is a gentle one (the lost dog or the musicians) and the last a hard one (the long straight or the caño). | 4a |
 | ENC-12 | Chili bushes, lost dogs and the garrocha can be found on the way. **[Owner: defenses found]** | 2 |
+| ENC-15 | What can be done comes before what can't. With a full bag, a chili bush never stands before the mule, the horse, the dog or the hut; the screen says once why nothing more fits. **[Owner, 2026-12-28]** | 4b |
 | ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 reales. | 3 |
 | ENC-14 | *(Ended with stage 3.)* Until there were shops, Juan started with a whip and 3 arepas from a friend. A short night for the tests still begins so. | 2 |
 
@@ -195,7 +196,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 
 | No. | Requirement | Stage |
 |---|---|---|
-| HOM-1 | Within 250 m of home he hurries ahead to the door, whatever he was doing, and sits. When the player comes through the gate, 60 m away, he counts the bones, one each second: 50 on Easy, 40 on Normal, 35 on Hard. The count is shown as large numbers and a bar, in the fight too, and every step of it is said on screen. | 4a |
+| HOM-1 | Within 250 m of home he hurries ahead to the door, whatever he was doing, and sits. When the player comes through the gate, 60 m away, he counts the bones, one each second: 50 on Easy, 40 on Normal, 35 on Hard. **[Owner, 2026-12-28]** He is seen throwing each bone into his bag, in the fight too, and the screen tells each number in Spanish and English and how many are left. | 4a, 4b |
 | HOM-2 | Driven off before the count ends: the full home bonus, 3,000, and the minutes left. After it: 1,500 and the minutes left. The door opens and the night ends. Dawn at the door ends the night as dawn. | 4a |
 | HOM-3 | His courage at home is 150. He doesn't go away, and each attack there takes a steady 1.7 seconds. Whoever comes within 13 m of the door, or hurts him from afar, he gets up and takes hold of. A weapon in hand there is never worse than bare hands. | 4a |
 | HOM-4 | Juan's own two dogs, NEGRO (Blackie) and CANELA (Cinnamon), are there and attack him by themselves. They never run off, stop or tire. | 4a |
@@ -210,7 +211,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | PTS-1 | Village reached 250. Driven off 300, the first five times. Home 3,000, plus 5 for each night minute left. | 3 |
 | PTS-2 | Not reaching home halves the total. | 3 |
-| PTS-3 | The ten best scores are kept for each difficulty. | 4 |
+| PTS-3 | The ten best scores are kept for each difficulty. A night is there once, with its best end. | 4b |
 
 ## SND: sounds
 
@@ -218,10 +219,10 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 |---|---|---|
 | SND-1 | Sound effects are made by our own program. Any can be replaced by a WAV file. | 1 |
 | SND-2 | The whistle comes from his direction. Its loudness follows WHI-2, not the engine's own distance setting. | 1 |
-| SND-3 | Jungle animals make sounds. **[Owner]** Cane toad, common potoo, pauraque, double-striped thick-knee, red howler and chachalaca, each at its right hours, with a caption and picture. | 4 |
+| SND-3 | Jungle animals make sounds. **[Owner]** Cane toad, common potoo, pauraque, double-striped thick-knee, red howler and chachalaca, each at its right hours, with a caption that says from which side, and a picture on that side. | 4b |
 | SND-4 | The howler calls in the last two hours before dawn, and the chachalaca only near dawn. | 4 |
-| SND-5 | Animals fall silent within 150 m of El Silbón, with the caption "The frogs have gone quiet." | 4 |
-| SND-6 | Villages have a simple original harp tune. | 4 |
+| SND-5 | Animals fall silent within 150 m of El Silbón, with the caption "The frogs have gone quiet", and call again when he is 175 m away. None calls while he whistles. | 4b |
+| SND-6 | Villages have a simple original harp tune, in three-four time. Its notes are seen rising from the harp as they sound. | 4b |
 | SND-7 | Footsteps, hooves, the river, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
 | SND-8 | The whistle is soft even at its loudest. Loud, medium and faint are clearly different: each at least 6.5 decibels below the one before. Footsteps are softer than his faintest whistle. **[Owner, 2026-12-15]** | 1 |
 
@@ -234,8 +235,10 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SEE-3 | Text is at least 24 px high at 1920×1080, with a contrast of at least 4.5 to 1. Color is never the only sign. | 1 |
 | SEE-4 | The controls that work right now are always listed on screen. | 1 |
 | SEE-5 | Nothing flashes more than three times a second. | 1 |
-| SEE-6 | Spanish words always have English beside them. | 1 |
-| SEE-7 | Settings: sound volumes, same sound in both ears, lower whistle pitch, less sway, less blur, no lightning, caption size. | 4 |
+| SEE-6 | Spanish words always have English beside them, except on road signs (SEE-10). | 1 |
+| SEE-7 | Settings: four sound volumes, same sound in both ears, a whistle an octave lower, less sway, less blur, no lightning, and three sizes for the words about sounds. Each change is seen or heard at once. With all of them off or reduced, every warning is still on screen. | 4b |
+| SEE-9 | **[Owner, 2026-12-28]** Within 120 m of him the night darkens a little, down to 80% of its light at 40 m. Words and whistle signs stay as bright as before. | 4b |
+| SEE-10 | **[Owner, 2026-12-28]** Road signs are in Spanish only: CASA, CAMINO REAL, TROCHA OSCURA. The arrow and the screen's own words tell the rest. | 4b |
 | SEE-8 | Messages that come together stand under one another, up to three. None replaces "YOU DROVE HIM OFF!", and a pause doesn't use up their time. | 2 |
 
 ## CTL: controls and screens
@@ -246,7 +249,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | CTL-2 | E does the thing named on screen. Space strikes in the open; in a fight the four arrows, W A S D or a click answer him, and the mouse pointer is shown. 1 whip, 2 garrocha, 3 chili. F sends the dogs. | 2 |
 | CTL-3 | M opens and closes the map. Esc closes an open map; otherwise it pauses. | 1 |
 | CTL-4 | Screens: title, how to play, difficulty, play, map, pause, captured and home. | 1 |
-| CTL-5 | Screens: village, fight, settings, scores, and "About the legend and the art". | 4 |
+| CTL-5 | Screens: village, fight, settings, the best nights, going back to a village, and "The legend and the art". | 4b |
 | CTL-6 | If the player switches to another window, the game pauses and forgets any key held down. | 1 |
 | CTL-7 | Text and panels stay readable and on screen at any window size from 1280×720 up. | 1 |
 | CTL-8 | One click is enough. If the next scene takes time to make, the screen says so at once, and clicks made meanwhile do nothing. **[Owner, 2026-12-15]** | 1 |
@@ -256,11 +259,11 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 
 | No. | Requirement | Stage |
 |---|---|---|
-| SAV-1 | The game saves on arriving at each village and on leaving it. "Continue" uses the latest save. | 4 |
-| SAV-2 | After capture or dawn the player may go back to arriving at the last village, or an earlier one, for 1,000 points each time, never below zero. The results list how often. | 4 |
-| SAV-3 | Capture removes the save made on leaving. | 4 |
-| SAV-4 | A damaged file is set aside and the game starts fresh. | 4 |
-| SAV-5 | Settings, scores and the saved game are in `%AppData%\ElSilbon`. | 4 |
+| SAV-1 | The game saves on arriving at each village and on leaving it. "Continue" on the title uses the latest save. A new night replaces the saved one only when it leaves its first village, and the screen says so. Coming home ends the saved night. | 4b |
+| SAV-2 | After capture or dawn the player may go back to arriving at the last village, or an earlier one, for 1,000 points each time, never below zero and without debts for later. The screen shows the hour and the points left before the player chooses, and the results list how often and what it cost. | 4b |
+| SAV-3 | Capture or dawn removes the save made on leaving. | 4b |
+| SAV-4 | A damaged file is set aside, never deleted, and the game starts fresh and says so. If the disk refuses, the game goes on and says so. | 4b |
+| SAV-5 | Settings, scores and the saved game are in `%AppData%\ElSilbon`. | 4b |
 
 ## DIF: difficulty
 
@@ -279,7 +282,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ART-2 | Venezuelan art shapes the style **[Owner]**: patterned plants after Feliciano Carvallo, the blue sky after Armando Reverón, the danger band after Carlos Cruz-Diez and Jesús Soto. No work is copied. | 1 |
 | ART-3 | All artwork is painted by our own code. | 1 |
 | ART-4 | Yare devil masks and Ye'kuana basket designs are not used. | 1 |
-| ART-5 | "About the legend and the art" credits the artists, lists the sources, says which parts are invented, and shows Godot's license. | 4 |
+| ART-5 | "About the legend and the art" credits the artists, lists the sources, says which parts are documented, guessed and invented, says that nobody from Venezuela has checked it yet, and shows Godot's license. | 4b |
 | ART-6 | Houses are solid, with a light side and darker sides. Dogs are painted from nine directions and have a shadow. **[Owner, 2026-12-15]** | 2 |
 
 ## TEC: speed and checking

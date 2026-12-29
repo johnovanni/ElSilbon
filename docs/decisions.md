@@ -381,3 +381,32 @@ because CANELA at the door means the same.
 him off for about 13 seconds instead of less than one. The pole still can't drive him off by itself in the open: 8 blows take 56 of his 100 courage at most.
 
 Two judgement calls. At Juan's own door he doesn't give way, so the last fight stays what it was; his courage and the hit are shown there too. And the pole wears out as before, so blows spent in the open are missing in a fight, where each does more.
+
+## Stage 4b (2026-12-28)
+
+**D76. What E does (ES-022).** E now offers what can be done before what can't. With five chilies in the bag, a bush no longer stands in front of the mule. The same went for the hut, a horse, and a dog when you have no arepa.
+
+**D77. He counts bones at your door (ES-023).** Instead of the bar, he is now seen throwing one bone each second into his bag, and the screen tells each number in Spanish and English and how many are left. In the fight the same picture is smaller, because it still decides the home bonus.
+
+**D78. The empty hut (ES-024).** You found the hut while he was elsewhere, and a full bag kept you out. Now E opens the hut anyway, and you get something else instead of the chilies.
+
+**D79. The signs and the darkening (ES-025, ES-026).** Signs say CASA, CAMINO REAL and TROCHA OSCURA, with the distance in km. The words are a guess for 1890 (see `culture.md`). The night darkens from 120 m, down to 80% of its light at 40 m. More would have hidden him and the words. Before this, only
+silence took the color away.
+
+**D80. Animals are quieter than his whistle and never call over it.** Otherwise the most important sound would be harder to pick out, above all for ears like yours. Their pictures stand on the side they call from.
+
+**D81. The wrong whistle is a bird that the screen names.** A player who can't hear must know as much as one who can, so the words always say that it is a bird, and from which side. It is a real one, the pauraque.
+
+**D82. Rain.** The toads call more for 300 seconds of play after rain, not of the clock in the game. Five minutes on that clock would be over in a few seconds. While it rains he comes nearer faster, and the screen says so. He isn't stronger.
+
+**D83. The harp's tune is our own.** Known joropo tunes belong to somebody, or to everybody, and we have nobody who could tell us whether we play them well. During a dance the harp is silent, because its beat isn't the beat of the arrows.
+
+**D84. Settings.** Volumes go from 0 to 10, and 5 is how it was made. All four at 0 is a complete game: a test compares the words on screen with sound and without.
+
+**D85. Saving.** One night is kept. It is saved when you come to a village and when you leave it, never between, so that Esc isn't a way out of his hands. A new night replaces it only when it leaves its first village.
+
+**D86. Going back costs 1,000 points or as many as there are.** Somebody with 300 points pays 300, and owes nothing later. The best nights list a night once, with its best end, so going back can't fill the list.
+
+**D87. A saved night belongs to one version of the map.** If a later version draws the roads differently, an old night is set aside, not loaded wrongly. A test keeps a fingerprint of the map, so that we notice.
+
+**D88. The About pages say what we don't know.** Among them that nobody from Venezuela has read the verses. When somebody has, that line and a test change together.

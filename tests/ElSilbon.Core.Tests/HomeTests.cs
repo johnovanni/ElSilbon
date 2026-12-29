@@ -321,4 +321,62 @@ public class HomeTests(ITestOutputHelper output)
         // One on each side of him.
         Assert.Equal([Side.Left, Side.Right], game.Dogs.All.Where(d => d.IsHomeDog).Select(game.Dogs.SideOf));
     }
+
+    /// <summary>ES-023: each bone is told, with its number, so that the screen can throw it into his bag.</summary>
+    [Fact]
+    public void T_HOM_8_EachBoneIsTold()
+    {
+        Game game = Near("bones", 58);
+        var bones = new List<(int Number, double At)>();
+        double now = 0;
+        bool fought = false;
+        for (int i = 0; i < 60 * 120 && game.Status == GameStatus.Playing && game.HomeCount is not { IsFinished: true }; i++)
+        {
+            // In the middle there is a pause.
+            if (i == 2000)
+            {
+                game.Paused = true;
+                for (int k = 0; k < 300; k++)
+                    game.Advance(Dt, default);
+                Assert.DoesNotContain(game.TakeEvents(), e => e is BoneCounted);
+                game.Paused = false;
+            }
+
+            game.Silbon.TakeHeart(200);
+            if (game.Fight is { } fight)
+            {
+                fought = true;
+                fight.Loosen(100);
+            }
+
+            game.Advance(Dt, new PlayerInput(1, 0, 0, false));
+            now += Dt;
+            bones.AddRange(game.TakeEvents().OfType<BoneCounted>().Select(b => (b.Number, now)));
+        }
+
+        Assert.True(fought, "Value: he never took hold");
+        Assert.Equal(Enumerable.Range(1, 40), bones.Select(b => b.Number));
+        for (int i = 1; i < bones.Count; i++)
+            Assert.InRange(bones[i].At - bones[i - 1].At, 0.95, 1.05);
+    }
+
+    [Theory]
+    [InlineData(1, "uno", "one")]
+    [InlineData(10, "diez", "ten")]
+    [InlineData(15, "quince", "fifteen")]
+    [InlineData(16, "dieciséis", "sixteen")]
+    [InlineData(20, "veinte", "twenty")]
+    [InlineData(21, "veintiuno", "twenty-one")]
+    [InlineData(22, "veintidós", "twenty-two")]
+    [InlineData(23, "veintitrés", "twenty-three")]
+    [InlineData(26, "veintiséis", "twenty-six")]
+    [InlineData(30, "treinta", "thirty")]
+    [InlineData(31, "treinta y uno", "thirty-one")]
+    [InlineData(48, "cuarenta y ocho", "forty-eight")]
+    [InlineData(50, "cincuenta", "fifty")]
+    public void T_HOM_8b_TheNumbersInWords(int number, string spanish, string english)
+    {
+        Assert.Equal(spanish, NumberWords.Spanish(number));
+        Assert.Equal(english, NumberWords.English(number));
+    }
 }

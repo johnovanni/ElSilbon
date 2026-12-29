@@ -12,7 +12,8 @@ namespace ElSilbon.Game;
 /// <summary>Opens every screen and presses every key, without a window. Run it with --headless -- --smoke.</summary>
 public partial class SmokeTest : Node
 {
-    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "howto-home", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late", "cup", "cup-again", "verses", "verses-drunk"];
+    private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "howto-home", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late", "cup", "cup-again", "verses", "verses-drunk", "title-saved", "difficulty-saved", "settings", "scores", "scores-none", "about-1", "about-2", "about-3", "about-4", "about-5", "go-back"];
+    private static readonly string[] HudSamples = ["hit-pole", "hit-pole-back", "hit-whip", "hit-chili", "hit-behind", "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight", "near-30", "storm-trail", "animal-toad", "animal-potoo", "animal-howler", "animal-chachalaca"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -20,23 +21,28 @@ public partial class SmokeTest : Node
     {
         try
         {
-            // The parts don't depend on each other, so they can run side by side: --smoke --part screens, nights or door. Without a part, all of them.
+            // No check depends on another, so parts can run side by side: --smoke --part screens, play, nights, door or door2, or the name of one check. Without a part, all of them.
             string[] args = OS.GetCmdlineUserArgs();
             int at = Array.IndexOf(args, "--part");
             string part = at >= 0 && at + 1 < args.Length ? args[at + 1] : "";
-            Check(part is "" or "screens" or "nights" or "door", $"there is no part \"{part}\"");
-            if (part is "" or "screens")
-                await CheckScreens();
-            if (part is "" or "nights")
+            (string Part, string Name, Func<Task> Run)[] checks =
+            [
+                ("screens", nameof(CheckWords), CheckWords), ("screens", nameof(CheckNotices), CheckNotices), ("screens", nameof(CheckJourney), CheckJourney),
+                ("screens", nameof(CheckVillage), CheckVillage), ("screens", nameof(CheckRides), CheckRides),
+                ("play", nameof(CheckMouse), CheckMouse), ("play", nameof(CheckCapture), CheckCapture), ("play", nameof(CheckKeys), CheckKeys),
+                ("play", nameof(CheckMapStopsNothing), CheckMapStopsNothing), ("play", nameof(CheckShiftShortcuts), AtOnce(CheckShiftShortcuts)), ("play", nameof(CheckSwitchingWindows), CheckSwitchingWindows),
+                ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping),
+                ("nights", nameof(CheckWholeNights), AtOnce(CheckWholeNights)), ("door", "NightToTheDoor1", () => CheckNightToTheDoor("caño", [EncounterKind.LostDog, EncounterKind.Cano])),
+                ("door2", "NightToTheDoor2", () => CheckNightToTheDoor("palma", [EncounterKind.Musicians, EncounterKind.Rainstorm])),
+            ];
+            // Any other night, to see what it holds: --part word:luna
+            checks = part.StartsWith("word:", StringComparison.Ordinal) ? [("", part, () => CheckNightToTheDoor(part[5..], []))]
+                : [.. checks.Where(c => part == "" || c.Part == part || c.Name == part)];
+            Check(checks.Length > 0, $"there is no part \"{part}\"");
+            foreach ((_, string name, Func<Task> run) in checks)
             {
-                Say("CheckWholeNights");
-                CheckWholeNights();
-            }
-
-            if (part is "" or "door")
-            {
-                Say("CheckEncountersAndHome");
-                await CheckEncountersAndHome();
+                Say(name);
+                await run();
             }
         }
         catch (Exception e)
@@ -50,33 +56,11 @@ public partial class SmokeTest : Node
         GetTree().Quit(_failures.Count == 0 ? 0 : 1);
     }
 
-    private async Task CheckScreens()
+    private static Func<Task> AtOnce(Action check) => () =>
     {
-        Say("CheckWords");
-        await CheckWords();
-        Say("CheckNotices");
-        await CheckNotices();
-        Say("CheckJourney");
-        await CheckJourney();
-        Say("CheckVillage");
-        await CheckVillage();
-        Say("CheckRides");
-        await CheckRides();
-        Say("CheckMouse");
-        await CheckMouse();
-        Say("CheckCapture");
-        await CheckCapture();
-        Say("CheckKeys");
-        await CheckKeys();
-        Say("CheckMapStopsNothing");
-        await CheckMapStopsNothing();
-        Say("CheckShiftShortcuts");
-        CheckShiftShortcuts();
-        Say("CheckSwitchingWindows");
-        await CheckSwitchingWindows();
-        Say("CheckSounds");
-        CheckSounds();
-    }
+        check();
+        return Task.CompletedTask;
+    };
 
     /// <summary>So that one can see how far it has come.</summary>
     private void Say(string part) => GD.Print($"smoke: {part}, {_checks} checks and {_failures.Count} failed so far, {Time.GetTicksMsec() / 1000} s");
@@ -112,7 +96,7 @@ public partial class SmokeTest : Node
             menu.QueueFree();
         }
 
-        foreach (string name in new[] { "hit-pole", "hit-pole-back", "hit-whip", "hit-chili", "hit-behind", "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight" })
+        foreach (string name in HudSamples)
         {
             var hud = new HudView();
             room.AddChild(hud);
@@ -124,6 +108,21 @@ public partial class SmokeTest : Node
             hud.QueueFree();
         }
 
+        // With the largest words about sounds, everything still has its place.
+        Preferences.Now = new Settings { Captions = CaptionSize.Larger };
+        foreach (string name in HudSamples)
+        {
+            var hud = new HudView();
+            room.AddChild(hud);
+            hud.IsMapOpen = name.StartsWith("map", StringComparison.Ordinal);
+            hud.Show(Samples.Make(name)!, 1, settled: true);
+            await Frames(3);
+            CheckWordsIn(hud, name + ", large words");
+            CheckNothingCovered(hud, name + ", large words");
+            hud.QueueFree();
+        }
+
+        Preferences.Now = new Settings();
         room.QueueFree();
     }
 
@@ -208,8 +207,8 @@ public partial class SmokeTest : Node
         var journey = new Journey();
         AddChild(journey);
         await Settle(journey);
-        Check(journey.CurrentMenu is TitleScreen, "the game doesn't begin with the title");
-        await Tap(Key.Down);
+        Check(journey.CurrentMenu is TitleScreen { News: null }, "the game doesn't begin with the title");
+        await Tap(Key.Right);
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is HowToPlayScreen, "How to play doesn't open by keys");
         await Tap(Key.Enter);
@@ -256,17 +255,21 @@ public partial class SmokeTest : Node
         string first = journey.Word;
         journey.ShowTitle();
         await Settle(journey);
+        // The night can be gone on with now, and a new one is the next choice.
+        Check(journey.CurrentMenu!.Buttons[0].Text.StartsWith("Continue", StringComparison.Ordinal), "the title doesn't offer to go on");
+        await Tap(Key.Down);
         await Tap(Key.Enter);
         Check(journey.Word != first && journey.Word != "", "Start from the title gives the same map again");
         await Tap(Key.Escape);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
             await Tap(Key.Down);
         await Type("luna");
-        await Tap(Key.Up);
-        await Tap(Key.Up);
+        for (int i = 0; i < 3; i++)
+            await Tap(Key.Up);
         await Tap(Key.Enter);
         Check(journey.CurrentMenu is HowToPlayScreen, "the arrow keys don't lead out of the map word");
         await Tap(Key.Escape);
+        await Tap(Key.Down);
         await Tap(Key.Enter);
         Check(journey.Word == "luna", $"the typed map word was lost: \"{journey.Word}\"");
         journey.QueueFree();
@@ -989,7 +992,7 @@ public partial class SmokeTest : Node
     }
 
     /// <summary>T-SND-1: quieter as he nears, by our rules only. T-SND-2: the player's own WAV files.</summary>
-    private void CheckSounds()
+    private async Task CheckSounds()
     {
         string folder = Directory.CreateTempSubdirectory("elsilbon").FullName;
         string ours = ProjectSettings.GlobalizePath("res://sounds");
@@ -1029,11 +1032,266 @@ public partial class SmokeTest : Node
             Check(sounds.LastDeed is { Stream: not null, VolumeDb: < -22 } player && player.Stream != before, $"{deed} is silent or loud");
         }
 
+        // The voices of the night: each from its side, well below his whistle, and hushed as soon as he whistles.
+        foreach (Animal animal in Animal.All)
+        {
+            sounds.Play(new AnimalCalls(animal.Kind, new Vec2(80, 0), Direction.Right), new Vec2(0, 0), 0);
+            Check(sounds.Animals is { Stream: not null, VolumeDb: <= -23 } voice && voice.Position.X > 9, $"{animal.Spanish} is silent, loud, or on the wrong side");
+        }
+
+        // His whistle stops them.
+        sounds.Play(new WhistleNote(0, WhistleLevel.Faint, 0.1, 0), new Vec2(0, 0), 0);
+        await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+        Check(!sounds.Animals.Playing, "an animal calls on over his whistle");
+        sounds.LetItRain(1);
+        Check(sounds.Rain is { Playing: true, VolumeDb: < -30 }, "the rain is silent or loud");
+        sounds.LetItRain(0);
+        Check(!sounds.Rain.Playing, "it rains on");
+        sounds.Play(new Core.Thunder(), new Vec2(0, 0), 0);
+        Check(sounds.Thunder is { Playing: true, VolumeDb: <= -23 }, "the thunder is silent or loud");
+        sounds.StartHarp(3);
+        Check(sounds.Harp is { Playing: true, VolumeDb: <= -23 } && sounds.HarpAt is >= 2.9 and < 4, "the harp is silent, loud, or begins somewhere else");
+        sounds.Quiet();
+        Check(!sounds.Harp.Playing && !sounds.Thunder.Playing, "a pause isn't quiet");
+
+        // Everything off: nothing sounds. And what one asked for in place of it does.
+        Preferences.Now = new Settings { Whistle = 0, Animals = 0, Steps = 0, Water = 0 };
+        sounds.Play(new WhistleNote(0, WhistleLevel.Loud, 1, 0), new Vec2(0, 0), 0);
+        sounds.Play(new AnimalCalls(AnimalKind.Toad, new Vec2(80, 0), Direction.Right), new Vec2(0, 0), 0);
+        sounds.Play(new Footstep(Terrain.Road), new Vec2(0, 0), 0);
+        sounds.Do("whip");
+        sounds.LetItRain(1);
+        sounds.StartHarp(0);
+        foreach ((string what, float volume) in new[] { ("whistle", sounds.LastWhistle!.VolumeDb), ("toad", sounds.Animals.VolumeDb), ("step", sounds.LastStep!.VolumeDb), ("whip", sounds.LastDeed!.VolumeDb), ("rain", sounds.Rain.VolumeDb), ("harp", sounds.Harp.VolumeDb) })
+            Check(volume <= -79, $"the {what} is off and still has {volume:0} dB");
+        Preferences.Now = new Settings { Whistle = 7, SameInBothEars = true, LowWhistle = true };
+        sounds.Play(new WhistleNote(4, WhistleLevel.Loud, 1, 1), new Vec2(0, 0), 0);
+        Check(Math.Abs(sounds.LastWhistle.VolumeDb - -11) < 0.1, $"two steps louder is {sounds.LastWhistle.VolumeDb:0} dB");
+        Check(sounds.LastWhistle.PanningStrength == 0, "one ear hears more than the other");
+        Check(sounds.LastWhistle.Stream == sounds.SoundCalled("whistle-low-5"), "the whistle isn't lower");
+        Preferences.Now = new Settings();
+        sounds.Quiet();
+
         double LengthOf(string name) => sounds.SoundCalled(name).GetLength();
         Check(Math.Abs(LengthOf("whistle-1") - 0.13) < 0.02, "the player's own WAV isn't used");
         Check(Math.Abs(LengthOf("whistle-2") - 0.45) < 0.02, "a broken WAV isn't passed over");
         Check(Math.Abs(LengthOf("whistle-3") - 0.45) < 0.02, "an empty WAV isn't passed over");
         sounds.QueueFree();
+        Directory.Delete(folder, true);
+    }
+
+    /// <summary>T-SEE-6: every setting by keys and by mouse, and what each does.</summary>
+    private async Task CheckSettings()
+    {
+        Settings? kept = null;
+        var screen = new SettingsScreen(s => kept = s, () => { }) { Back = () => { } };
+        AddChild(screen);
+        await Frames(3);
+        (string Name, Func<Settings, object> Of)[] rows =
+        [
+            ("whistle", s => s.Whistle), ("animals", s => s.Animals), ("steps", s => s.Steps), ("water", s => s.Water), ("both ears", s => s.SameInBothEars), ("lower whistle", s => s.LowWhistle),
+            ("captions", s => s.Captions), ("sway", s => s.LessSway), ("blur", s => s.LessBlur), ("lightning", s => s.NoLightning),
+        ];
+        Check(screen.Buttons.Count == rows.Length + 1, $"there are {screen.Buttons.Count - 1} settings");
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Check(screen.Buttons[i].HasFocus(), $"the arrow keys don't lead to {rows[i].Name}");
+            object before = rows[i].Of(Preferences.Now);
+            string words = screen.Buttons[i].Text;
+            await Tap(Key.Right);
+            Check(!rows[i].Of(Preferences.Now).Equals(before) && kept == Preferences.Now && screen.Buttons[i].Text != words, $"the right arrow doesn't change {rows[i].Name}");
+            await Tap(Key.Left);
+            Check(rows[i].Of(Preferences.Now).Equals(before) && screen.Buttons[i].Text == words, $"the left arrow doesn't change {rows[i].Name} back");
+            await Tap(Key.Enter);
+            Check(!rows[i].Of(Preferences.Now).Equals(before), $"Enter doesn't change {rows[i].Name}");
+            await Click(screen.Buttons[i].GetParent().GetChild<Button>(1), true);
+            Check(rows[i].Of(Preferences.Now).Equals(before), $"a click doesn't change {rows[i].Name} back");
+            await Click(screen.Buttons[i].GetParent().GetChild<Button>(2), true);
+            Check(!rows[i].Of(Preferences.Now).Equals(before), $"a click doesn't change {rows[i].Name}");
+            await Tap(Key.Down);
+        }
+
+        Check(screen.Buttons[^1].HasFocus(), "the arrow keys don't lead to Back");
+        Check(Preferences.Now == new Settings { Whistle = 6, Animals = 6, Steps = 6, Water = 6, SameInBothEars = true, LowWhistle = true, Captions = CaptionSize.Large, LessSway = true, LessBlur = true, NoLightning = true }, $"the settings are {Preferences.Now}");
+        for (int i = 0; i < 12; i++)
+            await Tap(Key.Up);
+        for (int i = 0; i < 8; i++)
+            await Tap(Key.Left);
+        Check(Preferences.Now.Steps is 0 or 6 && Preferences.Now is { Whistle: >= 0, Animals: >= 0, Water: >= 0 }, "a volume goes below nothing");
+        screen.QueueFree();
+        await Frames(2);
+
+        // Everything off and reduced: each warning is still there to be read.
+        foreach ((string sample, string words) in new[] { ("whistle-loud", "LOUD"), ("whistle-silent", ""), ("storm-trail", "TRUENO"), ("animal-toad", "SAPO") })
+        {
+            Shown shown = Samples.Make(sample)!;
+            var texts = new List<string>();
+            foreach (Settings settings in new[] { new Settings(), new Settings { Whistle = 0, Animals = 0, Steps = 0, Water = 0, LessSway = true, LessBlur = true, NoLightning = true, SameInBothEars = true } })
+            {
+                Preferences.Now = settings;
+                var hud = new HudView();
+                AddChild(hud);
+                hud.Show(shown, 1, settled: true);
+                await Frames(2);
+                texts.Add(string.Join("|", hud.FindChildren("*", "Label", true, false).OfType<Label>().Where(l => l.IsVisibleInTree()).Select(l => l.Text)));
+                hud.QueueFree();
+            }
+
+            Check(texts[0] == texts[1] && texts[0].Contains(words, StringComparison.OrdinalIgnoreCase), $"{sample}: with everything off the screen says \"{texts[1]}\", not \"{texts[0]}\"");
+        }
+
+        Shown storm = Samples.Make("storm-lightning")! with { Drunk = 80 };
+        foreach (bool isLess in new[] { false, true })
+        {
+            Preferences.Now = new Settings { NoLightning = isLess, LessBlur = isLess, LessSway = isLess };
+            var view = new NightView(storm.World, storm.Jungle);
+            AddChild(view);
+            view.Show(storm, 1, settled: true);
+            Check(SceneView.WeatherNow.Flash > 0 != isLess, $"lightning, no lightning {isLess}: {SceneView.WeatherNow}");
+            float tilt = Math.Abs(view.Scene.Eye.Rotation.Z);
+            Check(isLess ? tilt < 0.015 : tilt > 0.03, $"the view tilts by {tilt:0.000}, less sway {isLess}");
+            view.QueueFree();
+            await Frames(2);
+        }
+
+        Haze full = Haze.Of(80);
+        Check(full.Less() is var less && less.Soft < full.Soft / 2 && less.Double < full.Double / 2 && less.Soft > 0, "less blur isn't less, or none at all");
+        Preferences.Now = new Settings();
+        SceneView.SetSky(0, 0);
+    }
+
+    /// <summary>T-SAV-1, 2 and 3 on the screens: going on, going back, the best nights and a damaged file.</summary>
+    private async Task CheckKeeping()
+    {
+        const System.Reflection.BindingFlags inside = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        string folder = Directory.CreateTempSubdirectory("elsilbon").FullName;
+        async Task<Journey> Open()
+        {
+            var fresh = new Journey(new Shelf(folder));
+            AddChild(fresh);
+            await Settle(fresh);
+            return fresh;
+        }
+
+        async Task Close(Journey old)
+        {
+            old.QueueFree();
+            await Frames(3);
+        }
+
+        Journey journey = await Open();
+        // Settings, the best nights and the legend, by keys.
+        await Tap(Key.Down);
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is SettingsScreen, "Settings doesn't open by keys");
+        await Tap(Key.Left);
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is TitleScreen && Preferences.Now.Whistle == 4, "Esc doesn't lead back from the settings");
+        await Tap(Key.Down);
+        await Tap(Key.Right);
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is ScoresScreen, "The best nights doesn't open by keys");
+        await Tap(Key.Enter);
+        await Tap(Key.Down);
+        await Tap(Key.Down);
+        await Tap(Key.Enter);
+        for (int i = 1; i < AboutScreen.PageCount; i++)
+        {
+            Check(journey.CurrentMenu is AboutScreen, $"there is no page {i} about the legend");
+            await Tap(Key.Enter);
+        }
+
+        Check(journey.CurrentMenu is AboutScreen last && last.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.Contains("Permission is hereby granted", StringComparison.Ordinal)), "Godot's license isn't on the last page");
+        for (int i = 0; i < AboutScreen.PageCount; i++)
+            await Tap(Key.Escape);
+        Check(journey.CurrentMenu is TitleScreen, "Esc doesn't lead back from the pages about the legend");
+
+        // A night, left in the middle and gone on with after the game was closed.
+        await Tap(Key.Enter);
+        await Tap(Key.Down);
+        await Tap(Key.Enter);
+        await Settle(journey);
+        Check(journey.CurrentMenu is VillageScreen { Harp: { Plays: true, Shown.Count: > 0 } }, "no note rises from the harp");
+        await WalkOn(journey);
+        await Frames(5);
+        string word = journey.Word;
+        Check(File.Exists(Path.Combine(folder, "night.json")), "the night isn't saved when Juan leaves");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is PauseScreen, "Esc doesn't pause");
+        await Tap(Key.Down);
+        await Tap(Key.Down);
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is SettingsScreen, "Settings doesn't open from the pause");
+        await Tap(Key.Escape);
+        Check(journey.CurrentMenu is PauseScreen, "Esc doesn't lead back from the settings to the pause");
+        await Close(journey);
+        Preferences.Now = new Settings();
+        journey = await Open();
+        Check(Preferences.Now.Whistle == 4, "the settings weren't kept");
+        await Tap(Key.Enter);
+        await Settle(journey);
+        Check(journey is { CurrentMenu: null, Night: not null } && journey.Word == word, "Continue doesn't go on with the night");
+
+        // On to the first village, and there the night ends.
+        void Arrive(int village)
+        {
+            Core.Game at = journey.Night!.Game;
+            typeof(Player).GetMethod("StepTo", inside)!.Invoke(at.Player, [at.World.Places[village].Position + new Vec2(3, 3), 0.0]);
+        }
+
+        Arrive(1);
+        await Frames(5);
+        Core.Game game = journey.Night!.Game;
+        Check(game.Score.Villages == 1, "the village isn't reached");
+        typeof(Core.Game).GetMethod("End", inside)!.Invoke(game, [GameStatus.Dawn]);
+        await Frames(3);
+        await Awake(journey.CurrentMenu!);
+        Check(journey.CurrentMenu is EndScreen && journey.CurrentMenu.Buttons.Count == 4, "the end doesn't offer to go back");
+        await Tap(Key.Enter);
+        Check(journey.CurrentMenu is GoBackScreen { Buttons.Count: 2 }, "the villages to go back to aren't there");
+        await Tap(Key.Enter);
+        await Settle(journey);
+        Check(journey.CurrentMenu is VillageScreen && journey.Night!.Game.Score is { TimesBack: 1, Total: 0 }, "Juan isn't back in the village");
+        journey.ShowTitle();
+        await Settle(journey);
+        Check(new Shelf(folder).Get<ScoreTable>("scores")?.Best(Difficulty.Normal) is [{ IsHome: false, Points: > 0 } line] && line.Word == word, "the night isn't among the best");
+
+        // Caught: whoever closes the game while he counts the bones pays all the same.
+        await Tap(Key.Enter);
+        await Settle(journey);
+        Check(journey.CurrentMenu is VillageScreen, "Continue doesn't lead into the village");
+        typeof(Core.Game).GetMethod("End", inside)!.Invoke(journey.Night!.Game, [GameStatus.Captured]);
+        journey.GoOn();
+        await Frames(3);
+        Check(journey.CurrentMenu is null && new Shelf(folder).Get<NightFile>("night") is { IsOver: true, Departure: null }, "closing the game after a capture brings Juan back for nothing");
+        await Close(journey);
+        journey = await Open();
+        Check(journey.CurrentMenu!.Buttons[0].Text.Contains("It costs", StringComparison.Ordinal), "the title doesn't say what going on costs");
+
+        // Home: the night is over for good.
+        await Tap(Key.Enter);
+        await Settle(journey);
+        Check(journey.CurrentMenu is VillageScreen && journey.Night!.Game.Score.TimesBack == 2, "Continue after a capture doesn't lead back into the village");
+        game = journey.Night!.Game;
+        typeof(Core.Game).GetMethod("End", inside)!.Invoke(game, [GameStatus.Home]);
+        journey.GoOn();
+        await Frames(3);
+        await Awake(journey.CurrentMenu!);
+        Check(journey.CurrentMenu is EndScreen { Buttons.Count: 3 } && !File.Exists(Path.Combine(folder, "night.json")), "the night isn't over at home");
+        await Close(journey);
+
+        foreach (string bad in new[] { "{\"Id\":\"x\",\"Arrivals\":{", "" })
+        {
+            File.WriteAllText(Path.Combine(folder, "night.json"), bad);
+            File.WriteAllText(Path.Combine(folder, "settings.json"), bad);
+            journey = await Open();
+            Check(journey.CurrentMenu is TitleScreen title && title.Buttons[0].Text == "Start", "a damaged night can be gone on with");
+            Check(Preferences.Now == new Settings(), "damaged settings are used");
+            await Close(journey);
+        }
+
+        Check(Directory.GetFiles(folder, "*.damaged-*.json").Length == 4, "the damaged files weren't set aside");
+        Preferences.Now = new Settings();
         Directory.Delete(folder, true);
     }
 
@@ -1090,84 +1348,87 @@ public partial class SmokeTest : Node
     /// Stage 4a: whole nights on Easy by the keys, with a whip bought in the first village and every hand answered in time. Each encounter the night deals is met,
     /// and the night ends at the door, won with bare hands, while the screen shows the count.
     /// </summary>
-    private async Task CheckEncountersAndHome()
+    private async Task CheckNightToTheDoor(string word, EncounterKind[] holds)
     {
         var met = new HashSet<EncounterKind>();
-        var dealt = new HashSet<EncounterKind>();
-        int homes = 0;
-        foreach (string word in new[] { "luna", "caño" })
+        var night = new NightScreen(new GameOptions(word, Difficulty.Easy));
+        Core.Game game = night.Game;
+        night.VillageWanted += () =>
         {
-            var night = new NightScreen(new GameOptions(word, Difficulty.Easy));
-            Core.Game game = night.Game;
-            foreach (Stretch stretch in game.World.Stretches)
-                dealt.Add(stretch.Encounter);
-            night.VillageWanted += () =>
+            VillageStop village = game.Village!;
+            village.AnswerCup(CupAnswer.Decline);
+            while (village.Verses is { } verses)
+                village.AnswerVerse(verses.Now.RightOne);
+            if (!game.Belongings.HasWhip)
+                village.Choose(VillageChoice.Whip);
+            village.Choose(VillageChoice.Walk);
+            night.GoOn();
+        };
+        // Listening before it is shown: the night begins in the first village.
+        AddChild(night);
+        night.SetProcess(false);
+        string told = "";
+        bool counted = false, atTheDoor = false, fighting = false, isShown = true, animalSeen = false;
+        // At his door each bone is shown as it is counted, in the fight too.
+        void CheckTheCount() => isShown &= game.HomeCount is not { } count || (night.Hud.Door.Visible && night.Hud.Door.Counted == count.Counted
+            && (count.IsFinished || count.Counted == 0 || night.Hud.Door.Words.Contains(NumberWords.Spanish(count.Counted), StringComparison.OrdinalIgnoreCase)));
+        Attack? answered = null;
+        var stopped = new HashSet<string>();
+        for (int i = 0; i < 400_000 && game.Status == GameStatus.Playing; i++)
+        {
+            if (game.Fight is { } fight)
             {
-                VillageStop village = game.Village!;
-                village.AnswerCup(CupAnswer.Decline);
-                while (village.Verses is { } verses)
-                    village.AnswerVerse(verses.Now.RightOne);
-                if (!game.Belongings.HasWhip)
-                    village.Choose(VillageChoice.Whip);
-                village.Choose(VillageChoice.Walk);
-                night.GoOn();
-            };
-            // Listening before it is shown: the night begins in the first village.
-            AddChild(night);
-            night.SetProcess(false);
-            string told = "";
-            bool counted = false, atTheDoor = false, fighting = false;
-            Attack? answered = null;
-            var stopped = new HashSet<string>();
-            for (int i = 0; i < 400_000 && game.Status == GameStatus.Playing; i++)
-            {
-                if (game.Fight is { } fight)
+                // Let go of W once, as the fight begins; forgetting every frame would forget the answers too.
+                if (!fighting)
+                    night.Keys.Forget();
+                fighting = true;
+                night._Process(1 / 60.0);
+                if (game.Status == GameStatus.Playing)
+                    CheckTheCount();
+                if (fight.Now is { Wanted: { } wanted } attack && fight.Reach >= 0.4 && !ReferenceEquals(attack, answered))
                 {
-                    // Let go of W once, as the fight begins; forgetting every frame would forget the answers too.
-                    if (!fighting)
-                        night.Keys.Forget();
-                    fighting = true;
-                    night._Process(1 / 60.0);
-                    if (fight.Now is { Wanted: { } wanted } attack && fight.Reach >= 0.4 && !ReferenceEquals(attack, answered))
-                    {
-                        answered = attack;
-                        await Tap(wanted switch { Answer.StrikeLeft => Key.Left, Answer.StrikeRight => Key.Right, Answer.Duck => Key.Down, _ => Key.Up });
-                    }
-
-                    continue;
+                    answered = attack;
+                    await Tap(wanted switch { Answer.StrikeLeft => Key.Left, Answer.StrikeRight => Key.Right, Answer.Duck => Key.Down, _ => Key.Up });
                 }
 
-                fighting = false;
-                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
-                if (game.Prompt is { } prompt && ((prompt.StartsWith("E   STOP IN", StringComparison.Ordinal) && stopped.Add(prompt)) || prompt.Contains("INSIDE THE HUT", StringComparison.Ordinal)))
-                    night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
-                Vec2 here = game.Player.Position;
-                double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 14).Place) - game.Player.Heading);
-                night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
-                night._Process(0.1);
-                told += night.Hud.Notice;
-                if (game.Silbon.State == SilbonStateKind.Counting)
-                    met.Add(EncounterKind.EmptyHouse);
-                if (game.Musicians is not null)
-                    met.Add(EncounterKind.Musicians);
-                if (game.World.Creeks.Any(c => c.IsOnFord(here) || c.IsOnLog(here)))
-                    met.Add(EncounterKind.Cano);
-                counted |= game.HomeCount is { IsCounting: true };
-                atTheDoor |= game.Silbon.State == SilbonStateKind.AtTheDoor;
+                continue;
             }
 
-            if (told.Contains("A DOG WHIMPERS", StringComparison.Ordinal))
-                met.Add(EncounterKind.LostDog);
-            Check(game.Status == GameStatus.Home, $"the night \"{word}\" by the keys ended {game.Status} at {game.Clock.Text}, not at home");
-            Check(game.Status != GameStatus.Home || (atTheDoor && counted && told.Contains("HE RUSHES AHEAD OF YOU", StringComparison.Ordinal)), $"the night \"{word}\" ended at home without him at the door and counting");
-            homes += game.Status == GameStatus.Home ? 1 : 0;
-            night.QueueFree();
+            fighting = false;
+            night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
+            if (game.Prompt is { } prompt && ((prompt.StartsWith("E   STOP IN", StringComparison.Ordinal) && stopped.Add(prompt)) || prompt.Contains("INSIDE THE HUT", StringComparison.Ordinal)))
+                night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.E, Pressed = true });
+            Vec2 here = game.Player.Position;
+            double off = Vec2.WrapAngle(here.HeadingTo(game.World.Ahead(here, 14).Place) - game.Player.Heading);
+            night.Keys.Notice(new InputEventMouseMotion { Relative = new Vector2((float)(Math.Clamp(off, -0.2, 0.2) / 0.0022), 0) });
+            night._Process(0.1);
+            told += night.Hud.Notice;
+            if (game.Status == GameStatus.Playing)
+                CheckTheCount();
+            animalSeen |= night.Hud.AnimalWords != "";
+            if (game.Silbon.State == SilbonStateKind.Counting)
+                met.Add(EncounterKind.EmptyHouse);
+            if (game.Musicians is not null)
+                met.Add(EncounterKind.Musicians);
+            if (game.World.Creeks.Any(c => c.IsOnFord(here) || c.IsOnLog(here)))
+                met.Add(EncounterKind.Cano);
+            if (game.Rain > 0.5)
+                met.Add(EncounterKind.Rainstorm);
+            counted |= game.HomeCount is { IsCounting: true };
+            atTheDoor |= game.Silbon.State == SilbonStateKind.AtTheDoor;
         }
 
-        // Two nights can't promise every one (T_ENC_14 counts them over 440 nights), but most are met.
-        EncounterKind[] newOnes = [.. dealt.Where(k => k is EncounterKind.EmptyHouse or EncounterKind.LostDog or EncounterKind.Musicians or EncounterKind.Cano)];
-        Check(newOnes.Count(met.Contains) >= Math.Min(3, newOnes.Length), $"of {string.Join(", ", newOnes)} only {string.Join(", ", met)} were met");
-        GD.Print($"smoke: whole nights by keys: {homes} of 2 home; dealt {string.Join(", ", dealt)}; met {string.Join(", ", met)}");
+        if (told.Contains("A DOG WHIMPERS", StringComparison.Ordinal))
+            met.Add(EncounterKind.LostDog);
+        Check(game.Status == GameStatus.Home, $"the night \"{word}\" by the keys ended {game.Status} at {game.Clock.Text}, not at home");
+        Check(game.Status != GameStatus.Home || (atTheDoor && counted && told.Contains("HE RUSHES AHEAD OF YOU", StringComparison.Ordinal)), $"the night \"{word}\" ended at home without him at the door and counting");
+        Check(isShown, $"the night \"{word}\": a bone he counted at the door wasn't shown");
+        Check(animalSeen && told.Contains("THE FROGS HAVE GONE QUIET", StringComparison.Ordinal), $"the night \"{word}\": no animal was shown, or nothing said that they fell silent");
+        night.QueueFree();
+
+        // The same word always brings the same night. (T_ENC_14 counts all kinds over 440 nights.)
+        Check(holds.All(met.Contains), $"the night \"{word}\" should hold {string.Join(", ", holds)}, but {string.Join(", ", met)} were met");
+        GD.Print($"smoke: whole night by keys, {word}: met {string.Join(", ", met)}");
     }
 
     private sealed class MadeUpKeyHelp(uint sticky, uint filter) : IKeyHelpSettings

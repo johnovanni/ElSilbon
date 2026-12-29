@@ -198,6 +198,12 @@ public static class Samples
             "hit-whip" => At(main, onRoad, his: 4.6, hisBearing: -0.2) with { Belongings = Carrying(1, false), Blow = new BlowShown(DefenseKind.Whip, 0.2, 97) },
             "hit-chili" => At(main, onRoad, his: 10, hisBearing: 0.1) with { Belongings = Carrying(1, false), Blow = new BlowShown(DefenseKind.Chili, 0.25, 97) },
             "hit-behind" => At(main, onRoad, his: 6, hisBearing: 2.6) with { Belongings = Carrying(2, true), Blow = new BlowShown(DefenseKind.Garrocha, 0.18, 79) },
+            "near-30" or "near-80" or "near-130" => At(main, onRoad, his: int.Parse(scene[5..], System.Globalization.CultureInfo.InvariantCulture), hisBearing: 2.6),
+            "animal-toad" or "animal-potoo" or "animal-pauraque" or "animal-thickknee" or "animal-howler" or "animal-chachalaca" =>
+                At(main, onRoad, his: 320, hisBearing: -0.5) with { Whistle = default, Heard = Enum.GetValues<AnimalKind>().First(k => scene.EndsWith(k.ToString(), StringComparison.OrdinalIgnoreCase)) is var kind ? new AnimalHeard(kind, WhistleModel.DirectionOf((int)kind * 1.2 - 2.4), (int)kind * 1.2 - 2.4) : null },
+            "storm" or "storm-lightning" => At(main, onRoad, his: 160, hisBearing: 2.8, view: 130) with { Rain = 1, Flash = scene == "storm" ? 0 : 1 },
+            "storm-trail" => At(trail, trail.Length / 2, his: 160, hisBearing: 2.8, view: 85) with { Rain = 1, Sky = new Thunder().Caption },
+            "near-trail" => At(trail, trail.Length / 2, his: 35, hisBearing: 2.6, view: 120),
             "whistle-loud" => At(main, onRoad, his: 320, hisBearing: 0.5),
             "whistle-medium" => At(main, onRoad, his: 190, hisBearing: -0.9),
             "whistle-faint" => AheadOnRoad(75),
@@ -296,8 +302,15 @@ public static class Samples
 
         return name switch
         {
-            "title" => new TitleScreen("", _ => { }, _ => { }, Nothing),
+            "title" => new TitleScreen("", new TitleChoices(_ => { }, _ => { }, Nothing)),
+            "title-saved" => new TitleScreen("", new TitleChoices(_ => { }, _ => { }, Nothing) { Night = SavedNight(true), News = "Your saved night can't be read, so it was set aside." }),
+            "settings" => new SettingsScreen(_ => { }, Nothing) { Back = Nothing },
+            "scores" => new ScoresScreen(SomeScores(), Nothing) { Back = Nothing },
+            "scores-none" => new ScoresScreen(new ScoreTable(), Nothing) { Back = Nothing },
+            "about-1" or "about-2" or "about-3" or "about-4" or "about-5" => new AboutScreen(name[^1] - '1', _ => { }, Nothing) { Back = Nothing },
+            "go-back" => new GoBackScreen(SavedNight(true), _ => { }, Nothing) { Back = Nothing },
             "difficulty" => new DifficultyScreen(_ => { }) { Back = Nothing },
+            "difficulty-saved" => new DifficultyScreen(_ => { }, SavedNight(false).Newest) { Back = Nothing },
             "howto" => new HowToPlayScreen(Nothing, Nothing) { Back = Nothing },
             "howto-fight" => new HowToFightScreen(Nothing, Nothing) { Back = Nothing },
             "howto-party" => new HowToPartyScreen(Nothing, Nothing) { Back = Nothing },
@@ -309,12 +322,31 @@ public static class Samples
             "verses-drunk" => new VillageScreen(InVillage(3, sings: true), Nothing) { Back = Nothing },
             "party-late" => new VillageScreen(InVillage(3), Nothing) { Back = Nothing },
             "dance" => new VillageScreen(InVillage(0, dances: true), Nothing) { Back = Nothing },
-            "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing) { Back = Nothing },
+            "pause" => new PauseScreen(Seed, "", Nothing, Nothing, Nothing, Nothing, Nothing, SavedNight(false).Newest) { Back = Nothing },
             "end-home" => new EndScreen(Ended(GameStatus.Home), Seed, Nothing, Nothing, Nothing),
-            "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing),
+            "end-captured" => new EndScreen(Ended(GameStatus.Captured), Seed, Nothing, Nothing, Nothing, Nothing, 3),
             "end-dawn" => new EndScreen(Ended(GameStatus.Dawn), Seed, Nothing, Nothing, Nothing),
             _ => null,
         };
+    }
+
+    /// <summary>A night with four villages behind it.</summary>
+    private static NightFile SavedNight(bool isOver)
+    {
+        var file = new NightFile { Id = "sample" };
+        foreach (NightSaved e in InVillage(4).TakeEvents().OfType<NightSaved>())
+            file.Add(e.Save);
+        if (isOver)
+            file.End();
+        return file;
+    }
+
+    private static ScoreTable SomeScores()
+    {
+        var table = new ScoreTable();
+        for (int i = 0; i < 22; i++)
+            table.Add(new ScoreLine($"{i}", 11_350 - 487 * i, i % 3 == 0 ? Difficulty.Easy : Difficulty.Normal, i % 4 == 0 ? "caballo viejo" : $"{734_911 - 1234 * i}", $"2026-12-{28 - i:00}", i % 5 != 2));
+        return table;
     }
 
     /// <summary>A night that has come to this village, by boat, with two cups in each.</summary>

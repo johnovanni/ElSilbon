@@ -30,7 +30,7 @@ public class EncounterTests
         }
 
         Assert.Equal(Enum.GetValues<EncounterKind>().Length, dealt.Count);
-        Assert.All(dealt.Values, n => Assert.True(n >= 300, $"Value: {string.Join(", ", dealt)}"));
+        Assert.All(dealt.Values, n => Assert.True(n >= 200, $"Value: {string.Join(", ", dealt)}"));
         // A short night, for tests and samples only, keeps the first two.
         foreach (World world in WorldGeneratorTests.Worlds(50))
             Assert.Equal([EncounterKind.StandingInRoad, EncounterKind.LongStraight], world.Stretches.Select(s => s.Encounter).Order());

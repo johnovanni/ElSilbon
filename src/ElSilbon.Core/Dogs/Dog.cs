@@ -86,6 +86,10 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
     /// <summary>The player has gone well away from where it sat down, so that coming near again means coming back.</summary>
     internal bool IsAlone { get; set; }
 
+    internal DogSave Save() => new(State, Position, Heading, IsTired, Rested, TimeLeft);
+
+    internal void Restore(DogSave save) => (State, Position, Heading, IsTired, Rested, TimeLeft) = (save.State, save.Position, save.Heading, save.IsTired, save.Rested, save.TimeLeft);
+
     internal void Tire() => (IsTired, Rested, RanTired) = (true, 0, 0);
 
     /// <returns>True when it is fresh again.</returns>

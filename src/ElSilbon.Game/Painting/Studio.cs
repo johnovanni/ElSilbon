@@ -1,3 +1,4 @@
+using ElSilbon.Core;
 using Godot;
 
 namespace ElSilbon.Game.Painting;
@@ -76,6 +77,8 @@ public static class Studio
         await Save(host, "gathering", GatheringPainter.Size, GatheringPainter.Paint);
         await Save(host, "musicians", GatheringPainter.WalkersSize, GatheringPainter.Walkers, GatheringPainter.WalkersScale);
         await Save(host, "home-door", GatheringPainter.DoorwaySize, GatheringPainter.Doorway);
+        foreach (AnimalKind kind in Enum.GetValues<AnimalKind>())
+            await Save(host, AnimalPainter.NameOf(kind), AnimalPainter.Size, c => AnimalPainter.Paint(c, kind));
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "garrocha", PlantPainter.FlowerSize, WeaponPainter.Garrocha);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);

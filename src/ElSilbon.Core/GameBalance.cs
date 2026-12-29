@@ -310,6 +310,40 @@ public sealed record GameBalance
     public double CountNoticesWalking { get; init; } = 25;
     public double CountNoticesRunning { get; init; } = 60;
 
+    // The light, as he comes near.
+    public double DarkensFrom { get; init; } = 120;
+    public double DarkestAt { get; init; } = 40;
+    public double DarkestLight { get; init; } = 0.8;
+
+    // What somebody left inside the hut.
+    public int HutChili { get; init; } = 2;
+    public int HutArepas { get; init; } = 2;
+    public int HutCoinsLeast { get; init; } = 6;
+    public int HutCoinsMost { get; init; } = 9;
+
+    // The bird that whistles where he isn't.
+    public double WrongWhistleSeconds { get; init; } = 50;
+    public double WrongWhistleFirst { get; init; } = 2;
+    public double WrongWhistleEvery { get; init; } = 8;
+
+    // The rainstorm.
+    public double StormSeconds { get; init; } = 90;
+
+    /// <summary>It comes and goes in this time.</summary>
+    public double StormChanges { get; init; } = 6;
+    public double ViewRoadInRain { get; init; } = 130;
+    public double ViewTrailInRain { get; init; } = 85;
+    public double LightningLeast { get; init; } = 9;
+    public double LightningMost { get; init; } = 18;
+
+    /// <summary>After the lightning.</summary>
+    public double ThunderLeast { get; init; } = 2;
+    public double ThunderMost { get; init; } = 4;
+
+    /// <summary>So long after rain the toads call more often, and by this much.</summary>
+    public double WetSeconds { get; init; } = 300;
+    public double ToadsWhenWet { get; init; } = 2;
+
     // The lost dog that cries among the trees.
     public double LostDogAsideLeast { get; init; } = 50;
     public double LostDogAsideMost { get; init; } = 80;
@@ -319,6 +353,29 @@ public sealed record GameBalance
 
     /// <summary>What is left of the distance he keeps while the dog cries.</summary>
     public double LostDogDrawsHim { get; init; } = 0.85;
+
+    // The animals of the night.
+    public double AnimalsWaitLeast { get; init; } = 12;
+    public double AnimalsWaitMost { get; init; } = 26;
+    public double AnimalsNearest { get; init; } = 40;
+    public double AnimalsFarthest { get; init; } = 110;
+
+    /// <summary>So near to him they fall silent, and call again when he is farther off than the second.</summary>
+    public double AnimalsHearHim { get; init; } = 150;
+    public double AnimalsCallAgain { get; init; } = 175;
+    public double AnimalsBeginAfter { get; init; } = 3;
+
+    /// <summary>If none has called for so long, nobody notices the silence.</summary>
+    public double AnimalsMissedFor { get; init; } = 60;
+    public double AnimalShownSeconds { get; init; } = 6;
+
+    /// <summary>At dusk and before dawn the pauraque calls so many times as often.</summary>
+    public double PauraqueBusy { get; init; } = 4;
+    public double PauraqueBusyUntil { get; init; } = 90;
+    public double PauraqueBusyFrom { get; init; } = 570;
+
+    /// <summary>The thick-knee calls this near to a village's clearing, and on the long straight.</summary>
+    public double OpenGroundNear { get; init; } = 150;
 
     // The musicians going home from a joropo.
     public double MusiciansSpeed { get; init; } = 1.4;

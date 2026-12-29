@@ -31,7 +31,7 @@ When his grip reaches 100 he has you. Dogs warn you, and attack when you send th
 
 ## What is here
 
-This is stage 4a, the road and the door, built on stage 3: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
+This is stage 4b, the rest of the tale: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
 
 - **Drink is the trap**, as the legend warns. Every host offers a cup. Drink it, or decline with a verse that rhymes. It never gives points. It blurs your eyes, takes your breath, time and balance, and wears off
   slowly. And the more you have drunk, the taller, faster and stronger he is, or seems.
@@ -39,12 +39,16 @@ This is stage 4a, the road and the door, built on stage 3: the whole way home, f
 - **Horse:** free, for one stretch. Its ears turn toward him. **Mule:** slower, for two stretches, and it won't take a step when he is near. **River boat:** once an hour. He can't reach you on the water.
 - There isn't time for everything before dawn.
 - **On the way**, each stretch holds one meeting with him: he stands in the road, the long straight, an empty hut where he sits counting his bones, a lost dog crying among the trees, musicians who walk
-  with you a while, or a caño, a deep creek crossed by a log or by stones. If you have danced, musicians may save you once.
+  with you a while, a caño (a deep creek crossed by a log or by stones), a bird that whistles where he isn't, or a rainstorm. If you have danced, musicians may save you once.
 - **At your door** he sits and counts your bones. Drive him off before he finishes, with your own dogs Negro and Canela beside you, and your mother opens the door.
 
-What is documented about the people, houses and music, and what we invented, is in [docs/culture.md](docs/culture.md). It still needs a reader from Venezuela.
+- **Animals of the llanos** call at their real hours, with a picture on the side they call from. When he is near they fall silent.
+- **The night is saved** in every village. After a bad end you can go back to one, for 1,000 points. The ten best nights of each difficulty are kept.
+- **Settings:** four volumes, the same sound in both ears, a lower whistle, larger words about sounds, less sway, less blur, no lightning. The game is complete without any sound.
 
-Still to come in stage 4b: the wrong whistle, the rainstorm, jungle animals, saving, scores, settings and an About page.
+Settings, the saved night and the best nights are in `%AppData%\ElSilbon`.
+
+What is documented about the people, houses and music, and what we invented, is in [docs/culture.md](docs/culture.md). It still needs a reader from Venezuela.
 
 ## What it needs
 
@@ -54,7 +58,7 @@ Still to come in stage 4b: the wrong whistle, the rainstorm, jungle animals, sav
 ## For building and checking
 
 - `dotnet test -c Release tests/ElSilbon.Core.Tests`: the rules, including hundreds of whole games. It takes about 20 minutes.
-- Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window.
+- Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window. `--part screens`, `play`, `nights`, `door` or `door2` runs one part, and the five can run at the same time.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.
 

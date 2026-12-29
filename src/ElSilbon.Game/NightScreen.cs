@@ -7,7 +7,7 @@ using Godot;
 namespace ElSilbon.Game;
 
 /// <summary>Plays one night. It knows nothing about menus: it only says when one is wanted.</summary>
-public partial class NightScreen(GameOptions options) : Node
+public partial class NightScreen(Core.Game game) : Node
 {
     private readonly HudView _hud = new();
     private readonly SoundPlayer _sounds = new();
@@ -16,7 +16,12 @@ public partial class NightScreen(GameOptions options) : Node
     private bool _isLastPage;
     private CaptureScene? _capture;
 
-    public Core.Game Game { get; } = new(options);
+    /// <summary>A new night.</summary>
+    public NightScreen(GameOptions options) : this(new Core.Game(options))
+    {
+    }
+
+    public Core.Game Game => game;
 
     public HudView Hud => _hud;
 
@@ -32,14 +37,22 @@ public partial class NightScreen(GameOptions options) : Node
 
     public event Action<string>? PauseWanted;
 
+    /// <summary>The night is decided. He may still count the bones on screen.</summary>
+    public event Action? Decided;
+
+    /// <summary>All of its last scene has been shown.</summary>
     public event Action? Ended;
+
+    /// <summary>The night can be gone on with from here.</summary>
+    public event Action<NightSave>? Saved;
 
     /// <summary>Juan has stopped in a village.</summary>
     public event Action? VillageWanted;
 
     private bool _isInVillage;
     private DefenseKind _struckWith;
-    private double _sinceStruck = 99;
+    private double _sinceStruck = 99, _sinceLightning = 99, _sinceThunder = 99;
+    private const double ThunderShownSeconds = 4;
 
     public override void _Ready()
     {
@@ -147,14 +160,18 @@ public partial class NightScreen(GameOptions options) : Node
         }
 
         Game.Advance(delta, Keys.Read());
-        _sinceStruck += delta;
+        (_sinceStruck, _sinceLightning, _sinceThunder) = (_sinceStruck + delta, _sinceLightning + delta, _sinceThunder + delta);
         foreach (GameEvent e in Game.TakeEvents())
         {
             _sounds.Play(e, Game.Player.Position, Game.Player.Heading);
-            if (e is WhistleNote note)
+            if (e is NightSaved saved)
+                Saved?.Invoke(saved.Save);
+            else if (e is WhistleNote note)
                 _hud.Hear(note);
             else if (e is Struck { IsFight: true } or Escaped or AttackLanded or StruckTooSoon)
                 _hud.Fight.Tell(e);
+            else if (e is BoneCounted)
+                _sounds.CountBone(); // Its number is on screen, with the bone.
             else if (e is Rustled or Stumbled)
                 _hud.Tell(e.Caption!, 3, matters: true);
             else if (e is Struck blow)
@@ -170,6 +187,12 @@ public partial class NightScreen(GameOptions options) : Node
                 _hud.Tell(e.Caption!, 7, matters: true);
             else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway or RideDid or DogWhimpers or MusiciansSay)
                 _hud.Tell(e.Caption!, e is DogsChanged { News: DogNews.Tired, CanRest: true } ? 9 : HudView.NoticeSeconds, matters: e is DrivenAway or VillageReached { Kept: > 0 });
+            else if (e is Lightning)
+                _sinceLightning = 0;
+            else if (e is Thunder)
+                _sinceThunder = 0;
+            else if (e is AnimalsFallSilent)
+                _hud.Tell(e.Caption!, 5);
         }
 
         if (HasPointer != Game.Fight is not null)
@@ -178,14 +201,18 @@ public partial class NightScreen(GameOptions options) : Node
         {
             Blow = _sinceStruck < OpenBlowView.CourageSeconds && Game.Silbon.State != SilbonStateKind.DrivenOff
                 ? new BlowShown(_struckWith, _sinceStruck, Game.Silbon.Courage, Game.Silbon.CourageCap) : null,
+            Flash = Lightning.Brightness(_sinceLightning),
+            Sky = _sinceThunder < ThunderShownSeconds ? new Thunder().Caption : null,
         };
         _sounds.Run(now.Riding);
+        _sounds.LetItRain(now.Rain);
         _view.Show(now, delta);
         _hud.Show(now, delta);
         if (Game.Status == GameStatus.Playing || _ended)
             return;
         _ended = true;
         Stop();
+        Decided?.Invoke();
         if (Game.Status == GameStatus.Captured)
             AddChild(_capture = new CaptureScene(now));
         else

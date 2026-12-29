@@ -24,6 +24,7 @@ public partial class SceneView : Node3D
     };
 
     private Haze? _haze;
+    private static (double Rain, double Flash)? _weather;
 
     /// <summary>Most lines the scene is drawn with. Fewer is faster and softer. Null chooses by screen.</summary>
     public static int? MostLines { get; set; }
@@ -32,6 +33,7 @@ public partial class SceneView : Node3D
     public GroundView Ground { get; } = new();
     public SkyView Sky { get; } = new();
     public MistView Mist { get; } = new();
+    public RainView Rain { get; } = new();
     public Camera3D Eye { get; } = new() { Fov = 55, Near = 0.1f, Far = 2000 };
 
     public override void _Ready()
@@ -44,6 +46,7 @@ public partial class SceneView : Node3D
         sheet.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _finishLayer.AddChild(sheet);
         AddChild(_finishLayer);
+        AddChild(Rain);
     }
 
     public override void _EnterTree()
@@ -94,6 +97,26 @@ public partial class SceneView : Node3D
         UpdateFinish();
     }
 
+    /// <summary>Rain, and lightning behind its clouds, both from 0 to 1.</summary>
+    public void SetWeather(double rain, double flash)
+    {
+        Rain.Show(rain);
+        SetSky(rain, flash);
+    }
+
+    /// <summary>The weather in the sky now.</summary>
+    public static (double Rain, double Flash) WeatherNow => _weather ?? default;
+
+    /// <summary>The sky is one for all scenes, so whoever comes back to the title must clear it.</summary>
+    public static void SetSky(double rain, double flash)
+    {
+        if (_weather == (rain, flash))
+            return;
+        _weather = (rain, flash);
+        RenderingServer.GlobalShaderParameterSet("rain", (float)rain);
+        RenderingServer.GlobalShaderParameterSet("flash", (float)flash);
+    }
+
     /// <summary>1 is full color, 0 is gray.</summary>
     public void SetColorLeft(float amount)
     {
@@ -111,9 +134,11 @@ public partial class SceneView : Node3D
     }
 
     /// <summary>Where one sees less far, under the trees, it is darker too.</summary>
-    public static void SetViewDistance(double meters)
+    /// <param name="light">How much of the moonlight is left when he is near.</param>
+    /// <param name="flash">How bright the lightning is, from 0 to 1.</param>
+    public static void SetViewDistance(double meters, double light = 1, double flash = 0)
     {
         RenderingServer.GlobalShaderParameterSet("view_distance", (float)meters);
-        RenderingServer.GlobalShaderParameterSet("moonlight", (float)Mathf.Remap(meters, 120, 250, 0.58, 1));
+        RenderingServer.GlobalShaderParameterSet("moonlight", (float)(Math.Max(0.5, Mathf.Remap(meters, 120, 250, 0.58, 1)) * light + 0.3 * flash));
     }
 }

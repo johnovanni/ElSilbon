@@ -57,11 +57,13 @@ public static class FindGenerator
             SeededRandom inside = new SeededRandom(world.Seed).Fork($"inside {hut.Stretch} {hut.IsOnTrail}");
             (FindKind kind, int count) = (int)(inside.NextDouble() * 3) switch
             {
-                0 => (FindKind.Chili, 2),
-                1 => (FindKind.Arepas, 2),
-                _ => (FindKind.Coins, (int)inside.Range(6, 10)),
+                0 => (FindKind.Chili, b.HutChili),
+                1 => (FindKind.Arepas, b.HutArepas),
+                _ => (FindKind.Coins, (int)inside.Range(b.HutCoinsLeast, b.HutCoinsMost + 1)),
             };
-            finds.Add(new Find(kind, hut.Loot, count) { IsInHut = true });
+            (FindKind, int)? instead = kind != FindKind.Chili ? null
+                : inside.NextDouble() < 0.5 ? (FindKind.Arepas, b.HutArepas) : (FindKind.Coins, (int)inside.Range(b.HutCoinsLeast, b.HutCoinsMost + 1));
+            finds.Add(new Find(kind, hut.Loot, count) { IsInHut = true, Instead = instead });
         }
 
         // Nothing lies in a caño: whatever would, lies on its bank.

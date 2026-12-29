@@ -4,6 +4,9 @@ namespace ElSilbon.Core;
 public sealed record EncounterScene(
     World World, Stretch Stretch, Player Player, Silbon Silbon, GameBalance Balance, SeededRandom Random, double SecondsSinceVillage)
 {
+    /// <summary>One of his seven notes is still to come.</summary>
+    public bool IsWhistling { get; init; }
+
     /// <summary>The road or trail the player is on, or nearest to, within this stretch.</summary>
     public (RoadPath Way, bool IsMain, double Along) PlayerWay()
     {
@@ -33,6 +36,8 @@ public abstract class Encounter
         EncounterKind.Cano => new Cano(),
         EncounterKind.EmptyHouse => new EmptyHouse(),
         EncounterKind.Musicians => new Musicians(),
+        EncounterKind.WrongWhistle => new WrongWhistle(),
+        EncounterKind.Rainstorm => new Rainstorm(),
         _ => new StandingInRoad(),
     };
 

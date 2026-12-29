@@ -101,6 +101,8 @@ public sealed class VillageStop
         VillageActivity activity = _choices[choice];
         if (activity.WhyNot is { } why)
             return new VillageAnswer(false, why);
+        if (activity.IsLeaving)
+            Game.SaveNight(Index, choice);
         Game.Belongings.Pay(activity.Price);
         Game.PassInVillage(activity.Minutes);
         return new VillageAnswer(true, Game.Status == GameStatus.Playing ? activity.Do() : "");
@@ -178,6 +180,14 @@ public sealed class VillageStop
 
     internal void StartVerses(bool isDecline) =>
         Verses = new VerseContest(isDecline, isDecline ? 1 : Game.Balance.VerseRounds, () => _verses.Deal(isDecline, Game.Drink, Past.Cups > 0));
+
+    /// <summary>Juan had already chosen how to go on when the night was saved.</summary>
+    internal void LeaveAgain(VillageChoice how)
+    {
+        IsCupOffered = false;
+        if (!_choices[how].IsLeaving || !Choose(how).IsDone)
+            throw new InvalidDataException($"Juan can't leave by {how}.");
+    }
 
     internal void Leave() => Game.LeaveVillage();
 

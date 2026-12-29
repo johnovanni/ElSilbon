@@ -50,6 +50,17 @@ public sealed class DogPack(IEnumerable<Dog> dogs, GameBalance balance, SeededRa
     public Side SideOf(Dog dog) => dog.IsHomeDog ? (_all.First(d => d.IsHomeDog) == dog ? Side.Left : Side.Right)
         : Places[Math.Max(0, _friends.IndexOf(dog)) % Places.Length].Right < 0 ? Side.Left : Side.Right;
 
+    internal SeededRandom Luck => random;
+
+    internal void Restore(NightSave save)
+    {
+        for (int i = 0; i < _all.Count; i++)
+            _all[i].Restore(save.Dogs[i]);
+        _friends.Clear();
+        _friends.AddRange(save.Friends.Select(i => _all[i]));
+        _playerBefore = save.Player;
+    }
+
     public GameEvent Befriend(Dog dog)
     {
         if (_friends.Count >= balance.DogsMost)

@@ -120,6 +120,14 @@ public sealed record CountStarted(int Total) : GameEvent
     public override bool HasPictureSign => true;
 }
 
+/// <summary>At Juan's door one more bone has gone from his hand into his bag.</summary>
+public sealed record BoneCounted(int Number, int Total) : GameEvent
+{
+    public override string? Caption => $"{NumberWords.Spanish(Number).ToUpperInvariant()}: {NumberWords.English(Number)}";
+
+    public override bool HasPictureSign => true;
+}
+
 public sealed record CountFinished : GameEvent
 {
     public override string? Caption => "HE HAS COUNTED THEM ALL. Drive him off anyway: half the home bonus is still yours.";
@@ -139,6 +147,44 @@ public sealed record Rescued : GameEvent
 public sealed record DogWhimpers(Direction Where) : GameEvent
 {
     public override string? Caption => $"A DOG WHIMPERS, {Captions.Words(Where).ToUpperInvariant()}. It is lost among the trees.";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>An animal of the llano calls, somewhere out in the dark.</summary>
+public sealed record AnimalCalls(AnimalKind Kind, Vec2 From, Direction Where) : GameEvent
+{
+    public override string? Caption => Animal.Of(Kind) is var a ? $"{a.Spanish} ({a.English}) {a.Does}, {Captions.Words(Where)}" : null;
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>He has come near, and nothing calls any more.</summary>
+public sealed record AnimalsFallSilent : GameEvent
+{
+    public override string? Caption => "THE FROGS HAVE GONE QUIET.";
+
+    public override bool HasPictureSign => true;
+}
+
+/// <summary>Lightning behind the clouds. It is soft: the sky swells and fades, and nothing flickers.</summary>
+public sealed record Lightning : GameEvent
+{
+    private const double Swells = 0.4, Lasts = 2;
+
+    public override bool HasPictureSign => true;
+
+    /// <summary>How bright it is so many seconds after it began, from 0 to 1.</summary>
+    public static double Brightness(double seconds)
+    {
+        double x = Math.Clamp(seconds < Swells ? seconds / Swells : (Lasts - seconds) / (Lasts - Swells), 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+}
+
+public sealed record Thunder : GameEvent
+{
+    public override string? Caption => "TRUENO (thunder) rolls over the llano";
 
     public override bool HasPictureSign => true;
 }
