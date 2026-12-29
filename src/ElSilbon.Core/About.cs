@@ -40,9 +40,10 @@ public static class About
         new("The art, the sounds and the program",
         [
             "Every picture, every sound, the harp's tune and all the verses were made for this game by Claude, an AI made by Anthropic.",
-            "No picture, photograph or recording of anybody else is in the game. The old pictures above were only looked at.",
+            "The style owes much to painters of Venezuela: the patterned plants to Feliciano Carvallo, the blue night to Armando Reverón, and the stripes of his whistle to Carlos Cruz-Diez and Jesús Soto. Nothing is copied.",
+            "No picture, photograph or recording of anybody else is in the game. The old pictures on the page before were only looked at.",
             "The game runs on the Godot Engine and on Microsoft's .NET, which are both free software under the MIT license.",
-            "Godot also contains the work of many others. They are all listed at godotengine.org/license.",
+            "Godot also contains the work of many others. They are listed in its file COPYRIGHT.txt.",
             "The next page is Godot's own license.",
         ]),
     ];

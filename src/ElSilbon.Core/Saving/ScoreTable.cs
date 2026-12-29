@@ -14,6 +14,9 @@ public sealed class ScoreTable
 
     public IReadOnlyList<ScoreLine> Best(Difficulty difficulty) => [.. Lines.Where(l => l.Difficulty == difficulty).OrderByDescending(l => l.Points)];
 
+    /// <summary>Without lines that no game has written.</summary>
+    public ScoreTable PutRight() => new() { Lines = [.. Lines.Where(l => l is not null)] };
+
     /// <returns>Whether it is among the ten best now, and better than that night was before.</returns>
     public bool Add(ScoreLine line)
     {

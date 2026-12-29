@@ -29,9 +29,10 @@ public sealed class NightFile
     [System.Text.Json.Serialization.JsonIgnore]
     public NightSave? Newest => Arrivals.Values.Append(Departure).OfType<NightSave>().OrderBy(s => s.Minutes).ThenBy(s => s.Departure is null ? 0 : 1).LastOrDefault();
 
-    /// <summary>All of it belongs to the map as it is made today.</summary>
+    /// <summary>All of it belongs to the map as it is made today, and could have been written by a game.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool CanBeRead => Arrivals.Values.Append(Departure).OfType<NightSave>().All(s => s.Version == NightSave.CurrentVersion);
+    public bool CanBeRead => Arrivals.All(a => a.Value is { Departure: null } save && save.Farthest == a.Key) && !(IsOver && Departure is not null)
+        && Arrivals.Values.Append(Departure).OfType<NightSave>().All(s => s.Version == NightSave.CurrentVersion);
 
     /// <summary>What it costs to go on from <see cref="Newest"/>.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -59,7 +60,8 @@ public sealed class NightFile
             Arrivals.Remove(later);
         NightSave then = Arrivals[village];
         int cost = CostOf(then);
-        Paid = Math.Max(Paid, cost);
+        // An earlier village may not have had as much. What couldn't be paid there isn't owed later.
+        Paid = cost;
         return Arrivals[village] = then with { TimesBack = TimesBack, ForGoingBack = cost };
     }
 

@@ -156,6 +156,17 @@ public class FindTests
         Assert.False(bush.IsTaken);
     }
 
+    /// <summary>Riding fast past a bush with a full bag: slowing down would bring nothing, so E gets off, as the screen says.</summary>
+    [Fact]
+    public void T_FND_1d_NothingToSlowDownFor()
+    {
+        (Game game, Mule mule, _) = AtABushWithAMule();
+        typeof(Mount).GetProperty("Speed")!.SetValue(mule, game.Balance.SlowEnough + 2);
+        Press(game);
+        Assert.DoesNotContain(game.TakeEvents(), e => e.Caption is { } caption && caption.StartsWith("TOO FAST", StringComparison.Ordinal));
+        Assert.Null(game.Rides.Current);
+    }
+
     [Fact]
     public void T_FND_1b_WithRoomTheChiliComesFirst()
     {

@@ -208,7 +208,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-SAV-3 | SAV-4 | Auto | Load cut-off, empty, nonsense and impossible files, and nights of another map; let the disk refuse | Set aside, a fresh start, and the player is told | @ |
 | T-SAV-4 | SAV-1, SAV-2, SAV-3, SAV-4, SAV-5, PTS-3, CTL-5 | Engine | On the real screens, by keys: leave a village, close the game, Continue, fail, go back, reach home, damage the files | Each screen leads where it says, and the files are as they should be | @ |
 | T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | @ |
-| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; then turn everything off | Each does what it says; every warning still stands on screen; with the largest words nothing is covered | @ |
+| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; walk the same stretch of a night with every sound on and with all off; show three long messages, an animal and the whistle together in the largest words | Each does what it says; the screen tells the same with and without sound; nothing is covered | @ |
 | T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | @ |
 | T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | @ |
 

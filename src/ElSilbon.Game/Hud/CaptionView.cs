@@ -64,6 +64,9 @@ public partial class CaptionView : VBoxContainer
             words.AddThemeFontSizeOverride("font_size", Sized(size));
     }
 
+    /// <summary>The words about his whistle, in one line.</summary>
+    public string Whistle => $"{_main.Text} {_detail.Text}";
+
     /// <summary>The words about an animal, while they are there.</summary>
     public string Animal => _animal.Visible ? _animalWords.Text : "";
 

@@ -29,6 +29,9 @@ public static class Style
         return label;
     }
 
+    /// <summary>How wide these words would be in this label, line by line.</summary>
+    public static float WidthOf(Label label, string text) => label.GetThemeFont("font").GetMultilineStringSize(text, HorizontalAlignment.Left, -1, label.GetThemeFontSize("font_size")).X;
+
     /// <summary>Changes words and their color, but only if they are new: setting a color makes Godot lay everything out again.</summary>
     public static void Say(Label label, string text, Color color)
     {

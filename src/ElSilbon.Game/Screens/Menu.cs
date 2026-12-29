@@ -54,12 +54,14 @@ public abstract partial class Menu : CanvasLayer
 
     private async void BeDeaf()
     {
-        foreach (Button button in _buttons)
+        Button[] all = [.. FindChildren("*", nameof(Button), true, false).OfType<Button>().Where(b => !b.Disabled)];
+        foreach (Button button in all)
             button.Disabled = true;
         await ToSignal(GetTree().CreateTimer(DeafSeconds), SceneTreeTimer.SignalName.Timeout);
         if (!IsInstanceValid(this) || !IsInsideTree())
             return;
-        foreach (Button button in _buttons)
+        // A village may have changed its choices in the meantime.
+        foreach (Button button in all.Where(IsInstanceValid))
             button.Disabled = false;
         First?.GrabFocus();
     }

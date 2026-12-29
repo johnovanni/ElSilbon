@@ -518,6 +518,9 @@ public sealed partial class Game
     /// <summary>Opens the village. The night waits until Juan goes on.</summary>
     private void StopAt(int index)
     {
+        // Whoever stops in the very moment of arriving has arrived all the same.
+        if (_isSaveDue && Rides.Current is not Boat)
+            SaveNight(index);
         if (!_pasts.TryGetValue(index, out VillagePast? past))
             _pasts[index] = past = new VillagePast();
         Village = new VillageStop(this, index, past, _random.Fork("party"), _verses);
@@ -670,7 +673,7 @@ public sealed partial class Game
                 GetOn(_rideHere);
             else if (village is { IsHome: false })
                 StopAt(IndexOf(village));
-            else if (passes && Fight is null && Rides.Current is not Boat && IsSomethingHere())
+            else if (passes && Fight is null && Rides.Current is not Boat && IsSomethingHere(canFeed))
                 _events.Add(new Refused("TOO FAST. SLOW DOWN FIRST"));
             else if (Rides.Current is null && noFood is not null)
                 Feed(noFood);
@@ -701,10 +704,10 @@ public sealed partial class Game
     /// <summary>A bush gives nothing to a full bag. In a hut there is always something else as well.</summary>
     private bool HasRoomFor(Find find) => find.Kind != FindKind.Chili || find.IsInHut || Belongings.Chili < Balance.ChiliMost;
 
-    /// <summary>The rider passes something to pick up, or a lost dog.</summary>
-    private bool IsSomethingHere() =>
-        Finds.Any(f => !f.IsTaken && f.Position.DistanceTo(Player.Position) <= Balance.UseDistance)
-        || Dogs.All.Any(d => d.State == DogState.Lost && d.Position.DistanceTo(Player.Position) <= Balance.UseDistance);
+    /// <summary>The rider passes something to pick up, or a lost dog, that would be worth slowing down for.</summary>
+    private bool IsSomethingHere(bool canFeed) =>
+        Finds.Any(f => !f.IsTaken && HasRoomFor(f) && f.Position.DistanceTo(Player.Position) <= Balance.UseDistance)
+        || canFeed && Dogs.All.Any(d => d.State == DogState.Lost && d.Position.DistanceTo(Player.Position) <= Balance.UseDistance);
 
     private void Feed(Dog dog)
     {

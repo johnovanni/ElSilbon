@@ -10,6 +10,9 @@ public partial class HudView : CanvasLayer
 {
     public const double NoticeSeconds = 6;
     private const int MostNotices = 3;
+
+    // Between the panels on the left and on the right. In a fight they are gone.
+    private const float WidestNotice = 820;
     private readonly CaptionView _caption = new();
     private readonly DangerBandView _band = new();
     private readonly WhistleNotesView _notes = new();
@@ -20,7 +23,7 @@ public partial class HudView : CanvasLayer
     private readonly ArrowView _arrow = new() { CustomMinimumSize = new Vector2(64, 64) };
     private readonly PanelContainer _hidden = Style.Box(40, 6);
     private readonly Label _hiddenWords = Style.Text("", 44, Style.Green);
-    private readonly PanelContainer _notice = Style.Box(40, 10);
+    private readonly PanelContainer _notice = Style.Box(24, 10);
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private readonly PanelContainer _count = Style.Box(40, 8);
     private readonly Label _countWords = Style.Text("", 36, Style.Whistle);
@@ -92,6 +95,9 @@ public partial class HudView : CanvasLayer
     /// <summary>The animal on screen now, in words.</summary>
     public string AnimalWords => _caption.Animal;
 
+    /// <summary>The words about his whistle.</summary>
+    public string WhistleWords => _caption.Whistle;
+
     /// <summary>His counting at Juan's door.</summary>
     public DoorCountView Door => _door;
 
@@ -123,8 +129,14 @@ public partial class HudView : CanvasLayer
     private void ShowMessages()
     {
         string all = string.Join("\n", _messages.Select(m => m.Words));
-        if (_noticeWords.Text != all)
+        bool isWide = _walking.Visible && Style.WidthOf(_noticeWords, all) > WidestNotice;
+        if (_noticeWords.Text != all || isWide != (_noticeWords.AutowrapMode != TextServer.AutowrapMode.Off))
+        {
             _noticeWords.Text = all;
+            _noticeWords.AutowrapMode = isWide ? TextServer.AutowrapMode.WordSmart : TextServer.AutowrapMode.Off;
+            _noticeWords.CustomMinimumSize = new Vector2(isWide ? WidestNotice : 0, 0);
+        }
+
         _notice.Visible = _messages.Count > 0;
     }
 

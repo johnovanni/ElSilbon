@@ -82,6 +82,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
 
     private void Try(AudioStreamPlayer player, float asMade, int steps)
     {
+        // One at a time, or neither could be judged.
+        _harp.Stop();
+        _river.Stop();
         player.VolumeDb = Preferences.Loudness(asMade, steps);
         player.Play();
         int mine = ++_tries;

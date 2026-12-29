@@ -21,6 +21,9 @@ public sealed partial class SettingsScreen(Action<Settings> changed, Action done
     /// <summary>The sounds that let one hear a change.</summary>
     public SoundPlayer Sounds => _sounds;
 
+    // Whoever clicked twice to be sure must not choose something here with the second click.
+    protected override double DeafSeconds => 0.4;
+
     protected override float Shade => 0.78f;
 
     protected override string Keys => "↑ ↓ choose     ← → change     Enter change     Esc back     F11 window";

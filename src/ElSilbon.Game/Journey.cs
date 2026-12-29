@@ -12,7 +12,6 @@ public partial class Journey(Shelf? shelf = null) : Node
     private const string SettingsFile = "settings", NightName = "night", ScoresFile = "scores";
     private readonly Shelf _shelf = shelf ?? new Shelf(null);
     private NightFile? _file;
-    private string? _news;
     private string _typed = "";
     private string _word = "";
     private Difficulty _difficulty = Difficulty.Normal;
@@ -59,8 +58,10 @@ public partial class Journey(Shelf? shelf = null) : Node
     private void OpenTitle()
     {
         NightFile? night = SavedNight();
-        string? news = _news ?? _shelf.Problem;
-        _news = null;
+        // Read here too, so that the title can tell if the list is damaged.
+        Scores();
+        string[] damaged = [.. _shelf.TakeDamaged().Distinct().Select(n => n switch { NightName => "Your saved night", ScoresFile => "The list of the best nights", _ => "The file of your settings" })];
+        string? news = damaged.Length > 0 ? $"{string.Join(", and ", damaged.Select((d, i) => i == 0 ? d : char.ToLowerInvariant(d[0]) + d[1..]))} can't be read, so {(damaged.Length == 1 ? "it was" : "they were")} set aside." : _shelf.Problem;
         Open(new TitleScreen(_typed, new TitleChoices(AskDifficulty, typed =>
         {
             _typed = typed;
@@ -85,13 +86,9 @@ public partial class Journey(Shelf? shelf = null) : Node
         return night?.Newest is null ? null : night;
     }
 
-    private void LoseNight()
-    {
-        _shelf.SetAside(NightName);
-        _news = "Your saved night can't be read, so it was set aside.";
-    }
+    private void LoseNight() => _shelf.SetAside(NightName);
 
-    private ScoreTable Scores() => _shelf.Get<ScoreTable>(ScoresFile) ?? new ScoreTable();
+    private ScoreTable Scores() => (_shelf.Get<ScoreTable>(ScoresFile) ?? new ScoreTable()).PutRight();
 
     private void ShowSettings(Action done) => Open(new SettingsScreen(settings => _shelf.Put(SettingsFile, settings), done) { Back = done });
 
@@ -164,10 +161,12 @@ public partial class Journey(Shelf? shelf = null) : Node
     {
         NightFile file = _file!;
         bool isHome = game.Status == GameStatus.Home;
+        // Who never left the first village hasn't taken the place of an older night yet.
+        bool isOnTheShelf = file.Newest is not null;
         file.End();
-        if (isHome || file.Newest is null)
+        if (isOnTheShelf && (isHome || file.Newest is null))
             _shelf.Remove(NightName);
-        else
+        else if (isOnTheShelf)
             _shelf.Put(NightName, file);
         ScoreTable scores = Scores();
         if (game.Score.Total > 0 && scores.Add(new ScoreLine(file.Id, game.Score.Total, _difficulty, _word, DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), isHome)))

@@ -403,9 +403,9 @@ silence took the color away.
 
 **D84. Settings.** Volumes go from 0 to 10, and 5 is how it was made. All four at 0 is a complete game: a test compares the words on screen with sound and without.
 
-**D85. Saving.** One night is kept. It is saved when you come to a village and when you leave it, never between, so that Esc isn't a way out of his hands. A new night replaces it only when it leaves its first village.
+**D85. Saving.** One night is kept. It is saved when you come to a village and when you leave it, never between. Whoever stops the game goes on from there and loses what came after, but no points. That means Esc and "Back to the title" are a way out of his hands, at the price of walking the stretch again. I left it so, because the telephone may ring in the middle of a fight. A new night replaces it only when it leaves its first village.
 
-**D86. Going back costs 1,000 points or as many as there are.** Somebody with 300 points pays 300, and owes nothing later. The best nights list a night once, with its best end, so going back can't fill the list.
+**D86. Going back costs 1,000 points or as many as there are.** Somebody with 300 points pays 300, and owes nothing later. The night is written down as lost in the moment it is lost, so closing the game while he counts the bones changes nothing. The best nights list a night once, with its best end, so going back can't fill the list.
 
 **D87. A saved night belongs to one version of the map.** If a later version draws the roads differently, an old night is set aside, not loaded wrongly. A test keeps a fingerprint of the map, so that we notice.
 

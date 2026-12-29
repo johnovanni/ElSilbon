@@ -283,6 +283,8 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
         Choice("Same road again", same, null, choices, 380);
         Choice("A new road", another, null, choices, 380);
         Choice("Back to the title", title, null, choices, 380);
+        if (goBack is not null)
+            Add(Style.Loose("This night is kept until a new one leaves its first village. Then that one takes its place.", 28, Style.White, false));
         if (place is { } among)
             Add(Style.Loose(among == 1 ? "YOUR BEST NIGHT YET!" : $"NUMBER {among} OF YOUR TEN BEST NIGHTS", 34, Style.Green));
         Add(Style.Loose($"Map word: {word}", 28, Style.Pale, false));

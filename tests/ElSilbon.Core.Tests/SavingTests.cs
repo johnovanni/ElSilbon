@@ -99,7 +99,7 @@ public class SavingTests
         });
     }
 
-    /// <summary>Nothing about a saved night is forgotten: whatever the game and its parts remember is either saved or listed here with a reason.</summary>
+    /// <summary>Nothing about a saved night is forgotten: whoever gives the game or its parts something new to remember is asked here whether it belongs into the save.</summary>
     [Fact]
     public void T_SAV_1c_NewMemoryIsSavedToo()
     {
@@ -177,6 +177,21 @@ public class SavingTests
         file.End();
         Assert.Equal((3000, 2000), (file.Newest!.Points, file.PointsAfterGoingBack(2)));
         Assert.Equal(2000, file.GoBackTo(2).Points);
+
+        // Paid a thousand at the third village, then only 300 at the first, where there was no more. The next time costs a thousand again.
+        (file, _) = AtVillageWithPoints();
+        first = file.Newest! with { Kept = 50 };
+        file.Add(first);
+        NightSave third = first with { Kept = 2250, Farthest = 3, Minutes = first.Minutes + 60 };
+        file.Add(third);
+        file.End();
+        Assert.Equal(1000, third.Points - file.GoBackTo(3).Points);
+        file.End();
+        NightSave again = file.GoBackTo(1);
+        Assert.Equal((0, first.Points), (again.Points, again.ForGoingBack));
+        file.Add(third with { TimesBack = 2, ForGoingBack = again.ForGoingBack });
+        file.End();
+        Assert.Equal(1000, file.Newest!.Points - file.PointsAfterGoingBack(3));
     }
 
     /// <summary>A file that can be read, but tells of a night that can't be.</summary>
@@ -269,6 +284,128 @@ public class SavingTests
         {
             File.Delete(notAFolder);
         }
+    }
+
+    private static string NewFolder() => Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "elsilbon-test-" + Guid.NewGuid().ToString("N"))).FullName;
+
+    /// <summary>What was kept last counts, though an older file lies on the disk and can't be replaced.</summary>
+    [Fact]
+    public void T_SAV_3e_TheOldFileNeverComesBack()
+    {
+        string folder = NewFolder(), file = Path.Combine(folder, "night.json");
+        try
+        {
+            var shelf = new Shelf(folder);
+            shelf.Put("night", new Settings { Whistle = 1 });
+            // Somebody else holds the file: it can be read, but neither replaced nor deleted.
+            using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                shelf.Put("night", new Settings { Whistle = 2 });
+                Assert.NotNull(shelf.Problem);
+                Assert.Equal(2, shelf.Get<Settings>("night")!.Whistle);
+                // Something else can be written. That doesn't make the first one safe.
+                shelf.Put("settings", new Settings { Whistle = 9 });
+                Assert.NotNull(shelf.Problem);
+                Assert.Equal(2, shelf.Get<Settings>("night")!.Whistle);
+                shelf.Remove("night");
+                Assert.Null(shelf.Get<Settings>("night"));
+            }
+
+            shelf.Put("night", new Settings { Whistle = 3 });
+            Assert.Null(shelf.Problem);
+            Assert.Equal(3, new Shelf(folder).Get<Settings>("night")!.Whistle);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>A file that can't be read just now isn't lost, and nothing is written over it.</summary>
+    [Fact]
+    public void T_SAV_3f_ALockedFile()
+    {
+        string folder = NewFolder(), file = Path.Combine(folder, "scores.json");
+        try
+        {
+            new Shelf(folder).Put("scores", new Settings { Whistle = 1 });
+            var shelf = new Shelf(folder);
+            using (File.Open(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Null(shelf.Get<Settings>("scores"));
+                Assert.NotNull(shelf.Problem);
+            }
+
+            shelf.Put("scores", new Settings { Whistle = 2 });
+            Assert.NotNull(shelf.Problem);
+            Assert.Equal(2, shelf.Get<Settings>("scores")!.Whistle);
+            Assert.Equal(1, new Shelf(folder).Get<Settings>("scores")!.Whistle);
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
+    public void T_SAV_3g_ThePlayerIsTold()
+    {
+        string folder = NewFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "night.json"), "{");
+            var shelf = new Shelf(folder);
+            Assert.Null(shelf.Get<NightFile>("night"));
+            Assert.Equal(["night"], shelf.TakeDamaged());
+            Assert.Empty(shelf.TakeDamaged());
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>Files that can be read, with contents that nobody could have saved.</summary>
+    [Fact]
+    public void T_SAV_3h_ImpossibleFiles()
+    {
+        NightFile good = AtVillageWithPoints().File;
+        NightSave save = good.Newest!;
+        Assert.True(good.CanBeRead);
+        Assert.False(new NightFile { Id = "x", Arrivals = { [2] = save } }.CanBeRead);
+        Assert.False(new NightFile { Id = "x", Arrivals = { [1] = null! } }.CanBeRead);
+        Assert.False(new NightFile { Id = "x", IsOver = true, Departure = save with { Departure = VillageChoice.Walk } }.CanBeRead);
+
+        string folder = NewFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "scores.json"), "{\"Lines\":[null,{\"Night\":\"a\",\"Points\":5,\"Difficulty\":\"Easy\",\"Word\":\"luna\",\"Date\":\"2026-12-28\",\"IsHome\":true}]}");
+            ScoreTable table = new Shelf(folder).Get<ScoreTable>("scores")!.PutRight();
+            Assert.Equal(5, Assert.Single(table.Best(Difficulty.Easy)).Points);
+            File.WriteAllText(Path.Combine(folder, "scores.json"), "{\"Lines\":[{\"Night\":\"a\",\"Points\":5}]}");
+            Assert.Null(new Shelf(folder).Get<ScoreTable>("scores"));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>Whoever presses E in the very moment of arriving has still arrived.</summary>
+    [Fact]
+    public void T_SAV_1d_StoppingAtOnce()
+    {
+        Game game = new(new GameOptions("back", Difficulty.Normal));
+        VillageTests.NoCup(game);
+        game.Village!.Choose(VillageChoice.Walk);
+        game.TakeEvents();
+        typeof(Silbon).GetProperty("Position")!.SetValue(game.Silbon, game.World.Places[^1].Position);
+        typeof(Player).GetMethod("StepTo", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(game.Player, [game.World.Places[1].Position + new Vec2(3, 3), 0.0]);
+        game.Advance(1 / 60.0, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+        Assert.NotNull(game.Village);
+        NightSave arrival = Assert.Single(game.TakeEvents().OfType<NightSaved>()).Save;
+        Assert.Equal((1, null), (arrival.At, arrival.Departure));
+        Assert.NotNull(Game.TryLoad(arrival));
     }
 
     /// <summary>A save holds places on the map. When the map maker changes, the number must change too, and old saves are set aside.</summary>
