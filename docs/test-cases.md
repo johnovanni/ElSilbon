@@ -155,7 +155,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
 | T-MOV-13 | MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-mule-stands`, `ride-boat`, `ride-boat-side`, `river`, `rides` | Right picture and words; the water is soft, and silent in a pause | Pass |
 | T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
-| T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47) |
+| T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47). In the rainstorm (2026-12-28): 111 or more, and 60 or more |
 | T-OWN-8 | VIL-4, VIL-11, VIL-14, MOV-7, MOV-10, DRK-3, DRK-6 | Owner | Play two or three whole nights, one of them with a cup in every village | Does drink feel like a trap? Are the verses and the dance fun by eye alone? Does the blur or the weaving go too far? Is he frightening when he has grown? Is the village respectful? | To be played |
 
 ## Stage 4a: the road and the door
@@ -194,23 +194,23 @@ Unless a case says otherwise, it uses Normal difficulty.
 
 | ID | Covers | How | Do this | Expect | Result |
 |---|---|---|---|---|---|
-| T-FND-1 | ENC-15 | Auto | Stand by a chili bush and a mule with 5 chilies; with room for more; on foot | E gets on the mule; with room the chili comes first; on foot the screen says why nothing fits | @ |
-| T-FND-2 | ENC-15 | Auto | Stand by a mule and a dog without an arepa | E gets on the mule | @ |
-| T-HOM-8 | HOM-1 | Auto | Let him count at the door | One bone each second, each told in Spanish and English | @ |
-| T-SEE-10 | SEE-9 | Auto | Let him come from 200 m to 0 | Full light from 120 m, 80% at 40 m, evenly between | @ |
-| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says | @ |
-| T-SEE-9 | SEE-5, ENC-10 | Auto | Follow every lightning of many storms | Soft, slower than three times a second, thunder after 2 to 4 seconds | @ |
-| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m and under his whistle; every one captioned | @ |
-| T-SND-4 | SND-6, SND-7 | Auto | Read all sound files, and the harp's tune | Each feature's sound is there; the tune has no gap or click, and its notes sound when the list says | @ |
-| T-WHI-7b | SEE-7 | Auto | Measure the lower whistle | The same seven notes, an octave down, each within 1% | @ |
-| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village, on every kind of ride; compare all that the game remembers | The game goes on exactly the same, to the end of the night | @ |
-| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue; go back again with nothing left | 1,500 points at arrival; the save made on leaving is gone; no debts | @ |
-| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty, nonsense and impossible files, and nights of another map; let the disk refuse | Set aside, a fresh start, and the player is told | @ |
-| T-SAV-4 | SAV-1, SAV-2, SAV-3, SAV-4, SAV-5, PTS-3, CTL-5 | Engine | On the real screens, by keys: leave a village, close the game, Continue, fail, go back, reach home, damage the files | Each screen leads where it says, and the files are as they should be | @ |
-| T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | @ |
-| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; walk the same stretch of a night with every sound on and with all off; show three long messages, an animal and the whistle together in the largest words | Each does what it says; the screen tells the same with and without sound; nothing is covered | @ |
-| T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | @ |
-| T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | @ |
+| T-FND-1 | ENC-15 | Auto | Stand by a chili bush and a mule with 5 chilies; with room for more; on foot | E gets on the mule; with room the chili comes first; on foot the screen says why nothing fits | Pass |
+| T-FND-2 | ENC-15 | Auto | Stand by a mule and a dog without an arepa | E gets on the mule | Pass |
+| T-HOM-8 | HOM-1 | Auto | Let him count at the door | One bone each second, each told in Spanish and English | Pass |
+| T-SEE-10 | SEE-9 | Auto | Let him come from 200 m to 0 | Full light from 120 m, 80% at 40 m, evenly between | Pass |
+| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says | Pass |
+| T-SEE-9 | SEE-5, ENC-10 | Auto | Follow every lightning of many storms | Soft, slower than three times a second, thunder after 2 to 4 seconds | Pass |
+| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m and under his whistle; every one captioned | Pass |
+| T-SND-4 | SND-6, SND-7 | Auto | Read all sound files, and the harp's tune | Each feature's sound is there; the tune has no gap or click, and its notes sound when the list says | Pass |
+| T-WHI-7b | SEE-7 | Auto | Measure the lower whistle | The same seven notes, an octave down, each within 1% | Pass |
+| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village, on every kind of ride; compare all that the game remembers | The game goes on exactly the same, to the end of the night | Pass |
+| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue; go back again with nothing left | 1,500 points at arrival; the save made on leaving is gone; no debts | Pass |
+| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty, nonsense and impossible files, and nights of another map; let the disk refuse | Set aside, a fresh start, and the player is told | Pass |
+| T-SAV-4 | SAV-1, SAV-2, SAV-3, SAV-4, SAV-5, PTS-3, CTL-5 | Engine | On the real screens, by keys: leave a village, close the game, Continue, fail, go back, reach home, damage the files | Each screen leads where it says, and the files are as they should be | Pass |
+| T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | Pass |
+| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; walk the same stretch of a night with every sound on and with all off; show three long messages, an animal and the whistle together in the largest words | Each does what it says; the screen tells the same with and without sound; nothing is covered | Pass |
+| T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | Pass (pictures) |
+| T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | Pass |
 
 ## Stage 5: extras
 

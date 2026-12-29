@@ -410,3 +410,10 @@ silence took the color away.
 **D87. A saved night belongs to one version of the map.** If a later version draws the roads differently, an old night is set aside, not loaded wrongly. A test keeps a fingerprint of the map, so that we notice.
 
 **D88. The About pages say what we don't know.** Among them that nobody from Venezuela has read the verses. When somebody has, that line and a test change together.
+
+**D89. What the fresh review of stage 4b found.** A second reader went through all of it and found six important faults, now fixed, each with a test that failed first: damaged files were set aside without a word; when the disk refused, an older night came back; dawn in the first village deleted the older saved night;
+going back could cost more than 1,000 points; in the settings the harp could play on without end; and long messages could lie over the panels at the sides (seen when we built the check the reviewer asked for). Smaller ones fixed too: the second of two clicks on Settings no longer changes something there, E pressed
+in the moment of arriving no longer loses that village's save, "TOO FAST" no longer comes up for something that wouldn't fit in the bag, and the painters whose work shaped the style are named on the page about the art.
+
+Left as they are: the first call of an animal may cost a frame while its picture is loaded (not measured), and nothing keeps thunder apart from a faint whistle, which is on screen anyway. If the game is ever given to others as a program of its own, Godot's list of the work of others must be checked and
+probably go with it.
