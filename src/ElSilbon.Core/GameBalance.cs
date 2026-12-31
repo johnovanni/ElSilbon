@@ -348,6 +348,28 @@ public sealed record GameBalance
     public double WetSeconds { get; init; } = 300;
     public double ToadsWhenWet { get; init; } = 2;
 
+    // Treasures off the way, under a bluish light.
+    public int JarPoints { get; init; } = 1000;
+    public int SpurPoints { get; init; } = 300;
+    public int MedalPoints { get; init; } = 250;
+    public int PursePoints { get; init; } = 200;
+
+    /// <summary>So many of the real ones are a jar of gold. It lies deeper among the trees than the others.</summary>
+    public double JarChance { get; init; } = 0.4;
+    public double JarAsideLeast { get; init; } = 25;
+    public double JarAsideMost { get; init; } = 60;
+    public double TrinketAsideLeast { get; init; } = 9;
+    public double TrinketAsideMost { get; init; } = 18;
+    public double FalseAsideLeast { get; init; } = 15;
+    public double FalseAsideMost { get; init; } = 50;
+
+    /// <summary>Along the way, the real one and the false one are at least so far apart.</summary>
+    public double TreasuresApart { get; init; } = 60;
+
+    /// <summary>The first time in a night that he comes so near to such a light, the screen says what people say about it.</summary>
+    public double LightToldWithin { get; init; } = 45;
+    public double ToadSeconds { get; init; } = 5;
+
     // What moves fast, far ahead: he himself, or a shadow.
     public double GlimpsesPerStretch { get; init; } = 0.6;
 

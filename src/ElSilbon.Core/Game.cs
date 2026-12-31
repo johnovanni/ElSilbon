@@ -82,7 +82,9 @@ public sealed partial class Game
         (_hands, _falls, _verses) = (_random.Fork("hands"), _random.Fork("falls"), new VerseDeck(_random.Fork("verses")));
         _tricks = new Tricks(Balance, _hands);
         _animals = new AnimalChorus(_random.Fork("animals"), Balance);
-        (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
+        (IReadOnlyList<Find> finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
+        // At the end, so that the numbers of the others in a save stay the same.
+        Finds = [.. finds, .. TreasureGenerator.Create(World, Jungle, dogs, Balance)];
         Glimpses = new Glimpses(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
         if (options.SilbonOn)
@@ -292,6 +294,7 @@ public sealed partial class Game
 
         Defend(input.Pressed, dt);
         TellOfDogs(Dogs.Step(Player.Position, Player.Heading, _options.SilbonOn ? Silbon : null, Fight, dt));
+        StepTreasures(dt);
         LookAround(input.Pressed);
         Listen();
         Sing(dt);
@@ -378,6 +381,7 @@ public sealed partial class Game
         {
             // Driven off from his own door: the door opens.
             Fight = null;
+            SettleTreasures();
             Score.ReachHome(Clock.MinutesLeft, HomeCount?.IsFinished == true);
             End(GameStatus.Home);
             return;
@@ -484,6 +488,7 @@ public sealed partial class Game
             _village = index;
             if (village.IsHome)
             {
+                SettleTreasures();
                 Score.ReachHome(Clock.MinutesLeft);
                 End(GameStatus.Home);
                 return;
@@ -658,7 +663,7 @@ public sealed partial class Game
         // Nobody picks things up at a gallop, or from a boat.
         bool passes = Fight is not null || Rides.Current is Boat || Rides.Current?.Speed > Balance.SlowEnough;
         Place? village = Fight is null && Rides.Current is not Boat ? World.VillageAt(Player.Position) : null;
-        Find[] finds = passes ? [] : [.. Finds.Where(f => !f.IsTaken && Away(f.Position) <= Balance.UseDistance).OrderBy(f => Away(f.Position))];
+        Find[] finds = passes ? [] : [.. Finds.Where(f => IsThere(f) && Away(f.Position) <= Balance.UseDistance).OrderBy(f => Away(f.Position))];
         // In a village, a dog that can't be won now doesn't stand between Juan and the shop.
         bool canFeed = Belongings.Arepas > 0 && Dogs.Friends.Count < Balance.DogsMost;
         Dog? dog = passes ? null : Dogs.All.Where(d => d.State == DogState.Lost && Away(d.Position) <= Balance.UseDistance).MinBy(d => Away(d.Position));
@@ -699,6 +704,7 @@ public sealed partial class Game
             : _findHere is not null ? _findHere.Kind switch
             {
                 _ when _findHere.IsInHut => "E   LOOK INSIDE THE HUT",
+                FindKind.Treasure => _findHere.Treasure!.Prompt,
                 FindKind.Chili => $"E   PICK THE CHILI (YOU HAVE {Belongings.Chili} OF {Balance.ChiliMost})",
                 FindKind.Coins => $"E   PICK UP THE {_findHere.Count} COINS",
                 _ => "E   TAKE THE GARROCHA (CATTLE POLE)",
@@ -714,7 +720,7 @@ public sealed partial class Game
 
     /// <summary>The rider passes something to pick up, or a lost dog, that would be worth slowing down for.</summary>
     private bool IsSomethingHere(bool canFeed) =>
-        Finds.Any(f => !f.IsTaken && HasRoomFor(f) && f.Position.DistanceTo(Player.Position) <= Balance.UseDistance)
+        Finds.Any(f => IsThere(f) && HasRoomFor(f) && f.Position.DistanceTo(Player.Position) <= Balance.UseDistance)
         || canFeed && Dogs.All.Any(d => d.State == DogState.Lost && d.Position.DistanceTo(Player.Position) <= Balance.UseDistance);
 
     private void Feed(Dog dog)
@@ -747,6 +753,10 @@ public sealed partial class Game
             else if (kind == FindKind.Coins)
                 Belongings.AddMoney(count);
             _events.Add(new Told($"INSIDE THE HUT: {what}. Somebody left them here."));
+        }
+        else if (find.Kind == FindKind.Treasure)
+        {
+            TakeTreasure(find);
         }
         else if (find.Kind == FindKind.Garrocha)
         {
@@ -930,6 +940,7 @@ public sealed partial class Game
         // Once is enough: driven off at the door in the very step that dawn comes, he is still driven off.
         if (Status != GameStatus.Playing)
             return;
+        SettleTreasures();
         Status = status;
         Village = null;
         if (status != GameStatus.Home)

@@ -17,6 +17,7 @@ public partial class NightView : Node
     private readonly SilbonView _silbon = new();
     private readonly SilbonView _shadow = new();
     private readonly FiguresView _figures = new();
+    public FiguresView FiguresShown => _figures;
     private readonly RidesView _rides;
     private readonly MusiciansView _musicians = new();
     private double _sinceLooked = 99;
@@ -85,7 +86,8 @@ public partial class NightView : Node
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight, now.IsSitting, now.Blow?.Since);
         _shadow.ShowShadow(now.Fight is null ? now.Shadow : null);
-        _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
+        _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null, now.Drunk >= _balance.ClumsyFrom);
+        _figures.ShowToad(now.Toad);
         _musicians.Show(now.Musicians);
         _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);
 

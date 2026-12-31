@@ -17,7 +17,7 @@ public class SavingTests
         $"whip {g.Belongings.HasWhip} pole {g.Belongings.GarrochaStrikes} chili {g.Belongings.Chili} arepas {g.Belongings.Arepas} money {g.Belongings.Money} in hand {g.Belongings.InHand}",
         "dogs " + string.Join(", ", g.Dogs.Friends.Select(d => $"{d.Name} {d.State} tired {d.IsTired}")),
         "lost dogs " + string.Join(", ", g.Dogs.All.Where(d => d.State == DogState.Lost).Select(d => $"{d.Name} {d.Position.X:0} {d.Position.Y:0}")),
-        "finds " + string.Join("", g.Finds.Select(f => f.IsTaken ? "x" : "o")),
+        "finds " + string.Join("", g.Finds.Select(f => f.IsTaken ? "x" : "o")) + $" thinks {g.Thinks}",
         $"on {g.Rides.Current?.Kind} " + string.Join(", ", g.Rides.All.OfType<Mount>().Select(m => $"{m.Kind} of {m.Village} at home {m.IsAtVillage} waits {m.IsWaiting}")),
         $"gone {g.Silbon.State == SilbonStateKind.DrivenOff} whistle {g.Whistle.Level} {g.Whistle.Direction}");
 
@@ -103,7 +103,7 @@ public class SavingTests
     [Fact]
     public void T_SAV_1c_NewMemoryIsSavedToo()
     {
-        var known = new Dictionary<Type, int> { [typeof(Game)] = 72, [typeof(DogPack)] = 14, [typeof(Dog)] = 19, [typeof(Silbon)] = 19, [typeof(Player)] = 11, [typeof(Belongings)] = 7, [typeof(ScoreKeeper)] = 11, [typeof(Tricks)] = 8, [typeof(VillagePast)] = 5, [typeof(AnimalChorus)] = 6, [typeof(Glimpses)] = 6 };
+        var known = new Dictionary<Type, int> { [typeof(Game)] = 76, [typeof(DogPack)] = 14, [typeof(Dog)] = 19, [typeof(Silbon)] = 19, [typeof(Player)] = 11, [typeof(Belongings)] = 7, [typeof(ScoreKeeper)] = 11, [typeof(Tricks)] = 8, [typeof(VillagePast)] = 5, [typeof(AnimalChorus)] = 6, [typeof(Glimpses)] = 6 };
         string[] changed = [.. known.Select(k => (k.Key.Name, Count: k.Value, Now: k.Key.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Length))
             .Where(k => k.Now != k.Count).Select(k => $"{k.Name} remembers {k.Now} things, not {k.Count}")];
         Assert.True(changed.Length == 0, $"Value: {string.Join("; ", changed)}. Does the new one belong into NightSave? Then change this number.");

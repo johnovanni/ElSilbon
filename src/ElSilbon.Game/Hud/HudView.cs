@@ -36,6 +36,7 @@ public partial class HudView : CanvasLayer
     private readonly RidePanel _ridePanel = new() { Visible = false };
     private readonly Label _points = Style.Text("", 28, Style.White);
     private readonly Label _carried = Style.Text("", 28, Style.Whistle);
+    private readonly Label _thinks = Style.Text("", 28, Style.Warm);
     private readonly Label _drunkWord = Style.Text("", 28, Style.Whistle);
     private readonly ProgressBar _drunk = new() { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
     private readonly Control _walking = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -59,11 +60,11 @@ public partial class HudView : CanvasLayer
         _walking.AddChild(_band);
         _walking.AddChild(_notes);
 
-        _home.HorizontalAlignment = _time.HorizontalAlignment = _points.HorizontalAlignment = _carried.HorizontalAlignment = HorizontalAlignment.Left;
+        _home.HorizontalAlignment = _time.HorizontalAlignment = _points.HorizontalAlignment = _carried.HorizontalAlignment = _thinks.HorizontalAlignment = HorizontalAlignment.Left;
         var line = new HBoxContainer();
         line.AddThemeConstantOverride("separation", 20);
         line.AddChild(_arrow);
-        line.AddChild(Style.Column(0, _home, _time, _points, _carried));
+        line.AddChild(Style.Column(0, _home, _time, _points, _carried, _thinks));
         PanelContainer left = Style.Box(), right = Style.Box();
         left.AddChild(line);
         right.AddChild(Style.Column(6, _breathWord, _breath, _drunkWord, _drunk));
@@ -160,6 +161,8 @@ public partial class HudView : CanvasLayer
         _points.Text = $"POINTS {now.Points.Safe:N0}";
         _carried.Visible = now.Points.Carried > 0;
         _carried.Text = $"CARRYING {now.Points.Carried:N0}, NOT SAFE YET";
+        _thinks.Visible = now.Thinks > 0;
+        _thinks.Text = $"JUAN THINKS: {now.Thinks:N0} POINTS";
         _drunk.Visible = _drunkWord.Visible = now.Drunk >= 1;
         _drunk.Value = now.Drunk;
         _drunkWord.Text = now.Drunk >= 70 ? $"VERY DRUNK {now.Drunk:0}" : now.Drunk >= 50 ? $"DRUNK {now.Drunk:0}" : now.Drunk >= 30 ? $"TIPSY {now.Drunk:0}" : $"DRINK {now.Drunk:0}";

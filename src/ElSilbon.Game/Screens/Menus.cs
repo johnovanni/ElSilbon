@@ -213,6 +213,8 @@ public sealed partial class HowToHomeScreen(Action done) : Menu
             HowToPlayScreen.Line("A caño, a deep creek, crosses one stretch: a log on the trail, stones on the road. He may wait on the far side."),
             HowToPlayScreen.Line("Animals call in the night, with a picture where they are. When he is near they fall silent. One bird whistles a little like him.", Style.Green),
             HowToPlayScreen.Line("In a rainstorm you can't see far, and he comes faster. Watch the notes of his whistle."),
+            HowToPlayScreen.Line("A bluish light among the trees may hang over treasure. Drunk, you see lights that aren't there, and gold that isn't gold.", Style.Green),
+            HowToPlayScreen.Line("Far ahead something may dart by. Shadows can fool you. His whistle never does."),
             HowToPlayScreen.Line("Near home he hurries ahead and sits at your door. Come through the gate and he counts your bones. Drive him off before he finishes.", Style.Whistle),
             HowToPlayScreen.Line("Your dogs, Negro (Blackie) and Canela (Cinnamon), fight beside you there. Bare hands are enough if you answer in time.", Style.Green),
             HowToPlayScreen.Line("A chili bush grows by your fence. Before he finishes counting: the whole home bonus. After: half.")));
@@ -260,6 +262,8 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
         };
         Add(Style.Loose(head, 80, Style.Whistle));
         Add(Style.Loose(line, 38, Style.White));
+        if (game.LastTruth != "")
+            Add(Style.Loose($"Juan looks into his bag. {game.LastTruth}", 28, Style.Warm));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 40);
         // At home, his mother opens the door; otherwise, it is El Silbón's night.
@@ -309,9 +313,9 @@ public sealed partial class EndScreen(Core.Game game, string word, Action same, 
 
         Line($"Villages reached: {score.Villages}", score.ForVillages);
         Line($"Driven off: {score.TimesDrivenOff}", score.ForDrivingOff);
-        Line("Dances and verses", score.Kept);
+        Line("Dances, verses and treasures", score.Kept);
         if (score.Lost > 0)
-            Line($"Dances and verses: {score.Lost:N0} lost", 0, Style.Warm);
+            Line($"Dances, verses and treasures: {score.Lost:N0} lost", 0, Style.Warm);
         if (score.TimesBack > 0)
             Line($"Went back to a village: {score.TimesBack}", -score.ForGoingBack, Style.Warm);
         if (game.Status == GameStatus.Home)

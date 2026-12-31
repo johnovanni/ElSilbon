@@ -121,6 +121,12 @@ public sealed record Shown(
     /// <summary>Points that are his, and party points that are still at risk.</summary>
     public (int Safe, int Carried) Points { get; init; }
 
+    /// <summary>What Juan thinks that he has found, in points, while he is too drunk to know better.</summary>
+    public int Thinks { get; init; }
+
+    /// <summary>The toad that has just left his bag.</summary>
+    public (Vec2 Place, double Since)? Toad { get; init; }
+
     /// <summary>What the E key does here.</summary>
     public string? Prompt { get; init; }
 
@@ -177,6 +183,8 @@ public sealed record Shown(
         Heard = game.Heard,
         Rain = game.Rain,
         Shadow = game.Glimpses.Now,
+        Thinks = game.Thinks,
+        Toad = game.Toad,
         Points = (game.Score.Total, game.Score.Carried),
     };
 }

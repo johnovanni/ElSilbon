@@ -13,7 +13,7 @@ namespace ElSilbon.Game;
 public partial class SmokeTest : Node
 {
     private static readonly string[] Menus = ["title", "difficulty", "howto", "howto-fight", "howto-party", "howto-home", "pause", "end-home", "end-captured", "end-dawn", "party", "party-late", "cup", "cup-again", "verses", "verses-drunk", "title-saved", "difficulty-saved", "settings", "scores", "scores-none", "about-1", "about-2", "about-3", "about-4", "about-5", "go-back"];
-    private static readonly string[] HudSamples = ["hit-pole", "hit-pole-back", "hit-whip", "hit-chili", "hit-behind", "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight", "near-30", "storm-trail", "animal-toad", "animal-potoo", "animal-howler", "animal-chachalaca"];
+    private static readonly string[] HudSamples = ["hit-pole", "hit-pole-back", "hit-whip", "hit-chili", "hit-behind", "whistle-loud", "whistle-silent", "hidden", "hide-help", "hide-bare", "searching", "map", "map-near", "fight", "fight-sack", "fight-sack-near", "treasure", "treasure-false", "fight-both", "fight-trick", "fight-held", "fight-sack-held", "fight-left", "fight-right", "fight-cat", "dogs", "dogs-behind", "lost-dog", "map-long", "drunk-80", "ride-horse", "ride-horse-behind", "ride-mule", "ride-mule-stands", "ride-boat", "ride-boat-stuck", "fight-drunk", "fight-drunk-sack", "rides", "coins", "cano-trail", "cano-road", "hut", "hut-counting", "musicians", "musicians-horse", "lost-dog-crying", "home-count", "home-fight", "near-30", "storm-trail", "animal-toad", "animal-potoo", "animal-howler", "animal-chachalaca"];
     private readonly List<string> _failures = [];
     private int _checks;
 
@@ -31,7 +31,7 @@ public partial class SmokeTest : Node
                 ("screens", nameof(CheckVillage), CheckVillage), ("screens", nameof(CheckRides), CheckRides), ("play", nameof(CheckCrowded), CheckCrowded), ("play", nameof(CheckCounting), CheckCounting), ("play", nameof(CheckSilentNight), AtOnce(CheckSilentNight)),
                 ("play", nameof(CheckMouse), CheckMouse), ("play", nameof(CheckCapture), CheckCapture), ("play", nameof(CheckKeys), CheckKeys),
                 ("play", nameof(CheckMapStopsNothing), CheckMapStopsNothing), ("play", nameof(CheckShiftShortcuts), AtOnce(CheckShiftShortcuts)), ("play", nameof(CheckSwitchingWindows), CheckSwitchingWindows),
-                ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping),
+                ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping), ("play", nameof(CheckTreasures), CheckTreasures),
                 ("nights", nameof(CheckWholeNights), AtOnce(CheckWholeNights)), ("door", "NightToTheDoor1", () => CheckNightToTheDoor("caño", [EncounterKind.LostDog, EncounterKind.Cano])),
                 ("door2", "NightToTheDoor2", () => CheckNightToTheDoor("palma", [EncounterKind.Musicians, EncounterKind.Rainstorm])),
             ];
@@ -1317,6 +1317,50 @@ public partial class SmokeTest : Node
         Check(full.Less() is var less && less.Soft < full.Soft / 2 && less.Double < full.Double / 2 && less.Soft > 0, "less blur isn't less, or none at all");
         Preferences.Now = new Settings();
         SceneView.SetSky(0, 0);
+    }
+
+    /// <summary>T-TRE-8: a treasure, its bluish light, what Juan thinks of it, the toad and the shadow, as they are drawn.</summary>
+    private async Task CheckTreasures()
+    {
+        Shown jar = Samples.Make("treasure")!;
+        foreach (double drunk in new[] { 0.0, 60 })
+        {
+            Shown now = jar with { Drunk = drunk };
+            var view = new NightView(now.World, now.Jungle);
+            AddChild(view);
+            view.Show(now, 1, settled: true);
+            int there = now.Finds.Count(f => !f.IsInHut && (f.Treasure is not { IsFalse: true } || drunk >= 50));
+            Check(view.FiguresShown.FindsSeen == there, $"at {drunk} drunk {view.FiguresShown.FindsSeen} finds are drawn, not {there}");
+            view.QueueFree();
+            await Frames(2);
+        }
+
+        Shown hops = Samples.Make("toad")!;
+        var scene = new NightView(hops.World, hops.Jungle);
+        AddChild(scene);
+        scene.Show(hops, 1, settled: true);
+        Check(scene.FiguresShown.SeesToad, "the toad is not drawn");
+        scene.Show(hops with { Toad = null }, 1, settled: true);
+        Check(!scene.FiguresShown.SeesToad, "the toad stays");
+        scene.QueueFree();
+
+        var hud = new HudView();
+        AddChild(hud);
+        hud.Show(Samples.Make("treasure-false")!, 1, settled: true);
+        Check(Says(hud, "JUAN THINKS: 2,000 POINTS") && Says(hud, "POINTS 700"), "what Juan thinks isn't apart from his points");
+        hud.Show(jar, 1, settled: true);
+        Check(!Says(hud, "JUAN THINKS") && Says(hud, "TAKE THE GOLD"), "the panel of a sober Juan is wrong");
+        hud.QueueFree();
+        await Frames(2);
+
+        // Through the real game: a drunk man takes it, goes home, and the last page tells what it was.
+        Core.Game game = Samples.WithFalseGold();
+        var end = new EndScreen(game, "palma", () => { }, () => { }, () => { });
+        AddChild(end);
+        await Frames(3);
+        Check(game.LastTruth != "" && Says(end, game.LastTruth), $"the last page doesn't tell what it was: \"{game.LastTruth}\"");
+        end.QueueFree();
+        await Frames(2);
     }
 
     private static bool Says(Node screen, string words) => screen.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains(words, StringComparison.Ordinal));

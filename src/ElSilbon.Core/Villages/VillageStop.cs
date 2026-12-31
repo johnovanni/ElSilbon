@@ -101,11 +101,21 @@ public sealed class VillageStop
         VillageActivity activity = _choices[choice];
         if (activity.WhyNot is { } why)
             return new VillageAnswer(false, why);
+        // Whoever is paid, or says goodbye, sees what Juan has in his bag.
+        string seen = activity.Price > 0 || activity.IsLeaving ? Game.ShowTreasures() : "";
         if (activity.IsLeaving)
             Game.SaveNight(Index, choice);
         Game.Belongings.Pay(activity.Price);
         Game.PassInVillage(activity.Minutes);
-        return new VillageAnswer(true, Game.Status == GameStatus.Playing ? activity.Do() : "");
+        if (Game.Status != GameStatus.Playing)
+            return new VillageAnswer(true, "");
+        string words = activity.Do();
+        if (seen == "")
+            return new VillageAnswer(true, words);
+        // On the road again, the night's own message line tells it.
+        if (activity.IsLeaving)
+            Game.Say(seen);
+        return new VillageAnswer(true, words == "" ? seen : $"{words}\n{seen}");
     }
 
     public Outlook After(VillageChoice choice)

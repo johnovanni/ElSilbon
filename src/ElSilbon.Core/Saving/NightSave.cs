@@ -84,6 +84,12 @@ public sealed record NightSave
     public double SinceRain { get; init; }
     public required IReadOnlyList<Vec2> Route { get; init; }
     public required IReadOnlyList<int> FindsTaken { get; init; }
+
+    /// <summary>The finds that Juan took while he was too drunk to know what they were, by their numbers.</summary>
+    public IReadOnlyList<int> InDoubt { get; init; } = [];
+
+    /// <summary>The bluish light has been explained.</summary>
+    public bool KnowsTheLight { get; init; }
     public required IReadOnlyList<DogSave> Dogs { get; init; }
 
     /// <summary>Those that follow, by their numbers in <see cref="Dogs"/>, the first one first.</summary>

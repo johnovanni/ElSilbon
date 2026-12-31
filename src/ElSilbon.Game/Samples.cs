@@ -47,6 +47,31 @@ public static class Samples
             return (At(open.Main, from), open.Main.PointAt(to) + Vec2.FromHeading(open.Main.HeadingAt(to) + Math.PI / 2) * aside);
         }
 
+        // Among the trees before a treasure. This night may not have every kind.
+        Shown AtTreasure(Func<Treasure, bool> which, double away)
+        {
+            Core.Game other = Enumerable.Range(0, 60).Select(i => new Core.Game(new GameOptions($"{Seed} treasure {i}", Difficulty.Normal, SilbonOn: false))).First(g => g.Finds.Any(f => f.Treasure is { } t && which(t)));
+            Find find = other.Finds.First(f => f.Treasure is { } t && which(t));
+            (Stretch on, bool isMain, _, double along) = other.World.NearestWay(find.Position);
+            Vec2 road = (isMain ? on.Main : on.Trail).PointAt(along), from = find.Position + (road - find.Position).Normalized() * away;
+            return At(main, onRoad) with
+            {
+                World = other.World, Jungle = other.Jungle, Finds = other.Finds, Player = from, Heading = from.HeadingTo(find.Position), Silbon = null, Whistle = default, Caption = CaptionText.None,
+                ViewDistance = 120, Prompt = away < 6 ? find.Treasure!.Prompt : null,
+            };
+        }
+
+        // As one sees the light from the way.
+        Shown FromTheRoad(double further, bool isTrinket)
+        {
+            Func<Treasure, bool> which = t => t.Kind == (isTrinket ? TreasureKind.Medal : TreasureKind.Jar);
+            Shown near = AtTreasure(which, 5);
+            Find find = near.Finds.First(f => f.Treasure is { } t && which(t));
+            (Stretch on, bool isMain, _, double along) = near.World.NearestWay(find.Position);
+            Vec2 from = (isMain ? on.Main : on.Trail).PointAt(along + further);
+            return near with { Player = from, Heading = from.HeadingTo(find.Position), Prompt = null, ViewDistance = isMain ? 250 : 120 };
+        }
+
         // He holds Juan.
         Shown Held(double grip, double courage, Attack? attack, double reach, Belongings have, params DogShown[] dogs) =>
             At(main, onRoad, his: 2.5) with { Fight = new FightShown(grip, courage, attack, reach, have.Chili == 4), Belongings = have, Dogs = dogs };
@@ -209,6 +234,13 @@ public static class Samples
             "near-30" or "near-80" or "near-130" => At(main, onRoad, his: int.Parse(scene[5..], System.Globalization.CultureInfo.InvariantCulture), hisBearing: 2.6),
             "animal-toad" or "animal-potoo" or "animal-pauraque" or "animal-thickknee" or "animal-howler" or "animal-chachalaca" =>
                 At(main, onRoad, his: 320, hisBearing: -0.5) with { Whistle = default, Heard = Enum.GetValues<AnimalKind>().First(k => scene.EndsWith(k.ToString(), StringComparison.OrdinalIgnoreCase)) is var kind ? new AnimalHeard(kind, WhistleModel.DirectionOf((int)kind * 1.2 - 2.4), (int)kind * 1.2 - 2.4) : null },
+            "treasure" or "treasure-far" => AtTreasure(t => t.Kind == TreasureKind.Jar, scene == "treasure" ? 5 : 32),
+            "treasure-spur" => AtTreasure(t => t.Kind == TreasureKind.Spur, 5),
+            "treasure-medal" => AtTreasure(t => t.Kind == TreasureKind.Medal, 5),
+            "treasure-purse" => AtTreasure(t => t.Kind == TreasureKind.Purse, 5),
+            "treasure-road" or "treasure-road-2" or "treasure-road-3" or "treasure-road-4" => FromTheRoad(scene[^1] switch { '2' => 0, '3' => -30, '4' => 12, _ => -14 }, scene[^1] == '4'),
+            "treasure-false" => AtTreasure(t => t.IsFalse, 7) with { Drunk = 60, Thinks = 2000, Points = (700, 750) },
+            "toad" => At(main, onRoad) is var hops ? hops with { Toad = (hops.Player + Vec2.FromHeading(hops.Heading + 0.2) * 3.5, 0.4) } : null!,
             "dart" or "dart-far" => Glimpse(scene == "dart" ? 85 : 105, 2) is var (at, him) ? at with { Silbon = him } : null!,
             "dart-side" => Glimpse(85, 11) is var (at, him) ? at with { Silbon = him } : null!,
             "shadow" => Glimpse(60, 6) is var (at, it) ? at with { Shadow = new(it, 1) } : null!,
@@ -292,6 +324,24 @@ public static class Samples
     {
         Finds = [.. now.Finds, new Find(FindKind.Garrocha, now.Player + Vec2.FromHeading(now.Heading + 0.45) * 5, 1)],
     };
+
+    /// <summary>A night that was lost at dawn, with a jar of gold in the bag that was never one.</summary>
+    public static Core.Game WithFalseGold()
+    {
+        Core.Game game = new(new GameOptions(Seed, Difficulty.Normal));
+        if (game.Village!.IsCupOffered)
+            game.Village.AnswerCup(CupAnswer.Drink);
+        game.Village.Choose(VillageChoice.Walk);
+        int find = Enumerable.Range(0, game.Finds.Count).First(i => game.Finds[i].Treasure is { IsFalse: true });
+        NightSave save = game.TakeEvents().OfType<NightSaved>().Last().Save;
+        // He lies down in a hammock and sleeps until day.
+        game = Core.Game.Load(save with { Departure = null, Minutes = game.Balance.NightMinutes - 1, Drunk = 90, FindsTaken = [.. save.FindsTaken, find], InDoubt = [find] });
+        if (game.Village!.IsCupOffered)
+            game.Village.AnswerCup(CupAnswer.Drink);
+        if (game.Status == GameStatus.Playing)
+            game.Village.Choose(VillageChoice.Hammock);
+        return game;
+    }
 
     /// <summary>A night that has come to this end, by playing it.</summary>
     public static Core.Game Ended(GameStatus status)
