@@ -348,6 +348,39 @@ public sealed record GameBalance
     public double WetSeconds { get; init; } = 300;
     public double ToadsWhenWet { get; init; } = 2;
 
+    // What moves fast, far ahead: he himself, or a shadow.
+    public double GlimpsesPerStretch { get; init; } = 0.6;
+
+    /// <summary>It comes when Juan has gone this share of the way, or as soon after as it can be seen.</summary>
+    public double GlimpseFromLeast { get; init; } = 0.15;
+    public double GlimpseFromMost { get; init; } = 0.5;
+
+    /// <summary>If he himself had no chance to run for this much more of the way, a shadow slips by instead.</summary>
+    public double GlimpseWaits { get; init; } = 0.2;
+
+    /// <summary>Farther off than this share of the view, the haze takes too much of it.</summary>
+    public double GlimpseWithin { get; init; } = 0.75;
+
+    /// <summary>No farther to the side of where Juan looks than this.</summary>
+    public double GlimpseBeside { get; init; } = 0.4;
+    public double DartNearest { get; init; } = 75;
+    public double DartFarthest { get; init; } = 105;
+    public double DartAside { get; init; } = 26;
+    public double DartSpeed { get; init; } = 20;
+
+    /// <summary>If Juan looked elsewhere, he tries again after so long.</summary>
+    public double DartAgain { get; init; } = 15;
+    public double ShadowNearest { get; init; } = 42;
+    public double ShadowFarthest { get; init; } = 72;
+    public double ShadowAsideNear { get; init; } = 3;
+    public double ShadowAsideFar { get; init; } = 21;
+    public double ShadowSpeed { get; init; } = 10;
+    public double ShadowFades { get; init; } = 0.3;
+
+    /// <summary>He isn't in Juan's sight himself, farther to the side than this.</summary>
+    public double InSight { get; init; } = 0.9;
+    public double ShadowNotNearHim { get; init; } = 60;
+
     // The lost dog that cries among the trees.
     public double LostDogAsideLeast { get; init; } = 50;
     public double LostDogAsideMost { get; init; } = 80;

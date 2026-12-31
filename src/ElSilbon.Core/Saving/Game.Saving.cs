@@ -39,7 +39,7 @@ public sealed partial class Game
             Player = Player.Position, Heading = Player.Heading, Breath = Player.Breath, IsOutOfBreath = Player.IsOutOfBreath,
             HasWhip = Belongings.HasWhip, GarrochaStrikes = Belongings.GarrochaStrikes, Chili = Belongings.Chili, Arepas = Belongings.Arepas, Money = Belongings.Money, InHand = Belongings.InHand,
             Him = Silbon.Position, Courage = Silbon.Courage, GoneFor = Silbon.GoneFor, Tricks = _tricks.Save(),
-            Pasts = _pasts.ToDictionary(p => p.Key, p => p.Value.Save()), EncountersMet = [.. _encountersMet.Order()], TrailsStarted = [.. _trailsStarted.Order()], WasRescued = _wasRescued,
+            Pasts = _pasts.ToDictionary(p => p.Key, p => p.Value.Save()), EncountersMet = [.. _encountersMet.Order()], TrailsStarted = [.. _trailsStarted.Order()], WasRescued = _wasRescued, GlimpsesSeen = [.. Glimpses.Seen],
             Played = _played, SinceRain = _sinceRain, Route = [.. _route],
             FindsTaken = [.. Enumerable.Range(0, Finds.Count).Where(i => Finds[i].IsTaken)],
             Dogs = [.. Dogs.All.Select(d => d.Save())], Friends = [.. Dogs.Friends.Select(f => Dogs.All.TakeWhile(d => d != f).Count())],
@@ -70,6 +70,7 @@ public sealed partial class Game
             _pasts[village] = VillagePast.From(past);
         _encountersMet.UnionWith(save.EncountersMet);
         _trailsStarted.UnionWith(save.TrailsStarted);
+        Glimpses.Restore(save.GlimpsesSeen);
         (_village, _wasRescued, _played, _sinceRain) = (save.Farthest, save.WasRescued, save.Played, save.SinceRain);
         _route.Clear();
         _route.AddRange(save.Route);

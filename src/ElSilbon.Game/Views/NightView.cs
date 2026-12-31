@@ -15,6 +15,7 @@ public partial class NightView : Node
     private readonly PlantCards _cards;
     private readonly World _world;
     private readonly SilbonView _silbon = new();
+    private readonly SilbonView _shadow = new();
     private readonly FiguresView _figures = new();
     private readonly RidesView _rides;
     private readonly MusiciansView _musicians = new();
@@ -53,6 +54,7 @@ public partial class NightView : Node
         Scene.AddChild(_figures);
         Scene.AddChild(_rides);
         Scene.AddChild(_silbon);
+        Scene.AddChild(_shadow);
         Scene.AddChild(_musicians);
     }
 
@@ -82,6 +84,7 @@ public partial class NightView : Node
         Scene.SetHaze(Preferences.Now.LessBlur ? haze.Less() : haze);
         // While he holds Juan he is drawn larger than life, over the scene.
         _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight, now.IsSitting, now.Blow?.Since);
+        _shadow.ShowShadow(now.Fight is null ? now.Shadow : null);
         _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
         _musicians.Show(now.Musicians);
         _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);

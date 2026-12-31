@@ -39,6 +39,14 @@ public static class Samples
             return At(main, onRoad, his: from.DistanceTo(to), hisBearing: Vec2.WrapAngle(from.HeadingTo(to) - main.HeadingAt(onRoad)));
         }
 
+        // On a straight road, and a place so far ahead and so far to the right of its middle.
+        (Shown, Vec2) Glimpse(double ahead, double aside)
+        {
+            Stretch open = world.Stretches.First(s => s.Straight is not null);
+            double from = open.Straight!.Value.From + 20, to = from + ahead;
+            return (At(open.Main, from), open.Main.PointAt(to) + Vec2.FromHeading(open.Main.HeadingAt(to) + Math.PI / 2) * aside);
+        }
+
         // He holds Juan.
         Shown Held(double grip, double courage, Attack? attack, double reach, Belongings have, params DogShown[] dogs) =>
             At(main, onRoad, his: 2.5) with { Fight = new FightShown(grip, courage, attack, reach, have.Chili == 4), Belongings = have, Dogs = dogs };
@@ -201,6 +209,11 @@ public static class Samples
             "near-30" or "near-80" or "near-130" => At(main, onRoad, his: int.Parse(scene[5..], System.Globalization.CultureInfo.InvariantCulture), hisBearing: 2.6),
             "animal-toad" or "animal-potoo" or "animal-pauraque" or "animal-thickknee" or "animal-howler" or "animal-chachalaca" =>
                 At(main, onRoad, his: 320, hisBearing: -0.5) with { Whistle = default, Heard = Enum.GetValues<AnimalKind>().First(k => scene.EndsWith(k.ToString(), StringComparison.OrdinalIgnoreCase)) is var kind ? new AnimalHeard(kind, WhistleModel.DirectionOf((int)kind * 1.2 - 2.4), (int)kind * 1.2 - 2.4) : null },
+            "dart" or "dart-far" => Glimpse(scene == "dart" ? 85 : 105, 2) is var (at, him) ? at with { Silbon = him } : null!,
+            "dart-side" => Glimpse(85, 11) is var (at, him) ? at with { Silbon = him } : null!,
+            "shadow" => Glimpse(60, 6) is var (at, it) ? at with { Shadow = new(it, 1) } : null!,
+            "shadow-in" => Glimpse(60, 12) is var (at, it) ? at with { Shadow = new(it, 1) } : null!,
+            "shadow-trail" => At(trail, trail.Length / 2, view: 120) with { Shadow = new(trail.PointAt(trail.Length / 2 + 48) + Vec2.FromHeading(trail.HeadingAt(trail.Length / 2 + 48) + Math.PI / 2) * 4, 1) },
             "storm" or "storm-lightning" => At(main, onRoad, his: 160, hisBearing: 2.8, view: 130) is var wet && scene == "storm" ? wet with { Rain = 1 } : wet with { Rain = 1, Flash = 1, Bolt = (wet.Heading + 0.3, 7, 1) },
             "storm-trail" => At(trail, trail.Length / 2, his: 160, hisBearing: 2.8, view: 85) with { Rain = 1, Sky = new Thunder().Caption },
             "near-trail" => At(trail, trail.Length / 2, his: 35, hisBearing: 2.6, view: 120),

@@ -76,6 +76,9 @@ public sealed record NightSave
     public required IReadOnlyDictionary<int, PastSave> Pasts { get; init; }
     public required IReadOnlyList<int> EncountersMet { get; init; }
     public required IReadOnlyList<int> TrailsStarted { get; init; }
+
+    /// <summary>The stretches where something was seen moving far ahead. Not in saves of before there was such a thing.</summary>
+    public IReadOnlyList<int> GlimpsesSeen { get; init; } = [];
     public bool WasRescued { get; init; }
     public double Played { get; init; }
     public double SinceRain { get; init; }

@@ -125,6 +125,18 @@ public sealed class Silbon
         Position = place;
     }
 
+    /// <summary>He goes to the plants beside the road, far ahead, and runs across it. From where nobody can see him he is there at once.</summary>
+    internal void Dart(Vec2 start, Vec2 end, int turn, Vec2 player)
+    {
+        bool isUnseen = Position.DistanceTo(player) >= Balance.MoveHimOnlyBeyond;
+        if (isUnseen)
+            PlaceAt(start, player, Balance.DartNearest - 1);
+        _state = new Darting(start, end, turn, isUnseen);
+    }
+
+    /// <summary>He runs across the road, far ahead.</summary>
+    public bool IsCrossing => _state is Darting { IsCrossing: true };
+
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
 

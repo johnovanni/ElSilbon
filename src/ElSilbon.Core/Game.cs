@@ -83,6 +83,7 @@ public sealed partial class Game
         _tricks = new Tricks(Balance, _hands);
         _animals = new AnimalChorus(_random.Fork("animals"), Balance);
         (Finds, IReadOnlyList<Dog> dogs) = FindGenerator.Create(World, Balance);
+        Glimpses = new Glimpses(World, Balance);
         Dogs = new DogPack(dogs, Balance, _random.Fork("dogs"), World);
         if (options.SilbonOn)
             Dogs.AddHomeDogs(World.HomeHouse);
@@ -111,6 +112,9 @@ public sealed partial class Game
     public IReadOnlyList<Find> Finds { get; }
 
     public ScoreKeeper Score { get; }
+
+    /// <summary>What moves fast, far ahead.</summary>
+    public Glimpses Glimpses { get; }
 
     public Drunkenness Drink { get; }
 
@@ -275,10 +279,13 @@ public sealed partial class Game
             StepHome(dt);
             StartTrail(on);
             StepEncounter(dt);
+            StepGlimpses(dt);
             Silbon.Step(
                 new SilbonSenses(Player.Position, Player.Heading, on == Terrain.Jungle,
                     Player.IsHidden, village is not null, _sinceVillage, ViewDistance,
                     Drink.Share, Rides.Current is Boat, Player.IsRunning || Rides.Current is Mount { Speed: > 4.5 }, IsEscorted), dt);
+            if (Glimpses.Notice(Silbon) is { } crossing)
+                _events.Add(crossing);
             FrightenHorses();
             HoldMule();
         }
@@ -820,6 +827,19 @@ public sealed partial class Game
         _encounter = next;
         _encountersMet.Add(stretch.Index);
         _events.Add(new EncounterStarted(next.Kind));
+    }
+
+    /// <summary>Only while nothing else happens, and Juan has his eyes free for it.</summary>
+    private void StepGlimpses(double dt)
+    {
+        bool mayBegin = _encounter is null && !_isHomeBegun && Fight is null && Rain <= 0 && Musicians is null && Rides.Current is not Boat && !Player.IsHidden && !Player.IsDown
+            && _sinceVillage >= Balance.VillageGraceSeconds && World.HomeSeat.DistanceTo(Player.Position) > Balance.HomeNear + Balance.DartFarthest
+            && Silbon.State is SilbonStateKind.Stalking or SilbonStateKind.Wandering;
+        if (!Glimpses.Pass(mayBegin, dt))
+            return;
+        var scene = new EncounterScene(World, World.NearestWay(Player.Position).Stretch, Player, Silbon, Balance, _random, _sinceVillage) { Drunk = Drink.Share };
+        if (Glimpses.Look(scene, ViewDistance) is { } seen)
+            _events.Add(seen);
     }
 
     private void Listen()

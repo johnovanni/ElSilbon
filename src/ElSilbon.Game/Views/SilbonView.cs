@@ -49,4 +49,12 @@ public partial class SilbonView : MeshInstance3D
         if (place is { } p)
             Position = Space.ToGodot(p, 0);
     }
+
+    /// <summary>Not he, but something with his shape. Only he is truly black.</summary>
+    public void ShowShadow(Shadow? shadow)
+    {
+        ShowAt(shadow?.Position);
+        _paint.SetShaderParameter("shadow", 1f);
+        _paint.SetShaderParameter("strength", (float)(shadow?.Strength ?? 0));
+    }
 }

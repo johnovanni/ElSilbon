@@ -112,6 +112,9 @@ public sealed record Shown(
     /// <summary>The bolt that stands in the sky now, if one does: where, which shape, and how much of it is still to be seen.</summary>
     public (double Heading, int Shape, double Light)? Bolt { get; init; }
 
+    /// <summary>A shape like his that slips by far off, and isn't he.</summary>
+    public Shadow? Shadow { get; init; }
+
     /// <summary>What can be heard of the sky, if anything can.</summary>
     public string? Sky { get; init; }
 
@@ -173,6 +176,7 @@ public sealed record Shown(
         Drunk = game.Drink.Level,
         Heard = game.Heard,
         Rain = game.Rain,
+        Shadow = game.Glimpses.Now,
         Points = (game.Score.Total, game.Score.Carried),
     };
 }

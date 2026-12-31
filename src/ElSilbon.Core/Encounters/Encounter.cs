@@ -7,6 +7,9 @@ public sealed record EncounterScene(
     /// <summary>One of his seven notes is still to come.</summary>
     public bool IsWhistling { get; init; }
 
+    /// <summary>How drunk Juan is, from 0 to 1.</summary>
+    public double Drunk { get; init; }
+
     /// <summary>The road or trail the player is on, or nearest to, within this stretch.</summary>
     public (RoadPath Way, bool IsMain, double Along) PlayerWay()
     {
@@ -20,7 +23,7 @@ public sealed record EncounterScene(
 
     /// <summary>He neither hunts nor holds, nor has just been driven off, and is out of sight: he may be moved, though the village is still near.</summary>
     public bool IsAway =>
-        Silbon.State is not (SilbonStateKind.Hunting or SilbonStateKind.Holding or SilbonStateKind.DrivenOff)
+        Silbon.State is not (SilbonStateKind.Hunting or SilbonStateKind.Holding or SilbonStateKind.DrivenOff or SilbonStateKind.Darting)
         && Silbon.Position.DistanceTo(Player.Position) >= Balance.MoveHimOnlyBeyond;
 }
 
