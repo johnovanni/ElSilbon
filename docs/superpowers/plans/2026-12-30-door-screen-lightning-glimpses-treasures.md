@@ -23,8 +23,8 @@
 - Tests: brightness rises once and then never again; bolts' headings; the picture of the sky is brighter behind darker plants.
 
 ## 3. Glimpses (ENC-16, ENC-17)
-- `Core/Silbon/Darting.cs`: he himself, stalking or wandering, runs to one side of the road and across it, 110 to 200 m ahead, where Juan sees the road. Never nearer than 100 m. The whistle follows him, since it is him.
-- `Core/Glimpses.cs`: which stretches have one, dealt from the map: three in a night of five, at least one of each kind. `Shadow`: a shape like his that slips from plant to plant 60 to 110 m ahead and is gone; only when he himself isn't in view; it changes no rule.
+- `Core/Silbon/Darting.cs`: he himself, stalking or wandering, runs to one side of the road and across it, 75 to 105 m ahead, where Juan sees the road. (Planned as 110 to 200 m; pictures showed that nobody would see him there.) The whistle follows him, since it is him.
+- `Core/Glimpses.cs`: which stretches have one, dealt from the map: three in a night of five, at least one of each kind. `Shadow`: a shape like his that slips from plant to plant 42 to 72 m ahead and is gone; only when he himself isn't in view; it changes no rule.
 - Tests over many nights: 2 to 3 a night, never in the first minute after a village, never in an encounter, hunt or fight, distance kept, whistle true, the shadow never where he is.
 
 ## 4. Treasures (TRE-1 to TRE-6)

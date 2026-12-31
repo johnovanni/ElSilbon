@@ -132,6 +132,25 @@ public class HomeTests(ITestOutputHelper output)
         Assert.Equal(GameStatus.Playing, game.Status);
     }
 
+    /// <summary>He whistles on Juan's way to the gate, and then he counts, and has no mouth to whistle with.</summary>
+    [Fact]
+    public void T_SND_9b_HeDoesNotWhistleWhileHeCounts()
+    {
+        Game game = Near("mouth", 130);
+        for (int i = 0; i < 60 * 25; i++)
+            game.Advance(Dt, default);
+        Assert.True(game.HomeCount is not { IsCounting: true } && game.Silbon.State == SilbonStateKind.AtTheDoor, $"Value: {game.Silbon.State}");
+        Assert.Contains(game.TakeEvents(), e => e is WhistleNote);
+        game = Near("mouth", 56);
+        for (int i = 0; i < 60 * 60 && game.HomeCount?.IsCounting != true; i++)
+            game.Advance(Dt, default);
+        game.TakeEvents();
+        for (int i = 0; i < 60 * 25; i++)
+            game.Advance(Dt, default);
+        Assert.True(game.HomeCount!.IsCounting && game.Whistle.Loudness > 0, $"Value: loudness {game.Whistle.Loudness}");
+        Assert.DoesNotContain(game.TakeEvents(), e => e is WhistleNote);
+    }
+
     /// <summary>How fights at the door end, with these hands.</summary>
     private (int Won, int Lost, double Seconds) Fights(Difficulty difficulty, Func<int, IHands> hands, int count, double drunk = 0, int drivenOff = 0, bool armed = false)
     {

@@ -392,6 +392,10 @@ public sealed record GameBalance
 
     /// <summary>If Juan looked elsewhere, he tries again after so long.</summary>
     public double DartAgain { get; init; } = 15;
+
+    /// <summary>Seen or not, he then runs off. He stops where he could be put out of sight, or after so many seconds, and hunts nobody for a while.</summary>
+    public double DartRunsOffAtMost { get; init; } = 12;
+    public double DartNoHunt { get; init; } = 20;
     public double ShadowNearest { get; init; } = 42;
     public double ShadowFarthest { get; init; } = 72;
     public double ShadowAsideNear { get; init; } = 3;

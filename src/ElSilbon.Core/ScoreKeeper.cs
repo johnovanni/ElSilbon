@@ -39,7 +39,7 @@ public sealed class ScoreKeeper(GameBalance balance)
 
     public void Carry(int points) => Carried += points;
 
-    /// <summary>Points for something that is in a village already.</summary>
+    /// <summary>Points for something that he has brought to a village already.</summary>
     public void KeepNow(int points) => Kept += points;
 
     /// <returns>The party points that are safe from now on.</returns>

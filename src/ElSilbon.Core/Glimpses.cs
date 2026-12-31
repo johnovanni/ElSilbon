@@ -111,7 +111,7 @@ public sealed class Glimpses
         GameBalance b = _balance;
         Silbon him = scene.Silbon;
         Vec2 juan = scene.Player.Position;
-        double heading = way.HeadingAt(along), bearing = Vec2.WrapAngle(juan.HeadingTo(him.Position) - heading), pace = scene.Player.IsMoving ? b.UsualPace : 0;
+        double heading = way.HeadingAt(along), bearing = Vec2.WrapAngle(juan.HeadingTo(him.Position) - heading), pace = scene.Pace;
         // Round Juan on the side where the land is, or else on his own. If he is ahead already, he stays on his side.
         double side = Math.Abs(bearing) > Math.PI / 2 && scene.World.RiverSide != 0 ? -scene.World.RiverSide : bearing < 0 ? -1 : 1;
         double round = Math.Abs(bearing) > Math.PI / 2 && Math.Sign(bearing) != side ? Math.Tau - Math.Abs(bearing) : Math.Abs(bearing);
@@ -125,7 +125,7 @@ public sealed class Glimpses
                 continue;
             Vec2 aside = Vec2.FromHeading(way.HeadingAt(at) + side * Math.PI / 2) * b.DartAside;
             Vec2 start = middle + aside, end = middle - aside;
-            if (Math.Min(start.DistanceTo(juan), end.DistanceTo(juan)) < b.DartNearest || !IsFree(scene, start) || !IsFree(scene, end))
+            if (Off(scene, start) > b.GlimpseBeside + 0.15 || Math.Min(start.DistanceTo(juan), end.DistanceTo(juan)) < b.DartNearest || !IsFree(scene, start) || !IsFree(scene, end))
                 continue;
             him.Dart(start, end, -(int)side, juan);
             return true;

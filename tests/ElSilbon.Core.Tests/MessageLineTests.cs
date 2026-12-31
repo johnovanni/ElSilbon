@@ -108,6 +108,30 @@ public class MessageLineTests
         }
     }
 
+    /// <summary>His courage as it was two lashes ago helps nobody, and mustn't stand before the news that he is gone.</summary>
+    [Fact]
+    public void T_SEE_8h_OnlyTheLastBlowIsTold()
+    {
+        _line.Tell("CHISPA IS BACK", 6);
+        _line.Tell("CHILI IN HIS EYES!", 4, MessageWeight.Blow);
+        Assert.Equal("CHILI IN HIS EYES!", _line.Now);
+        Pass(0.5);
+        foreach (int courage in new[] { 9, 6, 3 })
+        {
+            _line.Tell($"HIS COURAGE IS {courage}", 4, MessageWeight.Blow);
+            Assert.Equal($"HIS COURAGE IS {courage}", _line.Now);
+            Pass(0.5);
+        }
+
+        _line.Tell("YOU DROVE HIM OFF!", 6, MessageWeight.Matters);
+        Assert.Equal("YOU DROVE HIM OFF!", _line.Now);
+        for (int i = 0; i < 300; i++)
+        {
+            Pass(0.05);
+            Assert.DoesNotContain("COURAGE", _line.Now);
+        }
+    }
+
     [Fact]
     public void T_SEE_8g_TheSameWordsAreNotToldTwice()
     {

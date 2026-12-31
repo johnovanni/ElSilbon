@@ -8,7 +8,6 @@ namespace ElSilbon.Core;
 /// <param name="turn">Which way round he goes: 1 as the clock does, -1 the other way.</param>
 internal sealed class Darting(Vec2 start, Vec2 end, int turn, bool isThere) : SilbonState
 {
-    private const double RunsOffAtMost = 8;
     private double _held;
     private double? _runsOff;
 
@@ -22,10 +21,14 @@ internal sealed class Darting(Vec2 start, Vec2 end, int turn, bool isThere) : Si
         GameBalance b = him.Balance;
         if (_runsOff is { } since)
         {
-            him.Go(senses.Player, -b.DartSpeed, dt);
+            // Out of sight he is as fast as when he flees, and goes as far as he was before.
+            him.Go(senses.Player, -(him.DistanceTo(senses) > senses.ViewDistance ? b.FleeSpeed : b.DartSpeed), dt);
             _runsOff = since + dt;
-            // Where he won't hunt at once.
-            return him.DistanceTo(senses) > him.HuntDistance(senses) + 10 || since > RunsOffAtMost ? new Stalking() : this;
+            if (him.DistanceTo(senses) < b.MoveHimOnlyBeyond && since < b.DartRunsOffAtMost)
+                return this;
+            // A river may have kept him near.
+            him.NoHuntFor(b.DartNoHunt);
+            return new Stalking();
         }
 
         if (IsCrossing)
@@ -41,7 +44,7 @@ internal sealed class Darting(Vec2 start, Vec2 end, int turn, bool isThere) : Si
             // Only if it can be seen. Juan may have turned away, or hidden, or gone on too far.
             double distance = start.DistanceTo(senses.Player), off = Math.Abs(Vec2.WrapAngle(senses.Player.HeadingTo(start) - senses.PlayerHeading));
             IsCrossing = !senses.Hidden && off < b.GlimpseBeside + 0.15 && distance >= b.DartNearest - 10 && distance <= senses.ViewDistance * (b.GlimpseWithin + 0.05);
-            return IsCrossing ? this : new Stalking();
+            return IsCrossing ? this : RunOff();
         }
 
         Vec2 juan = senses.Player;
@@ -61,6 +64,13 @@ internal sealed class Darting(Vec2 start, Vec2 end, int turn, bool isThere) : Si
 
         // The river or a village is in his way.
         _held = him.Speed < b.FleeSpeed * 0.3 ? _held + dt : 0;
-        return _held > 0.4 ? new Stalking() : this;
+        return _held > 0.4 ? RunOff() : this;
+    }
+
+    /// <summary>Nothing comes of it. He is near now, but only for the sake of being seen, so he goes away again.</summary>
+    private Darting RunOff()
+    {
+        _runsOff = 0;
+        return this;
     }
 }

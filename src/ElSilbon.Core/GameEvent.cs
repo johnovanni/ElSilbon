@@ -297,6 +297,9 @@ public sealed record Refused(string Why) : GameEvent
 /// <summary>Something worth knowing.</summary>
 public sealed record Told(string What) : GameEvent
 {
+    /// <summary>He is in danger, and must know it at once.</summary>
+    public bool Matters { get; init; }
+
     public override string? Caption => What;
 }
 

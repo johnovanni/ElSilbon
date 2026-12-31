@@ -88,6 +88,9 @@ public sealed record NightSave
     /// <summary>The finds that Juan took while he was too drunk to know what they were, by their numbers.</summary>
     public IReadOnlyList<int> InDoubt { get; init; } = [];
 
+    /// <summary>Those of them that he has already brought to a village.</summary>
+    public IReadOnlyList<int> InDoubtButSafe { get; init; } = [];
+
     /// <summary>The bluish light has been explained.</summary>
     public bool KnowsTheLight { get; init; }
     public required IReadOnlyList<DogSave> Dogs { get; init; }

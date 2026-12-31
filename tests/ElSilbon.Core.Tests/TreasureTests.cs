@@ -202,6 +202,69 @@ public class TreasureTests
         Assert.Equal((1000, 0), (events.OfType<NightSaved>().Last().Save.Kept, events.OfType<NightSaved>().Last().Save.InDoubt.Count));
     }
 
+    /// <summary>What he had with him when he came to a village is as safe as if he had known it, and what he found after that isn't.</summary>
+    [Fact]
+    public void T_TRE_5c_SafeSinceTheVillage()
+    {
+        Game game = New(drunk: 90);
+        Take(game, First(game, t => t.Kind == TreasureKind.Jar));
+        Put(game, game.World.Places[1].Position + new Vec2(3, 3));
+        // Through the village without stopping, and saved there.
+        NightSave save = game.TakeEvents().OfType<NightSaved>().Last().Save;
+        foreach (Game later in new[] { game, Game.Load(save) })
+        {
+            if (later.Village is not null)
+            {
+                VillageTests.NoCup(later);
+                Assert.Single(later.InDoubt);
+                continue;
+            }
+
+            Put(later, later.World.Stretches[1].Main.PointAt(150));
+            SoberUp(later);
+            Assert.Equal((0, 0, 1000), (later.Thinks, later.Score.Carried, later.Score.Kept));
+        }
+
+        Assert.Equal(save.InDoubt, save.InDoubtButSafe);
+
+        // Back to the first village with it: it isn't safe there, and neither is a sober man's.
+        game = New(drunk: 70);
+        Take(game, First(game, t => t.Kind == TreasureKind.Jar));
+        Put(game, game.World.Places[0].Position + new Vec2(3, 3));
+        game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+        VillageTests.NoCup(game);
+        game.Village!.Choose(VillageChoice.Eat);
+        Assert.Equal((0, 1000, 0), (game.Thinks, game.Score.Carried, game.Score.Kept));
+    }
+
+    [Fact]
+    public void T_TRE_5d_EatingBeforeTheCup()
+    {
+        Game game = New(drunk: 60);
+        Take(game, First(game, t => t.Kind == TreasureKind.Jar));
+        Put(game, game.World.Places[1].Position + new Vec2(3, 3));
+        game.Advance(Game.StepSeconds, new PlayerInput(0, 0, 0, false, PlayerActions.Use));
+        Assert.True(game.Village!.IsCupOffered);
+        string words = game.Village.AnswerCup(CupAnswer.EatFirst).Words;
+        Assert.Contains("YOU EAT FIRST", words);
+        Assert.Contains("THE GOLD COINS ARE REAL", words);
+    }
+
+    /// <summary>Dawn comes while he eats, and the last page still tells it.</summary>
+    [Fact]
+    public void T_TRE_6c_DawnAtTheTable()
+    {
+        Game game = New(drunk: 90);
+        Take(game, First(game, t => t.IsFalse));
+        Put(game, game.World.Places[1].Position + new Vec2(3, 3));
+        NightSave save = game.TakeEvents().OfType<NightSaved>().Last().Save;
+        game = Game.Load(save with { Minutes = B.NightMinutes - 1 });
+        VillageTests.NoCup(game);
+        game.Village!.Choose(VillageChoice.Eat);
+        Assert.Equal(GameStatus.Dawn, game.Status);
+        Assert.Contains("GOLD", game.LastTruth);
+    }
+
     [Fact]
     public void T_TRE_6_Saved()
     {

@@ -10,6 +10,9 @@ public sealed record EncounterScene(
     /// <summary>How drunk Juan is, from 0 to 1.</summary>
     public double Drunk { get; init; }
 
+    /// <summary>How fast Juan goes on, on foot or on an animal.</summary>
+    public double Pace { get; init; }
+
     /// <summary>The road or trail the player is on, or nearest to, within this stretch.</summary>
     public (RoadPath Way, bool IsMain, double Along) PlayerWay()
     {

@@ -103,7 +103,7 @@ public class SavingTests
     [Fact]
     public void T_SAV_1c_NewMemoryIsSavedToo()
     {
-        var known = new Dictionary<Type, int> { [typeof(Game)] = 76, [typeof(DogPack)] = 14, [typeof(Dog)] = 19, [typeof(Silbon)] = 19, [typeof(Player)] = 11, [typeof(Belongings)] = 7, [typeof(ScoreKeeper)] = 11, [typeof(Tricks)] = 8, [typeof(VillagePast)] = 5, [typeof(AnimalChorus)] = 6, [typeof(Glimpses)] = 6 };
+        var known = new Dictionary<Type, int> { [typeof(Game)] = 77, [typeof(DogPack)] = 14, [typeof(Dog)] = 19, [typeof(Silbon)] = 19, [typeof(Player)] = 11, [typeof(Belongings)] = 7, [typeof(ScoreKeeper)] = 11, [typeof(Tricks)] = 8, [typeof(VillagePast)] = 5, [typeof(AnimalChorus)] = 6, [typeof(Glimpses)] = 6 };
         string[] changed = [.. known.Select(k => (k.Key.Name, Count: k.Value, Now: k.Key.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Length))
             .Where(k => k.Now != k.Count).Select(k => $"{k.Name} remembers {k.Now} things, not {k.Count}")];
         Assert.True(changed.Length == 0, $"Value: {string.Join("; ", changed)}. Does the new one belong into NightSave? Then change this number.");

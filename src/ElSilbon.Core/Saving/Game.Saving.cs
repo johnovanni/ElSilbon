@@ -42,7 +42,7 @@ public sealed partial class Game
             Pasts = _pasts.ToDictionary(p => p.Key, p => p.Value.Save()), EncountersMet = [.. _encountersMet.Order()], TrailsStarted = [.. _trailsStarted.Order()], WasRescued = _wasRescued, GlimpsesSeen = [.. Glimpses.Seen],
             Played = _played, SinceRain = _sinceRain, Route = [.. _route],
             FindsTaken = [.. Enumerable.Range(0, Finds.Count).Where(i => Finds[i].IsTaken)],
-            InDoubt = [.. Enumerable.Range(0, Finds.Count).Where(i => _inDoubt.Contains(Finds[i]))], KnowsTheLight = _knowsTheLight,
+            InDoubt = [.. Enumerable.Range(0, Finds.Count).Where(i => _inDoubt.Contains(Finds[i]))], InDoubtButSafe = [.. Enumerable.Range(0, Finds.Count).Where(i => _safeInDoubt.Contains(Finds[i]))], KnowsTheLight = _knowsTheLight,
             Dogs = [.. Dogs.All.Select(d => d.Save())], Friends = [.. Dogs.Friends.Select(f => Dogs.All.TakeWhile(d => d != f).Count())],
             Mounts = Rides.Save(), Riding = Rides.Riding,
             VersesLeft = _verses.ContestLeft, DeclinesLeft = _verses.DeclinesLeft, AnimalsWait = _animals.Wait, Luck = [.. Lucks.Select(l => l.State)],
@@ -78,6 +78,7 @@ public sealed partial class Game
         foreach (int i in save.FindsTaken)
             Finds[i].IsTaken = true;
         _inDoubt.AddRange(save.InDoubt.Select(i => Finds[i]).Where(f => f.Treasure is not null));
+        _safeInDoubt.UnionWith(save.InDoubtButSafe.Select(i => Finds[i]));
         _knowsTheLight = save.KnowsTheLight;
         Dogs.Restore(save);
         Rides.Restore(save);

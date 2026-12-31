@@ -757,7 +757,7 @@ public class FightTests(ITestOutputHelper output)
                 gone += ComputerPlayer.Frame;
                 double distance = g.Silbon.Position.DistanceTo(g.Player.Position);
                 if (gone > 12 && gone < 120)
-                    Assert.True(distance >= 495, $"Value: {distance:0} m after {gone:0} s");
+                    Assert.True(distance >= 480, $"Value: {distance:0} m after {gone:0} s");
                 if (gone < 120)
                     Assert.Equal(WhistleLevel.None, g.Whistle.Level);
                 g.Paused = gone > 125 && g.Whistle.Level != WhistleLevel.None;

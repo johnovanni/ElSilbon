@@ -266,7 +266,8 @@ public class DogTests
             bool bitten = false;
             new Fighter(1, true, i).Play(game, g =>
             {
-                if (g.Fight is not null || !g.Dogs.Friends.Any(d => d.IsBiting))
+                // At the door the screen says what helps there (T-HOM-9).
+                if (g.Fight is not null || g.HomeCount is not null || !g.Dogs.Friends.Any(d => d.IsBiting))
                     return;
                 bitten = true;
                 Assert.StartsWith("A DOG HOLDS HIM", g.Caption.Main.Replace("THE DOGS HOLD HIM", "A DOG HOLDS HIM"));

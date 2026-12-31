@@ -1,7 +1,7 @@
 namespace ElSilbon.Core;
 
-/// <summary>A reply says why a key did nothing, and is only of use at once.</summary>
-public enum MessageWeight { News, Reply, Matters }
+/// <summary>A reply says why a key did nothing, and a blow what it did to him. Both are only of use at once, and only the last one.</summary>
+public enum MessageWeight { News, Reply, Blow, Matters }
 
 /// <summary>
 /// The one line where messages are read, one at a time (ES-027). Each stays until it can have been read. What matters goes first, and what it interrupts comes back.
@@ -31,8 +31,8 @@ public sealed class MessageLine
         }
 
         // Of the replies only the last is of any use.
-        _waiting.RemoveAll(m => m.Words == words || (weight == MessageWeight.Reply && m.Weight == MessageWeight.Reply));
-        if (weight == MessageWeight.Reply && _now?.Weight == MessageWeight.Reply)
+        _waiting.RemoveAll(m => m.Words == words || (IsForNow(weight) && m.Weight == weight));
+        if (IsForNow(weight) && _now?.Weight == weight)
             _now = null;
         _waiting.Add(new Message(words, weight) { Seconds = Math.Max(seconds, TimeToRead(words)) });
         Choose();
@@ -44,9 +44,11 @@ public sealed class MessageLine
             _now.Shown += dt;
         foreach (Message message in _waiting)
             message.Waited += dt;
-        _waiting.RemoveAll(m => m.Weight != MessageWeight.Matters && m.Waited > (m.Weight == MessageWeight.Reply ? m.Seconds : NewsWaits));
+        _waiting.RemoveAll(m => m.Weight != MessageWeight.Matters && m.Waited > (IsForNow(m.Weight) ? m.Seconds : NewsWaits));
         Choose();
     }
+
+    private static bool IsForNow(MessageWeight weight) => weight is MessageWeight.Reply or MessageWeight.Blow;
 
     private void Choose()
     {
@@ -58,7 +60,7 @@ public sealed class MessageLine
         if (_now is { IsRead: false } && _now.Weight >= next.Weight)
             return;
         _waiting.Remove(next);
-        if (_now is { IsRead: false, Weight: not MessageWeight.Reply })
+        if (_now is { IsRead: false } && !IsForNow(_now.Weight))
             _waiting.Insert(0, _now);
         (_now, next.Waited) = (next, 0);
     }

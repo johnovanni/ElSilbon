@@ -4,6 +4,7 @@ namespace ElSilbon.Core;
 public sealed partial class Game
 {
     private readonly List<Find> _inDoubt = [];
+    private readonly HashSet<Find> _safeInDoubt = [];
     private bool _knowsTheLight;
 
     /// <summary>What he found with his head full of drink. Nobody knows yet what it is.</summary>
@@ -37,7 +38,7 @@ public sealed partial class Game
         if (Toad is { } toad)
             Toad = toad.Since + dt >= Balance.ToadSeconds ? null : (toad.Place + (toad.Place - Player.Position).Normalized() * (1.1 * dt), toad.Since + dt);
         if (_inDoubt.Count > 0 && !Drink.IsClumsy && Fight is null)
-            _events.Add(new Told($"YOUR HEAD IS CLEAR. {TellTruth(false)}"));
+            _events.Add(new Told($"YOUR HEAD IS CLEAR. {TellTruth()}"));
         // Looking now and then is enough.
         if (_knowsTheLight || _played % 0.25 >= StepSeconds || Fight is not null || _encounter is not null)
             return;
@@ -48,21 +49,21 @@ public sealed partial class Game
     }
 
     /// <summary>What is real becomes points, and what isn't becomes what it always was.</summary>
-    /// <param name="isSafe">He is in a village, and has nothing left to lose on the way.</param>
-    private string TellTruth(bool isSafe)
+    private string TellTruth()
     {
         string truth = string.Join(" ", _inDoubt.OrderBy(f => f.Treasure!.IsFalse).Select(f => f.Treasure!.Truth).Distinct());
-        foreach (Treasure treasure in _inDoubt.Select(f => f.Treasure!))
+        foreach (Find find in _inDoubt)
         {
-            if (isSafe)
-                Score.KeepNow(treasure.Worth);
+            if (_safeInDoubt.Contains(find))
+                Score.KeepNow(find.Treasure!.Worth);
             else
-                Score.Carry(treasure.Worth);
+                Score.Carry(find.Treasure!.Worth);
         }
 
-        if (!isSafe && _inDoubt.Any(f => f.Treasure!.Kind == TreasureKind.Toad))
+        if (Village is null && _inDoubt.Any(f => f.Treasure!.Kind == TreasureKind.Toad))
             Toad = (Player.Position + Vec2.FromHeading(Player.Heading + 0.25) * 3, 0);
         _inDoubt.Clear();
+        _safeInDoubt.Clear();
         return truth;
     }
 
@@ -73,8 +74,11 @@ public sealed partial class Game
         if (_inDoubt.Count == 0)
             return "";
         string says = _inDoubt.Any(f => f.Treasure!.IsFalse) ? "\"ESO NO VALE NADA, COMPADRE.\" (That is worth nothing, friend.)" : "\"ESO SÍ VALE, COMPADRE.\" (That is worth something, friend.)";
-        return $"{says} {TellTruth(true)}";
+        return $"{says} {TellTruth()}";
     }
+
+    /// <summary>The night ended before anybody could read it in the village.</summary>
+    internal void TellAtTheEnd(string truth) => LastTruth = truth;
 
     internal void Say(string words) => _events.Add(new Told(words));
 
@@ -82,6 +86,6 @@ public sealed partial class Game
     private void SettleTreasures()
     {
         if (_inDoubt.Count > 0)
-            LastTruth = TellTruth(false);
+            LastTruth = TellTruth();
     }
 }

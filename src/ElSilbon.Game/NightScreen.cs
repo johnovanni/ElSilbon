@@ -182,7 +182,7 @@ public partial class NightScreen(Core.Game game) : Node
                 (_struckWith, _sinceStruck) = (blow.Kind, 0);
                 // At the door his courage and what to do now are on the screen already.
                 if (Game.HomeCount is null)
-                    _hud.Tell(e.Caption!, 4, MessageWeight.Matters);
+                    _hud.Tell(e.Caption!, 4, MessageWeight.Blow);
             }
             else if (e is Refused)
                 _hud.Tell(e.Caption!, 2.5, MessageWeight.Reply);
@@ -192,7 +192,7 @@ public partial class NightScreen(Core.Game game) : Node
                 _hud.Tell(e.Caption!, 7, MessageWeight.Matters);
             else if (e is VillageReached or EdgeReached or Told or DogDid or DogsChanged or DogsGrowl or DrivenAway or RideDid or DogWhimpers or MusiciansSay)
                 _hud.Tell(e.Caption!, e is DogsChanged { News: DogNews.Tired, CanRest: true } ? 9 : HudView.NoticeSeconds,
-                    e is DrivenAway or VillageReached { Kept: > 0 } ? MessageWeight.Matters : MessageWeight.News);
+                    e is DrivenAway or VillageReached { Kept: > 0 } or Told { Matters: true } ? MessageWeight.Matters : MessageWeight.News);
             else if (e is Lightning bolt)
                 (_lightning, _sinceLightning) = (bolt, 0);
             else if (e is Thunder)

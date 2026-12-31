@@ -211,6 +211,20 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | Pass |
 | T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; walk the same stretch of a night with every sound on and with all off; show three long messages, an animal and the whistle together in the largest words | Each does what it says; the screen tells the same with and without sound; nothing is covered | Pass |
 | T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | Pass (pictures) |
+| T-SEE-8a to g | SEE-8 | Auto | Tell many messages of every weight, close together, over a pause and with the same words | One at a time, each long enough to read; what matters at once and never dropped | Pass |
+| T-SEE-9b | SEE-5, ENC-10 | Auto | Follow the light of each bolt | It rises once and only falls after that | Pass |
+| T-ENC-10f | ENC-10 | Auto | Look at the bolts of many storms | Most stand where Juan looks, each with a shape of its own | Pass |
+| T-HOM-11 | HOM-9 | Engine, auto | Measure all boxes at the door; read its words | Few boxes, one message, the middle free; the words say what helps there | Pass |
+| T-ENC-16 | ENC-16 | Auto | Walk many nights and save them | Two or three glimpses; he crosses the road 75 to 105 m ahead; a saved night doesn't repeat them | Pass |
+| T-ENC-17 | ENC-17 | Auto | Follow every shadow and the whistle | It slips by and is gone; the whistle comes from him, never from it | Pass |
+| T-TRE-1 | TRE-1, TRE-3 | Auto | Make 60 maps | One real and one false by each way (at least 95 in 100 places), at their distances, with no plant, water or dog on them; the numbers of the other finds stay | Pass |
+| T-TRE-2 | TRE-2 | Auto | Find each kind sober and walk into the next village | 1,000, 300, 250 or 200 points carried, then safe | Pass |
+| T-TRE-3 | TRE-3, TRE-4 | Auto | Stand on a false light sober, then drunk | Nothing there; then a jar of gold in the same words as a real one, and no points | Pass |
+| T-TRE-4 | TRE-5 | Auto | Sober up with each kind | Real: its points. False: what it is, and nothing; the toad hops off and is gone | Pass |
+| T-TRE-5 | TRE-5 | Auto | Pay in a village with it, or leave | The people tell him, in Spanish and English; the real is safe at once | Pass |
+| T-TRE-6 | TRE-5, TRE-6 | Auto | Save and load; let dawn come | The same is in doubt; the end tells what it was | Pass |
+| T-TRE-7 | TRE-7 | Auto | Walk near two lights | It is told at the first only | Pass |
+| T-TRE-8 | TRE-1, TRE-3, TRE-4, TRE-5 | Engine | Draw the treasures sober and drunk, the panel, the toad and the last page | What should be there is drawn, and nothing else | Pass |
 | T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | Pass |
 
 ## Stage 5: extras
@@ -350,12 +364,21 @@ Every requirement has at least one test.
 | ENC-7 | 4b | T-ENC-13, T-SEE-11 |
 | ENC-8 | 4a | T-ENC-10, T-ENC-10b, T-ENC-10c, T-ENC-10d, T-ENC-10e, T-SEE-8 |
 | ENC-9 | 4a | T-CAN-1, T-CAN-2, T-CAN-3, T-SEE-8, T-CAN-4 |
-| ENC-10 | 4b | T-ENC-13, T-SEE-9, T-SEE-11 |
+| ENC-10 | 4b | T-ENC-13, T-SEE-9, T-SEE-11, T-SEE-9b, T-ENC-10f |
 | ENC-11 | 4a | T-ENC-11 |
 | ENC-12 | 2 | T-ENC-3 |
 | ENC-13 | 3 | T-ENC-9 |
 | ENC-14 | 2 | T-ENC-8 |
 | ENC-15 | 4b | T-FND-1, T-FND-2 |
+| ENC-16 | 4b | T-ENC-16 |
+| ENC-17 | 4b | T-ENC-17 |
+| TRE-1 | 4b | T-TRE-1, T-TRE-8 |
+| TRE-2 | 4b | T-TRE-2 |
+| TRE-3 | 4b | T-TRE-1, T-TRE-3, T-TRE-8 |
+| TRE-4 | 4b | T-TRE-3, T-TRE-8 |
+| TRE-5 | 4b | T-TRE-4, T-TRE-5, T-TRE-6, T-TRE-8 |
+| TRE-6 | 4b | T-TRE-6 |
+| TRE-7 | 4b | T-TRE-7 |
 | HOM-1 | 4a | T-HOM-1, T-HOM-2, T-HOM-6, T-SEE-8, T-OWN-6, T-HOM-8 |
 | HOM-2 | 4a | T-HOM-3, T-HOM-7 |
 | HOM-3 | 4a | T-HOM-5, T-HOM-6 |
@@ -364,6 +387,7 @@ Every requirement has at least one test.
 | HOM-6 | 4a | T-HOM-10 |
 | HOM-7 | 1 | T-HOM-1 |
 | HOM-8 | 4a | T-SEE-8 |
+| HOM-9 | 4b | T-HOM-11 |
 | PTS-1 | 3 | T-PTS-1 |
 | PTS-2 | 3 | T-PTS-1 |
 | PTS-3 | 4 | T-PTS-2, T-SAV-4 |
@@ -380,10 +404,10 @@ Every requirement has at least one test.
 | SEE-2 | 1 | T-SEE-1, T-OWN-2 |
 | SEE-3 | 1 | T-SEE-2, T-OWN-2 |
 | SEE-4 | 1 | T-SEE-3, T-FIG-9 |
-| SEE-5 | 1 | T-SEE-4, T-SEE-9 |
+| SEE-5 | 1 | T-SEE-4, T-SEE-9, T-SEE-9b |
 | SEE-6 | 1 | T-SEE-5 |
 | SEE-7 | 4 | T-SEE-6, T-WHI-7b |
-| SEE-8 | 2 | T-SEE-8 |
+| SEE-8 | 2 | T-SEE-8, T-SEE-8a to g |
 | SEE-9 | 4b | T-SEE-10 |
 | SEE-10 | 4b | T-SEE-11 |
 | CTL-1 | 1 | T-SEE-3, T-CTL-1, T-OWN-3 |

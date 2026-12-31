@@ -74,6 +74,23 @@ Both witnesses were guests at dances and liked what they saw.
 - El Silbón himself was first printed, as far as we found, in 1948 and 1950. Sources that date him to the 1800s don't say how they know.
 - In most versions he goes after drunkards and womanizers. The story warns; it doesn't celebrate drinking.
 
+## Buried gold and its light (added 2026-12-30)
+
+The owner wished for treasures. These are the pages we read. **None of them speaks of the plains, so that it is told there is a guess.**
+
+- [Monedas de Venezuela](https://www.monedasdevenezuela.com/monedas/la-morocota-venezolana/): the *morocota* was the gold 20-dollar coin of the United States (1849 to 1933), used in Venezuela from the middle of the 1800s. People buried money in a *tinaja*, *pimpina* or *botija*, and a soul shows a light there by night. It names no color.
+- [A blog from Carache, Trujillo](http://elsalvajedecarache.blogspot.com/2010/12/el-salvaje.html): the soul appears like a huge firefly with a bluish light that moves toward the jar.
+- [Prodavinci, about Vigirima, Carabobo](https://prodavinci.com/historias-de-vigirima-y-de-unas-morocotas-perdidas/): jars of *morocotas* and ghosts who guard them.
+
+| In the game | What it is |
+|---|---|
+| A bluish light over a buried jar of gold coins | **Told elsewhere**: in Trujillo and Carabobo. That it stands still over the jar, and shines over lost spurs and purses too, is ours |
+| The jar: round, of red clay, lying half in the earth | **Guess**: no page says how one looked |
+| A silver spur, a saint's medal, a lost purse | **Guess**, as things that a rider might lose |
+| Lights and gold that only a drunk man sees; stones, a stirrup, corn husks and a toad | **Invented** by the owner and Claude |
+| "ESO NO VALE NADA, COMPADRE" and "ESO SÍ VALE, COMPADRE" | **Guess**: plain Spanish by Claude, read by no Venezuelan yet |
+| A shadow with his shape that isn't he | **Invented** for the game |
+
 ## What in the game is ours, and not a source's
 
 | In the game | What it is |

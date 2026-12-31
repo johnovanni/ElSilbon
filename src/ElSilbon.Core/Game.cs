@@ -434,7 +434,7 @@ public sealed partial class Game
             return;
         Player.GiveAway();
         _events.Add(new HiddenChanged(false));
-        _events.Add(new Told($"HE HAS SEEN YOUR {(seen.Kind == DefenseKind.Whip ? "WHIP" : "POLE")}. HE KNOWS WHERE YOU ARE!"));
+        _events.Add(new Told($"HE HAS SEEN YOUR {(seen.Kind == DefenseKind.Whip ? "WHIP" : "POLE")}. HE KNOWS WHERE YOU ARE!") { Matters = true });
     }
 
     /// <summary>Tired dogs are named all together, and not in the middle of a fight, where nobody has time to read.</summary>
@@ -497,6 +497,8 @@ public sealed partial class Game
             int kept = Score.ReachVillage();
             _events.Add(new VillageReached(village, Balance.VillagePoints, kept));
             _isSaveDue = true;
+            // What he has with him is safe from now on, even if he doesn't know what it is.
+            _safeInDoubt.UnionWith(_inDoubt);
         }
 
         if (_wasInVillage)
@@ -847,7 +849,10 @@ public sealed partial class Game
             && Silbon.State is SilbonStateKind.Stalking or SilbonStateKind.Wandering;
         if (!Glimpses.Pass(mayBegin, dt))
             return;
-        var scene = new EncounterScene(World, World.NearestWay(Player.Position).Stretch, Player, Silbon, Balance, _random, _sinceVillage) { Drunk = Drink.Share };
+        var scene = new EncounterScene(World, World.NearestWay(Player.Position).Stretch, Player, Silbon, Balance, _random, _sinceVillage)
+        {
+            Drunk = Drink.Share, Pace = Rides.Current is Mount mount ? mount.Speed : Player.IsMoving ? Balance.UsualPace : 0,
+        };
         if (Glimpses.Look(scene, ViewDistance) is { } seen)
             _events.Add(seen);
     }
@@ -898,7 +903,8 @@ public sealed partial class Game
     private void Sing(double dt)
     {
         _sinceTune += dt;
-        if (Whistle.Loudness <= 0)
+        // While he counts at the door he has no mouth to whistle with.
+        if (Whistle.Loudness <= 0 || HomeCount is { IsCounting: true })
         {
             // The next time he can be heard, the tune starts from its first note.
             _note = NotesInTune;

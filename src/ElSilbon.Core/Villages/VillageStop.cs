@@ -87,20 +87,27 @@ public sealed class VillageStop
             return new VillageAnswer(true, "");
         }
 
-        string ate = answer == CupAnswer.EatFirst ? Choose(VillageChoice.Eat).Words : "";
+        (string ate, string seen) = answer == CupAnswer.EatFirst && Do(VillageChoice.Eat) is var meal ? (meal.Answer.Words, meal.Seen) : ("", "");
         if (Game.Village != this)
             return new VillageAnswer(true, "");
         VillageAnswer drank = Choose(VillageChoice.Cup);
-        return drank with { IsDone = true, Words = ate == "" ? drank.Words : $"YOU EAT FIRST. {drank.Words}" };
+        return drank with { IsDone = true, Words = ate == "" ? drank.Words : $"YOU EAT FIRST. {drank.Words}{(seen == "" ? "" : $"\n{seen}")}" };
     }
 
     public VillageAnswer Choose(VillageChoice choice)
     {
+        (VillageAnswer answer, string seen) = Do(choice);
+        return seen == "" ? answer : answer with { Words = answer.Words == "" ? seen : $"{answer.Words}\n{seen}" };
+    }
+
+    /// <returns>What comes of it, and what somebody has said about the treasure in Juan's bag.</returns>
+    private (VillageAnswer Answer, string Seen) Do(VillageChoice choice)
+    {
         if (IsBusy)
-            return new VillageAnswer(false, "");
+            return (new VillageAnswer(false, ""), "");
         VillageActivity activity = _choices[choice];
         if (activity.WhyNot is { } why)
-            return new VillageAnswer(false, why);
+            return (new VillageAnswer(false, why), "");
         // Whoever is paid, or says goodbye, sees what Juan has in his bag.
         string seen = activity.Price > 0 || activity.IsLeaving ? Game.ShowTreasures() : "";
         if (activity.IsLeaving)
@@ -108,14 +115,17 @@ public sealed class VillageStop
         Game.Belongings.Pay(activity.Price);
         Game.PassInVillage(activity.Minutes);
         if (Game.Status != GameStatus.Playing)
-            return new VillageAnswer(true, "");
+        {
+            if (seen != "")
+                Game.TellAtTheEnd(seen);
+            return (new VillageAnswer(true, ""), "");
+        }
+
         string words = activity.Do();
-        if (seen == "")
-            return new VillageAnswer(true, words);
         // On the road again, the night's own message line tells it.
-        if (activity.IsLeaving)
+        if (activity.IsLeaving && seen != "")
             Game.Say(seen);
-        return new VillageAnswer(true, words == "" ? seen : $"{words}\n{seen}");
+        return (new VillageAnswer(true, words), seen);
     }
 
     public Outlook After(VillageChoice choice)

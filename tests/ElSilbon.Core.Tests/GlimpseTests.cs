@@ -78,6 +78,47 @@ public class GlimpseTests
         }
     }
 
+    /// <summary>Whatever becomes of it, a glimpse is no way for him to come near: he runs off out of sight and hunts nobody for a while. Then the stretch's encounter can still begin.</summary>
+    [Fact]
+    public void T_ENC_16d_HeRunsOffAfterwards()
+    {
+        var seen = new System.Collections.Concurrent.ConcurrentBag<(string What, bool Crossed)>();
+        Parallel.For(0, 60, i =>
+        {
+            // A third of them look away as soon as he starts.
+            var game = new Game(new GameOptions($"glimpse {i}", Difficulty.Normal));
+            (int kind, double since, bool crossed, bool ended, double farthest) = (i % 3, 0, false, false, 0);
+            new Traveler(new Habits(), new Person(0.8, 0.02, new SeededRandom((ulong)i))).Play(game, g =>
+            {
+                if (ended)
+                    return;
+                if (g.Silbon.State == SilbonStateKind.Darting)
+                {
+                    since = 0;
+                    crossed |= g.Silbon.IsCrossing;
+                    if (kind == 1 && !crossed)
+                        Turn(g, Math.PI);
+                    farthest = Math.Max(farthest, 1);
+                    return;
+                }
+
+                if (farthest == 0)
+                    return;
+                // It is over.
+                (ended, double away) = (true, g.Silbon.Position.DistanceTo(g.Player.Position));
+                g.Paused = true;
+                seen.Add(($"{(away >= 245 ? "far" : $"near {away:0}")} {(g.IsHunted ? "HUNTS" : "")}", crossed));
+            }, untilPaused: true);
+        });
+        Assert.True(seen.Count >= 15 && seen.Any(s => !s.Crossed) && seen.Any(s => s.Crossed), $"Value: {seen.Count} darts, {seen.Count(s => s.Crossed)} crossed");
+        Assert.DoesNotContain(seen, s => s.What.Contains("HUNTS"));
+        int far = seen.Count(s => s.What.StartsWith("far", StringComparison.Ordinal));
+        Assert.True(far >= seen.Count * 0.8, $"Value: {far} of {seen.Count} far: {string.Join(", ", seen)}");
+
+        static void Turn(Game g, double by) =>
+            typeof(Player).GetMethod("StepTo", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(g.Player, [g.Player.Position, g.Player.Heading + by]);
+    }
+
     [Fact]
     public void T_ENC_17a_AShadowSlipsByAndIsGone()
     {

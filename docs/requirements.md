@@ -185,12 +185,26 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-7 | The wrong whistle: while he comes from one side, a pauraque whistles on the other, every 8 seconds for 50 seconds. The screen names the bird and its side. It never whistles into his own tune, and falls silent once he is within 150 m. | 4b |
 | ENC-8 | The musicians, with harp, cuatro, maracas and a lantern on a pole, greet the player in Spanish with English beside it and walk with them 200 m at 1.4 m/s. He stays 40 m from their light, and can't take hold within 15 m of them. Walking or riding with them, the player keeps their pace. With Shift the player goes on ahead, and the screen says so; 40 m away, their walk together is over. They also part where the way ends, and on the bank when the player takes a boat. Nobody says goodbye from afar. | 4a |
 | ENC-9 | The caño: a creek across the way, too deep to wade. On the trail it is crossed by a log, on the road by stepping stones. He waits 12 m beyond the crossing and hunts once the player is on his side. Horses and mules ford the stones but won't walk the log. | 4a |
-| ENC-10 | The rainstorm: 90 seconds in which the view shrinks to 130 m on the road and 85 m on the trail, with soft lightning every 9 to 18 seconds seen but not told in words, and thunder 2 to 4 seconds later, told on screen. The animals are quiet, and he comes nearer faster. Afterwards the toads call about twice as often for 5 minutes of play. | 4b |
+| ENC-10 | The rainstorm: 90 seconds in which the view shrinks to 130 m on the road and 85 m on the trail, with lightning every 9 to 18 seconds: a real bolt, most often where the player looks, that lights the sky once and fades; seen but not told in words, and thunder 2 to 4 seconds later, told on screen. The animals are quiet, and he comes nearer faster. Afterwards the toads call about twice as often for 5 minutes of play. | 4b |
 | ENC-11 | The first encounter is a gentle one (the lost dog or the musicians) and the last a hard one (the long straight, the caño or the rainstorm). | 4a, 4b |
 | ENC-12 | Chili bushes, lost dogs and the garrocha can be found on the way. **[Owner: defenses found]** | 2 |
 | ENC-15 | What can be done comes before what can't. With a full bag, a chili bush never stands before the mule, the horse, the dog or the hut; the screen says once why nothing more fits. **[Owner, 2026-12-28]** | 4b |
 | ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 reales. | 3 |
 | ENC-14 | *(Ended with stage 3.)* Until there were shops, Juan started with a whip and 3 arepas from a friend. A short night for the tests still begins so. | 2 |
+| ENC-16 | **[Owner, 2026-12-30]** Two or three times a night something moves fast far ahead. Sometimes it is he: he races round the player, out of sight, and darts across the road 75 to 105 m ahead. | 4b |
+| ENC-17 | The other times it is only a shadow with his shape, 42 to 72 m ahead, that slips between the plants. It changes nothing, and his whistle always comes from where he really is. | 4b |
+
+## TRE: treasures
+
+| No. | Requirement | Stage |
+|---|---|---|
+| TRE-1 | **[Owner, 2026-12-30]** Off each way of each stretch lies one treasure, under a bluish light: a jar of gold coins 25 to 60 m among the trees (1,000 points), or nearer, 9 to 18 m, a silver spur (300), a saint's medal (250) or a lost purse (200). | 4b |
+| TRE-2 | Found with a clear head, its points are carried, and safe in the next village. | 4b |
+| TRE-3 | **[Owner, 2026-12-30]** From DRUNK (50) up there are false lights as well, one by each way, each over what looks like a jar of gold. A sober player doesn't see them. | 4b |
+| TRE-4 | Drunk, Juan can't tell. Whatever he finds stands apart from the points as "JUAN THINKS: … POINTS", twice what it would be worth. | 4b |
+| TRE-5 | **[Owner, 2026-12-30]** With a clear head he sees what it is: the real becomes points, and the false is river stones, a rusty stirrup, corn husks, or a toad that hops away. In a village, whoever he pays tells him, or he learns it on leaving. The end of the night tells the rest. | 4b |
+| TRE-6 | What he found and doesn't know yet is saved with the night. | 4b |
+| TRE-7 | Once a night, near the first such light, the screen says what people say of it. | 4b |
 
 ## HOM: home
 
@@ -204,6 +218,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | HOM-6 | A chili bush, with 2, grows by the fence, beside the road 20 m from the door. | 4a |
 | HOM-7 | The results show the points, the hour and the route on the map. | 1 |
 | HOM-8 | At the end, the screen shows Juan's mother in the lit doorway, with his dogs. How she looks is a guess, said so in culture.md. | 4a |
+| HOM-9 | **[Owner, 2026-12-30]** At the door the middle of the screen is free, so that he, the house and the dogs are seen. One panel at the top holds his count and his courage; the row of keys and the help with hiding are away. | 4b |
 
 ## PTS: points
 
@@ -240,7 +255,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SEE-7 | Settings: four sound volumes, same sound in both ears, a whistle an octave lower, less sway, less blur, no lightning, and three sizes for the words about sounds. Each change is seen or heard at once. With all of them off or reduced, every warning is still on screen. | 4b |
 | SEE-9 | **[Owner, 2026-12-28]** Within 120 m of him the night darkens a little, down to 80% of its light at 40 m. Words and whistle signs stay as bright as before. | 4b |
 | SEE-10 | **[Owner, 2026-12-28]** Road signs are in Spanish only: CASA, CAMINO REAL, TROCHA OSCURA. The arrow and the screen's own words tell the rest. | 4b |
-| SEE-8 | Messages that come together stand under one another, up to three. None replaces "YOU DROVE HIM OFF!", and a pause doesn't use up their time. | 2 |
+| SEE-8 | **[Owner, 2026-12-30]** One message is on screen at a time, and it stays long enough to read. What matters comes at once, and the news after it. News that has waited 9 seconds is dropped; what matters never is. A reply to a key shows at once. | 2, 4b |
 
 ## CTL: controls and screens
 
