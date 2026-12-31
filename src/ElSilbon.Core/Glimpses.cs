@@ -115,11 +115,13 @@ public sealed class Glimpses
         // Round Juan on the side where the land is, or else on his own. If he is ahead already, he stays on his side.
         double side = Math.Abs(bearing) > Math.PI / 2 && scene.World.RiverSide != 0 ? -scene.World.RiverSide : bearing < 0 ? -1 : 1;
         double round = Math.Abs(bearing) > Math.PI / 2 && Math.Sign(bearing) != side ? Math.Tau - Math.Abs(bearing) : Math.Abs(bearing);
-        bool isUnseen = him.Position.DistanceTo(juan) >= b.MoveHimOnlyBeyond;
+        double distance = him.Position.DistanceTo(juan), near = b.HuntDistance + 15;
+        // The seconds until he is there: round in a circle, and nearer meanwhile, and the last piece straight.
+        double seconds = (Math.Max(round * (Math.Min(distance, b.MoveHimOnlyBeyond) + near) / 2, distance - near) / 1.2 + 40) / b.FleeSpeed;
         for (double away = Math.Min(b.DartFarthest, viewDistance * b.GlimpseWithin); away >= b.DartNearest; away -= 5)
         {
             // Until he is there, Juan goes on.
-            double at = along + away + (isUnseen ? 0 : pace * round * away / b.FleeSpeed);
+            double at = along + away + pace * seconds;
             Vec2 middle = way.PointAt(at);
             if (!IsSeen(scene, way, along, at, middle, b.RoadHalfWidth))
                 continue;
@@ -127,7 +129,7 @@ public sealed class Glimpses
             Vec2 start = middle + aside, end = middle - aside;
             if (Off(scene, start) > b.GlimpseBeside + 0.15 || Math.Min(start.DistanceTo(juan), end.DistanceTo(juan)) < b.DartNearest || !IsFree(scene, start) || !IsFree(scene, end))
                 continue;
-            him.Dart(start, end, -(int)side, juan);
+            him.Dart(start, end, -(int)side);
             return true;
         }
 

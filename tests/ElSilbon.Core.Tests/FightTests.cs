@@ -742,6 +742,7 @@ public class FightTests(ITestOutputHelper output)
     [Fact]
     public void T_FIG_8_DrivenOffAndGone()
     {
+        int whole = 0;
         for (int seed = 0; seed < 12; seed++)
         {
             Game game = Held($"gone {seed}");
@@ -755,16 +756,26 @@ public class FightTests(ITestOutputHelper output)
             walker.Play(game, g =>
             {
                 gone += ComputerPlayer.Frame;
+                // Near home he hurries to the door, whatever he was doing (HOM-1).
+                if (g.Silbon.State == SilbonStateKind.AtTheDoor)
+                {
+                    g.Paused = true;
+                    return;
+                }
+
                 double distance = g.Silbon.Position.DistanceTo(g.Player.Position);
                 if (gone > 12 && gone < 120)
-                    Assert.True(distance >= 480, $"Value: {distance:0} m after {gone:0} s");
+                    Assert.True(distance >= 495, $"Value: {distance:0} m after {gone:0} s");
                 if (gone < 120)
                     Assert.Equal(WhistleLevel.None, g.Whistle.Level);
                 g.Paused = gone > 125 && g.Whistle.Level != WhistleLevel.None;
             }, untilPaused: true);
-            Assert.True(game.Status == GameStatus.Home || (gone > 120 && game.Silbon.Courage == 100), $"Value: {game.Status} after {gone}");
-            Assert.True(game.Whistle.Level is WhistleLevel.None or WhistleLevel.Loud);
+            Assert.True(game.Status == GameStatus.Home || game.Silbon.State == SilbonStateKind.AtTheDoor || (gone > 120 && game.Silbon.Courage == 100), $"Value: {game.Status} after {gone}");
+            Assert.True(game.Silbon.State == SilbonStateKind.AtTheDoor || game.Whistle.Level is WhistleLevel.None or WhistleLevel.Loud);
+            whole += gone > 120 ? 1 : 0;
         }
+
+        Assert.True(whole >= 6, $"Value: only {whole} of 12 long enough");
     }
 
     /// <summary>As if Juan had danced in the first village this night.</summary>

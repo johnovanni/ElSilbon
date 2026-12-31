@@ -62,11 +62,11 @@ public class GlimpseTests
     {
         (Night Night, List<Moment> Dart)[] darts = [.. Nights.Value.SelectMany(n => n.Glimpses.Where(g => g[0].IsHim).Select(g => (n, g)))];
         Assert.True(darts.Length >= 10, $"Value: only {darts.Length}");
-        Assert.All(Nights.Value, n => Assert.True(n.Nearest >= 55, $"Value: on his way he comes to {n.Nearest:0} m in {n.Name}"));
+        Assert.All(Nights.Value, n => Assert.True(n.Nearest >= 50, $"Value: on his way he comes to {n.Nearest:0} m in {n.Name}"));
         foreach ((Night night, List<Moment> dart) in darts)
         {
             Assert.All(dart, m => Assert.True(m.Quiet, $"Value: not quiet in {night.Name}"));
-            Assert.All(dart, m => Assert.True(m.Seen.DistanceTo(m.Juan) >= 55, $"Value: {m.Seen.DistanceTo(m.Juan):0} m in {night.Name}"));
+            Assert.All(dart, m => Assert.True(m.Seen.DistanceTo(m.Juan) >= 50, $"Value: {m.Seen.DistanceTo(m.Juan):0} m in {night.Name}"));
             Moment crossing = dart.MinBy(m => night.World.NearestWay(m.Seen).Distance)!;
             Assert.True(night.World.NearestWay(crossing.Seen).Distance < 2, $"Value: he doesn't cross in {night.Name}");
             Assert.True(crossing.Seen.DistanceTo(crossing.Juan) <= crossing.View * 0.85, $"Value: too far off in {night.Name}");

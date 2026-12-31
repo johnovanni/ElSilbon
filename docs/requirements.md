@@ -191,7 +191,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | ENC-15 | What can be done comes before what can't. With a full bag, a chili bush never stands before the mule, the horse, the dog or the hut; the screen says once why nothing more fits. **[Owner, 2026-12-28]** | 4b |
 | ENC-13 | Coins can be found on the way: on each stretch one purse by the road and two by the trail, of 2 to 5 reales. | 3 |
 | ENC-14 | *(Ended with stage 3.)* Until there were shops, Juan started with a whip and 3 arepas from a friend. A short night for the tests still begins so. | 2 |
-| ENC-16 | **[Owner, 2026-12-30]** Two or three times a night something moves fast far ahead. Sometimes it is he: he races round the player, out of sight, and darts across the road 75 to 105 m ahead. | 4b |
+| ENC-16 | **[Owner, 2026-12-30]** Two or three times a night something moves fast far ahead. Sometimes it is he: he races round the player, out of sight, and darts across the road 75 to 105 m ahead. Then he runs off out of sight and hunts nobody for 20 seconds. | 4b |
 | ENC-17 | The other times it is only a shadow with his shape, 42 to 72 m ahead, that slips between the plants. It changes nothing, and his whistle always comes from where he really is. | 4b |
 
 ## TRE: treasures
@@ -199,7 +199,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | No. | Requirement | Stage |
 |---|---|---|
 | TRE-1 | **[Owner, 2026-12-30]** Off each way of each stretch lies one treasure, under a bluish light: a jar of gold coins 25 to 60 m among the trees (1,000 points), or nearer, 9 to 18 m, a silver spur (300), a saint's medal (250) or a lost purse (200). | 4b |
-| TRE-2 | Found with a clear head, its points are carried, and safe in the next village. | 4b |
+| TRE-2 | Its points are carried, and safe in the next new village, whether the player knows by then what it is or not. | 4b |
 | TRE-3 | **[Owner, 2026-12-30]** From DRUNK (50) up there are false lights as well, one by each way, each over what looks like a jar of gold. A sober player doesn't see them. | 4b |
 | TRE-4 | Drunk, Juan can't tell. Whatever he finds stands apart from the points as "JUAN THINKS: … POINTS", twice what it would be worth. | 4b |
 | TRE-5 | **[Owner, 2026-12-30]** With a clear head he sees what it is: the real becomes points, and the false is river stones, a rusty stirrup, corn husks, or a toad that hops away. In a village, whoever he pays tells him, or he learns it on leaving. The end of the night tells the rest. | 4b |

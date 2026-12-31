@@ -422,3 +422,25 @@ probably go with it.
 
 What I decided: he can't whistle and count at the same time, so he breaks off when he whistles and then counts on. His counting is as loud from far as from near, like a voice at your ear, so it says nothing about how near he is; that is still the whistle's part. At the empty hut, where the bones made no sound before, they knock now and he mutters over them,
 but only where the number is on the screen as well. The setting "His whistle and voice" turns both up or down.
+
+## After the owner played stage 4b (2026-12-30)
+
+You asked for five things: a clearer screen at your door (ES-027), lightning you can see (ES-028), fast movement far away (ES-029), his counting voice (ES-030, see D90) and treasures (ES-031).
+
+**D91. One message at a time.** What matters shows at once, news waits behind it, and news older than 9 seconds is dropped. Of his courage after a blow, only the last number is told. At your door one panel at the top holds his count and his courage, and the middle is free.
+
+**D92. Lightning.** A real bolt, for about half a second. Two of three fall where you look, or you would hardly ever see one. The light rises once and only fades after that, so it never flickers. "No lightning" in the settings takes away both.
+
+**D93. How he moves so fast.** He really races round you in a wide circle, too far off to be seen. Then he darts across the road 75 to 105 m ahead. We had said 110 to 200 m, but in the pictures nobody could have seen him there. Afterward he always runs off, goes back to where he came from, and hunts nobody for 20 seconds. So a glimpse is a fright and never a trap, and it costs the stretch no encounter: in 440 nights each kind is met as often as before.
+
+**D94. The shadow.** It is a dark blue, not black, since only he is black. Nothing on the screen says that it isn't he; the how-to-play page says that shadows can fool you and his whistle never does. It is always so: the whistle comes from where he really is.
+
+**D95. What a treasure is worth.** A jar of gold 1,000, a spur 300, a medal 250, a purse 200. Coming home is worth 3,000, so gold is worth a detour and not the whole night. About two of five are jars. Those lie 25 to 60 m among the trees, and the others 9 to 18 m.
+
+**D96. Drunk, he can't tell.** From DRUNK (50) up there is one false light by each way. Everything he finds then, real or not, stands apart as "JUAN THINKS", twice what it would be worth, because he sees double. So you can't tell from the number either. The false gold always looks like a jar.
+
+**D97. When he learns the truth.** With a clear head, when he pays for something in a village, when he leaves one, or when the night ends. What is real and has come as far as a new village is safe from then on, whether he knew what it was or not.
+
+**D98. Older saved nights still work.** The new things stand at the end of the map's list. A night saved before this simply has the treasures too.
+
+**D99. What the fresh review found.** A second reader found one serious fault and four important ones, all fixed, each with a test that failed first. When a dart came to nothing, because you looked away or hid, he stood within reach and hunted at once. A dart could also cost the stretch its encounter. "Eat first, and then drink" swallowed what the shopkeeper said about the gold. Several blows in a row queued up as old news. And a treasure you didn't know the worth of wasn't safe in a village. Two small ones are fixed as well: he no longer whistles while he counts at the door, and dawn at the table no longer hides what the gold was.

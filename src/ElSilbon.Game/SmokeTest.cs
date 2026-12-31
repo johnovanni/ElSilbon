@@ -650,6 +650,23 @@ public partial class SmokeTest : Node
     private static void WalkIntoHisArms(NightScreen night) => Walk(night, () => night.Game.Fight is not null);
 
     /// <param name="takes">Whether to pick up and feed what is there.</param>
+    /// <summary>A night in which he comes this near on the road, and hasn't taken hold yet.</summary>
+    private NightScreen Hunted(double near, Action<Core.Game> with)
+    {
+        for (int i = 0; ; i++)
+        {
+            var night = new NightScreen(GameOptions.Short(i == 0 ? "jungle" : $"hunted {i}", Difficulty.Normal));
+            AddChild(night);
+            night.SetProcess(false);
+            with(night.Game);
+            bool IsNear() => night.Game.Silbon.State == SilbonStateKind.Hunting && night.Game.Silbon.Position.DistanceTo(night.Game.Player.Position) < near;
+            Walk(night, () => night.Game.Fight is not null || night.Game.HomeCount is not null || IsNear());
+            if ((night.Game.Fight is null && IsNear()) || i == 20)
+                return night;
+            night.QueueFree();
+        }
+    }
+
     private static void Walk(NightScreen night, Func<bool> until, bool takes = false)
     {
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
@@ -1006,11 +1023,7 @@ public partial class SmokeTest : Node
         room.QueueFree();
 
         // A blow before he takes hold is seen, and a pause keeps the message.
-        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
-        AddChild(night);
-        night.SetProcess(false);
-        night.Game.Belongings.AddChili(5);
-        Walk(night, () => night.Game.Fight is not null || night.Game.Silbon.Position.DistanceTo(night.Game.Player.Position) < 11.5);
+        NightScreen night = Hunted(11.5, g => g.Belongings.AddChili(5));
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Key3, Pressed = true });
         night._Process(0.05);
         Check(night.Hud.Notice.Contains("CHILI IN HIS EYES! HE CAN'T SEE. RUN OR HIDE!"), $"a hit in the open isn't shown: \"{night.Hud.Notice}\"");
@@ -1027,12 +1040,8 @@ public partial class SmokeTest : Node
         night.QueueFree();
 
         // The pole pushes him back, and the screen says so.
-        night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
-        AddChild(night);
-        night.SetProcess(false);
-        night.Game.Belongings.TakeGarrocha();
+        night = Hunted(7.5, g => g.Belongings.TakeGarrocha());
         double Away() => night.Game.Silbon.Position.DistanceTo(night.Game.Player.Position);
-        Walk(night, () => night.Game.Fight is not null || Away() < 7.5);
         double before = Away();
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.Space, Pressed = true });
         for (int i = 0; i < 30; i++)

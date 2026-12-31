@@ -21,10 +21,10 @@ public static class About
         [
             "DOCUMENTED: the palm-roofed houses, the clothes, the harp, small guitar and maracas, and the singers who answer each other in verse.",
             "DOCUMENTED: long boats pushed with a pole, muleteers, the garrocha of the cattlemen, and musicians walking by night with a lantern.",
-            "GUESSED: colors and patterns of the clothes, the lone hut, the log across the caño, the words on the road signs, Juan's mother and his dogs.",
+            "GUESSED: colors and patterns of the clothes, the lone hut, the jar of gold, the log across the caño, the words on the road signs, Juan's mother and his dogs.",
             "INVENTED: all the verses and the harp's tune, the villages' names, the prices, and a boat that leaves every hour.",
             "INVENTED: that he can't cross a river, and that he grows with what Juan has drunk.",
-            "TOLD ELSEWHERE: a light by night over a buried jar of gold coins, in Trujillo and Carabobo. We found nothing about it from the plains. GUESSED: how the jar looks.",
+            "TOLD in Trujillo and Carabobo, but we found nothing from the plains: a light over a buried jar of gold.",
             "The animals and their hours are real. Their voices are made from descriptions, not from recordings.",
             "Nobody from Venezuela has read the verses or checked the pictures yet. If you know the llanos and something is wrong, please tell us.",
         ]),
