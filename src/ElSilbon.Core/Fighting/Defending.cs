@@ -74,10 +74,10 @@ public sealed class Defending(Belongings have, GameBalance balance)
                 break;
             case Outcome.Wrong:
                 him.TakeHeart(balance.ClosedCourage);
-                events.Add(new AttackLanded(attack!, answer));
+                events.Add(new AttackLanded(attack!, answer, way.Kind));
                 break;
             case Outcome.TooSoon or Outcome.Fooled:
-                events.Add(new StruckTooSoon(answer, outcome == Outcome.Fooled));
+                events.Add(new StruckTooSoon(answer, outcome == Outcome.Fooled, way.Kind));
                 break;
         }
 

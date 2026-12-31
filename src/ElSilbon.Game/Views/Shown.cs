@@ -136,6 +136,9 @@ public sealed record Shown(
     /// <summary>Juan's last blow in the open, for a few seconds.</summary>
     public BlowShown? Blow { get; init; }
 
+    /// <summary>For pictures: what has just happened while he holds Juan.</summary>
+    public GameEvent? FightBlow { get; init; }
+
     /// <summary>Where the dogs point, if they growl.</summary>
     public Direction? GrowlToward { get; init; }
 

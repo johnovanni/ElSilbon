@@ -1,0 +1,200 @@
+name: Release
+
+# Builds the game for Windows with Godot, and from it ElSilbon-Setup.exe, a signed installer
+# (packaging/installer/ElSilbon.iss), and ElSilbon-win-x64.zip for people who'd rather not install.
+# Pull requests: built unsigned, to check the build; uploaded as a workflow artifact.
+# Version tags (v0.9.0): signed and attached to a GitHub Release, with docs/releases/<tag>.md as its notes.
+# The version is in Directory.Build.props and in project.godot (config/version); raise both before tagging.
+#
+# The tests of the rules take 20 minutes on 8 threads, and are run before a release is tagged, not here.
+# Here the finished program itself plays through a part of the checks.
+#
+# Tag and manual runs sign with Azure Artifact Signing (account JohnApolloni, profile JohnApolloniPublic), like the
+# other QAPOW apps. They run in the "release" environment and sign in to Azure with GitHub's OIDC token, which needs
+# the repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID, and a federated credential on
+# the Entra app with the subject repo:johnovanni@11181099/ElSilbon@1501436045:environment:release.
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/release.yml', 'packaging/**', 'src/**', 'Directory.Build.props']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write # OIDC sign-in to Azure for code signing
+
+env:
+  SETUP: ElSilbon-Setup.exe
+  ZIP: ElSilbon-win-x64.zip
+  GODOT: 4.7.2-stable
+  GODOT_SHA512: 79229fd112b0c9cbeab82363a4ef7be18ea70f1caf86bf912789335b136fbe7e01db0053a33461438c5da1c680c17bbb10040bd09bedc51221cd4423d0367757
+  TEMPLATES_SHA512: bb5c41d72370ed743660361f6228006f808ab04ca33abdc545d740b044f3fe057f32ae8cb7873a1bc86ddcd82ae683b9f6dfdfe4179852f2c0f1acde2ff6bd5a
+  # Pull request builds skip signing, so they never need Azure access.
+  SIGN: ${{ github.event_name != 'pull_request' }}
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    # The Azure federated credential trusts this environment, so only runs that use it can sign.
+    environment: ${{ github.event_name != 'pull_request' && 'release' || '' }}
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Read version
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if (-not $v) { throw 'No <Version> in Directory.Build.props.' }
+          if (-not (Select-String -Path src/ElSilbon.Game/project.godot -SimpleMatch "config/version=`"$v`"")) { throw "project.godot doesn't have version $v." }
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            if ('${{ github.ref_name }}' -ne "v$v") { throw "Tag ${{ github.ref_name }} does not match the version v$v." }
+            if (-not (Test-Path "docs/releases/v$v.md")) { throw "There are no notes: docs/releases/v$v.md." }
+          }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      - name: Get Godot and its Windows export file
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $from = "https://github.com/godotengine/godot/releases/download/$env:GODOT"
+          $files = @{ "Godot_v${env:GODOT}_mono_win64.zip" = $env:GODOT_SHA512; "Godot_v${env:GODOT}_mono_export_templates.tpz" = $env:TEMPLATES_SHA512 }
+          foreach ($name in $files.Keys) {
+            curl.exe -sSfL --retry 3 -o "$env:RUNNER_TEMP\$name" "$from/$name"
+            if ($LASTEXITCODE -ne 0) { throw "Couldn't download $name." }
+            if ((Get-FileHash "$env:RUNNER_TEMP\$name" -Algorithm SHA512).Hash -ne $files[$name]) { throw "$name isn't the file we know." }
+          }
+          7z x "$env:RUNNER_TEMP\Godot_v${env:GODOT}_mono_win64.zip" "-o$env:RUNNER_TEMP\godot" -y | Out-Null
+          7z e "$env:RUNNER_TEMP\Godot_v${env:GODOT}_mono_export_templates.tpz" "-o$env:APPDATA\Godot\export_templates\4.7.2.stable.mono" templates/version.txt templates/windows_release_x86_64.exe -y | Out-Null
+          Get-ChildItem "$env:APPDATA\Godot\export_templates\4.7.2.stable.mono"
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\godot" -Recurse -Filter '*_console.exe' | Select-Object -First 1
+          "GODOT_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+
+      # Godot exports C# only beside an old-style solution file. In the repository it would get in the way of "dotnet build".
+      - name: Export the game
+        run: |
+          dotnet new sln --format sln -n ElSilbon.Game -o src/ElSilbon.Game
+          dotnet sln src/ElSilbon.Game/ElSilbon.Game.sln add src/ElSilbon.Game/ElSilbon.Game.csproj src/ElSilbon.Core/ElSilbon.Core.csproj
+          dotnet build src/ElSilbon.Game/ElSilbon.Game.csproj -nologo
+          if ($LASTEXITCODE -ne 0) { throw 'The game could not be built.' }
+          New-Item -ItemType Directory publish | Out-Null
+          & $env:GODOT_EXE --headless --path src/ElSilbon.Game --import
+          & $env:GODOT_EXE --headless --path src/ElSilbon.Game --export-release Windows "$PWD\publish\ElSilbon.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Godot's export failed with exit code $LASTEXITCODE." }
+          $dll = Get-ChildItem publish -Recurse -Filter ElSilbon.Game.dll | Select-Object -First 1
+          if (-not (Test-Path publish/ElSilbon.exe) -or -not (Test-Path publish/ElSilbon.pck) -or -not $dll) { throw 'The export is not complete.' }
+          "DATA=$($dll.DirectoryName)" >> $env:GITHUB_ENV
+          (Get-Item publish/ElSilbon.exe).VersionInfo | Format-List ProductName, ProductVersion, CompanyName, FileDescription, LegalCopyright
+
+      # The licenses of what comes with the game: Godot and its parts, and the .NET runtime.
+      - name: Add the licenses
+        run: |
+          foreach ($name in 'LICENSE.txt', 'COPYRIGHT.txt') {
+            curl.exe -sSfL --retry 3 -o "publish\GODOT-$name" "https://raw.githubusercontent.com/godotengine/godot/$env:GODOT/$name"
+            if ($LASTEXITCODE -ne 0) { throw "Couldn't get Godot's $name." }
+          }
+          $pack = Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.netcore.app.runtime.win-x64" -Directory | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          Copy-Item "$pack\LICENSE.TXT" publish\DOTNET-LICENSE.txt
+          Copy-Item "$pack\THIRD-PARTY-NOTICES.TXT" publish\DOTNET-THIRD-PARTY-NOTICES.txt
+          Get-ChildItem publish | Select-Object Name, Length
+
+      # The finished program, with the .NET that comes with it, plays through a part of the checks, without a window.
+      - name: Try the finished game
+        run: |
+          $try = Start-Process publish\ElSilbon.exe -ArgumentList '--headless', '--', '--smoke', '--part', 'play' -RedirectStandardOutput smoke.txt -RedirectStandardError smoke-errors.txt -PassThru
+          if (-not $try.WaitForExit(15 * 60000)) { $try.Kill(); Get-Content smoke.txt -Tail 20; throw 'The game did not finish its checks in 15 minutes.' }
+          Get-Content smoke.txt -Tail 20
+          Get-Content smoke-errors.txt -Tail 20
+          if (-not (Select-String -Path smoke.txt -SimpleMatch 'SMOKE OK')) { throw 'The finished game failed its checks.' }
+
+      - name: Sign in to Azure
+        if: env.SIGN == 'true'
+        uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Signs only the files we build; the others keep their publishers' signatures.
+      - name: Sign the game
+        if: env.SIGN == 'true'
+        uses: Azure/artifact-signing-action@v2.0.0
+        with:
+          endpoint: https://cus.codesigning.azure.net/
+          signing-account-name: JohnApolloni
+          certificate-profile-name: JohnApolloniPublic
+          files: |
+            ${{ github.workspace }}\publish\ElSilbon.exe
+            ${{ env.DATA }}\ElSilbon.Game.dll
+            ${{ env.DATA }}\ElSilbon.Core.dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Build installer
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) { $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" -ErrorAction SilentlyContinue }
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y | Out-Null
+            $iscc = Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          $path = $iscc.Source ?? $iscc.FullName
+          & $path "/DAppVersion=$env:VERSION" "/DPublishDir=$PWD\publish" "/DOutputDir=$PWD\out" packaging\installer\ElSilbon.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE." }
+
+      - name: Sign installer
+        if: env.SIGN == 'true'
+        uses: Azure/artifact-signing-action@v2.0.0
+        with:
+          endpoint: https://cus.codesigning.azure.net/
+          signing-account-name: JohnApolloni
+          certificate-profile-name: JohnApolloniPublic
+          files: ${{ github.workspace }}\out\${{ env.SETUP }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Verify signatures
+        if: env.SIGN == 'true'
+        run: |
+          $bad = 'publish\ElSilbon.exe', "$env:DATA\ElSilbon.Game.dll", "$env:DATA\ElSilbon.Core.dll", "out\$env:SETUP" |
+            ForEach-Object { Get-AuthenticodeSignature $_ } | Where-Object Status -ne 'Valid'
+          if ($bad) { $bad | Format-Table Path, Status, StatusMessage; throw 'Signature check failed.' }
+          (Get-AuthenticodeSignature "out\$env:SETUP").SignerCertificate.Subject
+
+      - name: Zip and checksums
+        run: |
+          Compress-Archive -Path publish\* -DestinationPath "out\$env:ZIP"
+          foreach ($name in $env:SETUP, $env:ZIP) {
+            $hash = (Get-FileHash "out\$name" -Algorithm SHA256).Hash.ToLower()
+            "$hash  $name" | Out-File "out\$name.sha256" -Encoding ascii -NoNewline
+          }
+          Get-ChildItem out | Select-Object Name, Length
+
+      - name: Upload build
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ElSilbon${{ env.SIGN != 'true' && '-unsigned' || '' }}
+          path: out/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $files = Get-ChildItem out -File | ForEach-Object FullName
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
+          else { gh release create $tag @files --title "El Silbón $env:VERSION" --notes-file "docs/releases/$tag.md" }
+          if ($LASTEXITCODE -ne 0) { throw 'The release could not be published.' }

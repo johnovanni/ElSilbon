@@ -112,7 +112,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | FIG-3 | Courage comes back at 2 per second when nothing has hurt him for 2.5 seconds. | 2 |
 | FIG-4 | Bare hands: pushing his hand away costs him 1 grip and 1 courage. It only wins time. | 2 |
 | FIG-5 | Whip: each hand struck away in time costs him 7 grip and 10 courage. **[Owner]** | 2 |
-| FIG-6 | Garrocha, the long pole of the cattlemen: 10 grip and 18 courage in a fight, and in the open it reaches 8 m, where the whip reaches 5, and pushes him back 5 m. He must gather speed again, but it never drives him off by itself. It splinters after 8 blows. Rare, found beside the dark trail. **[Owner: instead of the cat-o'-nine-tails]** | 2 |
+| FIG-6 | Garrocha, the long pole of the cattlemen: 10 grip and 18 courage in a fight, and in the open it reaches 8 m, where the whip reaches 5, and pushes him back 5 m. He must gather speed again, but it never drives him off by itself. It splinters after 8 blows. In a fight the screen says that it is in hand and which keys strike with it, apart from the other keys; a hit names it, and a miss is drawn as the pole **[Owner, 2026-12-31]**. Rare, found beside the dark trail. **[Owner: instead of the cat-o'-nine-tails]** | 2 |
 | FIG-7 | Chili: grip −20, courage −3, and he is blind for 4 seconds: his hands are slow in a fight, and in the open he stands still. One use each, at most 5 carried. | 2 |
 | FIG-8 | Before he takes hold, the whip (Space) reaches 5 m and costs him 3 courage; it gives a hidden player away. Chili reaches 12 m and doesn't. | 2 |
 | FIG-9 | One press is one blow, however long the key is held. Keys pressed for walking just as he takes hold do nothing. | 2 |

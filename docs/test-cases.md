@@ -90,6 +90,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-2 | FIG-4 | Auto | Push a hand away with bare hands | −1 grip and −1 courage | Pass |
 | T-FIG-3 | FIG-2, FIG-5, FIG-9, FIG-12, FIG-13, FIG-14 | Auto | Strike the right side, the wrong side, two keys, too late, too soon, and just as he takes hold; watch 2,500 seconds of attacks on each level | −7/−10; three times the attack comes through; +7 grip; nothing. No lit attack takes less than 0.7 seconds, half come from each side, never four running from one, each new kind once with more time, and never two tricks in a row | Pass |
 | T-FIG-4 | FIG-6 | Auto | Strike 8 times with the garrocha | −10/−18; then it splinters, also by a blow on the wrong side | Pass |
+| T-FIG-18 | FIG-6 | Auto, engine, picture | Miss and strike too soon with the pole, the whip and bare hands; in a fight with the pole press 3 without chili, hit, miss, and take the whip; snapshots `fight-pole`, `fight-pole-hit`, `fight-pole-miss` | The screen names the pole's keys on a line of its own; "YOU HAVE NO CHILI"; "THE POLE HITS HIM!"; a miss is drawn with what was in hand | Pass |
 | T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; throw one in a fight and one in the open; use one with none left | Five are carried; −20/−3; his hands are slow, or he stands still, for 4 seconds; using none does nothing and says so | Pass |
 | T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m; whip him while hidden; 160 nights by a player who holds him with dogs or chili and whips him | Works, doesn't, works, doesn't; the player is hidden no more; he is seldom driven off before he takes hold | Pass: never with one dog, 2 in 40 with two, 13 in 40 with three |
 | T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many hands they struck away; also by some who hammer the keys in four rhythms, alone and with help, one with bare hands, and one who only lets chili and dogs fight | As FIG-10 says; chili and dogs help somebody who is just too slow for the level | Pass: see D30 |
@@ -314,7 +315,7 @@ Every requirement has at least one test.
 | FIG-3 | 2 | T-FIG-1 |
 | FIG-4 | 2 | T-FIG-2 |
 | FIG-5 | 2 | T-FIG-3, T-OWN-5 |
-| FIG-6 | 2 | T-FIG-4, T-FIG-16, T-FIG-17 |
+| FIG-6 | 2 | T-FIG-4, T-FIG-16, T-FIG-17, T-FIG-18 |
 | FIG-7 | 2 | T-FIG-5 |
 | FIG-8 | 2 | T-FIG-6 |
 | FIG-9 | 2 | T-FIG-3, T-FIG-13 |

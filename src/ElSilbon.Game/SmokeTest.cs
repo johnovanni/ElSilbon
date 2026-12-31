@@ -31,7 +31,7 @@ public partial class SmokeTest : Node
                 ("screens", nameof(CheckVillage), CheckVillage), ("screens", nameof(CheckRides), CheckRides), ("play", nameof(CheckCrowded), CheckCrowded), ("play", nameof(CheckCounting), CheckCounting), ("play", nameof(CheckSilentNight), AtOnce(CheckSilentNight)),
                 ("play", nameof(CheckMouse), CheckMouse), ("play", nameof(CheckCapture), CheckCapture), ("play", nameof(CheckKeys), CheckKeys),
                 ("play", nameof(CheckMapStopsNothing), CheckMapStopsNothing), ("play", nameof(CheckShiftShortcuts), AtOnce(CheckShiftShortcuts)), ("play", nameof(CheckSwitchingWindows), CheckSwitchingWindows),
-                ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping), ("play", nameof(CheckTreasures), CheckTreasures),
+                ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping), ("play", nameof(CheckTreasures), CheckTreasures), ("play", nameof(CheckPole), CheckPole),
                 ("nights", nameof(CheckWholeNights), AtOnce(CheckWholeNights)), ("door", "NightToTheDoor1", () => CheckNightToTheDoor("caño", [EncounterKind.LostDog, EncounterKind.Cano])),
                 ("door2", "NightToTheDoor2", () => CheckNightToTheDoor("palma", [EncounterKind.Musicians, EncounterKind.Rainstorm])),
             ];
@@ -817,6 +817,45 @@ public partial class SmokeTest : Node
         await Tap(Key.Space);
         night._Process(0.1);
         Check(ended, "Space doesn't go on from the bones");
+        night.QueueFree();
+        await Frames(2);
+    }
+
+    /// <summary>T-FIG-18: with the pole in hand, the screen names its keys, a hit names it, a miss draws it, and 3 without chili says so.</summary>
+    private async Task CheckPole()
+    {
+        NightScreen night = Hunted(8, g => g.Belongings.TakeGarrocha());
+        WalkIntoHisArms(night);
+        Core.Game game = night.Game;
+        FightView view = night.Hud.Fight;
+        night._Process(1 / 60.0);
+        Check(view.InHand == "GARROCHA IN HAND:  ← → STRIKE WITH IT  (8 LEFT)", $"the pole in hand is told as \"{view.InHand}\"");
+        Check(!view.Ways.Contains("GARROCHA", StringComparison.Ordinal), $"the pole stands among the other keys: \"{view.Ways}\"");
+        await Tap(Key.Key3);
+        night._Process(1 / 60.0);
+        Check(night.Hud.Notice == "YOU HAVE NO CHILI", $"3 without chili says \"{night.Hud.Notice}\"");
+        CheckWordsIn(night.Hud, "the pole in a fight");
+
+        bool hit = false, miss = false;
+        for (int i = 0; i < 60 * 60 && game.Fight is { } fight && !(hit && miss); i++)
+        {
+            night._Process(1 / 60.0);
+            if (fight.Now is not { Wanted: { } wanted } || fight.Reach < 0.4)
+                continue;
+            bool isHand = wanted is Answer.StrikeLeft or Answer.StrikeRight, wrongly = isHand && hit;
+            await Tap(wanted switch { Answer.StrikeLeft => wrongly ? Key.Right : Key.Left, Answer.StrikeRight => wrongly ? Key.Left : Key.Right, Answer.Duck => Key.Down, _ => Key.Up });
+            night._Process(1 / 60.0);
+            if (!isHand)
+                continue;
+            Check(view.Swung == DefenseKind.Garrocha, $"a {(wrongly ? "miss" : "hit")} with the pole is drawn as {view.Swung}");
+            Check(wrongly ? view.Blow.StartsWith("WRONG SIDE!", StringComparison.Ordinal) : view.Blow == "THE POLE HITS HIM!", $"the pole says \"{view.Blow}\"");
+            (hit, miss) = (true, wrongly);
+        }
+
+        Check(hit && miss, "the pole neither hit nor missed");
+        await Tap(Key.Key1);
+        night._Process(1 / 60.0);
+        Check(view.InHand == "" && view.Ways.Contains("2:  TAKE THE GARROCHA", StringComparison.Ordinal), $"with the whip in hand: \"{view.InHand}\", \"{view.Ways}\"");
         night.QueueFree();
         await Frames(2);
     }

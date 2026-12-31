@@ -18,6 +18,7 @@ public partial class FightView : Control
     private readonly Meter _grip = new("HIS GRIP ON YOU", "At 100 he has you", new Color("#e4572e"));
     private readonly Meter _courage = new("HIS COURAGE", "At 0 he runs", new Color("#5cb8d6"));
     private readonly Label _act = Style.Text("", 44, Style.Whistle);
+    private readonly Label _inHand = Style.Text("", 32, Style.Green);
     private readonly Label _ways = Style.Text("", 30, Style.White);
     private readonly ProgressBar _left = new() { MinValue = 0, MaxValue = 1, ShowPercentage = false, CustomMinimumSize = new Vector2(620, 16) };
     private readonly Label _where = Style.Loose("", 72, Style.Whistle);
@@ -39,6 +40,21 @@ public partial class FightView : Control
     /// <summary>The line at the bottom.</summary>
     public string Act => _act.Text;
 
+    /// <summary>How to strike with the pole, while it is in hand.</summary>
+    public string InHand => _inHand.Text;
+
+    /// <summary>What else can be done.</summary>
+    public string Ways => _ways.Text;
+
+    /// <summary>What Juan is seen swinging. Null: nothing.</summary>
+    public DefenseKind? Swung => _sinceBlow >= BlowSeconds ? null : _last switch
+    {
+        Struck struck => struck.Kind,
+        AttackLanded { Given: Answer.StrikeLeft or Answer.StrikeRight } landed => landed.With,
+        StruckTooSoon { Answer: Answer.StrikeLeft or Answer.StrikeRight } soon => soon.With,
+        _ => null,
+    };
+
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
@@ -54,7 +70,7 @@ public partial class FightView : Control
         _left.AddThemeStyleboxOverride("background", Style.Bar(new Color("#26345a")));
         _left.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         PanelContainer box = Style.Box(40, 12);
-        box.AddChild(Style.Column(8, _act, _left, _ways));
+        box.AddChild(Style.Column(8, _act, _left, _inHand, _ways));
         AddChild(Style.Holder(LayoutPreset.CenterBottom, 24, 0, box));
         foreach (Label words in _names.Append(_where).Append(_blow))
             AddChild(words);
@@ -88,9 +104,10 @@ public partial class FightView : Control
         };
         Style.Say(_act, act, arrow == "" ? Style.Pale : Style.Whistle);
         bool pole = have.InHand == DefenseKind.Garrocha;
+        _inHand.Text = pole ? $"GARROCHA IN HAND:  ← → STRIKE WITH IT  ({have.GarrochaStrikes} LEFT)" : "";
+        _inHand.Visible = pole;
         _ways.Text = string.Join("          ", new[]
         {
-            pole ? $"GARROCHA: {have.GarrochaStrikes} LEFT" : null,
             have.Chili > 0 ? $"3:  THROW CHILI ({have.Chili})" : null,
             now.Dogs.Count(d => d is { State: DogState.Following, IsTired: false }) is > 0 and var ready ? $"F:  SEND THE DOGS ({ready})" : null,
             pole && have.HasWhip ? "1:  TAKE THE WHIP" : null,
@@ -134,6 +151,7 @@ public partial class FightView : Control
             Escaped => (what.Caption!, Style.Green),
             Struck { Kind: DefenseKind.Chili } => ("CHILI IN HIS EYES!", Style.Green),
             Struck { Kind: DefenseKind.Struggle } => ("YOU PUSH IT AWAY", Style.Green),
+            Struck { Kind: DefenseKind.Garrocha } => ("THE POLE HITS HIM!", Style.Green),
             _ => ("HIT!", Style.Green),
         };
         _blow.AddThemeColorOverride("font_color", color);
@@ -371,7 +389,7 @@ public partial class FightView : Control
 
         if (_last is AttackLanded && _sinceBlow < 0.3)
             DrawRect(new Rect2(Vector2.Zero, Size), new Color(Near, 0.75f), false, 46);
-        // Only a blow shows the whip.
+        // Only a blow shows what is in hand.
         Side? struckAt = _last switch
         {
             Struck { Side: { } side } => side,
@@ -385,24 +403,20 @@ public partial class FightView : Control
         var hand = new Vector2(Size.X / 2 + Way(at) * -60, Size.Y);
         Vector2 target = HandAt(at, Math.Max(0.5f, reached));
         var leather = new Color("#f0cf94", 1 - t * 0.5f);
-        switch (_last)
+        switch (Swung)
         {
-            case Struck { Kind: DefenseKind.Chili }:
+            case DefenseKind.Chili:
                 for (int i = 0; i < 30; i++)
                     DrawCircle(new Vector2(Size.X / 2, Size.Y * 0.36f) + Vector2.FromAngle(i * 2.4f) * (30 + i * 7) * (0.4f + t), 13 - 6 * t, new Color(i % 3 == 0 ? "#ff9a2e" : "#f03a22", 1 - t * 0.6f));
                 break;
-            case Struck { Kind: DefenseKind.Garrocha }:
+            case DefenseKind.Garrocha:
                 // A straight thrust, and back.
                 Vector2 point = hand.Lerp(target, 0.35f + 0.65f * Mathf.Sin(Mathf.Pi * Math.Min(1, t * 1.4f)));
                 DrawLine(hand, point, new Color("#6d4c34", 1 - t * 0.4f), 22, true);
                 DrawLine(hand, point, leather, 13, true);
                 DrawCircle(point, 13, new Color("#c8cfe4", 1 - t * 0.4f));
                 break;
-            case Struck { Kind: DefenseKind.Struggle }:
-                break;
-            default:
-                if (struckAt is null)
-                    break;
+            case DefenseKind.Whip:
                 DrawPolyline(Canvas.Curve(hand, hand.Lerp(target, 0.5f) + new Vector2(-Way(at) * 260 * (1 - t), -120), hand.Lerp(target, Math.Min(1, t * 2 + 0.3f)), 24), leather, 12, true);
                 break;
         }

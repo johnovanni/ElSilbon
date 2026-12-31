@@ -391,6 +391,28 @@ public class FightTests(ITestOutputHelper output)
         Assert.True(kinds.Count >= 3, $"Value: only {string.Join(", ", kinds)}");
     }
 
+    [Theory]
+    [InlineData(DefenseKind.Garrocha)]
+    [InlineData(DefenseKind.Whip)]
+    [InlineData(DefenseKind.Struggle)]
+    public void T_FIG_4b_AMissTellsWhatWasInHand(DefenseKind kind)
+    {
+        Game game = Held(difficulty: Difficulty.Easy);
+        game.Belongings.LoseWeapons();
+        if (kind == DefenseKind.Whip)
+            game.Belongings.AddWhip();
+        if (kind == DefenseKind.Garrocha)
+            game.Belongings.TakeGarrocha();
+        Side hand = WaitForHand(game);
+        game.TakeEvents();
+        game.Advance(Dt, Press(Toward(Other(hand))));
+        Assert.Equal(kind, game.TakeEvents().OfType<AttackLanded>().Single().With);
+        Side trick = WaitFor(game, AttackKind.Trick).Side;
+        game.TakeEvents();
+        game.Advance(Dt, Press(Toward(trick)));
+        Assert.Equal(kind, game.TakeEvents().OfType<StruckTooSoon>().Single().With);
+    }
+
     [Fact]
     public void T_FIG_4_TheGarrochaWearsOut()
     {

@@ -256,7 +256,8 @@ public sealed record Escaped(Attack Attack, double CourageLeft) : GameEvent
 
 /// <summary>One of his attacks has reached Juan.</summary>
 /// <param name="Given">What Juan did instead. Null: nothing, and then it was too late.</param>
-public sealed record AttackLanded(Attack Attack, Answer? Given = null) : GameEvent
+/// <param name="With">What was in his hand then.</param>
+public sealed record AttackLanded(Attack Attack, Answer? Given = null, DefenseKind With = DefenseKind.Struggle) : GameEvent
 {
     public override string? Caption => Attack.Kind switch
     {
@@ -275,7 +276,8 @@ public sealed record AttackLanded(Attack Attack, Answer? Given = null) : GameEve
 
 /// <summary>Juan did something, and there was no attack.</summary>
 /// <param name="WasFooled">There was a dark hand, which is only a trick.</param>
-public sealed record StruckTooSoon(Answer Answer, bool WasFooled = false) : GameEvent
+/// <param name="With">What was in Juan's hand.</param>
+public sealed record StruckTooSoon(Answer Answer, bool WasFooled = false, DefenseKind With = DefenseKind.Struggle) : GameEvent
 {
     public override string? Caption => WasFooled ? "A TRICK! A DARK HAND DOES NOTHING" : "TOO SOON! WAIT FOR HIM";
 

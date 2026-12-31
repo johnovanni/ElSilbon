@@ -48,6 +48,10 @@ public static class Snapshots
             hud.Tell(message);
         hud.IsMapOpen = showMap;
         hud.Show(shown, 1, settled: true);
+        if (shown.FightBlow is not { } blow)
+            return;
+        hud.Fight.Tell(blow);
+        hud.Show(shown, 0.12, settled: true);
     }
 
     /// <summary>The same stretching as the game window: laid out for at least 1920 by 1080.</summary>
