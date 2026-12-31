@@ -1189,16 +1189,36 @@ public partial class SmokeTest : Node
         turned.QueueFree();
     }
 
+    /// <summary>0.13 seconds of a plain tone. The finished game holds no sound files of its own that could be copied.</summary>
+    private static void WriteWav(string file)
+    {
+        const int rate = 22050, samples = rate * 13 / 100;
+        using var to = new BinaryWriter(File.Create(file));
+        to.Write("RIFF"u8);
+        to.Write(36 + samples * 2);
+        to.Write("WAVEfmt "u8);
+        to.Write(16);
+        to.Write((short)1);
+        to.Write((short)1);
+        to.Write(rate);
+        to.Write(rate * 2);
+        to.Write((short)2);
+        to.Write((short)16);
+        to.Write("data"u8);
+        to.Write(samples * 2);
+        for (int i = 0; i < samples; i++)
+            to.Write((short)(8000 * Math.Sin(i * 2 * Math.PI * 440 / rate)));
+    }
+
     /// <summary>T-SND-1: quieter as he nears, by our rules only. T-SND-2: the player's own WAV files.</summary>
     private async Task CheckSounds()
     {
         string folder = Directory.CreateTempSubdirectory("elsilbon").FullName;
-        string ours = ProjectSettings.GlobalizePath("res://sounds");
-        File.Copy(Path.Combine(ours, "step-road-1.wav"), Path.Combine(folder, "whistle-1.wav"));
+        WriteWav(Path.Combine(folder, "whistle-1.wav"));
         File.WriteAllText(Path.Combine(folder, "whistle-2.wav"), new string('x', 500));
         File.WriteAllBytes(Path.Combine(folder, "whistle-3.wav"), []);
         foreach (string name in new[] { "hoof-1", "hoof-2", "coin", "glass", "stamp", "river" })
-            Check(File.Exists(Path.Combine(ours, name + ".wav")), $"there is no sound {name}");
+            Check(ResourceLoader.Exists($"res://sounds/{name}.wav"), $"there is no sound {name}");
         var sounds = new SoundPlayer(folder);
         AddChild(sounds);
         GameBalance b = GameBalance.For(Difficulty.Normal);
