@@ -10,6 +10,9 @@ public sealed class Silbon
     private double _noHuntFor;
     private double _fasterFor;
     private double _blindFor;
+    private Vec2 _pushedFrom;
+    private double _pushSpeed;
+    private double _pushedFor;
 
     public Silbon(Vec2 position, World world, GameBalance balance, SeededRandom random)
     {
@@ -29,6 +32,12 @@ public sealed class Silbon
     /// <summary>From 100 to 0. At 0 he is driven off.</summary>
     public double Courage { get; private set; } = CourageMost;
 
+    /// <summary>The most courage he has. At Juan's door he has more.</summary>
+    public double CourageCap { get; private set; } = CourageMost;
+
+    /// <summary>He sits at a door, at a hut or at Juan's own.</summary>
+    public bool IsSitting => State == SilbonStateKind.Counting || (_state is AtTheDoor door && Position.DistanceTo(door.Seat) <= 0.01);
+
     internal World World { get; }
 
     internal GameBalance Balance { get; }
@@ -44,14 +53,25 @@ public sealed class Silbon
         bool blind = IsBlinded;
         SeeAgain(dt);
         if (Courage <= 0 && State != SilbonStateKind.DrivenOff)
-            _state = new DrivenOff();
+            (_state, _pushedFor) = (new DrivenOff(), 0);
+        if (IsFallingBack && State != SilbonStateKind.DrivenOff)
+        {
+            Go(_pushedFrom, -_pushSpeed, dt);
+            _pushedFor -= dt;
+            _bitten = false;
+            // Whatever speed he had gathered in a hunt is gone, and his count is over.
+            if (State is SilbonStateKind.Hunting or SilbonStateKind.Counting)
+                _state = new Hunting(0);
+            return;
+        }
+
         bool stays = (_bitten || blind) && State is not (SilbonStateKind.Holding or SilbonStateKind.DrivenOff);
         _bitten = false;
         // With a dog at his legs, or chili in his eyes, he goes nowhere.
         if (stays)
             return;
         _state = _state.Step(this, senses, dt);
-        if (!senses.InVillage && !senses.OnWater && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
+        if (!senses.InVillage && !senses.OnWater && !senses.Escorted && State == SilbonStateKind.Hunting && DistanceTo(senses) <= Balance.GrabDistance)
             _state = new Holding();
     }
 
@@ -62,7 +82,20 @@ public sealed class Silbon
     public void Frighten(double by) => (Courage, _calm) = (Math.Max(0, Courage - by), 0);
 
     /// <summary>Something went well for him.</summary>
-    public void TakeHeart(double by) => Courage = Math.Min(CourageMost, Courage + by);
+    public void TakeHeart(double by) => Courage = Math.Min(CourageCap, Courage + by);
+
+    /// <summary>Something pushes him away from this place. It does nothing while he holds Juan, flees, or guards Juan's door.</summary>
+    /// <returns>Whether he gives way.</returns>
+    public bool FallBack(Vec2 from, double meters, double seconds)
+    {
+        if (State is SilbonStateKind.Holding or SilbonStateKind.DrivenOff or SilbonStateKind.AtTheDoor || Courage <= 0)
+            return false;
+        (_pushedFrom, _pushSpeed, _pushedFor) = (from, meters / seconds, seconds);
+        return true;
+    }
+
+    /// <summary>He is still falling back from a push.</summary>
+    public bool IsFallingBack => _pushedFor > 1e-9;
 
     /// <summary>A dog holds on to him during this step.</summary>
     internal void BeBitten() => _bitten = true;
@@ -80,19 +113,65 @@ public sealed class Silbon
     {
         _calm += dt;
         if (_calm > Balance.CalmAfterSeconds)
-            Courage = Math.Min(CourageMost, Courage + Balance.CourageBackPerSecond * dt);
+            Courage = Math.Min(CourageCap, Courage + Balance.CourageBackPerSecond * dt);
     }
 
     /// <summary>Moves him out of the player's sight to another place out of sight.</summary>
-    public void PlaceAt(Vec2 place, Vec2 player)
+    /// <param name="nearest">How near Juan he may be put. Under the trees, where little can be seen, nearer than on the road.</param>
+    public void PlaceAt(Vec2 place, Vec2 player, double? nearest = null)
     {
-        if (place.DistanceTo(player) < Balance.AppearNearest || Position.DistanceTo(player) < Balance.MoveHimOnlyBeyond)
+        if (place.DistanceTo(player) < (nearest ?? Balance.AppearNearest) - 1e-9 || Position.DistanceTo(player) < Balance.MoveHimOnlyBeyond)
             throw new InvalidOperationException("He may only be moved where the player can't see it.");
         Position = place;
     }
 
+    /// <summary>He races to the plants beside the road, far ahead, and runs across it.</summary>
+    internal void Dart(Vec2 start, Vec2 end, int turn) => _state = new Darting(start, end, turn, Position);
+
+    /// <summary>He runs across the road, far ahead.</summary>
+    public bool IsCrossing => _state is Darting { IsCrossing: true };
+
     /// <summary>Makes him stand where he is, until the player comes near or the time is up.</summary>
     public void StandStill(double seconds) => _state = new Standing(seconds);
+
+    /// <summary>He hurries ahead to Juan's door, whatever he was doing, and waits there with all his courage.</summary>
+    internal void GoToDoor(Vec2 seat, double courage)
+    {
+        (CourageCap, Courage, _blindFor, _state) = (courage, courage, 0, new AtTheDoor(seat));
+        _pushedFor = 0;
+    }
+
+    /// <summary>He lets go and flees, as if he had been driven off.</summary>
+    internal void FleeNow()
+    {
+        Courage = 0;
+        _state = new DrivenOff();
+    }
+
+    /// <summary>For how long he has been gone, if he was driven off.</summary>
+    internal double? GoneFor => (_state as DrivenOff)?.Gone;
+
+    internal void Restore(NightSave save) =>
+        (Position, Courage, _calm, _state) = (save.Him, save.Courage, Balance.CalmAfterSeconds, save.GoneFor is { } gone ? new DrivenOff(gone) : new Stalking());
+
+    /// <summary>A lost dog cries, and he comes nearer than usual while it does.</summary>
+    public bool IsDrawn { get; internal set; }
+
+    /// <summary>How far he keeps away while he may not hunt.</summary>
+    internal double KeepsAway => Balance.KeepsAway * (IsDrawn ? Balance.LostDogDrawsHim : 1);
+
+    /// <summary>The bone he is counting, at a hut. 0 when he isn't.</summary>
+    public int BonesCounted => _state is Counting counting ? counting.Bones : 0;
+
+    /// <summary>Sits him down at a hut's door to count his bones. He must be out of sight.</summary>
+    internal void CountAt(Vec2 seat, Vec2 player, double nearest)
+    {
+        PlaceAt(seat, player, nearest);
+        _state = new Counting(this);
+    }
+
+    /// <summary>Makes him wait beyond a caño until Juan has crossed, or the time is up.</summary>
+    internal void WaitAcross(double seconds, Creek creek) => _state = new WaitingAcross(seconds, creek);
 
     /// <summary>Lets him go on as usual after standing.</summary>
     public void StopStanding()
@@ -114,7 +193,7 @@ public sealed class Silbon
 
     /// <summary>Whether the rules allow a hunt now, at any distance.</summary>
     internal bool MayHunt(SilbonSenses senses) =>
-        !senses.InVillage && !senses.OnWater && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
+        !senses.InVillage && !senses.OnWater && !senses.Escorted && senses.SecondsSinceVillage >= Balance.VillageGraceSeconds && _noHuntFor <= 0;
 
     /// <summary>A hidden player is never found, however near he is.</summary>
     internal bool StartsHunt(SilbonSenses senses) => !senses.Hidden && MayHunt(senses) && DistanceTo(senses) <= HuntDistance(senses);
@@ -170,7 +249,7 @@ public sealed class Silbon
         Vec2 way = (goal - Position).Normalized(), to = Position + way * Math.Min(speed * dt, Position.DistanceTo(goal));
         Speed = speed;
         double limit = Balance.LampReach + Balance.VillageLimit;
-        if (World.Places.FirstOrDefault(p => p.Position.DistanceTo(to) < limit) is { } village)
+        if (World.Places.FirstOrDefault(p => !p.IsHome && p.Position.DistanceTo(to) < limit) is { } village)
         {
             Vec2 middle = village.Position;
             double at = middle.HeadingTo(Position);
@@ -198,7 +277,8 @@ public sealed class Silbon
     private Vec2 OutsideVillages(Vec2 p)
     {
         double limit = Balance.LampReach + Balance.VillageLimit;
-        foreach (Place place in World.Places)
+        // Juan's home is no shelter: the night ends at its door.
+        foreach (Place place in World.Places.Where(p => !p.IsHome))
             if (place.Position.DistanceTo(p) < limit)
                 return place.Position + (p - place.Position).Normalized() * limit;
         return p;

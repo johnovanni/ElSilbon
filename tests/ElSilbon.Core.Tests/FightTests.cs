@@ -15,7 +15,8 @@ public class FightTests(ITestOutputHelper output)
             walker.Play(game, g => g.Paused = g.Fight is not null, untilPaused: true);
             game.Paused = false;
             game.TakeEvents();
-            if (game.Fight is not null)
+            // A fight on the road: the one at Juan's door has its own tests.
+            if (game.Fight is { FixedReach: null })
                 return game;
         }
     }
@@ -390,6 +391,28 @@ public class FightTests(ITestOutputHelper output)
         Assert.True(kinds.Count >= 3, $"Value: only {string.Join(", ", kinds)}");
     }
 
+    [Theory]
+    [InlineData(DefenseKind.Garrocha)]
+    [InlineData(DefenseKind.Whip)]
+    [InlineData(DefenseKind.Struggle)]
+    public void T_FIG_4b_AMissTellsWhatWasInHand(DefenseKind kind)
+    {
+        Game game = Held(difficulty: Difficulty.Easy);
+        game.Belongings.LoseWeapons();
+        if (kind == DefenseKind.Whip)
+            game.Belongings.AddWhip();
+        if (kind == DefenseKind.Garrocha)
+            game.Belongings.TakeGarrocha();
+        Side hand = WaitForHand(game);
+        game.TakeEvents();
+        game.Advance(Dt, Press(Toward(Other(hand))));
+        Assert.Equal(kind, game.TakeEvents().OfType<AttackLanded>().Single().With);
+        Side trick = WaitFor(game, AttackKind.Trick).Side;
+        game.TakeEvents();
+        game.Advance(Dt, Press(Toward(trick)));
+        Assert.Equal(kind, game.TakeEvents().OfType<StruckTooSoon>().Single().With);
+    }
+
     [Fact]
     public void T_FIG_4_TheGarrochaWearsOut()
     {
@@ -455,7 +478,7 @@ public class FightTests(ITestOutputHelper output)
             have.AddChili(1);
             var him = new Silbon(new Vec2(0, distance), WorldGenerator.Create(1, 1, b), b, new SeededRandom(1));
             var defending = new Defending(have, b);
-            GameEvent e = defending.Press(what, him, null, distance).Single();
+            GameEvent e = defending.Press(what, him, null, distance, default).Single();
             Assert.Equal(100 - loss, him.Courage);
             Assert.Equal(loss > 0, e is Struck);
             Assert.Equal(loss > 0 && what == PlayerActions.Chili, him.IsBlinded);
@@ -463,7 +486,7 @@ public class FightTests(ITestOutputHelper output)
             // A try that can't reach him costs no time.
             Assert.Equal(loss == 0, defending.IsReady);
             // The keys for turning are no blows out here.
-            Assert.Empty(defending.Press(PlayerActions.StrikeLeft | PlayerActions.StrikeRight, him, null, distance));
+            Assert.Empty(defending.Press(PlayerActions.StrikeLeft | PlayerActions.StrikeRight, him, null, distance, default));
         }
     }
 
@@ -609,12 +632,17 @@ public class FightTests(ITestOutputHelper output)
     /// <param name="bravery">Of all of them. By chance, if not given.</param>
     /// <param name="chili">Thrown one second apart.</param>
     /// <param name="chiliFrom">How tight his grip must be before any is thrown.</param>
+    // Always the same place, so it is made only once: nothing in a fight changes it.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Difficulty, World> Grounds = new();
+
+    private static World Ground(Difficulty difficulty) => Grounds.GetOrAdd(difficulty, d => WorldGenerator.Create(1, 1, GameBalance.For(d)));
+
     private static (bool Won, double Share, double Seconds) Play(int seed, Difficulty difficulty, IHands hands, bool whip = true, int dogs = 0, int chili = 0, double? bravery = null, double chiliFrom = 0, int fightsBefore = 0)
     {
         GameBalance b = GameBalance.For(difficulty);
         var random = new SeededRandom((ulong)seed);
         var player = new Vec2(0, 0);
-        var him = new Silbon(new Vec2(0, 2), WorldGenerator.Create(1, 1, b), b, new SeededRandom(1));
+        var him = new Silbon(new Vec2(0, 2), Ground(difficulty), b, new SeededRandom(1));
         var tricks = new Tricks(b, random);
         for (int i = 0; i < fightsBefore; i++)
             tricks.DrivenOff();
@@ -645,7 +673,7 @@ public class FightTests(ITestOutputHelper output)
             PlayerActions pressed = hands.Decide(fight, Dt);
             if (have.Chili > 0 && steps % 60 == 0 && fight.Grip >= chiliFrom)
                 pressed |= PlayerActions.Chili;
-            foreach (GameEvent e in defending.Press(pressed, him, fight, 2))
+            foreach (GameEvent e in defending.Press(pressed, him, fight, 2, default))
             {
                 away += e is Struck { Side: not null } or Escaped ? 1 : 0;
                 all += e is Struck { Side: not null } or Escaped or AttackLanded ? 1 : 0;
@@ -663,7 +691,7 @@ public class FightTests(ITestOutputHelper output)
         foreach (Difficulty d in Enum.GetValues<Difficulty>())
         {
             // People of every skill, sorted by how many hands they struck away.
-            (bool Won, double Share, double Seconds)[] fights = [.. Enumerable.Range(0, 6000).Select(i => Play(i, d, new Hands(i % 101 / 100.0, new SeededRandom((ulong)i))))];
+            (bool Won, double Share, double Seconds)[] fights = [.. Enumerable.Range(0, 6000).AsParallel().AsOrdered().Select(i => Play(i, d, new Hands(i % 101 / 100.0, new SeededRandom((ulong)i))))];
             double Rate(double from, double to) => fights.Where(f => f.Share >= from && f.Share < to).Average(f => f.Won ? 1.0 : 0);
             output.WriteLine($"FIGHTS {d}, by share struck away: " + string.Join(", ", Enumerable.Range(0, 10).Select(i => i / 10.0)
                 .Where(x => fights.Count(f => f.Share >= x && f.Share < x + 0.1) > 20).Select(x => $"{x:P0}-{x + 0.1:P0}: {Rate(x, x + 0.1):P0}"))
@@ -694,7 +722,7 @@ public class FightTests(ITestOutputHelper output)
                 foreach (double every in new[] { 0.08, 0.15, 0.3, 0.7 })
                     foreach ((string which, PlayerActions[] keys) in Hammers)
                     {
-                        double won = Enumerable.Range(0, 600).Average(i => Play(i, d, new Hammering(every, keys), dogs: dogs, chili: chili, chiliFrom: 30).Won ? 1.0 : 0);
+                        double won = Enumerable.Range(0, 600).AsParallel().Average(i => Play(i, d, new Hammering(every, keys), dogs: dogs, chili: chili, chiliFrom: 30).Won ? 1.0 : 0);
                         string what = $"HAMMERING {d}, {dogs} dogs, {chili} chili, every {every} s, {which}: {won:P0}";
                         output.WriteLine(what);
                         if (won > most)
@@ -710,9 +738,9 @@ public class FightTests(ITestOutputHelper output)
         foreach (Difficulty d in Enum.GetValues<Difficulty>())
         {
             double Rate(int dogs, int chili, double? bravery = null) =>
-                Enumerable.Range(0, 1000).Average(i => Play(i, d, new Idle(), dogs: dogs, chili: chili, bravery: bravery).Won ? 1.0 : 0);
+                Enumerable.Range(0, 1000).AsParallel().Average(i => Play(i, d, new Idle(), dogs: dogs, chili: chili, bravery: bravery).Won ? 1.0 : 0);
             output.WriteLine($"NO STRIKES {d}: " + string.Join(", ", from dogs in new[] { 0, 1, 2, 3 } from chili in new[] { 0, 2, 5 } select $"{dogs} dogs and {chili} chili {Rate(dogs, chili):P0}"));
-            output.WriteLine($"NO STRIKES {d}, chili kept for later: 3 dogs and 2 chili {Enumerable.Range(0, 1000).Average(i => Play(i, d, new Idle(), dogs: 3, chili: 2, chiliFrom: 50).Won ? 1.0 : 0):P0}");
+            output.WriteLine($"NO STRIKES {d}, chili kept for later: 3 dogs and 2 chili {Enumerable.Range(0, 1000).AsParallel().Average(i => Play(i, d, new Idle(), dogs: 3, chili: 2, chiliFrom: 50).Won ? 1.0 : 0):P0}");
             // What the owner did: two chilies and the dogs.
             Assert.InRange(Rate(3, 2), 0, 0.1);
             Assert.InRange(Rate(1, 5), 0, 0.02);
@@ -726,7 +754,7 @@ public class FightTests(ITestOutputHelper output)
         {
             // Somebody just too slow for this level.
             double slow = d switch { Difficulty.Easy => 1.2, Difficulty.Hard => 0.7, _ => 1 };
-            double Rate(int dogs, int chili) => Enumerable.Range(0, 500).Average(i => Play(i, d, new Person(slow, 0.05, new SeededRandom((ulong)i)), dogs: dogs, chili: chili, chiliFrom: 50).Won ? 1.0 : 0);
+            double Rate(int dogs, int chili) => Enumerable.Range(0, 500).AsParallel().Average(i => Play(i, d, new Person(slow, 0.05, new SeededRandom((ulong)i)), dogs: dogs, chili: chili, chiliFrom: 50).Won ? 1.0 : 0);
             (double alone, double chili, double dog, double all) = (Rate(0, 0), Rate(0, 2), Rate(1, 0), Rate(2, 2));
             output.WriteLine($"HELP {d}: alone {alone:P0}, 2 chili {chili:P0}, a dog {dog:P0}, 2 dogs and 2 chili {all:P0}");
             Assert.True(chili > alone + 0.05 && dog > alone && all > alone + 0.25, $"Value: {alone:P0} {chili:P0} {dog:P0} {all:P0}");
@@ -736,6 +764,7 @@ public class FightTests(ITestOutputHelper output)
     [Fact]
     public void T_FIG_8_DrivenOffAndGone()
     {
+        int whole = 0;
         for (int seed = 0; seed < 12; seed++)
         {
             Game game = Held($"gone {seed}");
@@ -749,6 +778,13 @@ public class FightTests(ITestOutputHelper output)
             walker.Play(game, g =>
             {
                 gone += ComputerPlayer.Frame;
+                // Near home he hurries to the door, whatever he was doing (HOM-1).
+                if (g.Silbon.State == SilbonStateKind.AtTheDoor)
+                {
+                    g.Paused = true;
+                    return;
+                }
+
                 double distance = g.Silbon.Position.DistanceTo(g.Player.Position);
                 if (gone > 12 && gone < 120)
                     Assert.True(distance >= 495, $"Value: {distance:0} m after {gone:0} s");
@@ -756,9 +792,88 @@ public class FightTests(ITestOutputHelper output)
                     Assert.Equal(WhistleLevel.None, g.Whistle.Level);
                 g.Paused = gone > 125 && g.Whistle.Level != WhistleLevel.None;
             }, untilPaused: true);
-            Assert.True(game.Status == GameStatus.Home || (gone > 120 && game.Silbon.Courage == 100), $"Value: {game.Status} after {gone}");
-            Assert.True(game.Whistle.Level is WhistleLevel.None or WhistleLevel.Loud);
+            Assert.True(game.Status == GameStatus.Home || game.Silbon.State == SilbonStateKind.AtTheDoor || (gone > 120 && game.Silbon.Courage == 100), $"Value: {game.Status} after {gone}");
+            Assert.True(game.Silbon.State == SilbonStateKind.AtTheDoor || game.Whistle.Level is WhistleLevel.None or WhistleLevel.Loud);
+            whole += gone > 120 ? 1 : 0;
         }
+
+        Assert.True(whole >= 6, $"Value: only {whole} of 12 long enough");
+    }
+
+    /// <summary>As if Juan had danced in the first village this night.</summary>
+    private static void HasDanced(Game game)
+    {
+        var pasts = (System.Collections.IDictionary)typeof(Game).GetField("_pasts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(game)!;
+        var past = new VillagePast();
+        typeof(VillagePast).GetProperty("HasDanced")!.SetValue(past, true);
+        pasts[0] = past;
+    }
+
+    /// <summary>Lets him close his hands until he has Juan, or something happens.</summary>
+    private static void Lose(Game game)
+    {
+        for (int i = 0; i < 60 * 60 && game.Fight is not null && game.Status == GameStatus.Playing; i++)
+            game.Advance(Dt, default);
+    }
+
+    /// <summary>For T_SEE_1: what the screen says at a rescue.</summary>
+    internal static IReadOnlyList<GameEvent> EventsOfARescue()
+    {
+        Game game = Held("rescue told");
+        HasDanced(game);
+        Lose(game);
+        return game.TakeEvents();
+    }
+
+    [Fact]
+    public void T_FIG_17_TheMusiciansRescueADancer()
+    {
+        Game game = Held("rescue");
+        HasDanced(game);
+        game.Belongings.AddChili(2);
+        game.Score.Carry(300);
+        int points = game.Score.TimesDrivenOff;
+        Lose(game);
+        Assert.Equal(GameStatus.Playing, game.Status);
+        Assert.Null(game.Fight);
+        IReadOnlyList<GameEvent> told = game.TakeEvents();
+        Assert.Contains(told, e => e is Rescued);
+        Assert.DoesNotContain(told, e => e is DrivenAway);
+        Assert.Equal("MUSICIANS COMING HOME FROM A JOROPO (a country dance) FIND YOU. HE FLEES FROM THEIR MUSIC.", new Rescued().Caption);
+        Assert.Equal((false, 0, 0, DefenseKind.Struggle), (game.Belongings.HasWhip, game.Belongings.GarrochaStrikes, game.Belongings.Chili, game.Belongings.InHand));
+        Assert.Equal((300, points), (game.Score.Carried, game.Score.TimesDrivenOff));
+        Assert.NotNull(game.Musicians);
+        game.Advance(Dt, default);
+        Assert.Equal(SilbonStateKind.DrivenOff, game.Silbon.State);
+        // Gone, for as long as if he had been driven off.
+        for (int i = 0; i < 60 * 12; i++)
+            game.Advance(Dt, default);
+        Assert.True(game.Silbon.Position.DistanceTo(game.Player.Position) >= 450);
+    }
+
+    [Fact]
+    public void T_FIG_17_OnlyOnce()
+    {
+        // Twice in a night: the second time he has him.
+        Game game = Held("rescue twice");
+        HasDanced(game);
+        Lose(game);
+        Assert.Contains(game.TakeEvents(), e => e is Rescued);
+        typeof(Silbon).GetMethod("TakeHeart")!.Invoke(game.Silbon, [100.0]);
+        for (int i = 0; i < 60 * 600 && game.Fight is null && game.Status == GameStatus.Playing; i++)
+            game.Advance(Dt, new PlayerInput(0, 0, 0, false));
+        if (game.Fight is not null)
+        {
+            Lose(game);
+            Assert.Equal(GameStatus.Captured, game.Status);
+            Assert.DoesNotContain(game.TakeEvents(), e => e is Rescued);
+        }
+
+        // And never without a dance.
+        Game sober = Held("rescue none");
+        Lose(sober);
+        Assert.Equal(GameStatus.Captured, sober.Status);
+        Assert.DoesNotContain(sober.TakeEvents(), e => e is Rescued);
     }
 
     [Fact]
@@ -793,10 +908,10 @@ public class FightTests(ITestOutputHelper output)
         // Choosing between two keys takes people about half a second; more when tired, surprised or older.
         foreach (Difficulty d in Enum.GetValues<Difficulty>())
         {
-            double Rate(double seconds) => Enumerable.Range(0, 500).Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i))).Won ? 1.0 : 0);
+            double Rate(double seconds) => Enumerable.Range(0, 500).AsParallel().Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i))).Won ? 1.0 : 0);
             (double Seconds, double Won)[] all = [.. new[] { 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2 }.Select(s => (s, Rate(s)))];
             output.WriteLine($"PEOPLE {d}, whip only: " + string.Join(", ", all.Select(a => $"{a.Seconds} s {a.Won:P0}")));
-            double Later(double seconds, int before) => Enumerable.Range(0, 300).Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i)), fightsBefore: before).Won ? 1.0 : 0);
+            double Later(double seconds, int before) => Enumerable.Range(0, 300).AsParallel().Average(i => Play(i, d, new Person(seconds, 0.05, new SeededRandom((ulong)i)), fightsBefore: before).Won ? 1.0 : 0);
             output.WriteLine($"PEOPLE {d}, fight by fight: " + string.Join("; ", new[] { 0.7, 0.8, 0.9 }.Select(s => $"{s} s " + string.Join(" ", Enumerable.Range(0, 4).Select(n => $"{Later(s, n):P0}")))));
             if (d == Difficulty.Normal)
                 Assert.True(all.Single(a => a.Seconds == 0.9).Won < 0.4);

@@ -42,7 +42,8 @@ public sealed class Player(Vec2 position, double heading)
 
     /// <param name="runSeconds">How long Juan can run now, if not as long as usual.</param>
     /// <param name="drift">How fast he turns without wanting to when he walks, in radians a second.</param>
-    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null, double drift = 0)
+    /// <param name="most">The fastest he may go now, if he keeps somebody's pace.</param>
+    public void Step(PlayerInput input, World world, JungleGenerator jungle, GameBalance balance, double dt, double? runSeconds = null, double drift = 0, double? most = null)
     {
         _down = Math.Max(0, _down - dt);
         double forward = IsDown ? 0 : Math.Clamp(input.Forward, -1, 1);
@@ -52,6 +53,7 @@ public sealed class Player(Vec2 position, double heading)
 
         bool slow = terrain is Terrain.Jungle or Terrain.ThickJungle;
         double speed = IsRunning ? (slow ? balance.RunJungle : balance.RunSpeed) : slow ? balance.WalkJungle : balance.WalkSpeed;
+        speed = Math.Min(speed, most ?? speed);
         if (forward < 0)
             speed *= balance.BackwardFactor;
         IsAtEdge &= forward != 0;
@@ -71,7 +73,8 @@ public sealed class Player(Vec2 position, double heading)
 
     /// <summary>Goes by horse or mule. It gains speed and slows down, and follows the road by itself, however drunk its rider is.</summary>
     /// <param name="fears">Where he stands, if it is so near that a horse goes no nearer.</param>
-    internal void Ride(PlayerInput input, Mount ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null)
+    /// <param name="pace">The fastest it may go now, if its rider keeps somebody's pace.</param>
+    internal void Ride(PlayerInput input, Mount ride, World world, JungleGenerator jungle, GameBalance balance, double dt, Vec2? fears = null, double? pace = null)
     {
         double forward = Math.Clamp(input.Forward, -1, 1);
         Terrain terrain = world.TerrainAt(Position);
@@ -82,13 +85,14 @@ public sealed class Player(Vec2 position, double heading)
         UpdateBreath(false, balance, dt);
 
         double most = terrain is Terrain.Jungle or Terrain.ThickJungle ? ride.JungleSpeed(balance) : ride.RoadSpeed(balance);
+        most = Math.Min(most, pace ?? most);
         double wanted = forward > 0 ? most : forward < 0 ? -balance.RideBackward : 0;
         double change = (Math.Abs(wanted) > Math.Abs(ride.Speed) ? balance.RideGains : balance.RideBrakes) * dt;
         ride.Speed += Math.Clamp(wanted - ride.Speed, -change, change);
         IsAtEdge &= ride.Speed != 0;
         Vec2 before = Position;
         if (ride.Speed != 0)
-            Move(Vec2.FromHeading(Heading) * (ride.Speed * dt), world, jungle);
+            Move(Vec2.FromHeading(Heading) * (ride.Speed * dt), world, jungle, true);
 
         // Against a wall or a trunk it goes no faster than it gets on.
         ride.Speed = Math.Sign(ride.Speed) * Math.Min(Math.Abs(ride.Speed), Position.DistanceTo(before) / dt + change);
@@ -110,6 +114,12 @@ public sealed class Player(Vec2 position, double heading)
 
     /// <summary>Gets on a ride, or off one, at this place.</summary>
     internal void StepTo(Vec2 place, double? heading = null) => (Position, Heading, _seat, _still, Cover) = (place, heading ?? Heading, null, 0, Cover.None);
+
+    internal void Restore(NightSave save)
+    {
+        StepTo(save.Player, save.Heading);
+        (Breath, IsOutOfBreath) = (save.Breath, save.IsOutOfBreath);
+    }
 
     /// <summary>He holds Juan, who can't go anywhere and looks him in the face.</summary>
     public void BeHeld(double toHim, GameBalance balance, double dt)
@@ -154,7 +164,8 @@ public sealed class Player(Vec2 position, double heading)
             IsOutOfBreath = false;
     }
 
-    private void Move(Vec2 step, World world, JungleGenerator jungle)
+    /// <param name="mounted">An animal won't walk a log.</param>
+    private void Move(Vec2 step, World world, JungleGenerator jungle, bool mounted = false)
     {
         Vec2 to = Position + step;
         foreach (Plant plant in jungle.Near(to, 1))
@@ -171,9 +182,10 @@ public sealed class Player(Vec2 position, double heading)
         }
 
         to = world.OutsideHouses(to, BodyRadius);
-        IsAtEdge = world.TerrainAt(to) is Terrain.ThickJungle or Terrain.Water;
+        bool Blocks(Vec2 p) => world.TerrainAt(p) is Terrain.ThickJungle or Terrain.Water || (mounted && world.IsInCreek(p, 0, true));
+        IsAtEdge = Blocks(to);
         foreach (Vec2 choice in new[] { to, new Vec2(to.X, Position.Y), new Vec2(Position.X, to.Y) })
-            if (world.TerrainAt(choice) is not (Terrain.ThickJungle or Terrain.Water))
+            if (!Blocks(choice))
             {
                 Position = choice;
                 return;

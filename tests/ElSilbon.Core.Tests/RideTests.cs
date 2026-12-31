@@ -270,7 +270,8 @@ public class RideTests(ITestOutputHelper output)
                     if (game.TakeEvents().Any(e => e is RideDid { Deed: RideDeed.Grounded }))
                         Interlocked.Increment(ref grounded);
                     Assert.Null(game.Fight);
-                    Assert.NotEqual(Terrain.Water, game.World.TerrainAt(game.Silbon.Position));
+                    // He may step through a caño, but never into the river.
+                    Assert.False(game.World.IsInRiver(game.Silbon.Position));
                     Assert.True(seconds < 260);
                 }
 
@@ -285,6 +286,38 @@ public class RideTests(ITestOutputHelper output)
         });
         output.WriteLine($"RATES boat: aground {grounded} times in 400 trips");
         Assert.InRange(grounded, 160, 240);
+    }
+
+    [Fact]
+    public void T_MOV_7c_TheBoatTurnsSmoothly()
+    {
+        double sharpest = 0, off = 0, slowest = double.MaxValue;
+        object gate = new();
+        Parallel.For(0, 40, i =>
+        {
+            World world = WorldGenerator.Create((ulong)i + 1, 5, B);
+            RoadPath river = world.River!;
+            double most = 0, aside = 0, least = double.MaxValue;
+            var boat = new Boat(0, river, 450, river.Length - 450, null, B);
+            var drift = typeof(Boat).GetMethod("Drift", BindingFlags.NonPublic | BindingFlags.Instance)!.CreateDelegate<Func<double, RideDeed?>>(boat);
+            while (!boat.HasArrived)
+            {
+                (double heading, Vec2 from) = (boat.Heading, boat.Position);
+                drift(Game.StepSeconds);
+                double way = from.HeadingTo(boat.Position), gone = from.DistanceTo(boat.Position);
+                most = Math.Max(most, Math.Abs(Vec2.WrapAngle(boat.Heading - heading)));
+                // It points where it goes, and stays in the middle of the river.
+                Assert.True(boat.HasArrived || Math.Abs(Vec2.WrapAngle(way - boat.Heading)) < 0.01, $"Value: it slides sideways by {Vec2.WrapAngle(way - boat.Heading):0.000}");
+                aside = Math.Max(aside, river.Nearest(boat.Position).Distance);
+                least = boat.HasArrived ? least : Math.Min(least, gone / Game.StepSeconds);
+            }
+
+            lock (gate)
+                (sharpest, off, slowest) = (Math.Max(sharpest, most), Math.Max(off, aside), Math.Min(slowest, least));
+        });
+        output.WriteLine($"RATES boat: turns by {sharpest * 180 / Math.PI:0.00} degrees at most in one step, {sharpest / Game.StepSeconds * 180 / Math.PI:0} a second; {off:0.0} m from the middle; never slower than {slowest:0.0} m/s");
+        Assert.True(sharpest / Game.StepSeconds <= 0.35, $"Value: it turns at {sharpest / Game.StepSeconds * 180 / Math.PI:0} degrees a second");
+        Assert.True(off < 2 && slowest > B.BoatSpeed * 0.9, $"Value: {off:0.0} m from the middle, {slowest:0.0} m/s");
     }
 
     [Fact]
@@ -433,8 +466,15 @@ public class RideTests(ITestOutputHelper output)
     public void T_MOV_12b_ReachingForSomethingTooFastDoesNotEndTheRide()
     {
         Game game = Riding(VillageChoice.Horse);
-        Find coins = game.Finds.First(f => f.Kind == FindKind.Coins && game.World.NearestWay(f.Position) is { IsMain: true, Stretch.Index: 0 });
-        RideUntil(game, () => game.Player.Position.DistanceTo(coins.Position) < 5);
+        Find coins = game.Finds.First(f => f.Kind == FindKind.Coins && !f.IsInHut && game.World.NearestWay(f.Position) is { IsMain: true, Stretch.Index: 0 });
+        RideUntil(game, () => game.Player.Position.DistanceTo(coins.Position) < 30);
+        // The rider leans toward the purse, as somebody who means to pick it up would.
+        for (int i = 0; i < 60 * 30 && game.Player.Position.DistanceTo(coins.Position) >= 4; i++)
+        {
+            double off = Vec2.WrapAngle(game.Player.Position.HeadingTo(coins.Position) - game.Player.Heading);
+            game.Advance(Game.StepSeconds, new PlayerInput(Math.Abs(off) < 1 ? 1 : 0, 0, Math.Clamp(off, -0.1, 0.1), false));
+        }
+
         game.TakeEvents();
         game.Advance(Game.StepSeconds, Along(game) with { Pressed = PlayerActions.Use });
         Assert.IsType<Horse>(game.Rides.Current);

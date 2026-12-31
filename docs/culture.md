@@ -74,10 +74,28 @@ Both witnesses were guests at dances and liked what they saw.
 - El Silbón himself was first printed, as far as we found, in 1948 and 1950. Sources that date him to the 1800s don't say how they know.
 - In most versions he goes after drunkards and womanizers. The story warns; it doesn't celebrate drinking.
 
+## Buried gold and its light (added 2026-12-30)
+
+The owner wished for treasures. These are the pages we read. **None of them speaks of the plains, so that it is told there is a guess.**
+
+- [Monedas de Venezuela](https://www.monedasdevenezuela.com/monedas/la-morocota-venezolana/): the *morocota* was the gold 20-dollar coin of the United States (1849 to 1933), used in Venezuela from the middle of the 1800s. People buried money in a *tinaja*, *pimpina* or *botija*, and a soul shows a light there by night. It names no color.
+- [A blog from Carache, Trujillo](http://elsalvajedecarache.blogspot.com/2010/12/el-salvaje.html): the soul appears like a huge firefly with a bluish light that moves toward the jar.
+- [Prodavinci, about Vigirima, Carabobo](https://prodavinci.com/historias-de-vigirima-y-de-unas-morocotas-perdidas/): jars of *morocotas* and ghosts who guard them.
+
+| In the game | What it is |
+|---|---|
+| A bluish light over a buried jar of gold coins | **Told elsewhere**: in Trujillo and Carabobo. That it stands still over the jar, and shines over lost spurs and purses too, is ours |
+| The jar: round, of red clay, lying half in the earth | **Guess**: no page says how one looked |
+| A silver spur, a saint's medal, a lost purse | **Guess**, as things that a rider might lose |
+| Lights and gold that only a drunk man sees; stones, a stirrup, corn husks and a toad | **Invented** by the owner and Claude |
+| "ESO NO VALE NADA, COMPADRE" and "ESO SÍ VALE, COMPADRE" | **Guess**: plain Spanish by Claude, read by no Venezuelan yet |
+| A shadow with his shape that isn't he | **Invented** for the game |
+
 ## What in the game is ours, and not a source's
 
 | In the game | What it is |
 |---|---|
+| The tune of the harp in the villages | **Invented** by Claude. Only its three-four time and the harp itself follow what we know of the joropo |
 | All the verses | **Invented** by Claude, in the documented form: four lines of eight syllables, the second and the fourth rhyming. No Venezuelan has read them yet |
 | The names of the villages | **Invented**: trees, birds and a tortoise of the region |
 | Reales as money, and the prices | Reales were an everyday word for small money; the prices are **invented** |
@@ -87,7 +105,40 @@ Both witnesses were guests at dances and liked what they saw.
 | A river boat that leaves once an hour, at night | **Invented**. Boats with a pole are documented; a timetable isn't |
 | Clothes and patterns in the paintings | Kinds of clothes documented above; colors and patterns are a **guess** |
 | The boatman: rolled trousers, loose shirt, straw hat | From the clothes above; no picture of a *bonguero* was found |
+| The three musicians on the road, with harp, small guitar, maracas and a lantern on a pole | **Documented**: the 1870s engraving above shows exactly this. Their clothes follow the table of clothes; colors are a **guess** |
+| A lone hut by the way, with nobody in it | **Guess**, from the plains houses above. That he sits counting bones at a house is the **legend** |
+| A caño, a creek of the llano, with a log across it and stones through it | **Guess**: caños are part of the llano; the log and the stones are ours |
+| Juan's mother in the doorway at the end: a wide skirt with one ruffle, a jacket with long sleeves, a shawl over gray hair | **Guess**, from the clothes of older women in the table of clothes above; her face and colors are ours |
+| Juan's two dogs, NEGRO (Blackie) and CANELA (Cinnamon), and a chili bush by his fence | **Guess**: common dog names; Negro is drawn dark slate, not black, so that only El Silbón is black |
+| El Silbón sitting at a door, counting the bones in his bag | **Legend**, as it is widely retold: he sets the bag down at a house's door and counts the bones one by one; if somebody hears him nothing happens, but if nobody does, one of the family dies at dawn. The count of seconds and the half bonus are the game's |
 | The inside and the furniture of houses | Not shown |
+
+## Words of the road (added 2026-12-28)
+
+The road signs are in Spanish only, as the owner wished.
+
+| On the sign | What it means | What we found |
+|---|---|---|
+| CASA | Home, house | An everyday word |
+| CAMINO REAL | The main road, "royal road" | Known as the name of historic main roads across Spanish America. We found no Venezuelan entry. **Guess** |
+| TROCHA OSCURA | The dark trail | *Trocha*: a narrow path ([Wiktionary](https://es.wiktionary.org/wiki/trocha)); *pica* means the same in Ecuador and Venezuela ([Wiktionary](https://es.wiktionary.org/wiki/pica)). Nothing dates either to 1890. **Guess** |
+
+That there were wooden signs at a fork at all is **invented**, for the game.
+
+## The animals
+
+Real animals of the region, at the hours in which they really call. **Their voices are made by our program from written descriptions, not from recordings**, so somebody who knows them will hear the difference.
+
+| In the game | Its hours | The name |
+|---|---|---|
+| AGUAITACAMINO, the pauraque | From soon after sunset; all night at full moon | [Documented in Venezuela](https://es.wikipedia.org/wiki/Nyctidromus_albicollis) |
+| ALCARAVÁN, the double-striped thick-knee | Mostly at night | [*Alcaraván venezolano*](https://es.wikipedia.org/wiki/Burhinus_bistriatus) |
+| ARAGUATO, the red howler | The last two hours before dawn | [Documented for the Colombian llanos](https://es.wikipedia.org/wiki/Alouatta_seniculus) |
+| GUACHARACA, the chachalaca | Near dawn. The male answers low, the female high | [The Venezuelan name](https://es.wikipedia.org/wiki/Ortalis_ruficauda) |
+| NICTIBIO, the common potoo | By night: a long wailing whistle, then short falling notes | [The general Spanish name](https://es.wikipedia.org/wiki/Nyctibius_griseus). A Venezuelan one wasn't found: **guess** |
+| SAPO, the cane toad | All night, more after rain | [An everyday word](https://es.wikipedia.org/wiki/Rhinella_marina). A local name wasn't found: **guess** |
+
+*Aguacero* (downpour) and *trueno* (thunder) are used as ordinary Spanish words.
 
 ## Still missing
 

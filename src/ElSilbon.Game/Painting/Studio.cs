@@ -1,3 +1,4 @@
+using ElSilbon.Core;
 using Godot;
 
 namespace ElSilbon.Game.Painting;
@@ -73,7 +74,15 @@ public static class Studio
         await Save(host, "mule-ear-back", RidePainter.EarSize, c => RidePainter.MuleEar(c, false));
         await Save(host, "boat-wood", RidePainter.WoodSize, RidePainter.Wood);
         await Save(host, "coins", PlantPainter.FlowerSize, RidePainter.Coins);
+        await Save(host, "treasure-jar", PlantPainter.FlowerSize, TreasurePainter.Jar);
+        await Save(host, "treasure-spur", PlantPainter.FlowerSize, TreasurePainter.Spur);
+        await Save(host, "treasure-medal", PlantPainter.FlowerSize, TreasurePainter.Medal);
+        await Save(host, "treasure-purse", PlantPainter.FlowerSize, TreasurePainter.Purse);
         await Save(host, "gathering", GatheringPainter.Size, GatheringPainter.Paint);
+        await Save(host, "musicians", GatheringPainter.WalkersSize, GatheringPainter.Walkers, GatheringPainter.WalkersScale);
+        await Save(host, "home-door", GatheringPainter.DoorwaySize, GatheringPainter.Doorway);
+        foreach (AnimalKind kind in Enum.GetValues<AnimalKind>())
+            await Save(host, AnimalPainter.NameOf(kind), AnimalPainter.Size, c => AnimalPainter.Paint(c, kind));
         await Save(host, "chili", PlantPainter.FlowerSize, PlantPainter.ChiliBush);
         await Save(host, "garrocha", PlantPainter.FlowerSize, WeaponPainter.Garrocha);
         await Save(host, "silbon-reaching", SilbonPainter.BustSize, SilbonPainter.Reaching);

@@ -10,21 +10,24 @@ namespace ElSilbon.Game.Painting;
 public static class HousePainter
 {
     public const int WallHeight = 434;
-    public const int Count = 4;
+    public const int Count = 5;
     public static readonly Vector2I FrontSize = new(804, WallHeight), SideSize = new(564, WallHeight), RoofSize = new(1024, 480);
 
     private static readonly Color Light = new("#ffc878");
 
     /// <summary>Clay in three colors, and the last is Juan's house, whitewashed.</summary>
     private static readonly (string Wall, string Door, bool IsWhite)[] Colors =
-        [("#8d6b50", "#4a3426", false), ("#a88c6c", "#54402e", false), ("#b7b3a8", "#4a3426", true), ("#c4c0b2", "#4d5f62", true)];
+        [("#8d6b50", "#4a3426", false), ("#a88c6c", "#54402e", false), ("#b7b3a8", "#4a3426", true), ("#c4c0b2", "#4d5f62", true), ("#6e5a4c", "#2c221d", false)];
+
+    /// <summary>Nobody lives in the empty hut, and no lamp burns in it.</summary>
+    private static Color LightOf(int which) => which == House.EmptyLook ? new Color("#16110f") : Light;
 
     public static void Front(Canvas c, int which)
     {
         Wall(c, which, FrontSize.X, 100, 600);
         var door = new Color(Colors[which].Door);
         c.DrawRect(new Rect2(318, 112, 168, 322), door);
-        c.DrawRect(new Rect2(334, 126, 136, 308), which == House.HomeLook ? Light : Light.Darkened(0.28f));
+        c.DrawRect(new Rect2(334, 126, 136, 308), which == House.HomeLook ? Light : LightOf(which).Darkened(0.28f));
         // The door stands open to the inside.
         c.Shape(door.Darkened(0.2f), new(334, 126), new(372, 140), new(372, 434), new(334, 434));
         for (int i = 1; i < 4; i++)
@@ -86,7 +89,7 @@ public static class HousePainter
         foreach (float x in openings)
         {
             c.DrawRect(new Rect2(x - 8, 138, 106, 104), new Color(door));
-            c.DrawRect(new Rect2(x, 146, 90, 88), Light.Darkened(0.12f));
+            c.DrawRect(new Rect2(x, 146, 90, 88), LightOf(which).Darkened(0.12f));
             for (int k = 1; k < 4; k++)
                 c.DrawRect(new Rect2(x + k * 22 - 2, 146, 6, 88), new Color(door));
             // The shutter, folded back.

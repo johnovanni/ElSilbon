@@ -45,10 +45,15 @@ public class HouseTests
                 foreach (RoadPath way in new[] { stretch.Main, stretch.Trail })
                     for (double along = 0; along < way.Length; along += along < 60 || along > way.Length - 60 ? 1 : 200)
                         Assert.DoesNotContain(world.Houses.Where(h => h.Look != House.HomeLook), h => h.Contains(way.PointAt(along), 1));
-            // All of every house is among the lamps, where the walls are looked for.
+            // All of every house is among the lamps, or a hut, where the walls are looked for too.
             foreach (House house in world.Houses)
                 foreach (int side in new[] { -1, 1 })
-                    Assert.NotNull(world.VillageAt(house.Door - Vec2.FromHeading(house.Facing) * house.Depth + Vec2.FromHeading(house.Facing + Math.PI / 2) * (side * house.HalfWidth)));
+                {
+                    Vec2 back = house.Door - Vec2.FromHeading(house.Facing) * house.Depth + Vec2.FromHeading(house.Facing + Math.PI / 2) * (side * house.HalfWidth);
+                    Assert.True(world.VillageAt(back) is not null || house.Look == House.EmptyLook);
+                    Vec2 inside = house.Door - Vec2.FromHeading(house.Facing) * (house.Depth / 2);
+                    Assert.False(house.Contains(world.OutsideHouses(inside, 0.3), 0.29));
+                }
         }
     }
 

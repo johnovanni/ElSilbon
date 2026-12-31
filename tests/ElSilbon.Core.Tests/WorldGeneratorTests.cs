@@ -160,7 +160,7 @@ public class WorldGeneratorTests
             Vec2 p = s.Main.PointAt(random.Range(0, 1400)) + new Vec2(random.Range(-1, 1), random.Range(-1, 1)) * random.Range(0, 450);
             double main = world.Stretches.Min(x => x.Main.Nearest(p).Distance), trail = world.Stretches.Min(x => x.Trail.Nearest(p).Distance);
             Assert.InRange(world.NearestWay(p).Distance, Math.Min(main, trail), Math.Min(main, trail + 0.5) + 1e-9);
-            Terrain expected = world.River!.Nearest(p).Distance < 7 ? Terrain.Water : world.VillageAt(p) is not null ? Terrain.Village : main <= 4 ? Terrain.Road : trail <= 1.5 ? Terrain.Trail
+            Terrain expected = world.River!.Nearest(p).Distance < 7 || world.Creeks.Any(c => c.Water.Nearest(p).Distance < c.HalfWidth && !c.IsOnLog(p) && !c.IsOnFord(p)) ? Terrain.Water : world.VillageAt(p) is not null ? Terrain.Village : main <= 4 ? Terrain.Road : trail <= 1.5 ? Terrain.Trail
                 : Math.Min(main, trail) > 300 ? Terrain.ThickJungle : Terrain.Jungle;
             Assert.Equal(expected, world.TerrainAt(p));
         }

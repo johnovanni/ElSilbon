@@ -16,10 +16,11 @@ public static class WorldGenerator
         // The river keeps to one side of the whole way, and the roads swing to the other.
         int riverSide = new SeededRandom(seed).Fork("river").NextDouble() < 0.5 ? -1 : 1;
         bool straightFirst = random.NextDouble() < 0.5;
+        EncounterKind[] deck = EncounterDeck.Deal(new SeededRandom(seed).Fork("deck"), stretches, straightFirst);
         for (int i = 0; i < stretches; i++)
         {
             heading = Math.Clamp(heading + random.Range(-0.5, 0.5), -0.6, 0.6);
-            EncounterKind encounter = (i % 2 == 0) == straightFirst ? EncounterKind.LongStraight : EncounterKind.StandingInRoad;
+            EncounterKind encounter = deck[i];
             Stretch stretch = MakeStretch(i, places[^1].Position, heading, encounter, -riverSide, random);
             made.Add(stretch);
             bool isHome = i == stretches - 1;
@@ -27,7 +28,25 @@ public static class WorldGenerator
         }
 
         balance ??= GameBalance.For(Difficulty.Normal);
-        return new World(seed, made, places, balance, River(made, places, riverSide, balance), riverSide);
+        RoadPath river = River(made, places, riverSide, balance);
+        for (int i = 0; i < made.Count; i++)
+            if (made[i].Encounter == EncounterKind.Cano)
+                // Where no caño fits, he stands in the road instead.
+                made[i] = Creek(made[i], places, river, riverSide, balance, new SeededRandom(seed).Fork($"creek {i}")) is { } creek
+                    ? made[i] with { Creek = creek } : made[i] with { Encounter = EncounterKind.StandingInRoad };
+        var huts = new List<Hut>();
+        for (int i = 0; i < made.Count; i++)
+            if (made[i].Encounter == EncounterKind.EmptyHouse)
+            {
+                SeededRandom near = new SeededRandom(seed).Fork($"hut {i}");
+                Hut? road = HutBeside(made[i], false, river, riverSide, places, balance, near), trail = HutBeside(made[i], true, river, riverSide, places, balance, near);
+                if (road is null || trail is null)
+                    made[i] = made[i] with { Encounter = EncounterKind.StandingInRoad };
+                else
+                    huts.AddRange([road, trail]);
+            }
+
+        return new World(seed, made, places, balance, river, riverSide, huts);
     }
 
     // Both ways start and end on the same line. Each is drawn as a list of headings whose second half mirrors the
@@ -92,6 +111,77 @@ public static class WorldGenerator
         for (int round = 0; round < 6; round++)
             points = [points[0], .. Enumerable.Range(1, points.Count - 2).Select(k => (points[k - 1] + points[k] * 2 + points[k + 1]) * 0.25), points[^1]];
         return new RoadPath(points);
+    }
+
+    /// <summary>
+    /// A caño from beyond the road, across the road and the trail, to the river. It must cross each once, near their middles, and keep away from the villages.
+    /// </summary>
+    private static Creek? Creek(Stretch stretch, List<Place> places, RoadPath river, int riverSide, GameBalance b, SeededRandom random)
+    {
+        const double step = 4, beyond = 170;
+        double half = b.CreekHalfWidth;
+        for (int attempt = 0; attempt < 16; attempt++)
+        {
+            double a = stretch.Main.Length * random.Range(0.42, 0.58), t = stretch.Trail.Length * random.Range(0.42, 0.58);
+            Vec2 road = stretch.Main.PointAt(a), trail = stretch.Trail.PointAt(t);
+            Vec2 away = Vec2.FromHeading(stretch.Main.HeadingAt(a) - riverSide * Math.PI / 2);
+            Vec2 mouth = river.PointAt(river.Nearest(trail).Along);
+            var points = new List<Vec2>();
+            Vec2[] corners = [road + away * beyond, road, trail, mouth];
+            for (int k = 1; k < corners.Length; k++)
+                for (double s = 0; s < corners[k - 1].DistanceTo(corners[k]); s += step)
+                    points.Add(corners[k - 1] + (corners[k] - corners[k - 1]).Normalized() * s);
+            points.Add(mouth);
+            for (int round = 0; round < 3; round++)
+                points = [points[0], .. Enumerable.Range(1, points.Count - 2).Select(k => (points[k - 1] + points[k] * 2 + points[k + 1]) * 0.25), points[^1]];
+            var water = new RoadPath(points);
+            if (Crossing(water, stretch.Main, half) is not { } ford || Crossing(water, stretch.Trail, half) is not { } log
+                || places.Any(p => water.Nearest(p.Position).Distance < b.LampReach + 35) || stretch.Main.Nearest(points[0]).Distance < 150)
+                continue;
+            return new Creek(water, half, stretch.Trail.PointAt(log), stretch.Trail.HeadingAt(log), stretch.Main.PointAt(ford));
+        }
+
+        return null;
+    }
+
+    /// <summary>A dark hut 10 m beside the road or the trail, away from the river, its door toward the way.</summary>
+    private static Hut? HutBeside(Stretch stretch, bool onTrail, RoadPath river, int riverSide, List<Place> places, GameBalance b, SeededRandom random)
+    {
+        RoadPath way = onTrail ? stretch.Trail : stretch.Main, other = onTrail ? stretch.Main : stretch.Trail;
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            double along = way.Length * random.Range(0.55, 0.75);
+            Vec2 away = Vec2.FromHeading(way.HeadingAt(along) - riverSide * Math.PI / 2 * (attempt % 2 == 0 ? 1 : -1));
+            Vec2 door = way.PointAt(along) + away * 10;
+            var house = new House(door, Math.Atan2(-away.X, -away.Y), House.EmptyLook, 4.6);
+            Vec2[] corners = [.. house.Corners(1)];
+            if (corners.Append(door).Any(c => way.Nearest(c).Distance < b.RoadHalfWidth + 1.5 || other.Nearest(c).Distance < b.RoadHalfWidth + 4
+                    || river.Nearest(c).Distance < b.RiverHalfWidth + 3 || (stretch.Creek is { } creek && creek.Water.Nearest(c).Distance < creek.HalfWidth + 4))
+                || places.Any(p => p.Position.DistanceTo(door) < b.LampReach + 60))
+                continue;
+            Vec2 ahead = Vec2.FromHeading(house.Facing), aside = Vec2.FromHeading(house.Facing + Math.PI / 2);
+            return new Hut(stretch.Index, onTrail, house, door + ahead * 1.6 + aside * 0.4, door + ahead * 0.8 - aside * 0.9);
+        }
+
+        return null;
+    }
+
+    /// <summary>Where along the way it crosses the water, if it does so once, near the way's middle.</summary>
+    private static double? Crossing(RoadPath water, RoadPath way, double half)
+    {
+        (int times, double first, double last, bool was) = (0, -1, -1, false);
+        for (double s = 0; s < way.Length; s += 0.5)
+        {
+            bool wet = water.Nearest(way.PointAt(s)).Distance < half;
+            if (wet && !was)
+                (times, first) = (times + 1, s);
+            if (!wet && was)
+                last = s;
+            was = wet;
+        }
+
+        double middle = (first + last) / 2;
+        return times == 1 && last > first && middle > way.Length * 0.3 && middle < way.Length * 0.7 ? middle : null;
     }
 
     /// <summary>Rises over the first quarter, stays, and falls over the last third.</summary>

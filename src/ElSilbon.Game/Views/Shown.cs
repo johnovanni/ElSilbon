@@ -34,7 +34,13 @@ public sealed record RidingShown(RideKind Kind, double Speed = 0, double? Ears =
 
 /// <param name="Attack">What he is doing now.</param>
 /// <param name="Reach">How far it has come, from 0 to 1.</param>
-public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false);
+/// <param name="CourageMost">The most courage he has: more at Juan's door.</param>
+public sealed record FightShown(double Grip, double Courage, Attack? Attack = null, double Reach = 0, bool IsBlinded = false, double CourageMost = 100);
+
+/// <summary>A blow before he took hold.</summary>
+/// <param name="Since">Seconds since then.</param>
+/// <param name="Courage">What he has left now.</param>
+public sealed record BlowShown(DefenseKind Kind, double Since, double Courage, double CourageMost = 100);
 
 /// <summary>
 /// Everything the screen needs to know about one moment. It comes from the running game, or is made up for a sample picture.
@@ -67,17 +73,71 @@ public sealed record Shown(
     /// <summary>How tall he is, or seems, to somebody as drunk as that.</summary>
     public double HisHeight => SilbonView.Tall * (1 + (Core.GameBalance.For(Difficulty.Normal) is var b ? b.HisHeightMost / b.HisHeight - 1 : 0) * Drunk / Drunkenness.Most);
 
+    /// <summary>Where the musicians walk, if they are on the road.</summary>
+    public Vec2? Musicians { get; init; }
+
+    /// <summary>They walk beside Juan, and he keeps their pace.</summary>
+    public bool IsEscorted { get; init; }
+
+    /// <summary>The bone he is counting at a hut's door, or 0.</summary>
+    public int BonesCounted { get; init; }
+
+    /// <summary>He counts at a hut, and Juan is near enough to see it.</summary>
+    public bool SeesHimCount => BonesCounted > 0 && Fight is null && HomeCount is null && Silbon is { } him && him.DistanceTo(Player) <= ViewDistance;
+
+    /// <summary>He sits, at a hut or at Juan's door.</summary>
+    public bool IsSitting { get; init; }
+
+    /// <summary>His count at Juan's door: the bones counted, and how many there are. Null before it begins.</summary>
+    public (int Counted, int Total)? HomeCount { get; init; }
+
+    /// <summary>What courage he has left, and the most he can have.</summary>
+    public (double Now, double Most) HisCourage { get; init; } = (100, 100);
+
+    /// <summary>He counts at Juan's door, and doesn't hold him yet. The screen is kept as empty as it can be.</summary>
+    public bool IsAtTheDoor => HomeCount is not null && Fight is null;
+
     /// <summary>Juan has stumbled, and lies on the ground.</summary>
     public bool IsDown { get; init; }
 
+    /// <summary>The animal that has just called, if one has.</summary>
+    public AnimalHeard? Heard { get; init; }
+
+    /// <summary>How hard it rains, from 0 to 1.</summary>
+    public double Rain { get; init; }
+
+    /// <summary>How bright the lightning is, from 0 to 1.</summary>
+    public double Flash { get; init; }
+
+    /// <summary>The bolt that stands in the sky now, if one does: where, which shape, and how much of it is still to be seen.</summary>
+    public (double Heading, int Shape, double Light)? Bolt { get; init; }
+
+    /// <summary>A shape like his that slips by far off, and isn't he.</summary>
+    public Shadow? Shadow { get; init; }
+
+    /// <summary>What can be heard of the sky, if anything can.</summary>
+    public string? Sky { get; init; }
+
     /// <summary>Points that are his, and party points that are still at risk.</summary>
     public (int Safe, int Carried) Points { get; init; }
+
+    /// <summary>What Juan thinks that he has found, in points, while he is too drunk to know better.</summary>
+    public int Thinks { get; init; }
+
+    /// <summary>The toad that has just left his bag.</summary>
+    public (Vec2 Place, double Since)? Toad { get; init; }
 
     /// <summary>What the E key does here.</summary>
     public string? Prompt { get; init; }
 
     /// <summary>Not null while he holds Juan.</summary>
     public FightShown? Fight { get; init; }
+
+    /// <summary>Juan's last blow in the open, for a few seconds.</summary>
+    public BlowShown? Blow { get; init; }
+
+    /// <summary>For pictures: what has just happened while he holds Juan.</summary>
+    public GameEvent? FightBlow { get; init; }
 
     /// <summary>Where the dogs point, if they growl.</summary>
     public Direction? GrowlToward { get; init; }
@@ -98,11 +158,12 @@ public sealed record Shown(
         game.Whistle, game.Caption, game.Player.Cover, !game.Player.IsMoving, game.Player.Breath, game.Player.IsOutOfBreath, game.Clock.Text)
     {
         Route = game.Route,
-        Dogs = [.. game.Dogs.All.Select(d => DogShown.From(d) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
+        // Juan's own dogs are seen, and listed, once he is near home.
+        Dogs = [.. game.Dogs.All.Where(d => !d.IsHomeDog || game.Player.Position.DistanceTo(game.World.HomeSeat) <= game.Balance.HomeNear).Select(d => DogShown.From(d) with { Side = game.Dogs.SideOf(d), HoldsArm = game.Dogs.Holder == d })],
         Finds = game.Finds,
         Belongings = game.Belongings,
         Prompt = game.Prompt,
-        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded) : null,
+        Fight = game.Fight is { } fight ? new(fight.Grip, game.Silbon.Courage, fight.Now, fight.Reach, game.Silbon.IsBlinded, game.Silbon.CourageCap) : null,
         GrowlToward = game.Dogs.IsGrowling ? WhistleModel.DirectionOf(Vec2.WrapAngle(game.Player.Position.HeadingTo(game.Silbon.Position) - game.Player.Heading)) : null,
         CanSendDogs = game.CanSendDogs,
         Rides = [.. game.Rides.All.Where(r => !r.IsRidden).Select(r => new RideShown(r.Kind, r.Position, r.Heading, r.Speed, r.IsThere))],
@@ -115,7 +176,18 @@ public sealed record Shown(
             _ => null,
         },
         IsDown = game.Player.IsDown,
+        BonesCounted = game.Silbon.BonesCounted,
+        IsSitting = game.Silbon.IsSitting,
+        HomeCount = game.HomeCount is { } count ? (count.Counted, count.Total) : null,
+        HisCourage = (game.Silbon.Courage, game.Silbon.CourageCap),
+        Musicians = game.Musicians?.Position,
+        IsEscorted = game.IsEscorted,
         Drunk = game.Drink.Level,
+        Heard = game.Heard,
+        Rain = game.Rain,
+        Shadow = game.Glimpses.Now,
+        Thinks = game.Thinks,
+        Toad = game.Toad,
         Points = (game.Score.Total, game.Score.Carried),
     };
 }

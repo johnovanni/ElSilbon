@@ -18,6 +18,9 @@ public enum DogState
 
     /// <summary>In the boat with Juan.</summary>
     Riding,
+
+    /// <summary>One of Juan's own dogs, at his house.</summary>
+    AtHome,
 }
 
 /// <param name="name">In Spanish, as a Venezuelan farm dog might be called.</param>
@@ -41,6 +44,15 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
     public int Look => look;
 
     public DogState State { get; internal set; } = DogState.Lost;
+
+    /// <summary>One of Juan's own two dogs. They never run off, stop or tire.</summary>
+    public bool IsHomeDog { get; init; }
+
+    /// <summary>The stretch where it cries among the trees, if it is that dog.</summary>
+    public int? CriesOnStretch { get; init; }
+
+    /// <summary>Beside the trail, or beside the road.</summary>
+    public bool CriesOnTrail { get; init; }
 
     /// <summary>It has attacked, and won't again until it has rested.</summary>
     public bool IsTired { get; private set; }
@@ -73,6 +85,10 @@ public sealed class Dog(string name, string meaning, Vec2 position, double brave
 
     /// <summary>The player has gone well away from where it sat down, so that coming near again means coming back.</summary>
     internal bool IsAlone { get; set; }
+
+    internal DogSave Save() => new(State, Position, Heading, IsTired, Rested, TimeLeft);
+
+    internal void Restore(DogSave save) => (State, Position, Heading, IsTired, Rested, TimeLeft) = (save.State, save.Position, save.Heading, save.IsTired, save.Rested, save.TimeLeft);
 
     internal void Tire() => (IsTired, Rested, RanTired) = (true, 0, 0);
 

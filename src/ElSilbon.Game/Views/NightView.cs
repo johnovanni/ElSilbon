@@ -10,13 +10,19 @@ public partial class NightView : Node
     private const double ViewChangeSeconds = 3;
     private const double PrepareMilliseconds = 2;
     private const float ColorWhenSilent = 0.25f;
+    private const double LightChange = 0.08;
+    private static readonly GameBalance _balance = GameBalance.For(Difficulty.Normal);
     private readonly PlantCards _cards;
     private readonly World _world;
     private readonly SilbonView _silbon = new();
+    private readonly SilbonView _shadow = new();
     private readonly FiguresView _figures = new();
+    public FiguresView FiguresShown => _figures;
     private readonly RidesView _rides;
+    private readonly MusiciansView _musicians = new();
     private double _sinceLooked = 99;
     private double _view = 250;
+    private double _light = 1;
     private double _walked;
     private double _swaying;
     private float _down;
@@ -34,7 +40,7 @@ public partial class NightView : Node
     public override void _Ready()
     {
         AddChild(Scene);
-        GameBalance b = GameBalance.For(Difficulty.Normal);
+        GameBalance b = _balance;
         foreach (Stretch stretch in _world.Stretches)
         {
             Scene.Ground.AddRoad(stretch.Trail.Points, b.TrailHalfWidth, 0.72f, 0.015f, wheelRuts: false);
@@ -43,10 +49,14 @@ public partial class NightView : Node
 
         if (_world.River is { } river)
             Scene.Ground.AddRiver(river.Points, b.RiverHalfWidth);
+        foreach (Creek creek in _world.Creeks)
+            Scene.Ground.AddRiver(creek.Water.Points, creek.HalfWidth);
         Scene.AddChild(new PlacesView { World = _world });
         Scene.AddChild(_figures);
         Scene.AddChild(_rides);
         Scene.AddChild(_silbon);
+        Scene.AddChild(_shadow);
+        Scene.AddChild(_musicians);
     }
 
     /// <summary>Gets the pictures of the dogs of this night.</summary>
@@ -70,16 +80,26 @@ public partial class NightView : Node
         // Down on the ground it is dark and near, and then Juan gets up.
         _down = settled ? now.IsDown ? 1 : 0 : Mathf.MoveToward(_down, now.IsDown ? 1 : 0, (float)dt * (now.IsDown ? 4 : 1.6f));
         eyes -= 1.2 * _down;
-        Scene.LookFrom(now.Player, now.Heading, eyes - dip, now.Lift, Haze.Sway(now.Drunk, settled ? 1.6 : _swaying));
-        Scene.SetHaze(Haze.Of(now.Drunk));
+        Scene.LookFrom(now.Player, now.Heading, eyes - dip, now.Lift, Haze.Sway(now.Drunk, settled ? 1.6 : _swaying, Preferences.Now.LessSway));
+        Haze haze = Haze.Of(now.Drunk);
+        Scene.SetHaze(Preferences.Now.LessBlur ? haze.Less() : haze);
         // While he holds Juan he is drawn larger than life, over the scene.
-        _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight);
-        _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null);
+        _silbon.ShowAt(now.Fight is null ? now.Silbon : null, now.HisHeight, now.IsSitting, now.Blow?.Since);
+        _shadow.ShowShadow(now.Fight is null ? now.Shadow : null);
+        _figures.Show(now.Dogs, now.Finds, now.Player, dt, now.Riding is { Kind: RideKind.Boat } on ? now.Heading - on.Turned : null, now.Drunk >= _balance.ClumsyFrom);
+        _figures.ShowToad(now.Toad);
+        _musicians.Show(now.Musicians);
         _rides.Show(now.Rides, now.Riding is { Kind: RideKind.Boat } boat ? new RideShown(RideKind.Boat, now.Player, now.Heading - boat.Turned) : null, now.Player, now.ViewDistance, dt);
 
         double most = (250 - 120) / ViewChangeSeconds * dt;
         _view = settled ? now.ViewDistance : _view + Math.Clamp(now.ViewDistance - _view, -most, most);
-        SceneView.SetViewDistance(_view);
+        // It grows a little darker as he comes. He may also be there or gone at once, so the light takes its time.
+        double light = now.Silbon is { } near ? Darkening.Of(near.DistanceTo(now.Player), _balance) : 1;
+        _light = settled ? light : Mathf.MoveToward(_light, light, dt * LightChange);
+        double flash = Preferences.Now.NoLightning ? 0 : now.Flash;
+        SceneView.SetViewDistance(_view, _light, flash);
+        Scene.SetWeather(now.Rain, flash);
+        Scene.Sky.Strike(Preferences.Now.NoLightning ? null : now.Bolt);
 
         bool silent = now.Whistle.Level == WhistleLevel.Silent;
         float wanted = silent ? ColorWhenSilent : 1;

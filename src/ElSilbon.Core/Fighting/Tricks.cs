@@ -28,6 +28,16 @@ public sealed class Tricks(GameBalance balance, SeededRandom random)
         return _last = new Attack(kind, side, _met.Add(kind) && kind != AttackKind.Hand);
     }
 
+    internal TricksSave Save() => new([.. _met.Order()], _last?.Kind, _last?.Side ?? Side.Left, _last?.IsFirst ?? false, _made, _sameSide, _sameKind, TimesDrivenOff);
+
+    internal void Restore(TricksSave save)
+    {
+        _met.Clear();
+        _met.UnionWith(save.Met);
+        _last = save.LastKind is { } kind ? new Attack(kind, save.LastSide, save.LastWasFirst) : null;
+        (_made, _sameSide, _sameKind, TimesDrivenOff) = (save.Made, save.SameSide, save.SameKind, save.TimesDrivenOff);
+    }
+
     private AttackKind NextKind()
     {
         (AttackKind Kind, int After, double Share)[] all =

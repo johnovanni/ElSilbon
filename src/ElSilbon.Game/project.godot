@@ -3,10 +3,13 @@ config_version=5
 [application]
 
 config/name="El Silbón"
+config/version="0.9.0"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "Mobile")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="ElSilbon"
+config/icon="res://icon.png"
+config/windows_native_icon="res://icon.ico"
 
 [display]
 
@@ -36,9 +39,17 @@ haze={
 "type": "color",
 "value": Color(0.095, 0.2, 0.36, 1)
 }
+flash={
+"type": "float",
+"value": 0.0
+}
 moonlight={
 "type": "float",
 "value": 1.0
+}
+rain={
+"type": "float",
+"value": 0.0
 }
 view_distance={
 "type": "float",

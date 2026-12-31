@@ -1,3 +1,4 @@
+using ElSilbon.Core;
 using ElSilbon.Game.Hud;
 using ElSilbon.Game.Painting;
 using ElSilbon.Game.Views;
@@ -11,8 +12,7 @@ public partial class BonesView : Control
     public const double Seconds = 8;
     private const double FirstAt = 0.9, Every = 0.62;
     private const float PictureWide = 1024, PictureHigh = 800;
-    private static readonly string[] Numbers =
-        ["uno: one", "dos: two", "tres: three", "cuatro: four", "cinco: five", "seis: six", "siete: seven", "ocho: eight", "nueve: nine", "diez: ten"];
+    private static readonly string[] Numbers = [.. Enumerable.Range(1, 10).Select(n => $"{NumberWords.Spanish(n)}: {NumberWords.English(n)}")];
 
     private readonly Label _head = Style.Loose("HE COUNTS YOUR BONES INTO HIS BAG", 52, Style.Whistle);
     private readonly Label _number = Style.Loose("", 60, Style.White);
@@ -69,11 +69,6 @@ public partial class BonesView : Control
             return;
         float t = (float)((_time - FirstAt) / Every % 1);
         Vector2 from = at + new Vector2(632, 392) * scale, to = at + new Vector2(795, 560) * scale, over = (from + to) / 2 + new Vector2(0, -150);
-        Vector2 bone = from.Lerp(over, t).Lerp(over.Lerp(to, t), t), half = Vector2.FromAngle(0.5f + t * 4) * 36;
-        var pale = new Color("#8d8f78");
-        DrawLine(bone - half, bone + half, pale, 13, true);
-        foreach (Vector2 end in new[] { bone - half, bone + half })
-            foreach (int side in new[] { -1, 1 })
-                DrawCircle(end + half.Normalized().Orthogonal() * (8 * side), 10, pale);
+        DoorCountView.DrawBone(this, from.Lerp(over, t).Lerp(over.Lerp(to, t), t), 0.5f + t * 4, 1, new Color("#8d8f78"));
     }
 }

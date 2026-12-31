@@ -25,6 +25,20 @@ public class WhistleTests
     }
 
     [Fact]
+    public void T_SEE_10_TheNightDarkensALittleAsHeComesNear()
+    {
+        Assert.Equal(1, Darkening.Of(500, B));
+        Assert.Equal(1, Darkening.Of(120, B));
+        Assert.Equal(0.8, Darkening.Of(40, B), 9);
+        Assert.Equal(0.8, Darkening.Of(2, B), 9);
+        for (double d = 119; d >= 41; d--)
+        {
+            Assert.True(Darkening.Of(d, B) < Darkening.Of(d + 1, B));
+            Assert.True(Darkening.Of(d + 1, B) - Darkening.Of(d, B) < 0.006, "no step can be seen");
+        }
+    }
+
+    [Fact]
     public void T_WHI_2_Directions()
     {
         for (int h = 0; h < 8; h++)

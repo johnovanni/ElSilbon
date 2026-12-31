@@ -90,10 +90,13 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-FIG-2 | FIG-4 | Auto | Push a hand away with bare hands | −1 grip and −1 courage | Pass |
 | T-FIG-3 | FIG-2, FIG-5, FIG-9, FIG-12, FIG-13, FIG-14 | Auto | Strike the right side, the wrong side, two keys, too late, too soon, and just as he takes hold; watch 2,500 seconds of attacks on each level | −7/−10; three times the attack comes through; +7 grip; nothing. No lit attack takes less than 0.7 seconds, half come from each side, never four running from one, each new kind once with more time, and never two tricks in a row | Pass |
 | T-FIG-4 | FIG-6 | Auto | Strike 8 times with the garrocha | −10/−18; then it splinters, also by a blow on the wrong side | Pass |
+| T-FIG-18 | FIG-6 | Auto, engine, picture | Miss and strike too soon with the pole, the whip and bare hands; in a fight with the pole press 3 without chili, hit, miss, and take the whip; snapshots `fight-pole`, `fight-pole-hit`, `fight-pole-miss` | The screen names the pole's keys on a line of its own; "YOU HAVE NO CHILI"; "THE POLE HITS HIM!"; a miss is drawn with what was in hand | Pass |
 | T-FIG-5 | FIG-7 | Auto | Pick up 6 chili; throw one in a fight and one in the open; use one with none left | Five are carried; −20/−3; his hands are slow, or he stands still, for 4 seconds; using none does nothing and says so | Pass |
 | T-FIG-6 | FIG-8 | Auto | Use whip at 5 and 6 m, chili at 12 and 13 m; whip him while hidden; 160 nights by a player who holds him with dogs or chili and whips him | Works, doesn't, works, doesn't; the player is hidden no more; he is seldom driven off before he takes hold | Pass: never with one dog, 2 in 40 with two, 13 in 40 with three |
 | T-FIG-7 | FIG-10 | Auto | 6,000 fights on each level by players of every skill, sorted by how many hands they struck away; also by some who hammer the keys in four rhythms, alone and with help, one with bare hands, and one who only lets chili and dogs fight | As FIG-10 says; chili and dogs help somebody who is just too slow for the level | Pass: see D30 |
 | T-FIG-8 | SIL-15 | Auto | Drive him off | He is at least 500 m away and silent for 2 minutes | Pass |
+| T-FIG-16 | FIG-6 | Auto | Strike him with the garrocha and with the whip before he takes hold; strike 8 times standing still; strike once and run; strike him near a village, at a hut's door, at Juan's door, and while he holds Juan | The garrocha pushes him 5 m back in half a second and he starts again at his slowest; the whip doesn't push; 8 blows win about 12 seconds and never drive him off; he is never pushed among the lamps or into the river; at the hut he gets up; at Juan's door, and holding Juan, he doesn't give way | Pass |
+| T-FIG-17 | FIG-6, SEE-4 | Engine, picture | Hit him in the open in the real night; snapshots `hit-pole`, `hit-pole-back`, `hit-whip`, `hit-chili`, `hit-behind` | The blow, "HIT!", his bending back and his courage are seen, also when he is behind Juan; the courage bar goes after 4 seconds | Pass |
 | T-FIG-9 | FIG-1, CTL-2, SEE-4 | Picture | Snapshots `fight`, `fight-left`, `fight-right`, `fight-cat` | Two labeled bars with numbers, the lit hand, its side and the keys | Pass (pictures) |
 | T-FIG-13 | FIG-5, FIG-9, FIG-12, FIG-13, CTL-2 | Engine | Play a whole fight by arrows, letters and clicks, hold a key down, answer wrongly and to nothing, leave the tricks alone, and pause in each kind of attack | Each press counts once; the words on screen always name the right answer; nothing goes on in a pause; the pointer is there only in the fight; he is driven off | Pass |
 | T-FIG-14 | FIG-14 | Auto | Duck and push; do anything else instead; wait too long | −8 courage, and the garrocha doesn't wear; the attack comes through, and the screen says which key would have helped | Pass |
@@ -114,6 +117,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-DOG-13 | DOG-7 | Auto | Stay in one place, walk on, stay again; be held by him | Rested after 40 seconds together; walking keeps it; nobody rests in a fight | Pass |
 | T-DOG-14 | DOG-11 | Auto | Run and walk with tired and fresh dogs; go back for one; reach a village | The tired one stays behind after 6 seconds of running and is back in 1–2 minutes, rested; walking and fresh dogs lose nobody | Pass |
 | T-DOG-15 | DOG-12 | Auto | 30 nights of fights with dogs | Every message names everyone who is tired, and none comes in the middle of a fight | Pass |
+| T-DOG-17 | DOG-1 | Auto | Make 300 whole nights | No two dogs share a name or its meaning, with Juan's own two | Pass |
 | T-HOU-1 | MOV-13 | Auto | Walk at every house of a village, straight and at a slant, with dogs | Nobody is ever inside; at a slant one slides along the wall | Pass |
 | T-HOU-2 | MOV-13 | Auto | Make 60 maps | No road, dog or thing to find is in a house | Pass |
 | T-HOU-4 | MOV-13 | Auto | Put three dogs behind every house of five villages, with the player before it | They come round to the player within 12 seconds, and never run on the spot | Pass |
@@ -148,33 +152,84 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-MOV-5 | MOV-7, MOV-8 | Auto | Ride a mule two stretches; hold him at 62, 55, 30, 75 and 85 m | 6.5 m/s; goes home after two; stands from 60 m and walks on from 80; throws nobody | Pass |
 | T-MOV-6 | MOV-9 | Auto | Make 150 maps; walk into the river; whole nights with him; drive him off beside it | Past every village, never near a road, no house or plant in it; nobody gets in; he stays on this side, reaches Juan along the bank and gets away | Pass |
 | T-MOV-7 | MOV-10, MOV-11, MOV-12 | Auto | Take the boat on every stretch in 100 nights; go ashore anywhere | Never caught; never on the last stretch; aground on about half; leaves at the same minute of each hour; ashore on the right side | Pass |
+| T-MOV-7c | MOV-10 | Auto | Go down 40 rivers | It never turns faster than 20 degrees a second, points where it goes, and stays within 2 m of the middle | Pass |
 | T-MOV-8 | MOV-12, DOG-10 | Auto | Get off each ride mid-road with three dogs; ride with tired dogs and with one that ran off | Always allowed; no dog is lost | Pass |
 | T-MOV-13 | MOV-12, SND-7 | Engine, Picture | Each ride through the real screens; snapshots `ride-horse`, `ride-mule-stands`, `ride-boat`, `ride-boat-side`, `river`, `rides` | Right picture and words; the water is soft, and silent in a pause | Pass |
 | T-PTS-1 | PTS-1, PTS-2 | Auto | Reach home at 5:00 AM with 2 villages and 6 drive-offs; then fail the same game | 500 + 1,500 + 3,000 + 150 = 5,150; then half of 2,000 | Pass |
-| T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47) |
+| T-TEC-5 | TEC-1 | Measured | In the boat, sober and very drunk, on both kinds of screen | 60 on average, never under 30 in the slowest 1% | Pass: 76 or more on average, 35 or more in the slowest 1% (D57). On a horse, very drunk: 64 and 32 (D47). In the rainstorm (2026-12-28): 111 or more, and 60 or more |
 | T-OWN-8 | VIL-4, VIL-11, VIL-14, MOV-7, MOV-10, DRK-3, DRK-6 | Owner | Play two or three whole nights, one of them with a cup in every village | Does drink feel like a trap? Are the verses and the dance fun by eye alone? Does the blur or the weaving go too far? Is he frightening when he has grown? Is the village respectful? | To be played |
 
-## Stage 4: the whole tale
+## Stage 4a: the road and the door
 
-| No. | Checks | How | What is done | What must happen |
-|---|---|---|---|---|
-| T-JRN-13 | JRN-8 | Auto | Make 200 maps | Two rivers, each crossed by a road bridge and a log bridge |
-| T-ENC-4 | ENC-1, ENC-11 | Auto | Deal 1,000 games | Five different encounters, gentle first, hard last |
-| T-ENC-5 | ENC-5, ENC-6, ENC-7, ENC-8, ENC-9, ENC-10 | Auto | Play each encounter by computer 100 times | Each ends properly and does what its requirement says |
-| T-FIG-11 | FIG-11 | Auto | Dance, then be captured twice | Saved once with all points and no weapons; captured the second time |
-| T-HOM-2 | HOM-1, HOM-2, DIF-4 | Auto | Win before and after the count on each difficulty | 3,000, then 1,500 |
-| T-HOM-3 | HOM-3, HOM-4, HOM-5, HOM-6 | Auto | Struggle only, 200 times on each difficulty | Always won; he stays at the door; chili is by the fence |
-| T-VIL-8 | VIL-10 | Auto | Whole nights by computer players with no cup, one, two, and as many as there are | See D53 | Pass |
-| T-GEN-6 | GEN-8 | Auto | 500 games by a computer player who gets home | The middle half take 20–30 real minutes, villages counted at 30 seconds a choice |
-| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m; every one captioned |
-| T-SND-4 | SND-6, SND-7 | Read | List all sound files | Each feature's sound is there |
-| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village | The game continues exactly the same |
-| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue | 1,500 points at arrival; the save made on leaving is gone |
-| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty and nonsense files | Set aside, and a fresh start |
-| T-PTS-2 | PTS-3 | Auto | Add 11 scores | The ten best remain, for that difficulty only |
-| T-SEE-6 | SEE-7, CTL-5 | Picture | Snapshots of settings, scores and About | All settings are there; each works |
-| T-ART-2 | ART-5 | Read | Read the About page | Artists, sources, what is invented, Godot's license |
-| T-OWN-6 | GEN-8, HOM-1 | Owner | Play three whole games | Is it fun, the right length, and is the ending tense? |
+| No. | Checks | How | What is done | What must happen | Result |
+|---|---|---|---|---|---|
+| T-ENC-11 | ENC-1, ENC-11 | Auto | Deal 1,000 whole nights, and short ones | Five different of the six, gentle first, hard last; short nights keep the old two | Pass |
+| T-ENC-12 | ENC-1 | Auto | Meet each encounter on the road and on the trail | Each has both forms, and starts only once the way is known | Pass |
+| T-ENC-5 | ENC-5 | Auto | Walk, run and strike near the hut; wait; look inside | He counts 60 s, looks up at 25 m walking, 60 m running, or a blow; the loot is taken after he goes | Pass |
+| T-HOU-5 | ENC-5 | Auto | Walk at every hut | Nobody walks into one | Pass |
+| T-ENC-6 | ENC-6 | Auto | Walk past the lost dog, then find it | Whimpers every 6 s with its side, heard within 150 m; quiet once a friend | Pass |
+| T-ENC-10 | ENC-8 | Auto | Walk with the musicians | Greeting and farewell in Spanish and English; 200 m together; he keeps away and can't take hold | Pass |
+| T-ENC-10b | ENC-8 | Auto | Walk with them, then run | He keeps their pace; running, he leaves them and is told | Pass |
+| T-ENC-10c | ENC-8 | Auto | The same on a horse and on a mule | The same, told once; then their walk is over, with no goodbye from afar | Pass |
+| T-ENC-10d | ENC-8, MOV-10 | Auto | Ride away from them and take the boat in the next village; board a boat with them beside him | Not a word from them on the water; beside him they say goodbye on the bank | Pass |
+| T-ENC-10e | ENC-8 | Auto | Meet them shortly before a village | They say goodbye where the way ends, and don't stand there all night | Pass |
+| T-CAN-1 | ENC-9, JRN-6 | Auto | Make maps with a caño | It crosses both road and trail, with a log on the trail and stones on the road | Pass |
+| T-CAN-2 | ENC-9 | Auto | Walk and ride into the caño | Only the log or the stones cross it; a horse or mule won't walk the log; the screen says why | Pass |
+| T-CAN-3 | ENC-9 | Auto | Come to the caño | He waits beyond it and hunts once the player has crossed | Pass |
+| T-FIG-17 | FIG-11 | Auto | Dance, then be captured twice; never dance and be captured | Saved once with all points and no weapons, and no points for it; captured the second time; never without a dance | Pass |
+| T-ENC-14 | ENC-1, ENC-2 | Auto | 440 whole nights by careful travelers on foot | Each encounter met at least 160 times; nobody is taken without the whistle or the sight of him in the 30 seconds before | Pass |
+| T-CAN-4 | ENC-2, ENC-9 | Auto | Come to the caño within the village's first minute | He may be put beyond it, never where Juan can see | Pass |
+| T-HOM-1 | HOM-1, HOM-4 | Auto | Walk home 8 times | He hurries to the door and sits; the count starts at the gate; Negro and Canela are there | Pass |
+| T-HOM-2 | HOM-1, DIF-4 | Auto | Wait out the count on each difficulty, with a pause | 50, 40, 35 seconds; the pause stops it | Pass |
+| T-HOM-3 | HOM-2 | Auto | Drive him off before and after the count | 3,000 or 1,500, and the minutes left | Pass |
+| T-HOM-5 | HOM-3, HOM-5 | Auto | Struggle only, 34 times on each difficulty at drunkenness 0, 50 and 100, and after 0, 2 and 5 drive-offs; hammer; do nothing | Every right-answering fight won; hammering and nothing lose | Pass |
+| T-HOM-6 | HOM-1, HOM-3 | Auto | Come home while he hunts, was driven off, or is far | He sits at the door with courage 150 all the same | Pass |
+| T-HOM-7 | HOM-2 | Auto | Let dawn come at the door | The night ends as dawn | Pass |
+| T-HOM-8 | FIG-11 | Auto | Dance, then lose at the door | No rescue at home | Pass |
+| T-HOM-9 | HOM-4 | Auto | Fight at the door | His dogs attack and never tire or run | Pass |
+| T-HOM-10 | HOM-6 | Auto | Make 12 maps | One bush of 2, 18 to 22 m from the door, within reach | Pass |
+| T-SEE-8 | HOM-1, HOM-8, ENC-5, ENC-6, ENC-8, ENC-9 | Picture | Snapshots of the hut, the count, the musicians, the lost dog, the caño both ways, the count at the door, the fight there, and the end | Every one readable, nothing covered | Pass |
+| T-OWN-6 | GEN-8, HOM-1 | Owner | Play three whole games | Is it fun, the right length, and is the ending tense? | |
+
+## Stage 4b: the rest of the tale
+
+| ID | Covers | How | Do this | Expect | Result |
+|---|---|---|---|---|---|
+| T-FND-1 | ENC-15 | Auto | Stand by a chili bush and a mule with 5 chilies; with room for more; on foot | E gets on the mule; with room the chili comes first; on foot the screen says why nothing fits | Pass |
+| T-FND-2 | ENC-15 | Auto | Stand by a mule and a dog without an arepa | E gets on the mule | Pass |
+| T-HOM-8 | HOM-1 | Auto | Let him count at the door | One bone each second, each told in Spanish and English | Pass |
+| T-SEE-10 | SEE-9 | Auto | Let him come from 200 m to 0 | Full light from 120 m, 80% at 40 m, evenly between | Pass |
+| T-ENC-13 | ENC-7, ENC-10 | Auto | Play the wrong whistle and the rainstorm by computer 100 times | Each ends properly and does what its requirement says | Pass |
+| T-SEE-9 | SEE-5, ENC-10 | Auto | Follow every lightning of many storms | Soft, slower than three times a second, thunder after 2 to 4 seconds | Pass |
+| T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m and under his whistle; every one captioned | Pass |
+| T-SND-4 | SND-6, SND-7 | Auto | Read all sound files, and the harp's tune | Each feature's sound is there; the tune has no gap or click, and its notes sound when the list says | Pass |
+| T-SND-9 | SND-9 | Auto, engine | Read the 14 sounds; let him sit down at a hut far off and near, whistle, and count Juan's bones | Each is on its note, and a whisper is less clear than a grunt; from his side; nothing from afar; silent while he whistles; can be turned off; every number is on the screen | Pass |
+| T-WHI-7b | SEE-7 | Auto | Measure the lower whistle | The same seven notes, an octave down, each within 1% | Pass |
+| T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village, on every kind of ride; compare all that the game remembers | The game goes on exactly the same, to the end of the night | Pass |
+| T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue; go back again with nothing left | 1,500 points at arrival; the save made on leaving is gone; no debts | Pass |
+| T-SAV-3 | SAV-4 | Auto | Load cut-off, empty, nonsense and impossible files, and nights of another map; let the disk refuse | Set aside, a fresh start, and the player is told | Pass |
+| T-SAV-4 | SAV-1, SAV-2, SAV-3, SAV-4, SAV-5, PTS-3, CTL-5 | Engine | On the real screens, by keys: leave a village, close the game, Continue, fail, go back, reach home, damage the files | Each screen leads where it says, and the files are as they should be | Pass |
+| T-PTS-2 | PTS-3 | Auto | Add 11 scores, and one night twice | The ten best remain, for that difficulty only, each night once | Pass |
+| T-SEE-6 | SEE-7, SEE-1 | Engine | Change every setting by arrows, Enter and mouse; walk the same stretch of a night with every sound on and with all off; show three long messages, an animal and the whistle together in the largest words | Each does what it says; the screen tells the same with and without sound; nothing is covered | Pass |
+| T-SEE-11 | SEE-10, CTL-5, ENC-7, ENC-10, SND-3 | Picture | Snapshots of signs, animals, storm, settings, scores, going back, About, and the count at the door | Every one readable, nothing covered | Pass (pictures) |
+| T-SEE-8a to h | SEE-8 | Auto | Tell many messages of every weight, close together, over a pause and with the same words | One at a time, each long enough to read; what matters at once and never dropped | Pass |
+| T-SEE-9b | SEE-5, ENC-10 | Auto | Follow the light of each bolt | It rises once and only falls after that | Pass |
+| T-ENC-10f | ENC-10 | Auto | Look at the bolts of many storms | Most stand where Juan looks, each with a shape of its own | Pass |
+| T-HOM-11 | HOM-9 | Engine, auto | Measure all boxes at the door; read its words | Few boxes, one message, the middle free; the words say what helps there | Pass |
+| T-ENC-16 | ENC-16 | Auto | Walk many nights and save them | Two or three glimpses; he crosses the road 75 to 105 m ahead; a saved night doesn't repeat them | Pass |
+| T-ENC-16d | ENC-16 | Auto | In 60 nights, see where he is when a dart is over; every third time, look away as he starts | He never hunts at once, and at least four of five times he is out of sight | Pass |
+| T-ENC-17 | ENC-17 | Auto | Follow every shadow and the whistle | It slips by and is gone; the whistle comes from him, never from it | Pass |
+| T-SND-9b | SND-9 | Auto | Stand before the gate, and then inside it | He whistles before, and not while he counts | Pass |
+| T-TRE-1 | TRE-1, TRE-3 | Auto | Make 60 maps | One real and one false by each way (at least 95 in 100 places), at their distances, with no plant, water or dog on them; the numbers of the other finds stay | Pass |
+| T-TRE-2 | TRE-2 | Auto | Find each kind sober and walk into the next village | 1,000, 300, 250 or 200 points carried, then safe | Pass |
+| T-TRE-3 | TRE-3, TRE-4 | Auto | Stand on a false light sober, then drunk | Nothing there; then a jar of gold in the same words as a real one, and no points | Pass |
+| T-TRE-4 | TRE-5 | Auto | Sober up with each kind | Real: its points. False: what it is, and nothing; the toad hops off and is gone | Pass |
+| T-TRE-5 | TRE-5 | Auto | Pay in a village with it, or leave | The people tell him, in Spanish and English; the real is safe at once | Pass |
+| T-TRE-5c | TRE-2, TRE-5, TRE-6 | Auto | Come through a village with gold he can't judge, sober up on the road; or go back to the first village | Safe since the new village; only carried in the old one | Pass |
+| T-TRE-6 | TRE-5, TRE-6 | Auto | Save and load; let dawn come | The same is in doubt; the end tells what it was | Pass |
+| T-TRE-7 | TRE-7 | Auto | Walk near two lights | It is told at the first only | Pass |
+| T-TRE-8 | TRE-1, TRE-3, TRE-4, TRE-5 | Engine | Draw the treasures sober and drunk, the panel, the toad and the last page | What should be there is drawn, and nothing else | Pass |
+| T-ART-2 | ART-5 | Auto | Compare the page with the sources in `culture.md` | Every source with its year, what is guessed and invented, Godot's license | Pass |
 
 ## Stage 5: extras
 
@@ -206,7 +261,7 @@ Every requirement has at least one test.
 | JRN-5 | 1 | T-JRN-4 |
 | JRN-6 | 1 | T-JRN-4 |
 | JRN-7 | 1 | T-JRN-5, T-ENC-2 |
-| JRN-8 | 4 | T-JRN-13 |
+| JRN-8 | 4a | *(dropped)* |
 | JRN-9 | 1 | T-JRN-6, T-JRN-7, T-JRN-13 |
 | JRN-10 | 1 | T-JRN-8 |
 | JRN-11 | 1 | T-JRN-9 |
@@ -221,7 +276,7 @@ Every requirement has at least one test.
 | MOV-7 | 3 | T-MOV-5 |
 | MOV-8 | 3 | T-MOV-5 |
 | MOV-9 | 3 | T-MOV-6 |
-| MOV-10 | 3 | T-MOV-7 |
+| MOV-10 | 3 | T-MOV-7, T-MOV-7c, T-ENC-10d |
 | MOV-11 | 3 | T-MOV-7 |
 | MOV-12 | 3 | T-MOV-7, T-MOV-8, T-MOV-13 |
 | MOV-13 | 2 | T-HOU-1, T-HOU-2, T-HOU-4 |
@@ -260,7 +315,7 @@ Every requirement has at least one test.
 | FIG-3 | 2 | T-FIG-1 |
 | FIG-4 | 2 | T-FIG-2 |
 | FIG-5 | 2 | T-FIG-3, T-OWN-5 |
-| FIG-6 | 2 | T-FIG-4 |
+| FIG-6 | 2 | T-FIG-4, T-FIG-16, T-FIG-17, T-FIG-18 |
 | FIG-7 | 2 | T-FIG-5 |
 | FIG-8 | 2 | T-FIG-6 |
 | FIG-9 | 2 | T-FIG-3, T-FIG-13 |
@@ -270,8 +325,8 @@ Every requirement has at least one test.
 | FIG-14 | 2 | T-FIG-3, T-FIG-14, T-FIG-16, T-OWN-7 |
 | FIG-15 | 2 | T-FIG-15, T-OWN-7 |
 | FIG-16 | 2 | T-FIG-16 |
-| FIG-11 | 4 | T-FIG-11 |
-| DOG-1 | 2 | T-DOG-1 |
+| FIG-11 | 4a | T-FIG-17, T-HOM-8 |
+| DOG-1 | 2 | T-DOG-1, T-DOG-17 |
 | DOG-2 | 2 | T-DOG-2, T-DOG-12, T-OWN-6 |
 | DOG-3 | 2 | T-DOG-3, T-OWN-5 |
 | DOG-4 | 2 | T-DOG-4, T-DOG-11 |
@@ -304,60 +359,75 @@ Every requirement has at least one test.
 | DRK-5 | 3 | T-DRK-1 |
 | DRK-6 | 3 | T-DRK-3, T-OWN-8 |
 | DRK-7 | 3 | T-VIL-4 |
-| ENC-1 | 4 | T-ENC-4 |
-| ENC-2 | 1 | T-SIL-8 |
+| ENC-1 | 4a | T-ENC-11, T-ENC-12, T-ENC-14 |
+| ENC-2 | 1 | T-SIL-8, T-ENC-14, T-CAN-4 |
 | ENC-3 | 1 | T-ENC-1 |
 | ENC-4 | 1 | T-ENC-2 |
-| ENC-5 | 4 | T-ENC-5 |
-| ENC-6 | 4 | T-ENC-5 |
-| ENC-7 | 4 | T-ENC-5 |
-| ENC-8 | 4 | T-ENC-5 |
-| ENC-9 | 4 | T-ENC-5 |
-| ENC-10 | 4 | T-ENC-5 |
-| ENC-11 | 4 | T-ENC-4 |
+| ENC-5 | 4a | T-ENC-5, T-HOU-5, T-SEE-8 |
+| ENC-6 | 4a | T-ENC-6, T-SEE-8 |
+| ENC-7 | 4b | T-ENC-13, T-SEE-11 |
+| ENC-8 | 4a | T-ENC-10, T-ENC-10b, T-ENC-10c, T-ENC-10d, T-ENC-10e, T-SEE-8 |
+| ENC-9 | 4a | T-CAN-1, T-CAN-2, T-CAN-3, T-SEE-8, T-CAN-4 |
+| ENC-10 | 4b | T-ENC-13, T-SEE-9, T-SEE-11, T-SEE-9b, T-ENC-10f |
+| ENC-11 | 4a | T-ENC-11 |
 | ENC-12 | 2 | T-ENC-3 |
 | ENC-13 | 3 | T-ENC-9 |
 | ENC-14 | 2 | T-ENC-8 |
-| HOM-1 | 4 | T-HOM-2, T-OWN-6 |
-| HOM-2 | 4 | T-HOM-2 |
-| HOM-3 | 4 | T-HOM-3 |
-| HOM-4 | 4 | T-HOM-3 |
-| HOM-5 | 4 | T-HOM-3 |
-| HOM-6 | 4 | T-HOM-3 |
+| ENC-15 | 4b | T-FND-1, T-FND-2 |
+| ENC-16 | 4b | T-ENC-16, T-ENC-16d |
+| ENC-17 | 4b | T-ENC-17 |
+| TRE-1 | 4b | T-TRE-1, T-TRE-8 |
+| TRE-2 | 4b | T-TRE-2 |
+| TRE-3 | 4b | T-TRE-1, T-TRE-3, T-TRE-8 |
+| TRE-4 | 4b | T-TRE-3, T-TRE-8 |
+| TRE-5 | 4b | T-TRE-4, T-TRE-5, T-TRE-5c, T-TRE-6, T-TRE-8 |
+| TRE-6 | 4b | T-TRE-6 |
+| TRE-7 | 4b | T-TRE-7 |
+| HOM-1 | 4a | T-HOM-1, T-HOM-2, T-HOM-6, T-SEE-8, T-OWN-6, T-HOM-8 |
+| HOM-2 | 4a | T-HOM-3, T-HOM-7 |
+| HOM-3 | 4a | T-HOM-5, T-HOM-6 |
+| HOM-4 | 4a | T-HOM-1, T-HOM-9 |
+| HOM-5 | 4a | T-HOM-5 |
+| HOM-6 | 4a | T-HOM-10 |
 | HOM-7 | 1 | T-HOM-1 |
+| HOM-8 | 4a | T-SEE-8 |
+| HOM-9 | 4b | T-HOM-11 |
 | PTS-1 | 3 | T-PTS-1 |
 | PTS-2 | 3 | T-PTS-1 |
-| PTS-3 | 4 | T-PTS-2 |
+| PTS-3 | 4 | T-PTS-2, T-SAV-4 |
 | SND-1 | 1 | T-WHI-7, T-SND-2 |
 | SND-2 | 1 | T-SND-1, T-OWN-4 |
-| SND-3 | 4 | T-SND-3 |
+| SND-3 | 4 | T-SND-3, T-SEE-11 |
 | SND-4 | 4 | T-SND-3 |
 | SND-5 | 4 | T-SND-3 |
 | SND-6 | 4 | T-SND-4 |
 | SND-7 | 1–4 | T-SND-2, T-SND-4 |
 | SND-8 | 1 | T-SND-1, T-OWN-4 |
-| SEE-1 | 1 | T-SEE-1 |
+| SND-9 | 4b | T-SND-9, T-SND-9b |
+| SEE-1 | 1 | T-SEE-1, T-SEE-6 |
 | SEE-2 | 1 | T-SEE-1, T-OWN-2 |
 | SEE-3 | 1 | T-SEE-2, T-OWN-2 |
 | SEE-4 | 1 | T-SEE-3, T-FIG-9 |
-| SEE-5 | 1 | T-SEE-4 |
+| SEE-5 | 1 | T-SEE-4, T-SEE-9, T-SEE-9b |
 | SEE-6 | 1 | T-SEE-5 |
-| SEE-7 | 4 | T-SEE-6 |
-| SEE-8 | 2 | T-SEE-8 |
+| SEE-7 | 4 | T-SEE-6, T-WHI-7b |
+| SEE-8 | 2 | T-SEE-8, T-SEE-8a to h |
+| SEE-9 | 4b | T-SEE-10 |
+| SEE-10 | 4b | T-SEE-11 |
 | CTL-1 | 1 | T-SEE-3, T-CTL-1, T-OWN-3 |
 | CTL-2 | 2 | T-FIG-9 |
 | CTL-3 | 1 | T-SEE-3, T-CTL-1 |
 | CTL-4 | 1 | T-GEN-5 |
-| CTL-5 | 4 | T-VIL-7, T-SEE-6 |
+| CTL-5 | 4 | T-VIL-7, T-SEE-6, T-SAV-4, T-SEE-11 |
 | CTL-6 | 1 | T-CTL-2 |
 | CTL-7 | 1 | T-CTL-3 |
 | CTL-8 | 1 | T-CTL-1 |
 | CTL-9 | 1 | T-CTL-5 |
-| SAV-1 | 4 | T-SAV-1 |
-| SAV-2 | 4 | T-SAV-2 |
-| SAV-3 | 4 | T-SAV-2 |
-| SAV-4 | 4 | T-SAV-3 |
-| SAV-5 | 4 | T-SAV-1 |
+| SAV-1 | 4 | T-SAV-1, T-SAV-4 |
+| SAV-2 | 4 | T-SAV-2, T-SAV-4 |
+| SAV-3 | 4 | T-SAV-2, T-SAV-4 |
+| SAV-4 | 4 | T-SAV-3, T-SAV-4 |
+| SAV-5 | 4 | T-SAV-1, T-SAV-4 |
 | DIF-1 | 1 | T-SIL-2 |
 | DIF-2 | 1 | T-JRN-6 |
 | DIF-3 | 2 | T-FIG-1 |

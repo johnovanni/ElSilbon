@@ -12,6 +12,9 @@ public sealed record House(Vec2 Door, double Facing, int Look, double Height)
     /// <summary>The look of Juan's own house.</summary>
     public const int HomeLook = 3;
 
+    /// <summary>The look of a lone hut with nobody in it.</summary>
+    public const int EmptyLook = 4;
+
     public double HalfWidth => Height * 0.523;
 
     public double Depth => Height * 0.733;

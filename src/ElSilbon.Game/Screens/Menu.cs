@@ -54,12 +54,14 @@ public abstract partial class Menu : CanvasLayer
 
     private async void BeDeaf()
     {
-        foreach (Button button in _buttons)
+        Button[] all = [.. FindChildren("*", nameof(Button), true, false).OfType<Button>().Where(b => !b.Disabled)];
+        foreach (Button button in all)
             button.Disabled = true;
         await ToSignal(GetTree().CreateTimer(DeafSeconds), SceneTreeTimer.SignalName.Timeout);
         if (!IsInstanceValid(this) || !IsInsideTree())
             return;
-        foreach (Button button in _buttons)
+        // A village may have changed its choices in the meantime.
+        foreach (Button button in all.Where(IsInstanceValid))
             button.Disabled = false;
         First?.GrabFocus();
     }
@@ -112,6 +114,20 @@ public abstract partial class Menu : CanvasLayer
             CustomMinimumSize = new Vector2(width, 0),
             FocusMode = Control.FocusModeEnum.All,
         };
+        Dress(button, size, room);
+        button.Pressed += chosen;
+        button.MouseEntered += () => button.GrabFocus();
+        _buttons.Add(button);
+        if (into is null)
+            Add(button);
+        else
+            into.AddChild(button);
+        return button;
+    }
+
+    /// <summary>Gives a button its colors and edges.</summary>
+    protected static void Dress(Button button, int size, float room)
+    {
         button.AddThemeFontSizeOverride("font_size", size);
         button.AddThemeColorOverride("font_color", Style.White);
         button.AddThemeColorOverride("font_disabled_color", Style.Pale);
@@ -130,14 +146,5 @@ public abstract partial class Menu : CanvasLayer
             box.SetCornerRadiusAll(12);
             button.AddThemeStyleboxOverride(state, box);
         }
-
-        button.Pressed += chosen;
-        button.MouseEntered += () => button.GrabFocus();
-        _buttons.Add(button);
-        if (into is null)
-            Add(button);
-        else
-            into.AddChild(button);
-        return button;
     }
 }

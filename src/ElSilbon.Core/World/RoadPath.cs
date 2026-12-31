@@ -41,10 +41,31 @@ public sealed class RoadPath
         return _points[i].HeadingTo(_points[i + 1]);
     }
 
-    /// <summary>The nearest place on the path: how far away it is, and how far along.</summary>
-    public (double Distance, double Along) Nearest(Vec2 p)
+    /// <summary>
+    /// A place on the path as something long and slow follows it: the middle of the piece from <paramref name="bend"/> meters before to as many after, and the way
+    /// from one end of that piece to the other. The path has corners. This has none, and it always moves the way it points.
+    /// </summary>
+    public (Vec2 Place, double Heading) Smooth(double along, double bend)
     {
-        double best = double.MaxValue, along = 0;
+        double from = Math.Max(0, along - bend), to = Math.Min(Length, along + bend);
+        Vec2 start = PointAt(from), at = start, sum = default;
+        double done = from;
+        for (int i = SegmentAt(from) + 1; done < to; i++)
+        {
+            double end = i < _points.Length ? Math.Min(_along[i], to) : to;
+            Vec2 next = end < to ? _points[i] : PointAt(to);
+            sum += (at + next) * ((end - done) / 2);
+            (at, done) = (next, end);
+        }
+
+        return (sum * (1 / (to - from)), start.HeadingTo(at));
+    }
+
+    /// <summary>The nearest place on the path: how far away it is, and how far along.</summary>
+    /// <param name="within">Nothing farther off than this is of interest, and then the distance is this. It saves most of the measuring.</param>
+    public (double Distance, double Along) Nearest(Vec2 p, double within = double.MaxValue)
+    {
+        double best = within, along = 0;
         for (int c = 0; c < _chunks.Length; c++)
         {
             if (_chunks[c].Middle.DistanceTo(p) - _chunks[c].Radius >= best)

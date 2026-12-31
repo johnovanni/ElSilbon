@@ -8,6 +8,20 @@ internal sealed class VerseDeck(SeededRandom random)
 {
     private readonly List<Exchange> _contest = [], _decline = [];
 
+    internal SeededRandom Luck => random;
+
+    internal IReadOnlyList<int> ContestLeft => [.. _contest.Select(e => VerseBook.Contest.TakeWhile(o => o != e).Count())];
+
+    internal IReadOnlyList<int> DeclinesLeft => [.. _decline.Select(e => VerseBook.Decline.TakeWhile(o => o != e).Count())];
+
+    internal void Restore(NightSave save)
+    {
+        _contest.Clear();
+        _contest.AddRange(save.VersesLeft.Select(i => VerseBook.Contest[i]));
+        _decline.Clear();
+        _decline.AddRange(save.DeclinesLeft.Select(i => VerseBook.Decline[i]));
+    }
+
     /// <param name="isAnother">Juan has had a cup here already.</param>
     public Riddle Deal(bool isDecline, Drunkenness drink, bool isAnother = false)
     {

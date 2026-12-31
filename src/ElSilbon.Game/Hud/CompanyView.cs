@@ -68,6 +68,7 @@ public partial class DogsView : PanelContainer
                 { State: DogState.Following } => ("TIRED", Style.Pale),
                 { State: DogState.Riding } dog => (dog.IsTired ? $"IN THE BOAT, RESTED {dog.Rested * 100:0}%" : "IN THE BOAT", Style.Green),
                 { State: DogState.LeftBehind } => ("LEFT BEHIND", Style.Warm),
+                { State: DogState.AtHome } => ("AT YOUR DOOR", Style.Green),
                 _ => ("RAN OFF", Style.Warm),
             };
             Style.Say(_dogs[i], $"{friends[i].Name}: {how}", color);

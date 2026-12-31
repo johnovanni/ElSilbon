@@ -9,6 +9,12 @@ public partial class FiguresView : Node3D
 {
     private const float DogPictureHeight = 1.25f;
     private const float FindHeight = 1.5f;
+    private const float TreasureHeight = 1.15f;
+    private Card? _toad;
+
+    public int FindsSeen => _finds.Count(f => f.Board.Visible);
+
+    public bool SeesToad => _toad?.Board.Visible == true;
     private readonly Dictionary<string, Texture2D> _pictures = [];
     private readonly List<Card> _dogs = [];
     private readonly List<Card> _finds = [];
@@ -17,7 +23,7 @@ public partial class FiguresView : Node3D
     private sealed record Card(MeshInstance3D Board, ShaderMaterial Paint, MeshInstance3D Light, MeshInstance3D Shadow);
 
     /// <param name="boatHeading">Where the boat goes that Juan sits in, or null.</param>
-    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double dt, double? boatHeading = null)
+    public void Show(IReadOnlyList<DogShown> dogs, IReadOnlyList<Find> finds, Vec2 player, double dt, double? boatHeading = null, bool isClumsy = false)
     {
         _time += dt;
         int aboard = 0;
@@ -57,13 +63,50 @@ public partial class FiguresView : Node3D
         {
             if (_finds.Count <= i)
             {
-                _finds.Add(Make(FindHeight, PlantPainter.FlowerSize));
-                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Kind switch { FindKind.Chili => "chili", FindKind.Coins => "coins", _ => "garrocha" }));
+                _finds.Add(Make(finds[i].Treasure is null ? FindHeight : TreasureHeight, PlantPainter.FlowerSize));
+                _finds[i].Paint.SetShaderParameter("picture", Picture(finds[i].Treasure is { } treasure ? $"treasure-{treasure.LooksLike.ToString().ToLowerInvariant()}"
+                    : finds[i].Kind switch { FindKind.Chili => "chili", FindKind.Coins => "coins", _ => "garrocha" }));
+                if (finds[i].Treasure is not null)
+                    LightOverTreasure(_finds[i].Light);
                 _finds[i].Board.Position = Space.ToGodot(finds[i].Position, 0);
             }
 
-            _finds[i].Board.Visible = !finds[i].IsTaken;
+            // What lies inside a hut is not seen from outside.
+            // A light that isn't there is only for eyes that have seen too many cups.
+            _finds[i].Board.Visible = !finds[i].IsTaken && !finds[i].IsInHut && (finds[i].Treasure is not { IsFalse: true } || isClumsy);
+            // Far away it is still large enough to be seen from the road.
+            if (finds[i].Treasure is not null)
+                ((ShaderMaterial)_finds[i].Light.MaterialOverride).SetShaderParameter("size", 7 + 0.2f * (float)Math.Min(60, finds[i].Position.DistanceTo(player)));
         }
+    }
+
+    /// <summary>High over the bushes, and bluish, as people tell of it.</summary>
+    private static void LightOverTreasure(MeshInstance3D light)
+    {
+        light.Position = new Vector3(0, 3.4f, 0);
+        var paint = (ShaderMaterial)light.MaterialOverride;
+        paint.SetShaderParameter("tint", new Color("#7fb4ff"));
+        paint.SetShaderParameter("breathes", 0.4f);
+    }
+
+    /// <summary>The toad that was gold a moment ago hops off.</summary>
+    public void ShowToad((Vec2 Place, double Since)? toad)
+    {
+        if (toad is null && _toad is null)
+            return;
+        if (_toad is null)
+        {
+            _toad = Make(0.55f, AnimalPainter.Size);
+            _toad.Paint.SetShaderParameter("picture", Picture(AnimalPainter.NameOf(AnimalKind.Toad)));
+            _toad.Light.Visible = false;
+        }
+
+        _toad.Board.Visible = toad is not null;
+        if (toad is not { } it)
+            return;
+        double hop = 0.3 * Math.Abs(Math.Sin(it.Since * 4.2));
+        _toad.Board.Position = Space.ToGodot(it.Place, hop);
+        _toad.Shadow.Position = new Vector3(0, 0.05f - (float)hop, 0);
     }
 
     /// <summary>Gets every picture of these dogs, so that none has to be fetched while the player walks.</summary>

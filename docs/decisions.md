@@ -322,3 +322,133 @@ who doesn't drink. That one is gone.
 
 **D57. Checks.** All 263 rule tests pass. Average and slowest 1%, in frames per second: on foot 121 and 58 on the directly connected screen; in the boat with two dogs 122 and 60 there, and 76 and 37 on the USB screens; very drunk in the boat 100
 and 55. The test moves the boat along the road, so the river fills less of the view than in the game.
+
+## Stage 4a: the road and the door (2026-12-17)
+
+**D58. Six encounters, five a night.** A whole night deals five of the six, no two alike: the lost dog or the musicians first, the long straight or the caño last. Nights shorter than five stretches, used only by tests and samples, keep the old two, "he stands in the road" and "the long straight".
+
+**D59. The caño instead of the bridges.** Rivers with bridges became one creek across one stretch, as you chose. On the trail you cross on a log; on the road, by stepping stones. Your horse or mule fords the stones but won't walk the log. He waits 12 m beyond the crossing, and only hunts once you are on his side. Before the fork the road and the trail are the same way, so the caño's encounter begins 10 m past the fork; on the trail he may be placed from 180 m instead of 300, because the creek can lie that close.
+
+**D60. The empty house.** A dark hut, beside the road or the trail. He sits at its door, counting the bones in his bag, one every 1.5 seconds for a minute, and the screen counts with him. He looks up if you walk within 25 m, run within 60 m or strike him; riding faster than a walk counts as running. Once he has gone, E takes what was left inside: 2 chilies, 2 arepas or 6 to 9 reales. "Somebody left them here."
+
+**D61. The lost dog** whimpers every 6 seconds, 50 to 80 m off the way. Within 150 m the screen says so and from which side, so you don't need to hear it. It is brave, and comes along like the others.
+
+**D62. The musicians.** Three men coming home from a joropo, drawn from the 1870s engraving: a harp, a cuatro, maracas and a lantern on a pole. They greet you ("¡Buenas noches, compadre! Lo acompañamos un rato." — "Good evening, friend! We'll walk with you a while."), walk 200 m with you, and say goodbye ("Hasta aquí llegamos. ¡Que llegue con bien!" — "This is as far as we go. Get home safely!"). He stays out of their light. **No Venezuelan has read their Spanish.**
+
+**D63. The rescue.** If you danced that night, the first time you would be captured on the road, the musicians find you and he flees. You keep your points, lose whip, garrocha and chili, and get no points for it. Once a night, never at home. The dance says "and friends among musicians".
+
+**D64. The ending at the door.** Within 250 m of home he hurries ahead to your door and sits there, whatever he was doing, with courage 150. Come through the gate, 60 m away, and he starts counting your bones, a second each: 50 on Easy, 40 on Normal, 35 on Hard. Drive him off before he finishes for 3,000 points, after it for 1,500, plus the minutes left. A large box and bar show the count, in the fight too. Dawn at the door is still dawn. Home is no longer a safe place while he is out. On a night without him, used by tests and samples, reaching home ends it as before.
+
+**D65. A fight anyone can win.** At the door each attack takes a steady 1.7 seconds, and bare hands loosen 8 and frighten him 16. So somebody who answers rightly within 0.9 seconds always wins, at any drunkenness and after any number of drive-offs: 306 fights by computer, every one won, in about 15 to 17 seconds. Hammering the keys or doing nothing loses every time. The plan said 200 fights for each difficulty and level; I ran 34 of each, to keep the test to a few minutes.
+
+**D66. Juan's dogs and his mother.** NEGRO (Blackie) and CANELA (Cinnamon) wait by the door and attack him by themselves; they never tire or run. Negro is dark slate, not black, so that only El Silbón is truly black. A chili bush of 2 grows by the fence, beside the road 20 m from the door, because everything found must be within reach of the way. At the end your mother stands in the lit doorway with the dogs. How she looks is my guess, from the clothes of older women of the plains in culture.md.
+
+**D67. Meeting every encounter.** Careful computer travelers walked 440 whole nights. Each encounter was met at least 220 times: he stands in the road 318, the long straight 253, the empty hut 237, the lost dog 220, the musicians 306, the caño 240. None of them took anybody without a warning first: in the half minute before he took hold, the whistle was on screen or he could be seen. At first the hut was met only 20 times and the caño 29. They could only begin in a short stretch of the way, which a fast walker passed during the village's first quiet minute. So huts now stand further along the way, and the caño may be set up in that minute, out of sight, since he can't hunt until you have crossed. Riders meet them much less often: a horse passes in seconds, and a boat skips the encounter of its stretch, as planned.
+
+**D68. How the nights end now.** The careful travelers of D53, again, with the ending at the door: on foot 100% get home (4,635 points); with rides 96% (3,998); one cup in every village, on foot 96%; with rides 92%; two cups with rides 38%; two cups on foot 8%; every cup none. Riders score less than in D53, because a horse stops 60 m from him and he sits at the door: they lose time getting down and walking in. Nobody fighting with bare hands was captured at the door.
+
+**D69. Two changes to older checks.** He may step through a caño, though never into the river; only the river stops him. And the careful computer players now walk up to the door and fight there, because hiding can't end the night.
+
+**D70. What the last review found.** A fresh reviewer read the whole of stage 4a. These are fixed, each with a test that failed first:
+- At the door a whip was worse than bare hands: 26 seconds of fighting instead of 17, long enough to lose half the home bonus. Now every right answer there does at least what bare hands do.
+- He could be worn down from his seat with the whip from 4 m, or with chili from 10 m, and the night ended at home without a fight. Now he gets up and takes hold of whoever comes within 13 m or hurts him from afar.
+- The musicians walked at 1.4 m/s while Juan walked on at 4, so their protection lasted seconds. Walking, you now keep their pace; running, you leave them, and the screen says "YOU LEAVE THE MUSICIANS AND THEIR LANTERN".
+- In the fight Negro and Canela were both drawn on the left. Now one is on each side.
+- Spanish words without English: Negro (Blackie), Canela (Cinnamon), caño (creek), joropo (a country dance).
+- Chili in a hut was lost when you already carried 5, and the hut said "PICK THE CHILI". Now it stays there for later, and the hut says "LOOK INSIDE THE HUT".
+- Driven off at the door in the very step that dawn came, the night ended twice. Now it ends once.
+
+Two smaller ones are left for later: the list of dogs has room for three, so with three friends Juan's own dogs aren't listed there; and a few counts and distances of the encounters are written in their own code rather than in the game's table of numbers.
+
+## After playing stage 4a (2026-12-26)
+
+**D71. Musicians, animals and boats (ES-018).** You rode away from the musicians, took the boat, and read their goodbye on the water. They had gone on "beside" you however far off you were, until they had walked their 200 m. Now a horse or mule keeps their pace, as you do on foot, and the
+keys at the bottom say "Shift ride ahead". Once you are 40 m away their walk is over, without a goodbye that nobody could hear. If you board a boat while they are beside you, they say it on the bank. Two more faults came to light. If they met you less than 200 m before a village, they
+stood there for the rest of the night, and no other encounter could begin. And at the edge of their light, "you leave the musicians" could be said twice.
+
+What it costs: their 200 m take about 43 minutes of the night. Of 24 computer riders who danced in every village, 58% got home if they rode on ahead with Shift, and 29% if they stayed beside the musicians each time. Before this change it was 62%. Everybody who had danced less got home about as
+often as before.
+
+**D72. The boat (ES-019).** The river is a line of straight pieces, and the boat turned all at once where two of them meet, by up to 2.6 degrees. Now it takes each bend over 14 m before and after it: at most a tenth of a degree at a time, or 6 degrees a second.
+
+**D73. Faster checks.** The tests keep all the processor's cores busy already (97% measured), so splitting them further gains nothing. The game's own play-through now has three parts, screens, nights and door, which can run at the same time.
+
+**D74. The dogs' names (ES-020).** You met two dogs with one name. A whole night has up to 16 dogs of the road, and there were 14 names, so 257 nights of 300 had two alike. Now there are 20 names, each with its own coat, and none like those of Juan's own dogs: CANELO (Cinnamon) is gone,
+because CANELA at the door means the same.
+
+**D75. The garrocha in the open (ES-021).** You weren't using it wrong. Before he takes hold, a hit was only a line of text, and he came on as if nothing had happened: there was time for one blow, sometimes two, and then he had you. Now the pole is seen going out and hitting him, he bends back,
+"HIT!" stands beside him, and his courage bar shows for 4 seconds. The same goes for the whip and for chili. Only the pole pushes him: 5 m back, and he must gather speed again. If you run after one hit, he takes hold after about 23 seconds instead of 4. If you stand still and use all 8 blows, you hold
+him off for about 13 seconds instead of less than one. The pole still can't drive him off by itself in the open: 8 blows take 56 of his 100 courage at most.
+
+Two judgement calls. At Juan's own door he doesn't give way, so the last fight stays what it was; his courage and the hit are shown there too. And the pole wears out as before, so blows spent in the open are missing in a fight, where each does more.
+
+## Stage 4b (2026-12-28)
+
+**D76. What E does (ES-022).** E now offers what can be done before what can't. With five chilies in the bag, a bush no longer stands in front of the mule. The same went for the hut, a horse, and a dog when you have no arepa.
+
+**D77. He counts bones at your door (ES-023).** Instead of the bar, he is now seen throwing one bone each second into his bag, and the screen tells each number in Spanish and English and how many are left. In the fight the same picture is smaller, because it still decides the home bonus.
+
+**D78. The empty hut (ES-024).** You found the hut while he was elsewhere, and a full bag kept you out. Now E opens the hut anyway, and you get something else instead of the chilies.
+
+**D79. The signs and the darkening (ES-025, ES-026).** Signs say CASA, CAMINO REAL and TROCHA OSCURA, with the distance in km. The words are a guess for 1890 (see `culture.md`). The night darkens from 120 m, down to 80% of its light at 40 m. More would have hidden him and the words. Before this, only
+silence took the color away.
+
+**D80. Animals are quieter than his whistle and never call over it.** Otherwise the most important sound would be harder to pick out, above all for ears like yours. Their pictures stand on the side they call from.
+
+**D81. The wrong whistle is a bird that the screen names.** A player who can't hear must know as much as one who can, so the words always say that it is a bird, and from which side. It is a real one, the pauraque.
+
+**D82. Rain.** The toads call more for 300 seconds of play after rain, not of the clock in the game. Five minutes on that clock would be over in a few seconds. While it rains he comes nearer faster, and the screen says so. He isn't stronger.
+
+**D83. The harp's tune is our own.** Known joropo tunes belong to somebody, or to everybody, and we have nobody who could tell us whether we play them well. During a dance the harp is silent, because its beat isn't the beat of the arrows.
+
+**D84. Settings.** Volumes go from 0 to 10, and 5 is how it was made. All four at 0 is a complete game: a test compares the words on screen with sound and without.
+
+**D85. Saving.** One night is kept. It is saved when you come to a village and when you leave it, never between. Whoever stops the game goes on from there and loses what came after, but no points. That means Esc and "Back to the title" are a way out of his hands, at the price of walking the stretch again. I left it so, because the telephone may ring in the middle of a fight. A new night replaces it only when it leaves its first village.
+
+**D86. Going back costs 1,000 points or as many as there are.** Somebody with 300 points pays 300, and owes nothing later. The night is written down as lost in the moment it is lost, so closing the game while he counts the bones changes nothing. The best nights list a night once, with its best end, so going back can't fill the list.
+
+**D87. A saved night belongs to one version of the map.** If a later version draws the roads differently, an old night is set aside, not loaded wrongly. A test keeps a fingerprint of the map, so that we notice.
+
+**D88. The About pages say what we don't know.** Among them that nobody from Venezuela has read the verses. When somebody has, that line and a test change together.
+
+**D89. What the fresh review of stage 4b found.** A second reader went through all of it and found six important faults, now fixed, each with a test that failed first: damaged files were set aside without a word; when the disk refused, an older night came back; dawn in the first village deleted the older saved night;
+going back could cost more than 1,000 points; in the settings the harp could play on without end; and long messages could lie over the panels at the sides (seen when we built the check the reviewer asked for). Smaller ones fixed too: the second of two clicks on Settings no longer changes something there, E pressed
+in the moment of arriving no longer loses that village's save, "TOO FAST" no longer comes up for something that wouldn't fit in the bag, and the painters whose work shaped the style are named on the page about the art.
+
+Left as they are: the first call of an animal may cost a frame while its picture is loaded (not measured), and nothing keeps thunder apart from a faint whistle, which is on screen anyway. If the game is ever given to others as a program of its own, Godot's list of the work of others must be checked and
+probably go with it.
+
+**D90. He counts to himself.** You asked for grunts or whispers in the tones of his whistle. There are fourteen: seven whispered, then seven grunted, and so on, climbing the same do, re, mi, fa, sol, la, si as his whistle, two octaves lower, in a man's voice. The mouth makes the vowels of *uno, dos, tres, cuatro, cinco, seis, siete*, but no words.
+
+What I decided: he can't whistle and count at the same time, so he breaks off when he whistles and then counts on. His counting is as loud from far as from near, like a voice at your ear, so it says nothing about how near he is; that is still the whistle's part. At the empty hut, where the bones made no sound before, they knock now and he mutters over them,
+but only where the number is on the screen as well. The setting "His whistle and voice" turns both up or down.
+
+## After the owner played stage 4b (2026-12-30)
+
+You asked for five things: a clearer screen at your door (ES-027), lightning you can see (ES-028), fast movement far away (ES-029), his counting voice (ES-030, see D90) and treasures (ES-031).
+
+**D91. One message at a time.** What matters shows at once, news waits behind it, and news older than 9 seconds is dropped. Of his courage after a blow, only the last number is told. At your door one panel at the top holds his count and his courage, and the middle is free.
+
+**D92. Lightning.** A real bolt, for about half a second. Two of three fall where you look, or you would hardly ever see one. The light rises once and only fades after that, so it never flickers. "No lightning" in the settings takes away both.
+
+**D93. How he moves so fast.** He really races round you in a wide circle, too far off to be seen. Then he darts across the road 75 to 105 m ahead. We had said 110 to 200 m, but in the pictures nobody could have seen him there. Afterward he always runs off, goes back to where he came from, and hunts nobody for 20 seconds. So a glimpse is a fright and never a trap, and it costs the stretch no encounter: in 440 nights each kind is met as often as before.
+
+**D94. The shadow.** It is a dark blue, not black, since only he is black. Nothing on the screen says that it isn't he; the how-to-play page says that shadows can fool you and his whistle never does. It is always so: the whistle comes from where he really is.
+
+**D95. What a treasure is worth.** A jar of gold 1,000, a spur 300, a medal 250, a purse 200. Coming home is worth 3,000, so gold is worth a detour and not the whole night. About two of five are jars. Those lie 25 to 60 m among the trees, and the others 9 to 18 m.
+
+**D96. Drunk, he can't tell.** From DRUNK (50) up there is one false light by each way. Everything he finds then, real or not, stands apart as "JUAN THINKS", twice what it would be worth, because he sees double. So you can't tell from the number either. The false gold always looks like a jar.
+
+**D97. When he learns the truth.** With a clear head, when he pays for something in a village, when he leaves one, or when the night ends. What is real and has come as far as a new village is safe from then on, whether he knew what it was or not.
+
+**D98. Older saved nights still work.** The new things stand at the end of the map's list. A night saved before this simply has the treasures too.
+
+**D99. What the fresh review found.** A second reader found one serious fault and four important ones, all fixed, each with a test that failed first. When a dart came to nothing, because you looked away or hid, he stood within reach and hunted at once. A dart could also cost the stretch its encounter. "Eat first, and then drink" swallowed what the shopkeeper said about the gold. Several blows in a row queued up as old news. And a treasure you didn't know the worth of wasn't safe in a village. Two small ones are fixed as well: he no longer whistles while he counts at the door, and dawn at the table no longer hides what the gold was.
+
+**D100. The pole in a fight (ES-032).** You had pressed 3, the key for chili, to strike with the pole. The screen invited that: "GARROCHA: 8 LEFT" stood beside "3: THROW CHILI". Now a line of its own says that the pole is in hand and that ← and → strike with it. A hit says "THE POLE HITS HIM!", a miss is drawn as the pole (it was drawn as a whip, my mistake), and the help page tells it too. How strong anything is stays as it was.
+
+## The first release (2026-12-31)
+
+**D101. Version 0.9.0.** Not 1.0, because nobody from Venezuela has read the verses or checked the pictures yet. The notes say so.
+
+**D102. How it is made.** GitHub builds it, with Godot's export files, so that nobody has to download 1.2 GB here. The finished program plays through a part of the checks there before it is signed. There is an installer and a zip. The game is installed under `Qapow\ElSilbon` like the others, but keeps its own name. The icon is his silhouette from the game, on a moonlit blue. The licenses of Godot, its parts and .NET lie beside the game.
