@@ -49,6 +49,7 @@ public sealed partial class Game
     private Find? _findHere;
     private Dog? _dogHere;
     private (bool Hidden, bool Reaching, int Biting, bool Blinded) _lastMoment;
+    private ((DefenseKind, bool), Direction, bool, (bool, bool, int, bool))? _hadAtTheDoor;
     private double _distanceBefore, _sinceCompared, _sinceLooked;
     private bool _movingAway;
     private bool _isDrivenOff;
@@ -846,7 +847,15 @@ public sealed partial class Game
         (bool, bool, int, bool) momentBefore = _lastMoment;
         _lastMoment = (Player.IsHidden, IsHunted && distance <= Balance.ReachingDistance, Fight is null && Silbon.IsBitten ? Dogs.Friends.Count(d => d.IsBiting) : 0,
             Fight is null && Silbon.IsBlinded && Silbon.State != SilbonStateKind.DrivenOff);
-        if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
+        if (HomeCount is not null && Silbon.State != SilbonStateKind.DrivenOff)
+        {
+            // He counts here, and doesn't whistle.
+            (DefenseKind InHand, bool HasChili) have = (Belongings.InHand, Belongings.Chili > 0);
+            if (Caption.Main == "" || _hadAtTheDoor != (have, Whistle.Direction, Silbon.IsSitting, _lastMoment))
+                Caption = Captions.AtTheDoor(Whistle.Direction, Silbon.IsSitting, _lastMoment.Hidden, _lastMoment.Biting, _lastMoment.Blinded, Belongings, Balance);
+            _hadAtTheDoor = (have, Whistle.Direction, Silbon.IsSitting, _lastMoment);
+        }
+        else if (Whistle.Level != before.Level || Whistle.Direction != before.Direction || _movingAway != awayBefore || _lastHeard != lastBefore
             || _lastMoment != momentBefore)
             Caption = Captions.Whistle(Whistle, _lastHeard, _movingAway, _options.Difficulty, _lastMoment.Hidden, _lastMoment.Reaching, _lastMoment.Biting, _lastMoment.Blinded);
         if (Whistle.Level != before.Level)

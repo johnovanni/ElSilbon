@@ -19,6 +19,7 @@ public partial class CaptionView : VBoxContainer
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(56, 56), MouseFilter = MouseFilterEnum.Ignore,
     };
     private readonly Label _animalWords = Style.Text("", AnimalSize, Style.White, false);
+    private readonly PanelContainer _keysBox = Style.Box(30, 6);
     private readonly PanelContainer _prompt = Style.Box(40, 8);
     private readonly Label _promptWords = Style.Text("", 38, Style.Green);
     private const string OnFoot = "W or ↑ walk     S or ↓ back     A D or ← → or mouse turn     Shift run     Space strike     M map     Esc pause";
@@ -30,11 +31,11 @@ public partial class CaptionView : VBoxContainer
         AddThemeConstantOverride("separation", 10);
         // The keys stay at the bottom, however many words are above them.
         Alignment = AlignmentMode.End;
-        PanelContainer words = Style.Box(40), keys = Style.Box(30, 6);
+        PanelContainer words = Style.Box(40);
         words.AddChild(Style.Column(2, _main, _detail, _rule));
         words.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        keys.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        keys.AddChild(_keys);
+        _keysBox.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _keysBox.AddChild(_keys);
         _prompt.AddChild(_promptWords);
         _prompt.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _prompt.Visible = false;
@@ -48,7 +49,7 @@ public partial class CaptionView : VBoxContainer
         AddChild(_prompt);
         AddChild(_animal);
         AddChild(words);
-        AddChild(keys);
+        AddChild(_keysBox);
         Style.Pin(this, LayoutPreset.CenterBottom, 18);
     }
 
@@ -88,9 +89,11 @@ public partial class CaptionView : VBoxContainer
     /// <param name="prompt">What the E key does here, if it does anything.</param>
     /// <param name="riding">What Juan rides. It has its own keys.</param>
     /// <param name="isEscorted">Musicians walk beside Juan, who keeps their pace unless Shift is held.</param>
-    public void Say(CaptionText caption, string? prompt = null, RideKind? riding = null, bool isEscorted = false)
+    /// <param name="isAtTheDoor">He is at Juan's door. The caption says what helps there, and nothing else is needed.</param>
+    public void Say(CaptionText caption, string? prompt = null, RideKind? riding = null, bool isEscorted = false, bool isAtTheDoor = false)
     {
         TakeSize();
+        (_keysBox.Visible, _rule.Visible) = (!isAtTheDoor, !isAtTheDoor);
         string keys = riding switch
         {
             null => isEscorted ? OnFoot.Replace("Shift run", "Shift run ahead", StringComparison.Ordinal) : OnFoot,

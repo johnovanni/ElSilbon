@@ -549,7 +549,7 @@ public class DogTests
     public void T_DOG_15_AllTiredDogsAreNamedTogether()
     {
         int together = 0;
-        for (int n = 0; n < 30; n++)
+        Parallel.For(0, 30, n =>
         {
             Game game = new(GameOptions.Short($"tired {n}", Difficulty.Easy));
             bool inFight = false;
@@ -565,12 +565,13 @@ public class DogTests
                     Assert.Equal(g.Dogs.Friends.Where(d => d.IsTired && d.State == DogState.Following).Select(d => d.Name), news.Names);
                     // Nobody is told to stand still while he is near.
                     Assert.Equal(g.Silbon.State == SilbonStateKind.DrivenOff || g.Silbon.Position.DistanceTo(g.Player.Position) > 200, news.CanRest);
-                    together += news.Names.Count > 1 && inFight ? 1 : 0;
+                    if (news.Names.Count > 1 && inFight)
+                        Interlocked.Increment(ref together);
                 }
 
                 inFight = g.Fight is not null;
             });
-        }
+        });
 
         Assert.True(together > 0);
         Assert.Equal("MIEL IS TIRED.\nStay in one place to let it rest. Don't run.", new DogsChanged(["MIEL"], DogNews.Tired).Caption);

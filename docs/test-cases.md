@@ -202,6 +202,7 @@ Unless a case says otherwise, it uses Normal difficulty.
 | T-SEE-9 | SEE-5, ENC-10 | Auto | Follow every lightning of many storms | Soft, slower than three times a second, thunder after 2 to 4 seconds | Pass |
 | T-SND-3 | SND-3, SND-4, SND-5 | Auto | Run whole nights and list the animals | Right hours; silent within 150 m and under his whistle; every one captioned | Pass |
 | T-SND-4 | SND-6, SND-7 | Auto | Read all sound files, and the harp's tune | Each feature's sound is there; the tune has no gap or click, and its notes sound when the list says | Pass |
+| T-SND-9 | SND-9 | Auto, engine | Read the 14 sounds; let him sit down at a hut far off and near, whistle, and count Juan's bones | Each is on its note, and a whisper is less clear than a grunt; from his side; nothing from afar; silent while he whistles; can be turned off; every number is on the screen | Pass |
 | T-WHI-7b | SEE-7 | Auto | Measure the lower whistle | The same seven notes, an octave down, each within 1% | Pass |
 | T-SAV-1 | SAV-1, SAV-5 | Auto | Save and load at each village, on every kind of ride; compare all that the game remembers | The game goes on exactly the same, to the end of the night | Pass |
 | T-SAV-2 | SAV-2, SAV-3 | Auto | Be captured with 2,500 points, go back, then Continue; go back again with nothing left | 1,500 points at arrival; the save made on leaving is gone; no debts | Pass |
@@ -374,6 +375,7 @@ Every requirement has at least one test.
 | SND-6 | 4 | T-SND-4 |
 | SND-7 | 1–4 | T-SND-2, T-SND-4 |
 | SND-8 | 1 | T-SND-1, T-OWN-4 |
+| SND-9 | 4b | T-SND-9 |
 | SEE-1 | 1 | T-SEE-1, T-SEE-6 |
 | SEE-2 | 1 | T-SEE-1, T-OWN-2 |
 | SEE-3 | 1 | T-SEE-2, T-OWN-2 |

@@ -20,6 +20,9 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     private const float DeedLoudness = -26;
     // At least 6 dB below his loudest whistle.
     private const float AnimalLoudness = -25;
+    // He mutters: well under his loudest whistle, and over the bones.
+    private const float CountLoudness = -24;
+    private const double WhistlesFor = 0.7;
     private const double FadeSeconds = 0.05;
     private const double AnimalFadeSeconds = 0.2;
     // The river goes on for minutes, so it is the softest of all.
@@ -44,6 +47,13 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
     {
         AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled, MaxDistance = 0, AttenuationFilterCutoffHz = 20500, VolumeDb = AnimalLoudness,
     };
+    private readonly AudioStreamPlayer3D _counting = new()
+    {
+        AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.Disabled, MaxDistance = 0, AttenuationFilterCutoffHz = 20500, VolumeDb = CountLoudness,
+    };
+    private Tween? _countingFades;
+    // Since his last note. Between the notes of a tune there is less than half a second.
+    private double _sinceWhistle = 99;
     private Tween? _animalFades;
     private int _nextWhistle, _nextStep, _stepSound;
 
@@ -102,6 +112,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
         AddChild(_rain);
         AddChild(_thunder);
         AddChild(_animal);
+        AddChild(_counting);
         for (int i = 0; i < _deeds.Length; i++)
             AddChild(_deeds[i] = new AudioStreamPlayer { VolumeDb = DeedLoudness });
         for (int i = 0; i < _whistles.Length; i++)
@@ -113,7 +124,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
             });
         for (int i = 0; i < _steps.Length; i++)
             AddChild(_steps[i] = new AudioStreamPlayer());
-        foreach (string name in Enumerable.Range(1, 7).SelectMany(i => new[] { $"whistle-{i}", $"whistle-low-{i}" }).Concat(
+        foreach (string name in Enumerable.Range(1, 7).SelectMany(i => new[] { $"whistle-{i}", $"whistle-low-{i}", $"count-whisper-{i}", $"count-grunt-{i}" }).Concat(
                      from ground in new[] { "road", "leaves" } from i in Enumerable.Range(1, 4) select $"step-{ground}-{i}")
                      .Concat(["whip", "garrocha", "chili", "struggle", "bark-1", "bark-2", "growl", "bone", "hoof-1", "hoof-2", "river", "coin", "glass", "stamp", "rain", "thunder", "harp"])
                      .Concat(Enum.GetValues<AnimalKind>().Select(AnimalPainter.NameOf)))
@@ -153,6 +164,7 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
         _thunder.Stop();
         _river.Stop();
         _animal.Stop();
+        _counting.Stop();
     }
 
     /// <summary>Lets the water run along the boat that Juan sits in, or along none.</summary>
@@ -188,6 +200,15 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
                 // Nothing covers his whistle: an animal that is still calling stops.
                 if (_animal.Playing)
                     HushAnimals();
+                _sinceWhistle = 0;
+                if (_counting.Playing)
+                {
+                    _countingFades?.Kill();
+                    _countingFades = CreateTween();
+                    _countingFades.TweenProperty(_counting, "volume_db", -60, FadeSeconds);
+                    _countingFades.TweenCallback(Callable.From(_counting.Stop));
+                }
+
                 // When he whistles fast, one note ends as the next begins.
                 if (LastWhistle is { Playing: true } before && note.Seconds < 0.4)
                     CreateTween().TweenProperty(before, "volume_db", -60, FadeSeconds);
@@ -239,8 +260,30 @@ public partial class SoundPlayer(string? customFolder = null) : Node3D
         _animalFades.TweenCallback(Callable.From(_animal.Stop));
     }
 
-    /// <summary>One of his bones falls into the sack.</summary>
-    public void CountBone() => Do("bone");
+    /// <summary>His voice when he counts.</summary>
+    public AudioStreamPlayer3D Counting => _counting;
+
+    /// <summary>The last number he has said, as the name of its sound.</summary>
+    public string? LastCount { get; private set; }
+
+    /// <summary>Lets time go by. The night has its own, for it can stand still.</summary>
+    public void Pass(double dt) => _sinceWhistle += dt;
+
+    /// <summary>One of his bones falls into the bag, and he mutters its number: seven whispered, then seven grunted, on the notes of his whistle.</summary>
+    /// <param name="from">Where he sits.</param>
+    public void CountBone(int number, Vec2 from, Vec2 player)
+    {
+        Do("bone");
+        // He has one mouth, and nothing may cover his whistle.
+        if (_sinceWhistle < WhistlesFor)
+            return;
+        LastCount = $"count-{((number - 1) / 7 % 2 == 0 ? "whisper" : "grunt")}-{(number - 1) % 7 + 1}";
+        _countingFades?.Kill();
+        _counting.Position = Space.ToGodot(player + Vec2.FromHeading(player.HeadingTo(from)) * WhistleDistance, 1.3);
+        _counting.VolumeDb = Preferences.Loudness(CountLoudness, Wanted.Whistle);
+        _counting.PanningStrength = Panning;
+        Start(_counting, LastCount);
+    }
 
     /// <summary>Plays one sound, as loud as a blow or a dog.</summary>
     public void Do(string name)

@@ -94,6 +94,7 @@ public partial class NightView : Node
         double flash = Preferences.Now.NoLightning ? 0 : now.Flash;
         SceneView.SetViewDistance(_view, _light, flash);
         Scene.SetWeather(now.Rain, flash);
+        Scene.Sky.Strike(Preferences.Now.NoLightning ? null : now.Bolt);
 
         bool silent = now.Whistle.Level == WhistleLevel.Silent;
         float wanted = silent ? ColorWhenSilent : 1;

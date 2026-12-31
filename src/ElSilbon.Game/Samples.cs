@@ -138,7 +138,7 @@ public static class Samples
             Vec2 ahead = Vec2.FromHeading(home.Facing), aside = Vec2.FromHeading(home.Facing + Math.PI / 2);
             Shown now = At(way, along) with
             {
-                Silbon = seat, IsSitting = true, HomeCount = (17, 40), Whistle = default, Caption = new CaptionText("", new CountStarted(40).Caption!),
+                Silbon = seat, IsSitting = true, HomeCount = (17, 40), Whistle = default, Caption = Captions.AtTheDoor(Direction.Ahead, isSitting: true, isHidden: false, 0, false, game.Belongings, game.Balance), HisCourage = (142, 150),
                 Dogs = [new DogShown("NEGRO", 3, DogState.AtHome, home.Door + ahead * 2.5 - aside * 3.2, home.Facing), new DogShown("CANELA", 0, DogState.AtHome, home.Door + ahead * 2.5 + aside * 3.2, home.Facing)],
             };
             return now with { Heading = now.Player.HeadingTo(seat) };
@@ -201,7 +201,7 @@ public static class Samples
             "near-30" or "near-80" or "near-130" => At(main, onRoad, his: int.Parse(scene[5..], System.Globalization.CultureInfo.InvariantCulture), hisBearing: 2.6),
             "animal-toad" or "animal-potoo" or "animal-pauraque" or "animal-thickknee" or "animal-howler" or "animal-chachalaca" =>
                 At(main, onRoad, his: 320, hisBearing: -0.5) with { Whistle = default, Heard = Enum.GetValues<AnimalKind>().First(k => scene.EndsWith(k.ToString(), StringComparison.OrdinalIgnoreCase)) is var kind ? new AnimalHeard(kind, WhistleModel.DirectionOf((int)kind * 1.2 - 2.4), (int)kind * 1.2 - 2.4) : null },
-            "storm" or "storm-lightning" => At(main, onRoad, his: 160, hisBearing: 2.8, view: 130) with { Rain = 1, Flash = scene == "storm" ? 0 : 1 },
+            "storm" or "storm-lightning" => At(main, onRoad, his: 160, hisBearing: 2.8, view: 130) is var wet && scene == "storm" ? wet with { Rain = 1 } : wet with { Rain = 1, Flash = 1, Bolt = (wet.Heading + 0.3, 7, 1) },
             "storm-trail" => At(trail, trail.Length / 2, his: 160, hisBearing: 2.8, view: 85) with { Rain = 1, Sky = new Thunder().Caption },
             "near-trail" => At(trail, trail.Length / 2, his: 35, hisBearing: 2.6, view: 120),
             "whistle-loud" => At(main, onRoad, his: 320, hisBearing: 0.5),
@@ -243,6 +243,7 @@ public static class Samples
             "musicians" => At(main, onRoad) with { Musicians = main.PointAt(onRoad + 12) + Vec2.FromHeading(main.HeadingAt(onRoad) + Math.PI / 2) * 1.6, Whistle = default, Caption = CaptionText.None },
             "lost-dog-crying" => At(main, onRoad) with { Whistle = default, Caption = new CaptionText("", new DogWhimpers(Direction.Left).Caption!) },
             "home-count" => AtHome(),
+            "home-blow" => AtHome() is var hurt ? hurt with { Blow = new BlowShown(DefenseKind.Garrocha, 0.3, 129, 150), Belongings = Carrying(3, true), HisCourage = (129, 150) } : null,
             "home-fight" => Held(38, 120, new Attack(AttackKind.Hand, Side.Left), 0.45, Carrying(0, false),
                 new DogShown("NEGRO", 3, DogState.Attacking, default, 0, 0, false, true), new DogShown("CANELA", 0, DogState.Attacking, default, 0, 0, false, true) { Side = Side.Right }) is var door ? door with { HomeCount = (31, 40), Fight = door.Fight! with { CourageMost = 150 } } : null,
             "map-long" => Shown.From(InVillage(2)),

@@ -35,6 +35,23 @@ public static class Captions
         };
     }
 
+    /// <summary>He guards Juan's own door and counts. There is nowhere to hide from him here, so the words say what helps (ES-027).</summary>
+    public static CaptionText AtTheDoor(Direction where, bool isSitting, bool isHidden, int biting, bool isBlinded, Belongings have, GameBalance b)
+    {
+        string main = isBlinded ? "HE CAN'T SEE! STRIKE HIM NOW!"
+            : biting > 0 ? "YOUR DOGS HOLD HIM! STRIKE HIM NOW!"
+            : !isSitting ? "HE COMES AT YOU! FIGHT!"
+            : isHidden ? "HIDDEN. HE SITS AT YOUR DOOR" : "HE SITS AT YOUR DOOR. DRIVE HIM OFF!";
+        string? strikes = have.InHand switch
+        {
+            DefenseKind.Garrocha => $"Space strikes, up to {b.GarrochaReach:0} meters.",
+            DefenseKind.Whip => $"Space strikes, up to {b.WhipReach:0} meters.",
+            _ => null,
+        };
+        string ways = string.Join(" ", new[] { have.Chili > 0 ? "3 throws chili." : null, strikes }.OfType<string>());
+        return new(main, $"He is {Words(where)}. {(ways == "" ? "Go up to him and fight with your hands." : ways)}");
+    }
+
     /// <summary>Helps the player to hide. Empty when there is nothing to say.</summary>
     public static string Hiding(Cover cover) => cover switch
     {

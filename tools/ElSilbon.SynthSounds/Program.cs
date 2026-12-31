@@ -14,6 +14,13 @@ for (int i = 0; i < scale.Length; i++)
     Save($"whistle-low-{i + 1}", Whistle(scale[i] / 2, new SeededRandom((ulong)(81 + i))));
 }
 
+// He counts to himself on the same seven notes, two octaves lower: whispered, and then grunted.
+for (int i = 0; i < scale.Length; i++)
+{
+    Save($"count-whisper-{i + 1}", Mutter(new SeededRandom((ulong)(90 + i)), scale[i] / 4, i, 0.3, 1));
+    Save($"count-grunt-{i + 1}", Mutter(new SeededRandom((ulong)(100 + i)), scale[i] / 4, i, 1, 0.12));
+}
+
 for (int i = 1; i <= 4; i++)
 {
     Save($"step-road-{i}", Step(new SeededRandom((ulong)(30 + i)), 0.13, 0.10, 0.32));
@@ -286,6 +293,45 @@ static double[] Harp()
     foreach ((double At, int Pitch) note in HarpTune.Bass)
         Pluck(note, note.Pitch < 48 ? 0.8 : 0.3);
     return Level(sound, 0.5);
+}
+
+// A mouth that says no words: a rough throat and breath, shaped by the vowels of uno, dos, tres, cuatro, cinco, seis and siete.
+static double[] Mutter(SeededRandom random, double pitch, int number, double throat, double breath)
+{
+    const double seconds = 0.5;
+    (double, double, double)[] u = [(340, 800, 2300)], o = [(480, 900, 2400)], a = [(720, 1250, 2500)], e = [(460, 1800, 2500)], i = [(310, 2150, 2800)];
+    ((double, double, double)[] From, (double, double, double)[] To) = number switch { 0 => (u, o), 1 => (o, o), 2 => (e, e), 3 => (a, o), 4 => (i, o), 5 => (e, i), _ => (i, e) };
+    var sound = new double[(int)(seconds * Rate)];
+    var before = new double[3, 2];
+    double phase = 0, hiss = 0;
+    for (int n = 0; n < sound.Length; n++)
+    {
+        double t = n / (double)Rate, noise = random.Range(-1, 1);
+        // It leans into the note, and lets it sink at the end.
+        phase += pitch * (1 - 0.06 * Math.Exp(-t / 0.03) - 0.10 * Math.Pow(Math.Max(0, t - 0.39) / 0.11, 2)) / Rate;
+        double voice = 0;
+        for (int k = 1; k * pitch < 3500; k++)
+            voice += Math.Sin(2 * Math.PI * k * phase) / k;
+        // Every second swing is weaker, as in a hoarse voice, but not so much that the note is lost.
+        voice *= 1 + 0.10 * Math.Sin(Math.PI * phase) + 0.12 * noise;
+        hiss += 0.6 * (noise - hiss);
+        double source = throat * voice + breath * hiss * 2.2, turn = Math.Clamp((t - 0.17) / 0.12, 0, 1), said = 0;
+        (double, double, double) x = From[0], y = To[0];
+        double[] tones = [x.Item1 + (y.Item1 - x.Item1) * turn, x.Item2 + (y.Item2 - x.Item2) * turn, x.Item3 + (y.Item3 - x.Item3) * turn];
+        double[] strong = [1, 0.7, 0.35], wide = [90, 130, 200];
+        for (int f = 0; f < 3; f++)
+        {
+            double keeps = Math.Exp(-Math.PI * wide[f] / Rate), now = (1 - keeps) * source + 2 * keeps * Math.Cos(2 * Math.PI * tones[f] / Rate) * before[f, 0] - keeps * keeps * before[f, 1];
+            (before[f, 1], before[f, 0]) = (before[f, 0], now);
+            said += strong[f] * now;
+        }
+
+        // Some numbers have two beats.
+        double beat = number is 0 or 3 or 4 or 6 ? 1 - 0.45 * Math.Exp(-Math.Pow((t - 0.22) / 0.03, 2)) : 1;
+        sound[n] = said * beat * Math.Min(1, t / 0.035) * Math.Pow(Math.Min(1, (seconds - t) / 0.14), 1.5);
+    }
+
+    return Level(sound, 0.7);
 }
 
 // Two clear tones that fade.

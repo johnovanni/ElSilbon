@@ -216,19 +216,55 @@ public class StormTests
         Assert.InRange(Toads(true) / (double)Toads(false), 1.7, 2.3);
     }
 
-    /// <summary>Lightning is soft: it swells and fades, and never comes twice within two seconds.</summary>
+    /// <summary>T-ENC-10d: most bolts stand where Juan looks, or he would hardly ever see one (ES-028). Each has a shape of its own.</summary>
     [Fact]
-    public void T_SEE_9_SoftLightning()
+    public void T_ENC_10d_BoltsAreSeen()
     {
-        for (double t = 0; t < 3; t += Dt)
+        var bolts = new List<(double Off, int Shape)>();
+        foreach ((World world, Stretch stretch) in Dealt(EncounterKind.Rainstorm, 60))
         {
-            Assert.InRange(Lightning.Brightness(t), 0, 1);
-            Assert.True(Math.Abs(Lightning.Brightness(t + Dt) - Lightning.Brightness(t)) < 0.08, $"Value: a jump at {t:0.00} s");
+            List<Lightning> Strike()
+            {
+                EncounterScene scene = Scene(world, stretch, false, 0.45);
+                Encounter storm = Encounter.For(EncounterKind.Rainstorm, true);
+                Assert.True(storm.TryStart(scene));
+                var all = new List<Lightning>();
+                while (storm.Step(scene, Dt))
+                    all.AddRange(storm.TakeEvents().OfType<Lightning>());
+                bolts.AddRange(all.Select(l => (Math.Abs(Vec2.WrapAngle(l.Heading - scene.Player.Heading)), l.Shape)));
+                return all;
+            }
+
+            Assert.Equal(Strike(), Strike());
+        }
+
+        Assert.InRange(bolts.Count(b => b.Off < 0.61) / (double)bolts.Count, 0.6, 0.85);
+        Assert.Contains(bolts, b => b.Off > 2);
+        Assert.True(bolts.Select(b => b.Shape).Distinct().Count() > 50);
+    }
+
+    /// <summary>A real flash, but only one: it rises once and then only falls, and never comes twice within two seconds. Nothing flickers.</summary>
+    [Fact]
+    public void T_SEE_9_OneFlashAtATime()
+    {
+        double before = 0;
+        bool falls = false;
+        for (double t = 0; t < 3; t += 0.01)
+        {
+            double now = Lightning.Brightness(t);
+            Assert.InRange(now, 0, 1);
+            falls |= now < before;
+            Assert.True(!falls || now <= before, $"Value: it rises again at {t:0.00} s");
+            before = now;
+            Assert.InRange(Lightning.BoltLight(t), 0, 1);
+            Assert.True(Lightning.BoltLight(t) == 0 || t < 0.46);
         }
 
         Assert.Equal(0, Lightning.Brightness(0));
-        Assert.True(Lightning.Brightness(0.4) > 0.9);
-        Assert.Equal(0, Lightning.Brightness(2));
+        Assert.True(Lightning.Brightness(0.06) > 0.95);
+        Assert.InRange(Lightning.Brightness(0.36), 0.4, 0.6);
+        Assert.Equal(0, Lightning.Brightness(1.4));
+        Assert.True(Lightning.BoltLight(0.06) > 0.95);
         foreach ((World world, Stretch stretch) in Dealt(EncounterKind.Rainstorm, 60))
         {
             EncounterScene scene = Scene(world, stretch, false, 0.45);

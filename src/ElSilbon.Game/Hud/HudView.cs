@@ -9,8 +9,6 @@ namespace ElSilbon.Game.Hud;
 public partial class HudView : CanvasLayer
 {
     public const double NoticeSeconds = 6;
-    private const int MostNotices = 3;
-
     // Between the panels on the left and on the right. In a fight they are gone.
     private const float WidestNotice = 820;
     private readonly CaptionView _caption = new();
@@ -27,7 +25,7 @@ public partial class HudView : CanvasLayer
     private readonly Label _noticeWords = Style.Text("", 34, Style.White);
     private readonly PanelContainer _count = Style.Box(40, 8);
     private readonly Label _countWords = Style.Text("", 36, Style.Whistle);
-    private readonly DoorCountView _door = new() { Visible = false };
+    private readonly DoorCountView _door = new(false) { Visible = false }, _doorInFight = new(true) { Visible = false };
     private readonly MapPanel _map = new() { Visible = false };
     private readonly BelongingsView _belongings = new();
     private readonly DogsView _dogs = new();
@@ -41,7 +39,7 @@ public partial class HudView : CanvasLayer
     private readonly Label _drunkWord = Style.Text("", 28, Style.Whistle);
     private readonly ProgressBar _drunk = new() { MinValue = 0, MaxValue = 100, ShowPercentage = false, CustomMinimumSize = new Vector2(270, 24) };
     private readonly Control _walking = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-    private readonly List<Message> _messages = [];
+    private readonly MessageLine _messages = new();
 
     public HudView() => Layer = 2;
 
@@ -81,7 +79,9 @@ public partial class HudView : CanvasLayer
         _notice.Visible = false;
         _count.AddChild(_countWords);
         _count.Visible = false;
-        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _courage, _notice, _count, _door));
+        all.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 164, 12, _courage, _notice, _count, _doorInFight));
+        // Where help with hiding stands on the way: at the door nobody hides.
+        _walking.AddChild(Style.Holder(Control.LayoutPreset.CenterTop, 24, 0, _door));
         _walking.AddChild(_caption);
     }
 
@@ -99,7 +99,7 @@ public partial class HudView : CanvasLayer
     public string WhistleWords => _caption.Whistle;
 
     /// <summary>His counting at Juan's door.</summary>
-    public DoorCountView Door => _door;
+    public DoorCountView Door => _doorInFight.Visible ? _doorInFight : _door;
 
     public RideView Ride => _ride;
 
@@ -114,21 +114,16 @@ public partial class HudView : CanvasLayer
     /// <summary>The message on screen now, if there is one.</summary>
     public string Notice => _notice.Visible ? _noticeWords.Text : "";
 
-    /// <summary>Shows a message for a few seconds.</summary>
-    /// <param name="matters">It stays first, whatever else happens.</param>
-    /// <param name="isRefusal">Why a key did nothing. Only the last of these is of any use.</param>
-    public void Tell(string words, double seconds = NoticeSeconds, bool matters = false, bool isRefusal = false)
+    /// <summary>Shows a message for a few seconds, when its turn comes. There is never more than one.</summary>
+    public void Tell(string words, double seconds = NoticeSeconds, MessageWeight weight = MessageWeight.News)
     {
-        _messages.RemoveAll(m => m.Words == words || (isRefusal && m.IsRefusal));
-        _messages.Insert(matters ? 0 : _messages.Count, new Message(words, matters, isRefusal) { Left = seconds });
-        while (_messages.Count > MostNotices)
-            _messages.RemoveAt(_messages.FindIndex(m => !m.Matters) is var i && i >= 0 ? i : _messages.Count - 1);
+        _messages.Tell(words, seconds, weight);
         ShowMessages();
     }
 
     private void ShowMessages()
     {
-        string all = string.Join("\n", _messages.Select(m => m.Words));
+        string all = _messages.Now;
         bool isWide = _walking.Visible && Style.WidthOf(_noticeWords, all) > WidestNotice;
         if (_noticeWords.Text != all || isWide != (_noticeWords.AutowrapMode != TextServer.AutowrapMode.Off))
         {
@@ -137,12 +132,7 @@ public partial class HudView : CanvasLayer
             _noticeWords.CustomMinimumSize = new Vector2(isWide ? WidestNotice : 0, 0);
         }
 
-        _notice.Visible = _messages.Count > 0;
-    }
-
-    private sealed record Message(string Words, bool Matters, bool IsRefusal)
-    {
-        public double Left { get; set; }
+        _notice.Visible = all != "";
     }
 
     public void Show(Shown now, double dt, bool settled = false)
@@ -152,11 +142,9 @@ public partial class HudView : CanvasLayer
         _arrow.Turn((float)now.ArrowHome);
         _breath.Value = now.Breath;
         _breathWord.Text = now.IsOutOfBreath ? "OUT OF BREATH" : "BREATH";
-        _hidden.Visible = now.Hiding != "";
+        _hidden.Visible = now.Hiding != "" && !now.IsAtTheDoor;
         Style.Say(_hiddenWords, now.Hiding, now.Cover == Cover.Hidden ? Style.Green : now.Cover == Cover.Bushes ? Style.Whistle : Style.Warm);
-        foreach (Message message in _messages)
-            message.Left -= dt;
-        _messages.RemoveAll(m => m.Left <= 0);
+        _messages.Pass(dt);
         ShowMessages();
         if (IsMapOpen)
             _map.Show(now);
@@ -165,7 +153,8 @@ public partial class HudView : CanvasLayer
         if (now.Fight is not null)
             IsMapOpen = false;
         _blow.Show(now);
-        _courage.Visible = now.Fight is null && now.Blow is { Since: < OpenBlowView.CourageSeconds };
+        // At the door it stands with his count.
+        _courage.Visible = now.Fight is null && !now.IsAtTheDoor && now.Blow is { Since: < OpenBlowView.CourageSeconds };
         if (_courage.Visible)
             _courage.Show(now.Blow!.Courage, now.Blow.CourageMost);
         _points.Text = $"POINTS {now.Points.Safe:N0}";
@@ -178,17 +167,17 @@ public partial class HudView : CanvasLayer
         _ridePanel.Show(now.Riding);
         _belongings.Show(now.Belongings);
         _dogs.Show(now);
-        _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind, now.IsEscorted);
+        _caption.Say(now.Caption, now.Prompt, now.Riding?.Kind, now.IsEscorted, now.IsAtTheDoor);
         _caption.Say(now.Heard, now.Sky);
         _notes.Hear(now.Heard, settled ? 1 : dt);
         _band.Show(now.Whistle, dt, settled);
         // He counts aloud, and the count can be read wherever he can be seen.
-        bool counts = now.BonesCounted > 0 && now.Silbon is { } him && him.DistanceTo(now.Player) <= now.ViewDistance;
-        _count.Visible = counts && now.Fight is null && now.HomeCount is null;
-        _door.Visible = now.HomeCount is not null;
+        bool counts = now.SeesHimCount;
+        _count.Visible = counts;
+        (_door.Visible, _doorInFight.Visible) = (now.IsAtTheDoor, now.HomeCount is not null && now.Fight is not null);
         // At Juan's door the count is always shown, in the fight too: it decides the home bonus.
         if (now.HomeCount is (int counted, int total))
-            _door.Show(counted, total, now.Fight is not null, dt, settled);
+            Door.Show(counted, total, now.HisCourage, dt, settled);
         else if (counts)
             Style.Say(_countWords, $"HE SITS AT THE HUT, COUNTING HIS BONES: {now.BonesCounted}\u2026", Style.Whistle);
         if (settled)

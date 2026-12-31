@@ -51,6 +51,32 @@ public class HomeTests(ITestOutputHelper output)
         return told;
     }
 
+    /// <summary>T-HOM-9: there is nowhere to hide from him here, so the screen doesn't say so (ES-027).</summary>
+    [Fact]
+    public void T_HOM_9_TheWordsAtTheDoorSayWhatHelpsThere()
+    {
+        foreach (bool armed in new[] { false, true })
+        {
+            Game game = Near("door words", 270, armed: armed);
+            if (armed)
+                game.Belongings.AddChili(2);
+            var said = new HashSet<string>();
+            new Walker().Play(game, g =>
+            {
+                if (g.HomeCount is not null && g.Fight is null && g.Status == GameStatus.Playing)
+                    said.Add($"{g.Caption.Main} {g.Caption.Detail}");
+                g.Paused = g.Fight is not null;
+            }, untilPaused: true);
+            Assert.Contains(said, s => s.StartsWith("HE SITS AT YOUR DOOR. DRIVE HIM OFF!", StringComparison.Ordinal));
+            Assert.Contains(said, s => s.StartsWith("HE COMES AT YOU! FIGHT!", StringComparison.Ordinal));
+            Assert.All(said, s => Assert.DoesNotContain("HIDE", s, StringComparison.Ordinal));
+            Assert.All(said, s => Assert.DoesNotContain("WHISTLE", s, StringComparison.Ordinal));
+            Assert.All(said, s => Assert.Contains(armed ? "3 throws chili" : "Go up to him and fight", s, StringComparison.Ordinal));
+            if (armed)
+                Assert.All(said, s => Assert.Contains("Space strikes", s, StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public void T_HOM_1_HeIsAtTheDoor()
     {

@@ -4,6 +4,7 @@ namespace ElSilbon.Core;
 public sealed class Rainstorm : Encounter
 {
     private double _gone, _toLightning;
+    private SeededRandom _bolts = new(0);
     private double? _toThunder;
 
     public override EncounterKind Kind => EncounterKind.Rainstorm;
@@ -20,6 +21,8 @@ public sealed class Rainstorm : Encounter
             return false;
         scene.Silbon.PlaceAt(place, scene.Player.Position);
         scene.Silbon.StalkFasterFor(b.StormSeconds);
+        // Chance of its own, so that everything else in the night stays as it was.
+        _bolts = new SeededRandom(scene.World.Seed).Fork($"bolts {scene.Stretch.Index}");
         _toLightning = scene.Random.Range(b.LightningLeast, b.LightningMost);
         Tell(new Told("AN AGUACERO, a downpour!\nYou can't see far now, and he comes faster in the rain."));
         return true;
@@ -35,7 +38,9 @@ public sealed class Rainstorm : Encounter
         {
             _toLightning = scene.Random.Range(b.LightningLeast, b.LightningMost);
             _toThunder = scene.Random.Range(b.ThunderLeast, b.ThunderMost);
-            Tell(new Lightning());
+            // Most strike where Juan looks: a bolt behind his back is only half a bolt.
+            double off = _bolts.NextDouble() < b.BoltsAhead ? _bolts.Range(-b.BoltsWithin, b.BoltsWithin) : _bolts.Range(-Math.PI, Math.PI);
+            Tell(new Lightning(Vec2.WrapAngle(scene.Player.Heading + off), (int)_bolts.Range(0, 10_000)));
         }
 
         if (_toThunder is not null && (_toThunder -= dt) <= 0)

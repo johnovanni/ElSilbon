@@ -417,3 +417,8 @@ in the moment of arriving no longer loses that village's save, "TOO FAST" no lon
 
 Left as they are: the first call of an animal may cost a frame while its picture is loaded (not measured), and nothing keeps thunder apart from a faint whistle, which is on screen anyway. If the game is ever given to others as a program of its own, Godot's list of the work of others must be checked and
 probably go with it.
+
+**D90. He counts to himself.** You asked for grunts or whispers in the tones of his whistle. There are fourteen: seven whispered, then seven grunted, and so on, climbing the same do, re, mi, fa, sol, la, si as his whistle, two octaves lower, in a man's voice. The mouth makes the vowels of *uno, dos, tres, cuatro, cinco, seis, siete*, but no words.
+
+What I decided: he can't whistle and count at the same time, so he breaks off when he whistles and then counts on. His counting is as loud from far as from near, like a voice at your ear, so it says nothing about how near he is; that is still the whistle's part. At the empty hut, where the bones made no sound before, they knock now and he mutters over them,
+but only where the number is on the screen as well. The setting "His whistle and voice" turns both up or down.

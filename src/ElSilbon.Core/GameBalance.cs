@@ -336,6 +336,10 @@ public sealed record GameBalance
     public double LightningLeast { get; init; } = 9;
     public double LightningMost { get; init; } = 18;
 
+    /// <summary>So many of the bolts strike within this angle of where Juan looks. The others may strike anywhere.</summary>
+    public double BoltsAhead { get; init; } = 0.6;
+    public double BoltsWithin { get; init; } = 0.6;
+
     /// <summary>After the lightning.</summary>
     public double ThunderLeast { get; init; } = 2;
     public double ThunderMost { get; init; } = 4;

@@ -82,11 +82,20 @@ public sealed record Shown(
     /// <summary>The bone he is counting at a hut's door, or 0.</summary>
     public int BonesCounted { get; init; }
 
+    /// <summary>He counts at a hut, and Juan is near enough to see it.</summary>
+    public bool SeesHimCount => BonesCounted > 0 && Fight is null && HomeCount is null && Silbon is { } him && him.DistanceTo(Player) <= ViewDistance;
+
     /// <summary>He sits, at a hut or at Juan's door.</summary>
     public bool IsSitting { get; init; }
 
     /// <summary>His count at Juan's door: the bones counted, and how many there are. Null before it begins.</summary>
     public (int Counted, int Total)? HomeCount { get; init; }
+
+    /// <summary>What courage he has left, and the most he can have.</summary>
+    public (double Now, double Most) HisCourage { get; init; } = (100, 100);
+
+    /// <summary>He counts at Juan's door, and doesn't hold him yet. The screen is kept as empty as it can be.</summary>
+    public bool IsAtTheDoor => HomeCount is not null && Fight is null;
 
     /// <summary>Juan has stumbled, and lies on the ground.</summary>
     public bool IsDown { get; init; }
@@ -99,6 +108,9 @@ public sealed record Shown(
 
     /// <summary>How bright the lightning is, from 0 to 1.</summary>
     public double Flash { get; init; }
+
+    /// <summary>The bolt that stands in the sky now, if one does: where, which shape, and how much of it is still to be seen.</summary>
+    public (double Heading, int Shape, double Light)? Bolt { get; init; }
 
     /// <summary>What can be heard of the sky, if anything can.</summary>
     public string? Sky { get; init; }
@@ -155,6 +167,7 @@ public sealed record Shown(
         BonesCounted = game.Silbon.BonesCounted,
         IsSitting = game.Silbon.IsSitting,
         HomeCount = game.HomeCount is { } count ? (count.Counted, count.Total) : null,
+        HisCourage = (game.Silbon.Courage, game.Silbon.CourageCap),
         Musicians = game.Musicians?.Position,
         IsEscorted = game.IsEscorted,
         Drunk = game.Drink.Level,

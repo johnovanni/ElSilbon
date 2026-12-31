@@ -167,19 +167,25 @@ public sealed record AnimalsFallSilent : GameEvent
     public override bool HasPictureSign => true;
 }
 
-/// <summary>Lightning behind the clouds. It is soft: the sky swells and fades, and nothing flickers.</summary>
-public sealed record Lightning : GameEvent
+/// <summary>A bolt, far off over the llano. The whole sky lights up behind the trees at once, and then the light only sinks: nothing flickers.</summary>
+/// <param name="Heading">Where it strikes, as a heading on the map.</param>
+/// <param name="Shape">Each number is another bolt.</param>
+public sealed record Lightning(double Heading, int Shape) : GameEvent
 {
-    private const double Swells = 0.4, Lasts = 2;
+    private const double Rises = 0.06, Halves = 0.3, FadesFrom = 0.9, Lasts = 1.4, BoltFrom = 0.22, BoltLasts = 0.45;
 
     public override bool HasPictureSign => true;
 
     /// <summary>How bright it is so many seconds after it began, from 0 to 1.</summary>
     public static double Brightness(double seconds)
     {
-        double x = Math.Clamp(seconds < Swells ? seconds / Swells : (Lasts - seconds) / (Lasts - Swells), 0, 1);
-        return x * x * (3 - 2 * x);
+        if (seconds <= Rises)
+            return Math.Max(0, seconds / Rises);
+        return Math.Pow(0.5, (seconds - Rises) / Halves) * Math.Clamp((Lasts - seconds) / (Lasts - FadesFrom), 0, 1);
     }
+
+    /// <summary>How much of the bolt itself is still to be seen, from 0 to 1.</summary>
+    public static double BoltLight(double seconds) => seconds < 0 ? 0 : Math.Clamp((BoltLasts - seconds) / (BoltLasts - BoltFrom), 0, 1);
 }
 
 public sealed record Thunder : GameEvent

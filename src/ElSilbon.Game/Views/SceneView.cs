@@ -133,12 +133,15 @@ public partial class SceneView : Node3D
         _finishLayer.Visible = _soft > 0 || _ghost > 0 || _colorLeft < 1;
     }
 
+    /// <summary>How much of its own light everything loses before a sky that is lit from behind.</summary>
+    private const double Backlit = 0.8;
+
     /// <summary>Where one sees less far, under the trees, it is darker too.</summary>
     /// <param name="light">How much of the moonlight is left when he is near.</param>
     /// <param name="flash">How bright the lightning is, from 0 to 1.</param>
     public static void SetViewDistance(double meters, double light = 1, double flash = 0)
     {
         RenderingServer.GlobalShaderParameterSet("view_distance", (float)meters);
-        RenderingServer.GlobalShaderParameterSet("moonlight", (float)(Math.Max(0.5, Mathf.Remap(meters, 120, 250, 0.58, 1)) * light + 0.3 * flash));
+        RenderingServer.GlobalShaderParameterSet("moonlight", (float)(Math.Max(0.5, Mathf.Remap(meters, 120, 250, 0.58, 1)) * light * (1 - Backlit * flash)));
     }
 }

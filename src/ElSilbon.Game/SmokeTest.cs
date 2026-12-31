@@ -28,7 +28,7 @@ public partial class SmokeTest : Node
             (string Part, string Name, Func<Task> Run)[] checks =
             [
                 ("screens", nameof(CheckWords), CheckWords), ("screens", nameof(CheckNotices), CheckNotices), ("screens", nameof(CheckJourney), CheckJourney),
-                ("screens", nameof(CheckVillage), CheckVillage), ("screens", nameof(CheckRides), CheckRides), ("play", nameof(CheckCrowded), CheckCrowded), ("play", nameof(CheckSilentNight), AtOnce(CheckSilentNight)),
+                ("screens", nameof(CheckVillage), CheckVillage), ("screens", nameof(CheckRides), CheckRides), ("play", nameof(CheckCrowded), CheckCrowded), ("play", nameof(CheckCounting), CheckCounting), ("play", nameof(CheckSilentNight), AtOnce(CheckSilentNight)),
                 ("play", nameof(CheckMouse), CheckMouse), ("play", nameof(CheckCapture), CheckCapture), ("play", nameof(CheckKeys), CheckKeys),
                 ("play", nameof(CheckMapStopsNothing), CheckMapStopsNothing), ("play", nameof(CheckShiftShortcuts), AtOnce(CheckShiftShortcuts)), ("play", nameof(CheckSwitchingWindows), CheckSwitchingWindows),
                 ("play", nameof(CheckSounds), CheckSounds), ("play", nameof(CheckSettings), CheckSettings), ("play", nameof(CheckKeeping), CheckKeeping),
@@ -133,6 +133,21 @@ public partial class SmokeTest : Node
         for (int i = 0; i < words.Length; i++)
             for (int k = i + 1; k < words.Length; k++)
                 Check(!words[i].GetGlobalRect().Grow(-2).Intersects(words[k].GetGlobalRect().Grow(-2)), $"{name}: \"{words[i].Text}\" lies on \"{words[k].Text}\"");
+    }
+
+    /// <summary>
+    /// T-HOM-9: at Juan's door there are few boxes, one message, and the middle of the view is free, where he, the house and the dogs are to be seen (ES-027).
+    /// </summary>
+    private void CheckRoomAtTheDoor(HudView hud, string name)
+    {
+        Control[] boxes = [.. hud.FindChildren("*", "PanelContainer", true, false).OfType<Control>().Where(c => c.IsVisibleInTree())];
+        string all = string.Join(", ", boxes.Select(b => $"{b.GetType().Name} {b.GetGlobalRect()}"));
+        Check(boxes.Length <= 7, $"{name}: {boxes.Length} boxes at the door: {all}");
+        Vector2 window = hud.GetViewport().GetVisibleRect().Size;
+        var middle = new Rect2(window * new Vector2(0.25f, 0.32f), window * new Vector2(0.5f, 0.4f));
+        Check(!boxes.Any(b => b.GetGlobalRect().Intersects(middle)), $"{name}: the middle of the view is covered: {all}");
+        Check(hud.WhistleWords.Contains("DOOR", StringComparison.Ordinal) || hud.WhistleWords.Contains("HIM", StringComparison.Ordinal) || hud.WhistleWords.Contains("HE ", StringComparison.Ordinal), $"{name}: the line at the bottom says \"{hud.WhistleWords}\"");
+        Check(!hud.WhistleWords.Contains("HIDE", StringComparison.Ordinal), $"{name}: there is nowhere to hide, but it says \"{hud.WhistleWords}\"");
     }
 
     private void CheckWordsIn(Node screen, string name)
@@ -568,7 +583,7 @@ public partial class SmokeTest : Node
         // Four messages at once: the points stay.
         var hud = new HudView();
         AddChild(hud);
-        hud.Tell(new VillageReached(new Place("El Samán", default, false), 250, 750).Caption!, matters: true);
+        hud.Tell(new VillageReached(new Place("El Samán", default, false), 250, 750).Caption!, weight: MessageWeight.Matters);
         foreach (string words in new[] { "A IS BACK", "B IS BACK", "THE HORSE TURNS BACK FOR HOME." })
             hud.Tell(words);
         Check(hud.Notice.Contains("THE 750 YOU CARRIED ARE SAFE NOW"), $"that the points are safe is lost: \"{hud.Notice}\"");
@@ -624,6 +639,7 @@ public partial class SmokeTest : Node
 
         Check(ended && seconds is > 9 and < 12, $"the last page came after {seconds:0.0} seconds");
         Check(night.Capture!.Bones.Counted == 10 && night.Sounds.LastDeed is not null, "he doesn't count the bones");
+        Check(night.Sounds.LastCount == "count-grunt-3", $"with Juan's bones in his hands he says {night.Sounds.LastCount} last");
         night.QueueFree();
         await Frames(2);
         CheckDogPictures();
@@ -823,9 +839,9 @@ public partial class SmokeTest : Node
         AddChild(room);
         string[] messages = [new HeRushesToTheDoor().Caption!, new CountStarted(40).Caption!, "2 CHILI! Throw it at him with 3, when he is near."];
         AnimalHeard heard = Samples.Make("animal-thickknee")!.Heard!;
-        foreach (string name in new[] { "whistle-loud", "whistle-silent", "home-count", "storm-trail", "hut-counting", "ride-mule-stands", "searching", "hide-help", "near-30" })
+        foreach (string name in new[] { "whistle-loud", "whistle-silent", "home-count", "home-blow", "storm-trail", "hut-counting", "ride-mule-stands", "searching", "hide-help", "near-30" })
         {
-            Shown shown = Samples.Make(name)! with { Heard = name == "storm-trail" ? null : heard };
+            Shown shown = Samples.Make(name)! with { Heard = name == "storm-trail" || name.StartsWith("home", StringComparison.Ordinal) ? null : heard }; // Near him nothing calls, nor in the rain.
             var hud = new HudView();
             room.AddChild(hud);
             hud.Show(shown, 0.1, settled: true);
@@ -835,6 +851,8 @@ public partial class SmokeTest : Node
             await Frames(3);
             CheckWordsIn(hud, name + ", crowded");
             CheckNothingCovered(hud, name + ", crowded");
+            if (name.StartsWith("home", StringComparison.Ordinal))
+                CheckRoomAtTheDoor(hud, name + ", crowded");
             if (hud.Door.IsVisibleInTree())
                 foreach (Label words in hud.FindChildren("*", "Label", true, false).OfType<Label>().Where(l => l.IsVisibleInTree() && l.Text != "" && !hud.Door.IsAncestorOf(l)))
                     Check(!words.GetGlobalRect().Grow(-2).Intersects(hud.Door.GetGlobalRect()), $"{name}, crowded: \"{words.Text}\" at {words.GetGlobalRect()} lies on his picture at {hud.Door.GetGlobalRect()}");
@@ -886,6 +904,64 @@ public partial class SmokeTest : Node
             Check(told[1].Contains(word, StringComparison.OrdinalIgnoreCase), $"with every sound off nothing says \"{word}\"");
     }
 
+    /// <summary>T-SND-9: he counts aloud at a hut, on the seven notes, from his side, and breaks off to whistle.</summary>
+    private async Task CheckCounting()
+    {
+        Preferences.Now = new Settings();
+        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
+        AddChild(night);
+        night.SetProcess(false);
+        const System.Reflection.BindingFlags inside = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        Vec2 here = night.Game.Player.Position, seat = here + Vec2.FromHeading(night.Game.Player.Heading + Math.PI / 2) * 35;
+        typeof(Silbon).GetProperty("Position")!.SetValue(night.Game.Silbon, here + new Vec2(900, 0));
+        typeof(Silbon).GetMethod("CountAt", inside)!.Invoke(night.Game.Silbon, [here + new Vec2(700, 0), here, 60.0]);
+        // Too far away to be seen, he can't be heard counting either: the screen would say nothing of it.
+        for (int i = 0; i < 40; i++)
+            night._Process(0.1);
+        Check(night.Game.Silbon.BonesCounted > 2 && night.Sounds.LastCount is null, $"he is heard counting from 700 m: {night.Sounds.LastCount}");
+        typeof(Silbon).GetProperty("Position")!.SetValue(night.Game.Silbon, seat);
+        var said = new List<string>();
+        bool isTold = true;
+        for (int i = 0; i < 260; i++)
+        {
+            int before = night.Game.Silbon.BonesCounted;
+            night._Process(0.1);
+            if (night.Game.Silbon.BonesCounted <= before || before == 0)
+                continue;
+            said.Add(night.Sounds.LastCount ?? "");
+            await Frames(1);
+            isTold &= night.Hud.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.IsVisibleInTree() && l.Text.Contains($"BONES: {night.Game.Silbon.BonesCounted}", StringComparison.Ordinal));
+        }
+
+        Check(said.Distinct().Count() >= 14, $"at the hut he counts with only {said.Distinct().Count()} sounds: {string.Join(" ", said)}");
+        Check(said.Zip(said.Skip(1)).All(p => p.First != p.Second), "he says the same twice running");
+        Check(isTold, "a number that he says isn't on the screen");
+        SoundPlayer sounds = night.Sounds;
+        Check(sounds.Counting is { Playing: true, VolumeDb: <= -22 and >= -30 }, $"his counting is silent or loud: {sounds.Counting.VolumeDb:0} dB");
+        Vector3 off = sounds.Counting.Position - Space.ToGodot(here, sounds.Counting.Position.Y);
+        Vector3 wanted = Space.ToGodot(seat, 0) - Space.ToGodot(here, 0);
+        Check(off.Normalized().Dot(wanted.Normalized()) > 0.99, "his counting doesn't come from where he sits");
+
+        // One mouth: while he whistles he doesn't count, and nothing covers the whistle.
+        sounds.Play(new WhistleNote(0, WhistleLevel.Faint, 0.1, 0), here, 0);
+        string? last = sounds.LastCount;
+        sounds.CountBone(last == "count-grunt-1" ? 9 : 8, seat, here);
+        Check(sounds.LastCount == last, "he counts and whistles at the same time");
+        await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+        Check(!sounds.Counting.Playing, "his counting goes on over his whistle");
+        sounds.Pass(1);
+        sounds.CountBone(8, seat, here);
+        Check(sounds.LastCount == "count-grunt-1", $"after his whistle he doesn't count on: {sounds.LastCount}");
+        Preferences.Now = new Settings { Whistle = 0, SameInBothEars = true };
+        sounds.CountBone(9, seat, here);
+        Check(sounds.Counting is { VolumeDb: <= -79, PanningStrength: 0 }, "his counting can't be turned off, or one ear hears more of it");
+        Preferences.Now = new Settings();
+        sounds.Quiet();
+        Check(!sounds.Counting.Playing, "he counts on in the pause");
+        night.QueueFree();
+        await Frames(1);
+    }
+
     private async Task CheckNotices()
     {
         var room = new SubViewport { Size = new Vector2I(1920, 1080) };
@@ -893,11 +969,9 @@ public partial class SmokeTest : Node
         var hud = new HudView();
         room.AddChild(hud);
         hud.Show(Samples.Make("fight-cat")!, 0.1, settled: true);
-        hud.Tell("YOU DROVE HIM OFF!\nHe will be gone for two minutes.", matters: true);
         hud.Tell("PIMIENTA IS TIRED NOW");
-        hud.Tell("HE IS TOO FAR AWAY. THE WHIP REACHES 5 METERS", 2.5, isRefusal: true);
-        hud.Tell("YOU HAVE NO CHILI", 2.5, isRefusal: true);
-        Check(hud.Notice == "YOU DROVE HIM OFF!\nHe will be gone for two minutes.\nPIMIENTA IS TIRED NOW\nYOU HAVE NO CHILI", $"messages replace each other: {hud.Notice}");
+        hud.Tell("YOU DROVE HIM OFF!\nHe will be gone for two minutes.", weight: MessageWeight.Matters);
+        Check(hud.Notice == "YOU DROVE HIM OFF!\nHe will be gone for two minutes.", $"what matters isn't alone on the screen: {hud.Notice}");
         hud.Show(Samples.Make("fight-cat")!, 0.1, settled: true);
         await Frames(3);
         CheckWordsIn(hud, "fight with messages");
@@ -912,8 +986,13 @@ public partial class SmokeTest : Node
         Check(!notice.Intersects(push), $"messages {notice} cover the word PUSH {push}");
         for (int i = 0; i < 6; i++)
             hud.Tell($"MESSAGE {i}");
-        Check(hud.Notice.Split('\n').Length == 4 && hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal) && hud.Notice.EndsWith("MESSAGE 5", StringComparison.Ordinal), $"too many messages: {hud.Notice}");
-        hud.Show(Samples.Make("dogs")!, 7, settled: true);
+        Check(hud.Notice == "YOU DROVE HIM OFF!\nHe will be gone for two minutes.", $"more than one message: {hud.Notice}");
+        for (int i = 0; i < 40; i++)
+        {
+            hud.Show(Samples.Make("dogs")!, 0.5, settled: true);
+            Check(hud.Notice.Split('\n').Length <= 2 && !(hud.Notice.Contains("MESSAGE") && hud.Notice.Contains('\n')), $"more than one message: {hud.Notice}");
+        }
+
         Check(hud.Notice == "", "messages stay for ever");
 
         // The map lies beside the lists, and not under them.
@@ -983,6 +1062,7 @@ public partial class SmokeTest : Node
                 night._Process(1 / 60.0);
             }
 
+            night._Process(1 / 60.0);
             if (dogs && night.Game.Status == GameStatus.Playing)
                 won++;
             Check(night.Game.Status != GameStatus.Playing || night.Hud.Notice.StartsWith("YOU DROVE HIM OFF!", StringComparison.Ordinal), $"{word}: after the fight it says \"{night.Hud.Notice}\"");
@@ -1226,6 +1306,7 @@ public partial class SmokeTest : Node
             AddChild(view);
             view.Show(storm, 1, settled: true);
             Check(SceneView.WeatherNow.Flash > 0 != isLess, $"lightning, no lightning {isLess}: {SceneView.WeatherNow}");
+            Check(view.Scene.Sky.HasBolt != isLess, $"a bolt, no lightning {isLess}: {view.Scene.Sky.HasBolt}");
             float tilt = Math.Abs(view.Scene.Eye.Rotation.Z);
             Check(isLess ? tilt < 0.015 : tilt > 0.03, $"the view tilts by {tilt:0.000}, less sway {isLess}");
             view.QueueFree();
@@ -1467,6 +1548,7 @@ public partial class SmokeTest : Node
         AddChild(night);
         night.SetProcess(false);
         string told = "";
+        var said = new HashSet<string>();
         bool counted = false, atTheDoor = false, fighting = false, isShown = true, animalSeen = false;
         // At his door each bone is shown as it is counted, in the fight too.
         void CheckTheCount() => isShown &= game.HomeCount is not { } count || (night.Hud.Door.Visible && night.Hud.Door.Counted == count.Counted
@@ -1504,6 +1586,16 @@ public partial class SmokeTest : Node
             told += night.Hud.Notice;
             if (game.Status == GameStatus.Playing)
                 CheckTheCount();
+            // The real arrival, now and then, when everything has its place.
+            if (game.HomeCount is not null && game.Fight is null && game.Status == GameStatus.Playing && i % 5 == 0)
+            {
+                await Frames(2);
+                CheckRoomAtTheDoor(night.Hud, $"the night \"{word}\"");
+                CheckNothingCovered(night.Hud, $"the night \"{word}\" at the door");
+            }
+
+            if (game.HomeCount is not null && night.Sounds.LastCount is { } word1)
+                said.Add(word1);
             animalSeen |= night.Hud.AnimalWords != "";
             if (game.Silbon.State == SilbonStateKind.Counting)
                 met.Add(EncounterKind.EmptyHouse);
@@ -1521,6 +1613,7 @@ public partial class SmokeTest : Node
             met.Add(EncounterKind.LostDog);
         Check(game.Status == GameStatus.Home, $"the night \"{word}\" by the keys ended {game.Status} at {game.Clock.Text}, not at home");
         Check(game.Status != GameStatus.Home || (atTheDoor && counted && told.Contains("HE RUSHES AHEAD OF YOU", StringComparison.Ordinal)), $"the night \"{word}\" ended at home without him at the door and counting");
+        Check(said.Count >= 3, $"the night \"{word}\": he counted at the door with {said.Count} different sounds");
         Check(isShown, $"the night \"{word}\": a bone he counted at the door wasn't shown");
         Check(animalSeen && told.Contains("THE FROGS HAVE GONE QUIET", StringComparison.Ordinal), $"the night \"{word}\": no animal was shown, or nothing said that they fell silent");
         night.QueueFree();

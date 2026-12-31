@@ -40,7 +40,7 @@ public sealed partial class SettingsScreen(Action<Settings> changed, Action done
         sides.AddChild(see);
         Add(sides);
 
-        Loudness(hear, "His whistle", s => s.Whistle, (s, to) => s with { Whistle = to }, HearWhistle);
+        Loudness(hear, "His whistle and voice", s => s.Whistle, (s, to) => s with { Whistle = to }, HearWhistle);
         Loudness(hear, "Animals and music", s => s.Animals, (s, to) => s with { Animals = to }, _sounds.TryMusic);
         Loudness(hear, "Steps, blows and dogs", s => s.Steps, (s, to) => s with { Steps = to }, () => _sounds.Play(new Footstep(Terrain.Road), default, 0));
         Loudness(hear, "River, rain and thunder", s => s.Water, (s, to) => s with { Water = to }, _sounds.TryWater);

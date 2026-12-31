@@ -225,6 +225,7 @@ asked for. Distances are in meters, speeds in meters per second (m/s). Where Eas
 | SND-6 | Villages have a simple original harp tune, in three-four time. Its notes are seen rising from the harp as they sound. | 4b |
 | SND-7 | Footsteps, hooves, the river, rain, thunder, dogs and whip have sounds, each added with its feature. | 1–4 |
 | SND-8 | The whistle is soft even at its loudest. Loud, medium and faint are clearly different: each at least 6.5 decibels below the one before. Footsteps are softer than his faintest whistle. **[Owner, 2026-12-15]** | 1 |
+| SND-9 | He counts aloud, at a hut, at Juan's door and with Juan's bones in his hands: no words, but whispers and grunts, seven of each by turns, on the seven notes of his whistle, two octaves lower, from where he sits. While he whistles he doesn't count, so that nothing covers the whistle. At a hut he is heard only where the number is on the screen. The volume of his whistle is that of his voice too. **[Owner, 2026-12-30]** | 4b |
 
 ## SEE: playing without hearing
 
