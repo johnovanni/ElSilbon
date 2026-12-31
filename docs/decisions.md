@@ -446,3 +446,9 @@ You asked for five things: a clearer screen at your door (ES-027), lightning you
 **D99. What the fresh review found.** A second reader found one serious fault and four important ones, all fixed, each with a test that failed first. When a dart came to nothing, because you looked away or hid, he stood within reach and hunted at once. A dart could also cost the stretch its encounter. "Eat first, and then drink" swallowed what the shopkeeper said about the gold. Several blows in a row queued up as old news. And a treasure you didn't know the worth of wasn't safe in a village. Two small ones are fixed as well: he no longer whistles while he counts at the door, and dawn at the table no longer hides what the gold was.
 
 **D100. The pole in a fight (ES-032).** You had pressed 3, the key for chili, to strike with the pole. The screen invited that: "GARROCHA: 8 LEFT" stood beside "3: THROW CHILI". Now a line of its own says that the pole is in hand and that ← and → strike with it. A hit says "THE POLE HITS HIM!", a miss is drawn as the pole (it was drawn as a whip, my mistake), and the help page tells it too. How strong anything is stays as it was.
+
+## The first release (2026-12-31)
+
+**D101. Version 0.9.0.** Not 1.0, because nobody from Venezuela has read the verses or checked the pictures yet. The notes say so.
+
+**D102. How it is made.** GitHub builds it, with Godot's export files, so that nobody has to download 1.2 GB here. The finished program plays through a part of the checks there before it is signed. There is an installer and a zip. The game is installed under `Qapow\ElSilbon` like the others, but keeps its own name. The icon is his silhouette from the game, on a moonlit blue. The licenses of Godot, its parts and .NET lie beside the game.

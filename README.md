@@ -5,7 +5,9 @@ Everything that can be heard can also be seen.
 
 ## To play
 
-Double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
+On Windows 10 or 11, get `ElSilbon-Setup.exe` from [Releases](https://github.com/johnovanni/ElSilbon/releases). It brings everything it needs.
+
+From this repository instead: double-click **`Play El Silbon.cmd`**. The first start takes a little longer.
 
 | Key | What it does |
 |---|---|
@@ -31,7 +33,7 @@ When his grip reaches 100 he has you. Dogs warn you, and attack when you send th
 
 ## What is here
 
-This is stage 4b, the rest of the tale: the whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
+The whole way home, five stretches from 7:00 PM to dawn, on a night **around 1890** on the plains of Portuguesa. A river runs beside the way.
 
 - **Drink is the trap**, as the legend warns. Every host offers a cup. Drink it, or decline with a verse that rhymes. It never gives points. It blurs your eyes, takes your breath, time and balance, and wears off
   slowly. And the more you have drunk, the taller, faster and stronger he is, or seems.
@@ -50,7 +52,7 @@ Settings, the saved night and the best nights are in `%AppData%\ElSilbon`.
 
 What is documented about the people, houses and music, and what we invented, is in [docs/culture.md](docs/culture.md). It still needs a reader from Venezuela.
 
-## What it needs
+## What it needs to be built
 
 .NET 10 or later, and Godot 4.7.2 (.NET edition) unpacked into `tools\godot`. Git does not keep that folder. Godot comes from
 [godotengine.org](https://godotengine.org/download/archive/4.7.2-stable/) and is under the MIT license.
@@ -61,5 +63,7 @@ What is documented about the people, houses and music, and what we invented, is 
 - Godot with `--headless --path src/ElSilbon.Game -- --smoke`: every screen and key, without a window. `--part screens`, `play`, `nights`, `door` or `door2` runs one part, and the five can run at the same time.
 - `-- --snapshot <scene> <file>`: the game saves its own picture. `-- --speedtest <seconds> --screen <n>`: drawing speed.
 - `-- --paint`: paints all the artwork again.
+
+A release is built by GitHub (`.github/workflows/release.yml`) when a version tag is pushed. The version is in `Directory.Build.props` and `project.godot`, and its notes are in `docs/releases`.
 
 The design, requirements, test cases and decisions are in `docs`.

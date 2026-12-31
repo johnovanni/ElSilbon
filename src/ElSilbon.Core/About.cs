@@ -44,7 +44,7 @@ public static class About
             "The style owes much to painters of Venezuela: the patterned plants to Feliciano Carvallo, the blue night to Armando Reverón, and the stripes of his whistle to Carlos Cruz-Diez and Jesús Soto. Nothing is copied.",
             "No picture, photograph or recording of anybody else is in the game. The old pictures on the page before were only looked at.",
             "The game runs on the Godot Engine and on Microsoft's .NET, which are both free software under the MIT license.",
-            "Godot also contains the work of many others. They are listed in its file COPYRIGHT.txt.",
+            "Godot also contains the work of many others. They are listed in GODOT-COPYRIGHT.txt, beside the installed game.",
             "The next page is Godot's own license.",
         ]),
     ];
