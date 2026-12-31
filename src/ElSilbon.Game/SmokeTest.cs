@@ -649,7 +649,6 @@ public partial class SmokeTest : Node
     /// <summary>Walks on until he takes hold.</summary>
     private static void WalkIntoHisArms(NightScreen night) => Walk(night, () => night.Game.Fight is not null);
 
-    /// <param name="takes">Whether to pick up and feed what is there.</param>
     /// <summary>A night in which he comes this near on the road, and hasn't taken hold yet.</summary>
     private NightScreen Hunted(double near, Action<Core.Game> with)
     {
@@ -667,6 +666,7 @@ public partial class SmokeTest : Node
         }
     }
 
+    /// <param name="takes">Whether to pick up and feed what is there.</param>
     private static void Walk(NightScreen night, Func<bool> until, bool takes = false)
     {
         night.Keys.Notice(new InputEventKey { PhysicalKeycode = Key.W, Pressed = true });
@@ -686,9 +686,8 @@ public partial class SmokeTest : Node
     /// <summary>T-FIG-11: a whole fight by the keys and a click, with a pause in it, and what the screen says meanwhile.</summary>
     private async Task CheckFight()
     {
-        var night = new NightScreen(GameOptions.Short("jungle", Difficulty.Normal));
-        AddChild(night);
-        night.SetProcess(false);
+        // Near enough on the road that the fight isn't at Juan's door.
+        NightScreen night = Hunted(8, _ => { });
         bool paused = false;
         night.PauseWanted += _ => paused = true;
         night.Hud.IsMapOpen = true;
